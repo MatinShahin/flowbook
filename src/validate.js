@@ -209,6 +209,7 @@ export function validateLesson(l, opts = {}) {
     if (!q.explanation) warn(`quiz ${i + 1} has no explanation`);
     if (!Array.isArray(q.options) || q.options.length < 2) err(`quiz ${i + 1} needs at least 2 options`);
     else if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length) err(`quiz ${i + 1} answer index is out of range`);
+    else if (new Set(q.options.map((o) => String(o).trim().toLowerCase())).size !== q.options.length) err(`quiz ${i + 1} has duplicate options`);
   });
   if (!l.quiz?.length) warn('has no quiz, so it won\'t appear in "Test yourself"');
 
