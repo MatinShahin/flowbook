@@ -462,7 +462,7 @@ export function renderLesson(root: HTMLElement, lesson: Lesson, startStep: numbe
   const panelCount = h('span', { class: 'scene-count' });
   const stepTitle = h('h2', { class: 'step-title' });
   const narration = h('p', { class: 'narration', 'aria-live': 'polite' });
-  const detail = h('p', { class: 'narration detail' });
+  const detail = h('p', { class: 'narration-detail' });
   const practice = h('div', { class: 'callout practice' });
   const sceneCard = h('div', { class: 'scene-card', hidden: true });
   const keyIdea = h('div', { class: 'key-idea' });

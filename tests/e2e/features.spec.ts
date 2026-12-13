@@ -246,7 +246,7 @@ test('scenes can show a data card, named zones and a deeper explanation', async 
   await expect(page.locator('.scene-card-title')).toContainText('4096');
   await expect(page.locator('.scene-card-row')).toHaveCount(2);
   await expect(page.locator('svg .zone .zone-label')).toHaveCount(2);
-  await expect(page.locator('.narration.detail')).toContainText('131,000');
+  await expect(page.locator('.narration-detail')).toContainText('131,000');
   await expect(page.locator('.callout.practice')).toContainText('On Azure');
   // the card disappears on a scene without one
   await page.keyboard.press('ArrowLeft');

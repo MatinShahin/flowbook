@@ -1368,7 +1368,8 @@ html { background: var(--bg); }
 .is-embed .scene-card { top: 8px; left: 8px; }
 
 /* ---------- deeper explanation and real-world note ---------- */
-.narration.detail { color: var(--text-2, var(--text)); opacity: .92; margin-top: -2px; }
+.narration-detail { margin: -2px 0 0; font-size: 1.04rem; line-height: 1.65; color: var(--text-2, var(--text)); opacity: .92; }
+.narration-detail strong { color: var(--text); }
 .callout.practice { border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); padding: 10px 12px; border-radius: 10px; margin: 10px 0; }
 .callout.practice .callout-label { color: var(--accent); }
 .callout.practice p { margin: 4px 0 0; }
