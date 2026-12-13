@@ -1,0 +1,217 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "stack-expressions",
+  "title": "Stacks: Brackets & Expression Evaluation",
+  "track": "Algorithms",
+  "order": 28,
+  "summary": "Last in, first out: check balanced brackets, evaluate arithmetic with operator precedence, and implement undo.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "stack",
+    "lifo",
+    "expressions",
+    "parsing"
+  ],
+  "objectives": [
+    "Use a **stack** for matching",
+    "Evaluate **expressions** with precedence",
+    "Recognise **LIFO** problems"
+  ],
+  "nodes": [
+    {
+      "id": "in",
+      "label": "Input",
+      "sub": "\"3 + 4 × 2\"",
+      "icon": "🔤",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ops",
+      "label": "Operator stack",
+      "icon": "📚",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "vals",
+      "label": "Value stack",
+      "icon": "📚",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "eval",
+      "label": "Evaluator",
+      "sub": "precedence rules",
+      "icon": "⚙️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "out",
+      "label": "Result",
+      "sub": "11",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "in",
+      "to": "ops"
+    },
+    {
+      "from": "in",
+      "to": "vals"
+    },
+    {
+      "from": "ops",
+      "to": "eval"
+    },
+    {
+      "from": "vals",
+      "to": "eval"
+    },
+    {
+      "from": "eval",
+      "to": "out"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Is \"{[()]}\" balanced?",
+      "narration": "An editor highlights mismatched brackets as you type. Counting brackets is not enough: \"([)]\" has equal counts but is wrong.",
+      "highlight": [
+        "in"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Push openers, pop on closers",
+      "narration": "Push each opening bracket. On a closing bracket, the top of the stack must be its matching opener; pop it. At the end the stack must be empty.",
+      "keyIdea": "A **stack** remembers the most recent unfinished thing.",
+      "flows": [
+        {
+          "from": "in",
+          "to": "ops",
+          "label": "push { [ ("
+        }
+      ],
+      "card": {
+        "title": "Checking \"([)]\"",
+        "rows": [
+          {
+            "label": "push (",
+            "value": "stack: ("
+          },
+          {
+            "label": "push [",
+            "value": "stack: ( ["
+          },
+          {
+            "label": "see )",
+            "value": "top is [: mismatch",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Evaluate with precedence",
+      "narration": "Two stacks: values and operators. Before pushing an operator, apply any operators on the stack with higher or equal precedence.",
+      "flows": [
+        {
+          "from": "in",
+          "to": "vals",
+          "label": "3, 4, 2"
+        },
+        {
+          "from": "in",
+          "to": "ops",
+          "label": "+, ×"
+        },
+        {
+          "from": "ops",
+          "to": "eval",
+          "label": "× first"
+        },
+        {
+          "from": "vals",
+          "to": "eval",
+          "label": "4 × 2 = 8"
+        }
+      ],
+      "detail": "This is Dijkstra's shunting-yard idea. For \"3 + 4 × 2\", the × waits on top of + and is applied first because it binds tighter, then + adds 3 and 8. Parentheses push a marker and force everything inside to be applied when the closing bracket arrives."
+    },
+    {
+      "phase": "action",
+      "title": "Finish",
+      "narration": "At the end, apply remaining operators. The last value on the stack is the answer.",
+      "flows": [
+        {
+          "from": "eval",
+          "to": "out",
+          "label": "3 + 8 = 11",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Undo history, browser back buttons and the call stack itself are stacks. Any time you need \"the most recent unfinished item\", reach for one."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Stacks are LIFO: they check balanced brackets, evaluate expressions with precedence, and power undo and call stacks.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Stack (abstract data type)",
+      "url": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Shunting yard algorithm",
+      "url": "https://en.wikipedia.org/wiki/Shunting_yard_algorithm",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why is counting brackets not enough?",
+      "options": [
+        "It is slow",
+        "Order matters, e.g. \"([)]\" has equal counts but is invalid",
+        "Unicode",
+        "Memory"
+      ],
+      "answer": 1,
+      "explanation": "Nesting order."
+    },
+    {
+      "question": "In \"3 + 4 × 2\", why is × applied first?",
+      "options": [
+        "It came first",
+        "It has higher precedence",
+        "Random",
+        "Stacks are FIFO"
+      ],
+      "answer": 1,
+      "explanation": "Precedence."
+    }
+  ]
+}

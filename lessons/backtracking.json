@@ -1,0 +1,206 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "backtracking",
+  "title": "Backtracking",
+  "track": "Algorithms",
+  "order": 38,
+  "summary": "Build solutions one choice at a time, undo a choice as soon as it cannot lead anywhere, and explore the rest: puzzles, permutations and constraints.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "backtracking",
+    "recursion",
+    "n-queens",
+    "search"
+  ],
+  "objectives": [
+    "Apply **choose–explore–undo**",
+    "**Prune** dead branches",
+    "Recognise backtracking problems"
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "label": "Empty board",
+      "icon": "♟️",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "c1",
+      "label": "Queen in col 1",
+      "icon": "👑",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "c2",
+      "label": "Queen in col 2",
+      "icon": "👑",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "dead",
+      "label": "Conflict",
+      "sub": "prune",
+      "icon": "✂️",
+      "kind": "tool",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "ok",
+      "label": "Valid so far",
+      "sub": "go deeper",
+      "icon": "✅",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "root",
+      "to": "c1"
+    },
+    {
+      "from": "root",
+      "to": "c2"
+    },
+    {
+      "from": "c1",
+      "to": "dead"
+    },
+    {
+      "from": "c2",
+      "to": "ok"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Four queens, no attacks",
+      "narration": "Place four queens on a 4×4 board so none attack another. Trying all 1,820 placements of four queens blindly wastes effort.",
+      "highlight": [
+        "root"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Choose, explore, undo",
+      "narration": "Place a queen in the first row, then try each column in the next row. If a placement conflicts, undo it and try the next column.",
+      "keyIdea": "Backtracking = **choose**, **explore**, **un-choose**, with **pruning** of dead ends.",
+      "flows": [
+        {
+          "from": "root",
+          "to": "c1",
+          "label": "row 1: col 1"
+        },
+        {
+          "from": "c1",
+          "to": "dead",
+          "label": "row 2: all attacked",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Prune early",
+      "narration": "As soon as a partial board has a conflict, the whole subtree below it is skipped. Most of the search space is never visited.",
+      "flows": [
+        {
+          "from": "root",
+          "to": "c2",
+          "label": "row 1: col 2"
+        },
+        {
+          "from": "c2",
+          "to": "ok",
+          "label": "rows 2–4 fit"
+        }
+      ],
+      "detail": "The power of backtracking comes from checking constraints on partial solutions. The earlier you can detect that a branch is hopeless, the more you prune. Ordering choices well, such as trying the most constrained variable first, prunes even more.",
+      "card": {
+        "title": "4-queens search",
+        "rows": [
+          {
+            "label": "Blind placements",
+            "value": "1,820",
+            "bar": 1.0,
+            "tone": "bad"
+          },
+          {
+            "label": "Visited with pruning",
+            "value": "a few dozen",
+            "bar": 0.05,
+            "tone": "good"
+          },
+          {
+            "label": "Solutions",
+            "value": "2"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "The same pattern everywhere",
+      "narration": "Permutations, subsets, Sudoku, crossword filling and scheduling with constraints all follow the same recursive template.",
+      "highlight": [
+        "ok"
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Real constraint problems use solvers (SAT, CP-SAT) that add smarter pruning and learning on top of backtracking; know the pattern, and reach for a solver when the problem grows."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Backtracking builds solutions step by step, undoes choices that fail, and prunes branches early using constraints.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Backtracking",
+      "url": "https://en.wikipedia.org/wiki/Backtracking",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Eight queens puzzle",
+      "url": "https://en.wikipedia.org/wiki/Eight_queens_puzzle",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What makes backtracking faster than brute force?",
+      "options": [
+        "More CPUs",
+        "Pruning partial solutions that already violate constraints",
+        "Sorting",
+        "Hashing"
+      ],
+      "answer": 1,
+      "explanation": "Pruning."
+    },
+    {
+      "question": "What is the core recursive pattern?",
+      "options": [
+        "Sort, search, return",
+        "Choose, explore, un-choose",
+        "Push, pop, peek",
+        "Hash, store, look up"
+      ],
+      "answer": 1,
+      "explanation": "The template."
+    }
+  ]
+}

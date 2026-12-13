@@ -1,0 +1,192 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "dynamic-arrays",
+  "title": "Arrays & Dynamic Arrays",
+  "track": "Algorithms",
+  "order": 22,
+  "summary": "Why array indexing is O(1), why inserting in the middle is O(n), and how a growable array stays O(1) on average by doubling.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "arrays",
+    "dynamic array",
+    "amortized analysis",
+    "memory"
+  ],
+  "objectives": [
+    "Explain **contiguous** storage",
+    "Grow by **doubling**",
+    "Reason about **amortised** cost"
+  ],
+  "nodes": [
+    {
+      "id": "code",
+      "label": "append(x)",
+      "icon": "➕",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "arr",
+      "label": "Array",
+      "sub": "capacity 4, size 4",
+      "icon": "🧱",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "grow",
+      "label": "Grow",
+      "sub": "allocate 2×",
+      "icon": "📈",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "new",
+      "label": "New array",
+      "sub": "capacity 8",
+      "icon": "🧱",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "code",
+      "to": "arr"
+    },
+    {
+      "from": "arr",
+      "to": "grow"
+    },
+    {
+      "from": "grow",
+      "to": "new"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "How does a list grow?",
+      "narration": "A program appends a million items to a list. Memory is a fixed-size block, so how does the list keep growing without copying every time?",
+      "highlight": [
+        "arr"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Arrays are contiguous",
+      "narration": "Elements sit side by side in memory. Element i is at start + i × size, so reading any index is one calculation: O(1). Inserting in the middle shifts everything after it: O(n).",
+      "keyIdea": "Contiguous memory gives **O(1) indexing** and **O(n) middle inserts**.",
+      "highlight": [
+        "arr"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Full? Double the capacity",
+      "narration": "When the array is full, allocate a new one twice as big, copy the elements over, then append.",
+      "flows": [
+        {
+          "from": "code",
+          "to": "arr",
+          "label": "append 5th item"
+        },
+        {
+          "from": "arr",
+          "to": "grow",
+          "label": "full"
+        },
+        {
+          "from": "grow",
+          "to": "new",
+          "label": "copy 4, add 1",
+          "kind": "data"
+        }
+      ],
+      "card": {
+        "title": "Copies while appending",
+        "rows": [
+          {
+            "label": "Item 5",
+            "value": "copy 4"
+          },
+          {
+            "label": "Item 9",
+            "value": "copy 8"
+          },
+          {
+            "label": "Item 17",
+            "value": "copy 16"
+          },
+          {
+            "label": "Total after n appends",
+            "value": "< 2n copies",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Amortised O(1)",
+      "narration": "Copies are rare and get rarer. Across n appends the total copying is under 2n, so each append costs O(1) on average.",
+      "highlight": [
+        "new"
+      ],
+      "detail": "This is amortised analysis: a few expensive operations are paid for by many cheap ones. Growing by a constant amount (say +10) instead of a factor would make total copying quadratic, which is why every standard library grows geometrically.",
+      "practice": {
+        "label": "In practice",
+        "text": "If you know the final size, reserve capacity up front to avoid all the copies. In latency-sensitive code, an occasional large copy can still cause a visible pause."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Arrays give O(1) indexing, O(n) middle inserts, and dynamic arrays double capacity for amortised O(1) appends.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Dynamic array",
+      "url": "https://en.wikipedia.org/wiki/Dynamic_array",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Amortized analysis",
+      "url": "https://en.wikipedia.org/wiki/Amortized_analysis",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why is array indexing O(1)?",
+      "options": [
+        "Arrays are sorted",
+        "The address is computed directly from the index",
+        "It uses a hash",
+        "Caching"
+      ],
+      "answer": 1,
+      "explanation": "start + i × size."
+    },
+    {
+      "question": "Why grow by doubling rather than +10?",
+      "options": [
+        "Saves memory",
+        "Total copying stays linear, so appends are amortised O(1)",
+        "Required by CPUs",
+        "Simpler code"
+      ],
+      "answer": 1,
+      "explanation": "Geometric growth."
+    }
+  ]
+}

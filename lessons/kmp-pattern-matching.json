@@ -1,0 +1,213 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "kmp-pattern-matching",
+  "title": "KMP Pattern Matching",
+  "track": "Algorithms",
+  "order": 25,
+  "summary": "Search text in linear time by never re-reading characters: a failure table tells you how far the pattern can safely shift after a mismatch.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "kmp",
+    "string search",
+    "pattern matching",
+    "prefix function"
+  ],
+  "objectives": [
+    "Build the **failure table**",
+    "Scan **without backtracking**",
+    "Analyse **O(n + m)**"
+  ],
+  "nodes": [
+    {
+      "id": "pat",
+      "label": "Pattern",
+      "sub": "\"ABABC\"",
+      "icon": "🔍",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "lps",
+      "label": "Failure table",
+      "sub": "[0,0,1,2,0]",
+      "icon": "📋",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "text",
+      "label": "Text",
+      "sub": "\"ABABABC\"",
+      "icon": "📜",
+      "kind": "store",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "scan",
+      "label": "Scanner",
+      "sub": "i never moves back",
+      "icon": "➡️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "match",
+      "label": "Match",
+      "sub": "at index 2",
+      "icon": "✅",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "pat",
+      "to": "lps"
+    },
+    {
+      "from": "lps",
+      "to": "scan"
+    },
+    {
+      "from": "text",
+      "to": "scan"
+    },
+    {
+      "from": "scan",
+      "to": "match"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The naive search backs up",
+      "narration": "Searching \"ABABC\" in \"ABABABC\" naively, a mismatch at the fifth character restarts from the second text character and re-reads what we already saw.",
+      "highlight": [
+        "text",
+        "pat"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Learn from the pattern itself",
+      "narration": "For each prefix of the pattern, record the length of the longest proper prefix that is also a suffix. This is the failure (LPS) table.",
+      "keyIdea": "After a mismatch, jump to the **longest border** instead of starting over.",
+      "flows": [
+        {
+          "from": "pat",
+          "to": "lps",
+          "label": "preprocess"
+        }
+      ],
+      "card": {
+        "title": "LPS for \"ABABC\"",
+        "rows": [
+          {
+            "label": "A",
+            "value": "0"
+          },
+          {
+            "label": "AB",
+            "value": "0"
+          },
+          {
+            "label": "ABA",
+            "value": "1 (A)"
+          },
+          {
+            "label": "ABAB",
+            "value": "2 (AB)"
+          },
+          {
+            "label": "ABABC",
+            "value": "0"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Scan without going back",
+      "narration": "Text index i only moves forward. On mismatch, the pattern index j falls back to lps[j − 1] and comparison continues.",
+      "flows": [
+        {
+          "from": "text",
+          "to": "scan",
+          "label": "ABABA…"
+        },
+        {
+          "from": "lps",
+          "to": "scan",
+          "label": "j: 4 → 2"
+        }
+      ],
+      "detail": "At the mismatch after \"ABAB\", the table says the last two characters \"AB\" are also the pattern's start, so we keep them matched and compare the next text character with pattern position 2. No text character is ever compared more than a constant number of times."
+    },
+    {
+      "phase": "action",
+      "title": "Linear time overall",
+      "narration": "Building the table is O(m) and scanning is O(n), so the whole search is O(n + m), even on adversarial inputs.",
+      "flows": [
+        {
+          "from": "scan",
+          "to": "match",
+          "label": "found at 2",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Standard library search functions are usually already highly optimised; KMP matters when you stream text, search many times, or need guaranteed linear time. The same failure function idea powers Aho–Corasick for many patterns at once."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "KMP precomputes a failure table of borders, never moves backward in the text, and finds matches in O(n + m).",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Knuth–Morris–Pratt algorithm",
+      "url": "https://en.wikipedia.org/wiki/Knuth%E2%80%93Morris%E2%80%93Pratt_algorithm",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Aho–Corasick algorithm",
+      "url": "https://en.wikipedia.org/wiki/Aho%E2%80%93Corasick_algorithm",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does the KMP failure table store?",
+      "options": [
+        "Character counts",
+        "Longest proper prefix that is also a suffix for each prefix",
+        "Hashes",
+        "Positions of vowels"
+      ],
+      "answer": 1,
+      "explanation": "Borders."
+    },
+    {
+      "question": "What is KMP's time complexity?",
+      "options": [
+        "O(n × m)",
+        "O(n + m)",
+        "O(n²)",
+        "O(log n)"
+      ],
+      "answer": 1,
+      "explanation": "Linear."
+    }
+  ]
+}

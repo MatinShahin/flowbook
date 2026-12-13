@@ -1,0 +1,197 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "number-toolkit",
+  "title": "Number Toolkit: GCD, Primes & Modular Arithmetic",
+  "track": "Algorithms",
+  "order": 20,
+  "summary": "The small maths every programmer reaches for: Euclid's GCD, the sieve of Eratosthenes, and modular arithmetic for hashing and big numbers.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "gcd",
+    "primes",
+    "modular arithmetic",
+    "math"
+  ],
+  "objectives": [
+    "Compute **GCD** with Euclid",
+    "Find primes with the **sieve**",
+    "Use **modular arithmetic**"
+  ],
+  "nodes": [
+    {
+      "id": "in",
+      "label": "Input",
+      "sub": "a = 252, b = 105",
+      "icon": "🔢",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "gcd",
+      "label": "Euclid",
+      "sub": "gcd(a, b)",
+      "icon": "➗",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "sieve",
+      "label": "Sieve",
+      "sub": "primes ≤ n",
+      "icon": "🧮",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "mod",
+      "label": "Modular arithmetic",
+      "sub": "x mod m",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "out",
+      "label": "Result",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "in",
+      "to": "gcd"
+    },
+    {
+      "from": "gcd",
+      "to": "sieve"
+    },
+    {
+      "from": "gcd",
+      "to": "mod"
+    },
+    {
+      "from": "gcd",
+      "to": "out"
+    },
+    {
+      "from": "sieve",
+      "to": "out"
+    },
+    {
+      "from": "mod",
+      "to": "out"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Simplify 252/105",
+      "narration": "A checkout shows a ratio of 252:105. To simplify it, divide both by their greatest common divisor. Trying every number is slow for big values.",
+      "highlight": [
+        "in"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Euclid's algorithm",
+      "narration": "gcd(a, b) = gcd(b, a mod b), until the remainder is 0. Each step shrinks the numbers fast.",
+      "keyIdea": "Euclid: replace (a, b) with (b, a mod b) until b is 0.",
+      "flows": [
+        {
+          "from": "in",
+          "to": "gcd",
+          "label": "252, 105"
+        }
+      ],
+      "card": {
+        "title": "gcd(252, 105)",
+        "lines": [
+          "252 mod 105 = 42",
+          "105 mod 42 = 21",
+          "42 mod 21 = 0",
+          "gcd = 21  →  252:105 = 12:5"
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Sieve of Eratosthenes",
+      "narration": "To list all primes up to n, start at 2 and cross out every multiple of each prime you find. What is left is prime. It runs in about O(n log log n).",
+      "flows": [
+        {
+          "from": "gcd",
+          "to": "sieve",
+          "label": "n = 30"
+        }
+      ],
+      "detail": "You only need to cross out multiples starting from p squared, and only for p up to the square root of n, because smaller multiples were already crossed out by smaller primes. That is why the sieve is so fast in practice."
+    },
+    {
+      "phase": "how",
+      "title": "Modular arithmetic",
+      "narration": "Working \"mod m\" keeps numbers small: (a + b) mod m and (a × b) mod m can be computed from a mod m and b mod m. It powers hashing, checksums and cryptography.",
+      "flows": [
+        {
+          "from": "gcd",
+          "to": "mod",
+          "label": "mod 1,000,000,007"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Fast modular exponentiation computes a^b mod m in O(log b) steps by squaring, which is exactly what RSA and many hash functions rely on."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Euclid finds GCDs in logarithmic steps, the sieve lists primes quickly, and modular arithmetic keeps big computations small.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Euclidean algorithm",
+      "url": "https://en.wikipedia.org/wiki/Euclidean_algorithm",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Sieve of Eratosthenes",
+      "url": "https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is gcd(48, 18) using Euclid?",
+      "options": [
+        "3",
+        "6",
+        "9",
+        "12"
+      ],
+      "answer": 1,
+      "explanation": "48 mod 18 = 12, 18 mod 12 = 6, 12 mod 6 = 0."
+    },
+    {
+      "question": "In the sieve, where can crossing out start for prime p?",
+      "options": [
+        "At p + 1",
+        "At p²",
+        "At 2p only",
+        "At n"
+      ],
+      "answer": 1,
+      "explanation": "Smaller multiples are done."
+    }
+  ]
+}

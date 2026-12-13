@@ -1,0 +1,195 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "knapsack-lcs",
+  "title": "Dynamic Programming: Knapsack & LCS",
+  "track": "Algorithms",
+  "order": 40,
+  "summary": "Two classic DP tables: choose items under a weight limit for maximum value, and find the longest common subsequence behind every diff tool.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "dynamic programming",
+    "knapsack",
+    "lcs",
+    "diff"
+  ],
+  "objectives": [
+    "Formulate **knapsack** DP",
+    "Compute **LCS**",
+    "Trace back **solutions**"
+  ],
+  "nodes": [
+    {
+      "id": "items",
+      "label": "Items",
+      "sub": "weight, value",
+      "icon": "🎒",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "table",
+      "label": "DP table",
+      "sub": "items × capacity",
+      "icon": "🗂️",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "rule",
+      "label": "Recurrence",
+      "sub": "skip or take",
+      "icon": "🧮",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "best",
+      "label": "Best value",
+      "icon": "🏆",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "lcs",
+      "label": "LCS table",
+      "sub": "diff lines",
+      "icon": "📝",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "items",
+      "to": "table"
+    },
+    {
+      "from": "table",
+      "to": "rule"
+    },
+    {
+      "from": "rule",
+      "to": "best"
+    },
+    {
+      "from": "rule",
+      "to": "lcs"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Pack the bag",
+      "narration": "A drone can carry 5 kg. Parcels have weights and delivery values. Which set maximises value? Trying every subset doubles with each parcel.",
+      "highlight": [
+        "items"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Define the subproblem",
+      "narration": "best[i][w] = best value using the first i items with capacity w. Each cell either skips item i or takes it if it fits.",
+      "keyIdea": "DP = a **subproblem** + a **recurrence** + a **table** filled in order.",
+      "flows": [
+        {
+          "from": "items",
+          "to": "table",
+          "label": "fill row by row"
+        }
+      ],
+      "card": {
+        "title": "Recurrence",
+        "lines": [
+          "best[i][w] = max(",
+          "  best[i−1][w],                 skip",
+          "  best[i−1][w−wt_i] + val_i)    take",
+          "answer: best[n][W]"
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Fill the table",
+      "narration": "Row by row, each cell looks at two cells in the previous row. The bottom-right cell holds the answer; tracing back shows which items were taken.",
+      "flows": [
+        {
+          "from": "table",
+          "to": "rule",
+          "label": "cell lookups"
+        },
+        {
+          "from": "rule",
+          "to": "best",
+          "label": "value 13",
+          "kind": "data"
+        }
+      ],
+      "detail": "The table has n × W cells, each filled in O(1), so the cost is O(n × W). That is \"pseudo-polynomial\": fast when the capacity is modest, but it grows with the numeric size of W, which is why knapsack is still a hard problem in general."
+    },
+    {
+      "phase": "action",
+      "title": "Same idea, different problem: LCS",
+      "narration": "The longest common subsequence of two texts uses a table over prefixes: if characters match, extend the diagonal; otherwise take the better of left or up. diff and git use this idea.",
+      "flows": [
+        {
+          "from": "rule",
+          "to": "lcs",
+          "label": "lines A vs B"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Production diff tools use refined algorithms such as Myers' diff, which is built on the same edit-graph idea but runs faster when differences are small."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Define a subproblem, write the recurrence, fill a table in order; knapsack and LCS are the classic templates.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Knapsack problem",
+      "url": "https://en.wikipedia.org/wiki/Knapsack_problem",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Longest common subsequence",
+      "url": "https://en.wikipedia.org/wiki/Longest_common_subsequence",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In 0/1 knapsack, each cell chooses between…",
+      "options": [
+        "Sorting and searching",
+        "Skipping or taking the current item",
+        "Left and right child",
+        "Push and pop"
+      ],
+      "answer": 1,
+      "explanation": "Skip or take."
+    },
+    {
+      "question": "Which everyday tool relies on LCS-style DP?",
+      "options": [
+        "Calculator",
+        "diff / version control",
+        "Email",
+        "Spreadsheets only"
+      ],
+      "answer": 1,
+      "explanation": "Line differences."
+    }
+  ]
+}

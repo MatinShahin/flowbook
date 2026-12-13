@@ -1,0 +1,204 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "prefix-sums",
+  "title": "Prefix Sums & Difference Arrays",
+  "track": "Algorithms",
+  "order": 23,
+  "summary": "Precompute running totals once to answer any range-sum query in O(1), and apply many range updates in O(1) each with a difference array.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "prefix sum",
+    "range query",
+    "difference array",
+    "precomputation"
+  ],
+  "objectives": [
+    "Build **prefix sums**",
+    "Answer **range queries** in O(1)",
+    "Use **difference arrays**"
+  ],
+  "nodes": [
+    {
+      "id": "arr",
+      "label": "Daily sales",
+      "sub": "[3, 1, 4, 1, 5, 9]",
+      "icon": "📊",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "pre",
+      "label": "Prefix sums",
+      "sub": "[0, 3, 4, 8, 9, 14, 23]",
+      "icon": "➕",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "q",
+      "label": "Query",
+      "sub": "sum days 2..4",
+      "icon": "❓",
+      "kind": "actor",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "ans",
+      "label": "Answer",
+      "sub": "P[5] − P[2] = 10",
+      "icon": "✅",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "diff",
+      "label": "Difference array",
+      "sub": "range updates",
+      "icon": "📐",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "arr",
+      "to": "pre"
+    },
+    {
+      "from": "pre",
+      "to": "ans"
+    },
+    {
+      "from": "q",
+      "to": "ans"
+    },
+    {
+      "from": "pre",
+      "to": "diff"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A thousand range questions",
+      "narration": "A dashboard asks \"total sales from day i to day j\" thousands of times. Summing the range each time is O(n) per query.",
+      "highlight": [
+        "arr",
+        "q"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Build running totals once",
+      "narration": "P[0] = 0 and P[k] = P[k − 1] + arr[k − 1]. One pass, O(n).",
+      "keyIdea": "sum(i..j) = **P[j + 1] − P[i]**: any range in O(1).",
+      "flows": [
+        {
+          "from": "arr",
+          "to": "pre",
+          "label": "one pass"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Answer in O(1)",
+      "narration": "Days 2 to 4 (0-indexed) are 4 + 1 + 5. Prefix sums give P[5] − P[2] = 14 − 4 = 10, with no loop.",
+      "flows": [
+        {
+          "from": "q",
+          "to": "ans",
+          "label": "i = 2, j = 4"
+        },
+        {
+          "from": "pre",
+          "to": "ans",
+          "label": "P[5], P[2]"
+        }
+      ],
+      "card": {
+        "title": "Cost for q queries",
+        "rows": [
+          {
+            "label": "Naive",
+            "value": "O(n × q)",
+            "bar": 1.0,
+            "tone": "bad"
+          },
+          {
+            "label": "Prefix sums",
+            "value": "O(n + q)",
+            "bar": 0.1,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Difference arrays for range updates",
+      "narration": "To add 5 to every element from i to j, do D[i] += 5 and D[j + 1] −= 5. After all updates, one prefix-sum pass rebuilds the array.",
+      "flows": [
+        {
+          "from": "pre",
+          "to": "diff",
+          "label": "many updates"
+        }
+      ],
+      "detail": "This is the reverse trick: prefix sums make range reads cheap, difference arrays make range writes cheap. The same idea extends to 2D grids, where a summed-area table answers any rectangle sum in O(1), a technique used in image processing.",
+      "practice": {
+        "label": "In practice",
+        "text": "Watch for overflow in long running totals, and decide clearly whether ranges are inclusive or exclusive; most bugs here are off-by-one."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Prefix sums answer range sums in O(1) after O(n) setup; difference arrays apply range updates in O(1) and rebuild with one pass.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Prefix sum",
+      "url": "https://en.wikipedia.org/wiki/Prefix_sum",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Summed-area table",
+      "url": "https://en.wikipedia.org/wiki/Summed-area_table",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "With prefix sums P, what is sum(i..j) inclusive?",
+      "options": [
+        "P[j] − P[i]",
+        "P[j + 1] − P[i]",
+        "P[i] + P[j]",
+        "P[j] × P[i]"
+      ],
+      "answer": 1,
+      "explanation": "Exclusive end index."
+    },
+    {
+      "question": "What does a difference array make cheap?",
+      "options": [
+        "Sorting",
+        "Adding a value to a whole range",
+        "Searching",
+        "Hashing"
+      ],
+      "answer": 1,
+      "explanation": "Range updates."
+    }
+  ]
+}

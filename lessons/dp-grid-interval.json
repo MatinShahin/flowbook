@@ -1,0 +1,207 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "dp-grid-interval",
+  "title": "Dynamic Programming on Grids & Intervals",
+  "track": "Algorithms",
+  "order": 41,
+  "summary": "Count paths through a grid, find the cheapest route, and solve interval problems where the best split point decides everything.",
+  "level": "advanced",
+  "minutes": 4,
+  "tags": [
+    "dynamic programming",
+    "grid",
+    "interval dp",
+    "edit distance"
+  ],
+  "objectives": [
+    "Solve **grid DP**",
+    "Compute **edit distance**",
+    "Recognise **interval DP**"
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "label": "Top-left",
+      "icon": "🏁",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "cell",
+      "label": "Cell (i, j)",
+      "sub": "min(up, left) + cost",
+      "icon": "🔲",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "goal",
+      "label": "Bottom-right",
+      "icon": "🎯",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "edit",
+      "label": "Edit distance",
+      "sub": "kitten → sitting",
+      "icon": "✏️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "interval",
+      "label": "Interval DP",
+      "sub": "best split k",
+      "icon": "✂️",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "cell"
+    },
+    {
+      "from": "cell",
+      "to": "goal"
+    },
+    {
+      "from": "cell",
+      "to": "edit"
+    },
+    {
+      "from": "edit",
+      "to": "interval"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Cheapest path for a robot",
+      "narration": "A warehouse robot moves only right or down across a grid where each cell has a cost. What is the cheapest route from corner to corner?",
+      "highlight": [
+        "start",
+        "goal"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Each cell depends on two neighbours",
+      "narration": "cost[i][j] = grid[i][j] + min(cost[i−1][j], cost[i][j−1]). Fill row by row; the corner holds the answer.",
+      "keyIdea": "On grids, a cell's answer comes from the cells you could have **arrived from**.",
+      "flows": [
+        {
+          "from": "start",
+          "to": "cell",
+          "label": "fill"
+        },
+        {
+          "from": "cell",
+          "to": "goal",
+          "label": "answer"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Edit distance is a grid too",
+      "narration": "Turning \"kitten\" into \"sitting\" takes 3 edits. Rows are prefixes of one word, columns of the other; each cell chooses insert, delete or substitute.",
+      "flows": [
+        {
+          "from": "cell",
+          "to": "edit",
+          "label": "strings as grid"
+        }
+      ],
+      "detail": "Spell checkers, DNA alignment and fuzzy search all use edit distance. Only the previous row is needed at any time, so memory can drop from O(n × m) to O(min(n, m)) when you only need the distance and not the edits.",
+      "card": {
+        "title": "kitten → sitting",
+        "rows": [
+          {
+            "label": "k → s",
+            "value": "substitute"
+          },
+          {
+            "label": "e → i",
+            "value": "substitute"
+          },
+          {
+            "label": "+ g",
+            "value": "insert"
+          },
+          {
+            "label": "Distance",
+            "value": "3",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Interval DP",
+      "narration": "Some problems work on ranges [i, j]: the best way to multiply a chain of matrices or merge stones. Try every split point k and combine the best of both halves.",
+      "flows": [
+        {
+          "from": "edit",
+          "to": "interval",
+          "label": "ranges by length"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Interval DP is typically O(n³). It shows up in query optimisers choosing join orders and in parsers for ambiguous grammars."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Grid DP builds each cell from its predecessors, edit distance is a grid over prefixes, and interval DP tries every split of a range.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Levenshtein distance",
+      "url": "https://en.wikipedia.org/wiki/Levenshtein_distance",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Matrix chain multiplication",
+      "url": "https://en.wikipedia.org/wiki/Matrix_chain_multiplication",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Moving only right or down, a cell's best cost depends on…",
+      "options": [
+        "All cells",
+        "The cell above and the cell to the left",
+        "Only the start",
+        "Random cells"
+      ],
+      "answer": 1,
+      "explanation": "Arrival neighbours."
+    },
+    {
+      "question": "What is the edit distance from \"kitten\" to \"sitting\"?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "6"
+      ],
+      "answer": 2,
+      "explanation": "Two substitutions and one insert."
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "bellman-ford",
+  "title": "Bellman–Ford: Shortest Paths with Negative Edges",
+  "track": "Algorithms",
+  "order": 34,
+  "summary": "Relax every edge V − 1 times to find shortest paths even when some weights are negative, and detect negative cycles.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "bellman-ford",
+    "shortest path",
+    "negative weights",
+    "graphs"
+  ],
+  "objectives": [
+    "**Relax** edges repeatedly",
+    "Handle **negative weights**",
+    "Detect **negative cycles**"
+  ],
+  "nodes": [
+    {
+      "id": "s",
+      "label": "S",
+      "sub": "dist 0",
+      "icon": "🏁",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "a",
+      "label": "A",
+      "sub": "dist 4 → 2",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "sub": "dist 5",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "c",
+      "label": "C",
+      "sub": "dist 6 → 4",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "t",
+      "label": "T",
+      "sub": "dist 7 → 5",
+      "icon": "🎯",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "s",
+      "to": "a"
+    },
+    {
+      "from": "s",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "a"
+    },
+    {
+      "from": "a",
+      "to": "c"
+    },
+    {
+      "from": "c",
+      "to": "t"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Currency exchange with rebates",
+      "narration": "Converting through some currencies earns a rebate, which acts like a negative cost. Dijkstra assumes costs never go down, so it can lock in a wrong answer.",
+      "highlight": [
+        "s"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Relax every edge, repeatedly",
+      "narration": "For each edge (u, v, w): if dist[u] + w < dist[v], improve dist[v]. Repeat over all edges V − 1 times.",
+      "keyIdea": "After **k rounds**, every shortest path using **at most k edges** is correct.",
+      "flows": [
+        {
+          "from": "s",
+          "to": "a",
+          "label": "0 + 4 = 4"
+        },
+        {
+          "from": "s",
+          "to": "b",
+          "label": "0 + 5 = 5"
+        },
+        {
+          "from": "a",
+          "to": "c",
+          "label": "4 + 2 = 6"
+        },
+        {
+          "from": "c",
+          "to": "t",
+          "label": "6 + 1 = 7"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "A negative edge improves things",
+      "narration": "Edge B → A costs −3. Round 2 finds S → B → A = 2, better than 4, and the improvement flows on to C and T.",
+      "flows": [
+        {
+          "from": "b",
+          "to": "a",
+          "label": "5 − 3 = 2"
+        },
+        {
+          "from": "a",
+          "to": "c",
+          "label": "2 + 2 = 4"
+        },
+        {
+          "from": "c",
+          "to": "t",
+          "label": "4 + 1 = 5"
+        }
+      ],
+      "card": {
+        "title": "Distances by round",
+        "rows": [
+          {
+            "label": "After round 1",
+            "value": "A 4, C 6, T 7"
+          },
+          {
+            "label": "After round 2",
+            "value": "A 2, C 4, T 5"
+          },
+          {
+            "label": "After round 3",
+            "value": "no change",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Detect negative cycles",
+      "narration": "Run one more round. If anything still improves, a negative cycle exists and \"shortest path\" is undefined: you could loop forever and keep winning.",
+      "highlight": [
+        "a",
+        "b",
+        "c"
+      ],
+      "detail": "In currency markets, a negative cycle in log-transformed exchange rates is an arbitrage opportunity. Bellman–Ford's extra round is exactly the check traders use to spot it. The algorithm costs O(V × E), slower than Dijkstra, which is the price of handling negative weights.",
+      "practice": {
+        "label": "In practice",
+        "text": "Distance-vector routing protocols such as RIP are based on Bellman–Ford: each router relaxes routes using its neighbours' tables."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Bellman–Ford relaxes all edges V − 1 times, handles negative weights, and a further improving round reveals negative cycles.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Bellman–Ford algorithm",
+      "url": "https://en.wikipedia.org/wiki/Bellman%E2%80%93Ford_algorithm",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Distance-vector routing protocol",
+      "url": "https://en.wikipedia.org/wiki/Distance-vector_routing_protocol",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why can Dijkstra fail with negative edges?",
+      "options": [
+        "It is too slow",
+        "It finalises nodes assuming paths only get longer",
+        "It needs a matrix",
+        "It ignores weights"
+      ],
+      "answer": 1,
+      "explanation": "Greedy assumption."
+    },
+    {
+      "question": "How does Bellman–Ford detect a negative cycle?",
+      "options": [
+        "It cannot",
+        "An extra round still improves some distance",
+        "It counts edges",
+        "It sorts weights"
+      ],
+      "answer": 1,
+      "explanation": "Extra relaxation."
+    }
+  ]
+}

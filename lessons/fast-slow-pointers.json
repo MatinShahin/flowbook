@@ -1,0 +1,235 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "fast-slow-pointers",
+  "title": "Fast & Slow Pointers",
+  "track": "Algorithms",
+  "order": 27,
+  "summary": "Two pointers moving at different speeds find cycles, middles and loop starts in linked structures with O(1) extra memory.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "two pointers",
+    "cycle detection",
+    "floyd",
+    "linked list"
+  ],
+  "objectives": [
+    "Detect **cycles** with Floyd's algorithm",
+    "Find the **loop start**",
+    "Find the **middle** in one pass"
+  ],
+  "nodes": [
+    {
+      "id": "h",
+      "label": "head",
+      "icon": "🏁",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "n1",
+      "label": "Node 1",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "n2",
+      "label": "Node 2",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "n3",
+      "label": "Node 3",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "n4",
+      "label": "Node 4",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 700,
+      "y": 380
+    },
+    {
+      "id": "n5",
+      "label": "Node 5",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "h",
+      "to": "n1"
+    },
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n3"
+    },
+    {
+      "from": "n3",
+      "to": "n4"
+    },
+    {
+      "from": "n4",
+      "to": "n5"
+    },
+    {
+      "from": "n5",
+      "to": "n2"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Is there a loop?",
+      "narration": "A corrupted list has a node pointing back to an earlier one. Walking it never ends. Storing every visited node would need O(n) memory.",
+      "flows": [
+        {
+          "from": "n5",
+          "to": "n2",
+          "label": "points back",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Tortoise and hare",
+      "narration": "Slow moves one step, fast moves two. If there is no cycle, fast hits the end. If there is one, fast laps slow and they meet inside the loop.",
+      "keyIdea": "Different **speeds** reveal structure with **O(1) memory**.",
+      "flows": [
+        {
+          "from": "h",
+          "to": "n1",
+          "label": "slow + fast"
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": "slow"
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": "fast ×2"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "They meet in the loop",
+      "narration": "Inside the cycle the gap between them shrinks by one each step, so they must meet within one lap.",
+      "flows": [
+        {
+          "from": "n3",
+          "to": "n4",
+          "label": "fast"
+        },
+        {
+          "from": "n4",
+          "to": "n5",
+          "label": "fast"
+        },
+        {
+          "from": "n5",
+          "to": "n2",
+          "label": "meet"
+        }
+      ],
+      "card": {
+        "title": "Positions by step",
+        "rows": [
+          {
+            "label": "Step 1",
+            "value": "slow 1, fast 2"
+          },
+          {
+            "label": "Step 2",
+            "value": "slow 2, fast 4"
+          },
+          {
+            "label": "Step 3",
+            "value": "slow 3, fast 2"
+          },
+          {
+            "label": "Step 4",
+            "value": "slow 4, fast 4: meet",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Find the loop start and middles",
+      "narration": "After meeting, move one pointer to head and advance both one step at a time: they meet at the loop entrance. With no cycle, when fast reaches the end, slow is at the middle.",
+      "highlight": [
+        "n2"
+      ],
+      "detail": "The loop-start trick works because the distance from head to the loop entrance equals the distance from the meeting point to the entrance, going around the loop. The same idea finds a duplicate in an array whose values point to indices.",
+      "practice": {
+        "label": "In practice",
+        "text": "Cycle detection appears in garbage collectors, deadlock detection, and checking that linked data structures from untrusted input are well formed."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "A two-speed walk detects cycles, finds their start and the middle of a list, all with constant extra memory.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Cycle detection",
+      "url": "https://en.wikipedia.org/wiki/Cycle_detection",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Linked list",
+      "url": "https://en.wikipedia.org/wiki/Linked_list",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why must fast and slow meet if there is a cycle?",
+      "options": [
+        "Luck",
+        "Inside the loop, the gap shrinks by one each step",
+        "They start together",
+        "The list sorts itself"
+      ],
+      "answer": 1,
+      "explanation": "Closing gap."
+    },
+    {
+      "question": "With no cycle, where is slow when fast reaches the end?",
+      "options": [
+        "At the head",
+        "At the middle",
+        "At the end",
+        "Nowhere"
+      ],
+      "answer": 1,
+      "explanation": "Half speed."
+    }
+  ]
+}

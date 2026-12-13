@@ -1,0 +1,231 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "minimum-spanning-tree",
+  "title": "Minimum Spanning Trees: Kruskal & Prim",
+  "track": "Algorithms",
+  "order": 35,
+  "summary": "Connect every point with the least total cable: sort edges and add the cheapest that does not form a cycle, or grow outward from one node.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "mst",
+    "kruskal",
+    "prim",
+    "greedy"
+  ],
+  "objectives": [
+    "Run **Kruskal** with union-find",
+    "Run **Prim** with a priority queue",
+    "Explain the **cut property**"
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "label": "Office A",
+      "icon": "🏢",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "b",
+      "label": "Office B",
+      "icon": "🏢",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "c",
+      "label": "Office C",
+      "icon": "🏢",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "d",
+      "label": "Office D",
+      "icon": "🏢",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "e",
+      "label": "Office E",
+      "icon": "🏢",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "a",
+      "to": "c"
+    },
+    {
+      "from": "b",
+      "to": "d"
+    },
+    {
+      "from": "c",
+      "to": "d"
+    },
+    {
+      "from": "d",
+      "to": "e"
+    },
+    {
+      "from": "a",
+      "to": "d",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Fibre between five offices",
+      "narration": "A company must connect five offices with fibre. Every office must be reachable, and each possible link has a different cost. What is the cheapest network?",
+      "highlight": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Kruskal: cheapest edges first",
+      "narration": "Sort all links by cost. Take each one unless it would connect two offices that are already connected, which would form a cycle.",
+      "keyIdea": "An MST connects all **V** nodes with **V − 1** edges at **minimum total weight**.",
+      "flows": [
+        {
+          "from": "d",
+          "to": "e",
+          "label": "1 ✓"
+        },
+        {
+          "from": "a",
+          "to": "b",
+          "label": "2 ✓"
+        },
+        {
+          "from": "c",
+          "to": "d",
+          "label": "3 ✓"
+        }
+      ],
+      "card": {
+        "title": "Edges by cost",
+        "rows": [
+          {
+            "label": "D–E: 1",
+            "value": "take",
+            "tone": "good"
+          },
+          {
+            "label": "A–B: 2",
+            "value": "take",
+            "tone": "good"
+          },
+          {
+            "label": "C–D: 3",
+            "value": "take",
+            "tone": "good"
+          },
+          {
+            "label": "B–D: 4",
+            "value": "take",
+            "tone": "good"
+          },
+          {
+            "label": "A–C: 5",
+            "value": "skip: cycle",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Union-find spots cycles",
+      "narration": "Kruskal uses union-find: two offices in the same set are already connected. Adding B–D merges the last two groups; A–C would join a set to itself, so it is skipped.",
+      "flows": [
+        {
+          "from": "b",
+          "to": "d",
+          "label": "4 ✓ merge"
+        },
+        {
+          "from": "a",
+          "to": "c",
+          "label": "5 ✗ cycle",
+          "kind": "error"
+        }
+      ],
+      "detail": "Sorting dominates Kruskal's cost at O(E log E). Union-find with path compression makes each cycle check nearly constant time. The greedy choice is safe because of the cut property: the cheapest edge crossing any split of the nodes always belongs to some MST."
+    },
+    {
+      "phase": "techniques",
+      "title": "Prim: grow from one node",
+      "narration": "Prim starts at one office and repeatedly adds the cheapest link from the connected set to a new office, using a priority queue. It suits dense graphs.",
+      "highlight": [
+        "a"
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "MSTs appear in network design, clustering (cut the most expensive MST edges to form groups) and as a building block for approximations of harder routing problems."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Kruskal adds cheapest non-cycle edges with union-find; Prim grows from a node with a priority queue; both give a minimum spanning tree.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Kruskal's algorithm",
+      "url": "https://en.wikipedia.org/wiki/Kruskal%27s_algorithm",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Prim's algorithm",
+      "url": "https://en.wikipedia.org/wiki/Prim%27s_algorithm",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How many edges does an MST of V nodes have?",
+      "options": [
+        "V",
+        "V − 1",
+        "V + 1",
+        "2V"
+      ],
+      "answer": 1,
+      "explanation": "A tree."
+    },
+    {
+      "question": "What does Kruskal use to detect cycles?",
+      "options": [
+        "A stack",
+        "Union-find (disjoint sets)",
+        "A heap only",
+        "DFS on every edge"
+      ],
+      "answer": 1,
+      "explanation": "Disjoint sets."
+    }
+  ]
+}

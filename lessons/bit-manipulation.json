@@ -1,0 +1,215 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "bit-manipulation",
+  "title": "Bit Manipulation",
+  "track": "Algorithms",
+  "order": 21,
+  "summary": "Read and change individual bits with AND, OR, XOR and shifts: flags, masks, power-of-two checks and the XOR trick for finding a missing number.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "bits",
+    "bitwise",
+    "xor",
+    "masks"
+  ],
+  "objectives": [
+    "Use **AND, OR, XOR, shifts**",
+    "Work with **masks and flags**",
+    "Apply **XOR** tricks"
+  ],
+  "nodes": [
+    {
+      "id": "flags",
+      "label": "Permission flags",
+      "sub": "READ=1 WRITE=2 EXEC=4",
+      "icon": "🚩",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ops",
+      "label": "Bitwise ops",
+      "sub": "& | ^ << >>",
+      "icon": "⚙️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "mask",
+      "label": "Mask check",
+      "sub": "flags & WRITE",
+      "icon": "🎭",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "xor",
+      "label": "XOR trick",
+      "sub": "find missing",
+      "icon": "✖️",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "out",
+      "label": "Answer",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "flags",
+      "to": "ops"
+    },
+    {
+      "from": "ops",
+      "to": "mask"
+    },
+    {
+      "from": "ops",
+      "to": "xor"
+    },
+    {
+      "from": "mask",
+      "to": "out"
+    },
+    {
+      "from": "xor",
+      "to": "out"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Eight booleans in one byte",
+      "narration": "A file system stores read, write and execute permissions for millions of files. One byte per permission wastes memory.",
+      "highlight": [
+        "flags"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Each bit is a flag",
+      "narration": "Give each permission its own bit: READ = 001, WRITE = 010, EXEC = 100. A value of 101 means read and execute.",
+      "keyIdea": "**OR** sets bits, **AND** tests bits, **XOR** flips bits, **shifts** move them.",
+      "flows": [
+        {
+          "from": "flags",
+          "to": "ops",
+          "label": "0b101"
+        }
+      ],
+      "card": {
+        "title": "Operations on 0b101",
+        "rows": [
+          {
+            "label": "set WRITE: x | 2",
+            "value": "0b111"
+          },
+          {
+            "label": "test WRITE: x & 2",
+            "value": "0 (not set)"
+          },
+          {
+            "label": "toggle READ: x ^ 1",
+            "value": "0b100"
+          },
+          {
+            "label": "clear EXEC: x & ~4",
+            "value": "0b001"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Test with a mask",
+      "narration": "To check write permission, AND the value with the WRITE mask. A non-zero result means the bit is set.",
+      "flows": [
+        {
+          "from": "ops",
+          "to": "mask",
+          "label": "x & WRITE"
+        },
+        {
+          "from": "mask",
+          "to": "out",
+          "label": "false"
+        }
+      ],
+      "detail": "A classic trick: x & (x − 1) clears the lowest set bit. If the result is 0 and x is not 0, x had exactly one bit set, so it is a power of two. Counting how often you can do this counts the set bits."
+    },
+    {
+      "phase": "action",
+      "title": "XOR finds the missing number",
+      "narration": "Numbers 0 to n with one missing: XOR all indices and all values. Pairs cancel out (a ^ a = 0), leaving the missing number, in O(n) time and O(1) space.",
+      "flows": [
+        {
+          "from": "ops",
+          "to": "xor",
+          "label": "[3, 0, 1]"
+        },
+        {
+          "from": "xor",
+          "to": "out",
+          "label": "missing: 2"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Bit sets power Bloom filters, database bitmap indexes and permission systems. Prefer named constants for masks so code stays readable."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Store flags as bits, test with AND masks, set with OR, flip with XOR, and use tricks like x & (x − 1) and XOR cancellation.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Bitwise operation",
+      "url": "https://en.wikipedia.org/wiki/Bitwise_operation",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Mask (computing)",
+      "url": "https://en.wikipedia.org/wiki/Mask_(computing)",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which operation tests whether a bit is set?",
+      "options": [
+        "OR",
+        "AND with a mask",
+        "Left shift",
+        "Addition"
+      ],
+      "answer": 1,
+      "explanation": "Masking."
+    },
+    {
+      "question": "What does x & (x − 1) do?",
+      "options": [
+        "Doubles x",
+        "Clears the lowest set bit",
+        "Sets all bits",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Classic trick."
+    }
+  ]
+}

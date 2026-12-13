@@ -1,0 +1,219 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "two-pointers",
+  "title": "The Two-Pointer Technique",
+  "track": "Algorithms",
+  "order": 37,
+  "summary": "Walk two indexes through a sorted array, from both ends or in the same direction, to turn O(n²) pair searches into O(n).",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "two pointers",
+    "arrays",
+    "sorted",
+    "technique"
+  ],
+  "objectives": [
+    "Search pairs from **both ends**",
+    "Argue **correctness**",
+    "Use **same-direction** pointers"
+  ],
+  "nodes": [
+    {
+      "id": "arr",
+      "label": "Sorted prices",
+      "sub": "[1, 3, 4, 6, 8, 11]",
+      "icon": "📊",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "l",
+      "label": "left",
+      "sub": "index 0",
+      "icon": "👈",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "r",
+      "label": "right",
+      "sub": "index 5",
+      "icon": "👉",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "sum",
+      "label": "Compare sum",
+      "sub": "target 10",
+      "icon": "⚖️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "out",
+      "label": "Pair found",
+      "sub": "4 + 6",
+      "icon": "✅",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "arr",
+      "to": "l"
+    },
+    {
+      "from": "arr",
+      "to": "r"
+    },
+    {
+      "from": "l",
+      "to": "sum"
+    },
+    {
+      "from": "r",
+      "to": "sum"
+    },
+    {
+      "from": "sum",
+      "to": "out"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Two gifts for exactly 10",
+      "narration": "A shop lists sorted prices. Find two items that cost exactly 10 in total. Checking every pair is O(n²).",
+      "highlight": [
+        "arr"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Start at both ends",
+      "narration": "Left points to the cheapest, right to the most expensive. If the sum is too big, move right inward; too small, move left inward.",
+      "keyIdea": "Each step **discards** one candidate for good, so the search is **O(n)**.",
+      "flows": [
+        {
+          "from": "l",
+          "to": "sum",
+          "label": "1"
+        },
+        {
+          "from": "r",
+          "to": "sum",
+          "label": "11"
+        },
+        {
+          "from": "sum",
+          "to": "r",
+          "label": "12 > 10: right moves"
+        }
+      ],
+      "card": {
+        "title": "Steps",
+        "rows": [
+          {
+            "label": "1 + 11 = 12",
+            "value": "too big: right−−"
+          },
+          {
+            "label": "1 + 8 = 9",
+            "value": "too small: left++"
+          },
+          {
+            "label": "3 + 8 = 11",
+            "value": "too big: right−−"
+          },
+          {
+            "label": "3 + 6 = 9",
+            "value": "too small: left++"
+          },
+          {
+            "label": "4 + 6 = 10",
+            "value": "found",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Found",
+      "narration": "After a few moves the pointers land on 4 and 6.",
+      "flows": [
+        {
+          "from": "sum",
+          "to": "out",
+          "label": "4 + 6 = 10",
+          "kind": "data"
+        }
+      ],
+      "detail": "Why is it safe to drop 11 when 1 + 11 is too big? Because 1 is the smallest remaining value: any other partner for 11 would be even bigger. That argument, \"this element can no longer be part of any answer\", is the core of every two-pointer proof."
+    },
+    {
+      "phase": "techniques",
+      "title": "Same-direction pointers",
+      "narration": "Two pointers can also move the same way: a slow writer and a fast reader remove duplicates in place, and windows grow and shrink in sliding-window problems.",
+      "highlight": [
+        "l",
+        "r"
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Two pointers also merge two sorted lists in linear time, which is the heart of merge sort and of joining sorted database results."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "On sorted data, two pointers discard one candidate per step, turning pair searches into O(n); same-direction pointers handle in-place filtering.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Merge algorithm",
+      "url": "https://en.wikipedia.org/wiki/Merge_algorithm",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Subset sum problem",
+      "url": "https://en.wikipedia.org/wiki/Subset_sum_problem",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Sum too big with pointers at both ends. Which moves?",
+      "options": [
+        "Left moves right",
+        "Right moves left",
+        "Both reset",
+        "Neither"
+      ],
+      "answer": 1,
+      "explanation": "Reduce the sum."
+    },
+    {
+      "question": "What does two-pointer pair search usually require?",
+      "options": [
+        "A hash map",
+        "Sorted input",
+        "A tree",
+        "Recursion"
+      ],
+      "answer": 1,
+      "explanation": "Order lets us discard."
+    }
+  ]
+}

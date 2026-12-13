@@ -1,0 +1,238 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "tree-traversals",
+  "title": "Tree Traversals",
+  "track": "Algorithms",
+  "order": 30,
+  "summary": "Visit every node of a tree in a chosen order: pre-order, in-order, post-order and level-order, and what each is good for.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "trees",
+    "traversal",
+    "dfs",
+    "bfs"
+  ],
+  "objectives": [
+    "Perform **pre-, in-, post-order**",
+    "Use **level-order** with a queue",
+    "Match traversal to **task**"
+  ],
+  "nodes": [
+    {
+      "id": "r",
+      "label": "8",
+      "sub": "root",
+      "icon": "🌳",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "l",
+      "label": "3",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "rr",
+      "label": "10",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "ll",
+      "label": "1",
+      "icon": "🍃",
+      "kind": "store",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "lr",
+      "label": "6",
+      "icon": "🍃",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "rrr",
+      "label": "14",
+      "icon": "🍃",
+      "kind": "store",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "r",
+      "to": "l"
+    },
+    {
+      "from": "r",
+      "to": "rr"
+    },
+    {
+      "from": "l",
+      "to": "ll"
+    },
+    {
+      "from": "l",
+      "to": "lr"
+    },
+    {
+      "from": "rr",
+      "to": "rrr"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One tree, four orders",
+      "narration": "A binary search tree holds 1, 3, 6, 8, 10, 14. Printing it, copying it, deleting it and drawing it level by level each need a different visiting order.",
+      "highlight": [
+        "r"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Pre-order: node, left, right",
+      "narration": "Visit the node before its children: 8, 3, 1, 6, 10, 14. Useful for copying or serialising a tree.",
+      "keyIdea": "The traversal name says **when the node itself** is visited relative to its children.",
+      "flows": [
+        {
+          "from": "r",
+          "to": "l",
+          "label": "visit 8, go left"
+        },
+        {
+          "from": "l",
+          "to": "ll",
+          "label": "visit 3, go left"
+        },
+        {
+          "from": "l",
+          "to": "lr",
+          "label": "visit 1, then 6"
+        },
+        {
+          "from": "r",
+          "to": "rr",
+          "label": "visit 10"
+        },
+        {
+          "from": "rr",
+          "to": "rrr",
+          "label": "visit 14"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "In-order: left, node, right",
+      "narration": "In a binary search tree, in-order gives sorted output: 1, 3, 6, 8, 10, 14.",
+      "flows": [
+        {
+          "from": "l",
+          "to": "ll",
+          "label": "1"
+        },
+        {
+          "from": "l",
+          "to": "lr",
+          "label": "3, 6"
+        },
+        {
+          "from": "r",
+          "to": "rr",
+          "label": "8, 10, 14"
+        }
+      ],
+      "card": {
+        "title": "Orders for this tree",
+        "rows": [
+          {
+            "label": "Pre-order",
+            "value": "8 3 1 6 10 14"
+          },
+          {
+            "label": "In-order",
+            "value": "1 3 6 8 10 14"
+          },
+          {
+            "label": "Post-order",
+            "value": "1 6 3 14 10 8"
+          },
+          {
+            "label": "Level-order",
+            "value": "8 3 10 1 6 14"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Post-order and level-order",
+      "narration": "Post-order visits children first, ideal for deleting a tree or computing folder sizes. Level-order uses a queue to visit row by row, the basis of breadth-first search.",
+      "highlight": [
+        "ll",
+        "lr",
+        "rrr"
+      ],
+      "detail": "Pre-, in- and post-order are depth-first and use recursion or an explicit stack, with memory proportional to the tree height. Level-order needs memory proportional to the widest level. On very deep trees, iterative versions avoid stack overflow.",
+      "practice": {
+        "label": "In practice",
+        "text": "Compilers walk syntax trees in post-order to evaluate expressions, and file explorers compute folder sizes the same way: children first, then the parent."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Pre-order for copying, in-order for sorted BST output, post-order for children-first work, level-order with a queue for row-by-row visits.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Tree traversal",
+      "url": "https://en.wikipedia.org/wiki/Tree_traversal",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Breadth-first search",
+      "url": "https://en.wikipedia.org/wiki/Breadth-first_search",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which traversal prints a BST in sorted order?",
+      "options": [
+        "Pre-order",
+        "In-order",
+        "Post-order",
+        "Level-order"
+      ],
+      "answer": 1,
+      "explanation": "Left, node, right."
+    },
+    {
+      "question": "Which traversal suits computing folder sizes?",
+      "options": [
+        "Pre-order",
+        "Post-order (children first)",
+        "Level-order",
+        "Random"
+      ],
+      "answer": 1,
+      "explanation": "Children before parent."
+    }
+  ]
+}

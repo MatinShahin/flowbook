@@ -1,0 +1,210 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "graph-representations",
+  "title": "Graph Representations",
+  "track": "Algorithms",
+  "order": 33,
+  "summary": "Store a graph as an adjacency list, an adjacency matrix or an edge list, and pick by density and the questions you will ask.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "graphs",
+    "adjacency list",
+    "adjacency matrix",
+    "data structures"
+  ],
+  "objectives": [
+    "Compare **list, matrix, edge list**",
+    "Pick by **density**",
+    "Estimate **memory**"
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "label": "A",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "c",
+      "label": "C",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "d",
+      "label": "D",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "repr",
+      "label": "Representation",
+      "sub": "list · matrix · edges",
+      "icon": "📋",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "a",
+      "to": "c"
+    },
+    {
+      "from": "b",
+      "to": "d"
+    },
+    {
+      "from": "c",
+      "to": "d"
+    },
+    {
+      "from": "d",
+      "to": "repr"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A city map in memory",
+      "narration": "A routing app stores 2 million intersections, each connected to about four roads. How should the graph be stored?",
+      "highlight": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Adjacency list",
+      "narration": "Each vertex keeps a list of its neighbours. Memory is O(V + E), ideal for sparse graphs like road maps and social networks.",
+      "keyIdea": "**Sparse** graphs: adjacency **list**. **Dense** graphs or constant-time edge checks: **matrix**.",
+      "flows": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "A: [B, C]"
+        },
+        {
+          "from": "a",
+          "to": "c",
+          "label": "neighbour"
+        }
+      ],
+      "card": {
+        "title": "This graph as lists",
+        "rows": [
+          {
+            "label": "A",
+            "value": "[B, C]"
+          },
+          {
+            "label": "B",
+            "value": "[A, D]"
+          },
+          {
+            "label": "C",
+            "value": "[A, D]"
+          },
+          {
+            "label": "D",
+            "value": "[B, C]"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Adjacency matrix",
+      "narration": "A V × V grid where cell [i][j] marks an edge. Checking an edge is O(1), but memory is O(V²): 2 million squared is far too much for the road map.",
+      "flows": [
+        {
+          "from": "d",
+          "to": "repr",
+          "label": "matrix 4×4"
+        }
+      ],
+      "detail": "For 2 million vertices a matrix would need 4 trillion cells, while an adjacency list needs about 2 million plus 8 million entries. Matrices pay off for small or dense graphs and for algorithms built on matrix maths, such as some shortest-path methods."
+    },
+    {
+      "phase": "how",
+      "title": "Edge list",
+      "narration": "Just a list of (u, v, weight) tuples. Simple to store and sort; perfect for Kruskal's minimum spanning tree.",
+      "flows": [
+        {
+          "from": "b",
+          "to": "d",
+          "label": "(B, D, 4)"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Graph databases and libraries usually use compressed adjacency formats (like CSR) that pack neighbour lists into flat arrays for cache-friendly traversal."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Adjacency lists for sparse graphs, matrices for dense graphs or O(1) edge checks, edge lists for edge-centric algorithms.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Adjacency list",
+      "url": "https://en.wikipedia.org/wiki/Adjacency_list",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Adjacency matrix",
+      "url": "https://en.wikipedia.org/wiki/Adjacency_matrix",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which representation suits a sparse road network?",
+      "options": [
+        "Adjacency matrix",
+        "Adjacency list",
+        "A single array of vertices",
+        "A stack"
+      ],
+      "answer": 1,
+      "explanation": "O(V + E)."
+    },
+    {
+      "question": "What is the memory cost of an adjacency matrix?",
+      "options": [
+        "O(V)",
+        "O(V²)",
+        "O(E)",
+        "O(log V)"
+      ],
+      "answer": 1,
+      "explanation": "V × V grid."
+    }
+  ]
+}

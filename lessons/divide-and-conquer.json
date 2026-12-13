@@ -1,0 +1,217 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "divide-and-conquer",
+  "title": "Divide & Conquer",
+  "track": "Algorithms",
+  "order": 42,
+  "summary": "Split a problem into smaller copies, solve them recursively, and combine. Merge sort, binary search, fast multiplication and the master theorem.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "divide and conquer",
+    "recursion",
+    "master theorem",
+    "algorithms"
+  ],
+  "objectives": [
+    "Apply **divide, conquer, combine**",
+    "Design cheap **combine** steps",
+    "Use the **master theorem**"
+  ],
+  "nodes": [
+    {
+      "id": "prob",
+      "label": "Problem",
+      "sub": "size n",
+      "icon": "🧩",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "l",
+      "label": "Left half",
+      "sub": "n/2",
+      "icon": "◧",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "r",
+      "label": "Right half",
+      "sub": "n/2",
+      "icon": "◨",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "comb",
+      "label": "Combine",
+      "sub": "O(n)",
+      "icon": "🔗",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "out",
+      "label": "Answer",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "prob",
+      "to": "l"
+    },
+    {
+      "from": "prob",
+      "to": "r"
+    },
+    {
+      "from": "l",
+      "to": "comb"
+    },
+    {
+      "from": "r",
+      "to": "comb"
+    },
+    {
+      "from": "comb",
+      "to": "out"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Count inversions in rankings",
+      "narration": "Two people rank 1 million films. How different are their lists? Counting every out-of-order pair directly is O(n²): about 500 billion checks.",
+      "highlight": [
+        "prob"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Divide, conquer, combine",
+      "narration": "Split the list in half, count inversions in each half recursively, then count pairs that cross the halves while merging.",
+      "keyIdea": "**Divide** into subproblems, **conquer** recursively, **combine** the answers.",
+      "flows": [
+        {
+          "from": "prob",
+          "to": "l",
+          "label": "left half"
+        },
+        {
+          "from": "prob",
+          "to": "r",
+          "label": "right half"
+        },
+        {
+          "from": "l",
+          "to": "comb",
+          "label": "sorted + count"
+        },
+        {
+          "from": "r",
+          "to": "comb",
+          "label": "sorted + count"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Combine cheaply",
+      "narration": "During the merge, whenever an element from the right half is placed before remaining left elements, all of those form inversions: count them in one step.",
+      "flows": [
+        {
+          "from": "comb",
+          "to": "out",
+          "label": "total inversions",
+          "kind": "data"
+        }
+      ],
+      "detail": "The combine step is where divide and conquer earns its speed. Because both halves are sorted, the cross-half count costs O(n) instead of O(n²), so the whole algorithm runs in O(n log n), just like merge sort itself."
+    },
+    {
+      "phase": "how",
+      "title": "The master theorem",
+      "narration": "For T(n) = a·T(n/b) + f(n), compare f(n) with n^(log_b a). Merge sort: 2 halves, O(n) combine, so O(n log n). Binary search: 1 half, O(1) work, so O(log n).",
+      "highlight": [
+        "comb"
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Divide and conquer parallelises naturally: independent halves can run on different cores, which is why it underpins parallel sorting and map-reduce style processing."
+      },
+      "card": {
+        "title": "Recurrences",
+        "rows": [
+          {
+            "label": "Binary search",
+            "value": "T(n/2) + O(1) = O(log n)"
+          },
+          {
+            "label": "Merge sort",
+            "value": "2T(n/2) + O(n)"
+          },
+          {
+            "label": "Result",
+            "value": "O(n log n)"
+          },
+          {
+            "label": "Karatsuba",
+            "value": "3T(n/2) + O(n)"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Split into smaller copies, solve recursively, combine efficiently, and use the master theorem to read off the running time.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Divide-and-conquer algorithm",
+      "url": "https://en.wikipedia.org/wiki/Divide-and-conquer_algorithm",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Master theorem",
+      "url": "https://en.wikipedia.org/wiki/Master_theorem_(analysis_of_algorithms)",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why is counting inversions with merge sort O(n log n)?",
+      "options": [
+        "It skips pairs",
+        "Cross-half pairs are counted in O(n) during each merge",
+        "It uses hashing",
+        "It is O(n²)"
+      ],
+      "answer": 1,
+      "explanation": "Cheap combine."
+    },
+    {
+      "question": "T(n) = 2T(n/2) + O(n) solves to…",
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(log n)"
+      ],
+      "answer": 1,
+      "explanation": "Master theorem."
+    }
+  ]
+}

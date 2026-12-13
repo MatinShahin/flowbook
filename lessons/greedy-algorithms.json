@@ -1,0 +1,212 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "greedy-algorithms",
+  "title": "Greedy Algorithms",
+  "track": "Algorithms",
+  "order": 39,
+  "summary": "Make the locally best choice at each step and never look back. Fast and simple when the problem allows it, wrong when it does not.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "greedy",
+    "interval scheduling",
+    "optimisation",
+    "algorithms"
+  ],
+  "objectives": [
+    "Apply **greedy** choices",
+    "Prove with **exchange arguments**",
+    "Spot **counter-examples**"
+  ],
+  "nodes": [
+    {
+      "id": "meet",
+      "label": "Meeting requests",
+      "sub": "8 bookings",
+      "icon": "📅",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "sort",
+      "label": "Sort by end time",
+      "icon": "↕️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "pick",
+      "label": "Pick if free",
+      "sub": "earliest finish",
+      "icon": "✅",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "room",
+      "label": "Room schedule",
+      "sub": "5 meetings",
+      "icon": "🚪",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "coin",
+      "label": "Counter-example",
+      "sub": "coins 1, 3, 4",
+      "icon": "⚠️",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "meet",
+      "to": "sort"
+    },
+    {
+      "from": "sort",
+      "to": "pick"
+    },
+    {
+      "from": "pick",
+      "to": "room"
+    },
+    {
+      "from": "pick",
+      "to": "coin"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One room, many meetings",
+      "narration": "Eight teams want the same meeting room at overlapping times. Fit in as many meetings as possible.",
+      "highlight": [
+        "meet"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Earliest finish first",
+      "narration": "Sort meetings by end time. Take a meeting if it starts after the last chosen one ends. Repeat.",
+      "keyIdea": "Greedy works when a **local best choice** can be proven to never hurt the **global** answer.",
+      "flows": [
+        {
+          "from": "meet",
+          "to": "sort",
+          "label": "by end time"
+        },
+        {
+          "from": "sort",
+          "to": "pick",
+          "label": "next"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Build the schedule",
+      "narration": "Five meetings fit. Finishing early always leaves the most room for the rest, which is why this greedy rule is optimal.",
+      "flows": [
+        {
+          "from": "pick",
+          "to": "room",
+          "label": "5 meetings",
+          "kind": "data"
+        }
+      ],
+      "detail": "The proof is an exchange argument: take any optimal schedule and swap its first meeting for the one that ends earliest. It still fits and has the same count. Repeat, and the optimal schedule becomes the greedy one.",
+      "card": {
+        "title": "Chosen meetings",
+        "rows": [
+          {
+            "label": "09:00–09:30",
+            "value": "take",
+            "tone": "good"
+          },
+          {
+            "label": "09:15–10:00",
+            "value": "skip: overlaps",
+            "tone": "bad"
+          },
+          {
+            "label": "09:30–10:15",
+            "value": "take",
+            "tone": "good"
+          },
+          {
+            "label": "10:15–11:00",
+            "value": "take",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "When greedy fails",
+      "narration": "Coins 1, 3 and 4, amount 6: greedy takes 4 + 1 + 1 (three coins), but 3 + 3 uses two. Without a proof, test greedy against brute force on small cases.",
+      "flows": [
+        {
+          "from": "pick",
+          "to": "coin",
+          "label": "4+1+1 vs 3+3",
+          "kind": "error"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Huffman coding, Dijkstra, Kruskal and Prim are all greedy algorithms with proofs. When no proof exists, dynamic programming is usually the safe alternative."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Greedy picks the local best and never revisits; it is optimal only with a proof such as an exchange argument, and fails otherwise.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Greedy algorithm",
+      "url": "https://en.wikipedia.org/wiki/Greedy_algorithm",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Interval scheduling",
+      "url": "https://en.wikipedia.org/wiki/Interval_scheduling",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Greedy rule for maximum non-overlapping meetings?",
+      "options": [
+        "Shortest first",
+        "Earliest end time first",
+        "Latest start first",
+        "Random"
+      ],
+      "answer": 1,
+      "explanation": "Earliest finish."
+    },
+    {
+      "question": "Coins {1, 3, 4}, amount 6: does greedy find the fewest coins?",
+      "options": [
+        "Yes",
+        "No: greedy uses 3 coins, optimum is 2",
+        "It errors",
+        "Only sometimes"
+      ],
+      "answer": 1,
+      "explanation": "Counter-example."
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "counting-radix-sort",
+  "title": "Counting Sort & Radix Sort",
+  "track": "Algorithms",
+  "order": 36,
+  "summary": "Comparison sorts cannot beat O(n log n). When keys are small integers or fixed-length, counting and radix sort get linear time.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "counting sort",
+    "radix sort",
+    "linear sort",
+    "sorting"
+  ],
+  "objectives": [
+    "Apply **counting sort**",
+    "Explain **stability**",
+    "Use **radix sort** for larger keys"
+  ],
+  "nodes": [
+    {
+      "id": "in",
+      "label": "Input",
+      "sub": "ages 0–120",
+      "icon": "🔢",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "count",
+      "label": "Count array",
+      "sub": "121 buckets",
+      "icon": "🧺",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "prefix",
+      "label": "Positions",
+      "sub": "running totals",
+      "icon": "➕",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "out",
+      "label": "Sorted output",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "radix",
+      "label": "Radix passes",
+      "sub": "digit by digit",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "in",
+      "to": "count"
+    },
+    {
+      "from": "count",
+      "to": "prefix"
+    },
+    {
+      "from": "prefix",
+      "to": "out"
+    },
+    {
+      "from": "prefix",
+      "to": "radix"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Sort 50 million ages",
+      "narration": "A census system sorts 50 million people by age. Ages are whole numbers from 0 to 120. A comparison sort would do over a billion comparisons.",
+      "highlight": [
+        "in"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Count, don't compare",
+      "narration": "Count how many people have each age in a 121-slot array. One pass over the data.",
+      "keyIdea": "When keys fall in a **small range**, **counting** beats comparing: O(n + k).",
+      "flows": [
+        {
+          "from": "in",
+          "to": "count",
+          "label": "one pass"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Positions from running totals",
+      "narration": "A prefix sum over the counts says where each age starts in the output. Placing each record at its slot keeps equal keys in their original order (stable).",
+      "flows": [
+        {
+          "from": "count",
+          "to": "prefix",
+          "label": "cumulative"
+        },
+        {
+          "from": "prefix",
+          "to": "out",
+          "label": "place records",
+          "kind": "data"
+        }
+      ],
+      "card": {
+        "title": "Counts → start positions",
+        "rows": [
+          {
+            "label": "age 0: 612k",
+            "value": "starts at 0"
+          },
+          {
+            "label": "age 1: 598k",
+            "value": "starts at 612k"
+          },
+          {
+            "label": "age 2: 605k",
+            "value": "starts at 1.21M"
+          },
+          {
+            "label": "Total cost",
+            "value": "O(n + 121)",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Radix sort for bigger keys",
+      "narration": "For 9-digit IDs, sort by the last digit, then the next, and so on, using stable counting sort each pass. d passes give O(d × (n + 10)).",
+      "flows": [
+        {
+          "from": "prefix",
+          "to": "radix",
+          "label": "9 digit passes"
+        }
+      ],
+      "detail": "Stability is what makes radix sort correct: each pass must keep the order established by earlier, less significant digits. The approach works for integers, fixed-length strings and dates, and is used in GPU sorting libraries.",
+      "practice": {
+        "label": "In practice",
+        "text": "Counting sort needs memory for the key range; it is a poor fit for sparse ranges like 64-bit IDs, where radix sort or a standard comparison sort is better."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Counting sort tallies small-range keys and places them stably in O(n + k); radix sort repeats that per digit for larger fixed-length keys.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Counting sort",
+      "url": "https://en.wikipedia.org/wiki/Counting_sort",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Radix sort",
+      "url": "https://en.wikipedia.org/wiki/Radix_sort",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is counting sort's complexity for n items and key range k?",
+      "options": [
+        "O(n log n)",
+        "O(n + k)",
+        "O(n²)",
+        "O(k²)"
+      ],
+      "answer": 1,
+      "explanation": "Linear in n and k."
+    },
+    {
+      "question": "Why must each radix pass be stable?",
+      "options": [
+        "For speed",
+        "To keep the order from earlier digit passes",
+        "To save memory",
+        "It need not be"
+      ],
+      "answer": 1,
+      "explanation": "Correctness."
+    }
+  ]
+}

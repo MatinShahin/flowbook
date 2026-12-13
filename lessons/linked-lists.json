@@ -1,0 +1,223 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "linked-lists",
+  "title": "Linked Lists",
+  "track": "Algorithms",
+  "order": 26,
+  "summary": "Nodes that point to the next node: O(1) insert and delete at a known spot, O(n) to find anything, and the pointer bugs to avoid.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "linked list",
+    "pointers",
+    "data structures"
+  ],
+  "objectives": [
+    "Model **nodes and pointers**",
+    "**Insert and delete** safely",
+    "Choose lists vs arrays"
+  ],
+  "nodes": [
+    {
+      "id": "head",
+      "label": "head",
+      "icon": "🏁",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "a",
+      "label": "Node A",
+      "sub": "value 7",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "b",
+      "label": "Node B",
+      "sub": "value 3",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "n",
+      "label": "New node",
+      "sub": "value 5",
+      "icon": "🟢",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "c",
+      "label": "Node C",
+      "sub": "value 9",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "head",
+      "to": "a"
+    },
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "b",
+      "to": "n"
+    },
+    {
+      "from": "n",
+      "to": "c"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A playlist that changes constantly",
+      "narration": "A music app inserts and removes songs in the middle of a playlist all the time. Shifting an array for each change is wasteful.",
+      "highlight": [
+        "head"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Nodes and pointers",
+      "narration": "Each node holds a value and a pointer to the next node. The list is reached from a head pointer; the last node points to null.",
+      "keyIdea": "Linked lists trade **random access** for **cheap local changes**.",
+      "flows": [
+        {
+          "from": "head",
+          "to": "a",
+          "label": "next"
+        },
+        {
+          "from": "a",
+          "to": "b",
+          "label": "next"
+        },
+        {
+          "from": "b",
+          "to": "c",
+          "label": "next"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Insert after B in O(1)",
+      "narration": "Point the new node at C, then point B at the new node. Order matters: doing it the other way round loses C.",
+      "flows": [
+        {
+          "from": "n",
+          "to": "c",
+          "label": "1. new.next = C"
+        },
+        {
+          "from": "b",
+          "to": "n",
+          "label": "2. B.next = new"
+        }
+      ],
+      "detail": "A doubly linked list also stores a pointer to the previous node, so a node can remove itself in O(1). That is exactly how an LRU cache moves a recently used entry to the front.",
+      "card": {
+        "title": "Costs",
+        "rows": [
+          {
+            "label": "Access by index",
+            "value": "O(n)",
+            "bar": 1.0,
+            "tone": "bad"
+          },
+          {
+            "label": "Insert after known node",
+            "value": "O(1)",
+            "bar": 0.05,
+            "tone": "good"
+          },
+          {
+            "label": "Delete node (doubly)",
+            "value": "O(1)",
+            "bar": 0.05,
+            "tone": "good"
+          },
+          {
+            "label": "Search by value",
+            "value": "O(n)",
+            "bar": 1.0,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Pointer pitfalls",
+      "narration": "Losing the rest of the list by overwriting a pointer too early, forgetting to update head when deleting the first node, and null checks at the ends cause most bugs.",
+      "highlight": [
+        "head"
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "In everyday code, dynamic arrays usually win because of CPU cache locality; reach for linked lists when you hold references to nodes and need O(1) splicing."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Linked lists store values in nodes with next pointers, give O(1) local inserts and deletes, O(n) access, and need careful pointer order.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Linked list",
+      "url": "https://en.wikipedia.org/wiki/Linked_list",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Doubly linked list",
+      "url": "https://en.wikipedia.org/wiki/Doubly_linked_list",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Inserting after node B, what must happen first?",
+      "options": [
+        "B.next = new",
+        "new.next = B.next (C)",
+        "Delete C",
+        "Move head"
+      ],
+      "answer": 1,
+      "explanation": "Preserve the rest."
+    },
+    {
+      "question": "Why are arrays often faster in practice?",
+      "options": [
+        "Smaller code",
+        "Contiguous memory is cache-friendly",
+        "They use less CPU",
+        "Linked lists are illegal"
+      ],
+      "answer": 1,
+      "explanation": "Cache locality."
+    }
+  ]
+}

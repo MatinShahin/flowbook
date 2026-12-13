@@ -151,12 +151,16 @@ export const PATHS: PathDef[] = [
   },
   {
     track: 'Algorithms',
-    blurb: 'Classic data structures and algorithms, step by step, with every value visible.',
+    blurb: 'Data structures and algorithms step by step, with every value visible: from arrays and bits to graphs, trees and dynamic programming.',
     modules: [
-      { title: 'Searching and structures', lessons: ['big-o-complexity', 'binary-search', 'hash-table', 'bst-search', 'heap-priority-queue', 'trie-autocomplete', 'lru-cache'] },
-      { title: 'Graphs', lessons: ['graph-bfs-dfs', 'dijkstra-shortest-path', 'topological-sort', 'union-find'] },
-      { title: 'Sorting', lessons: ['merge-sort', 'quick-sort'] },
-      { title: 'Techniques', lessons: ['recursion-call-stack', 'sliding-window', 'dynamic-programming'] },
+      { title: 'Foundations', lessons: ['big-o-complexity', 'number-toolkit', 'bit-manipulation', 'recursion-call-stack'] },
+      { title: 'Linear structures', lessons: ['dynamic-arrays', 'prefix-sums', 'linked-lists', 'fast-slow-pointers', 'stack-expressions', 'queues-ring-buffers', 'hash-table', 'lru-cache'] },
+      { title: 'Strings', lessons: ['string-algorithms', 'kmp-pattern-matching', 'trie-autocomplete'] },
+      { title: 'Trees and heaps', lessons: ['tree-traversals', 'bst-search', 'balanced-trees-avl', 'heap-priority-queue', 'segment-fenwick-trees'] },
+      { title: 'Searching and sorting', lessons: ['binary-search', 'merge-sort', 'quick-sort', 'counting-radix-sort'] },
+      { title: 'Graphs', lessons: ['graph-representations', 'graph-bfs-dfs', 'topological-sort', 'dijkstra-shortest-path', 'bellman-ford', 'union-find', 'minimum-spanning-tree'] },
+      { title: 'Techniques', lessons: ['two-pointers', 'sliding-window', 'backtracking', 'greedy-algorithms', 'divide-and-conquer'] },
+      { title: 'Dynamic programming', lessons: ['dynamic-programming', 'knapsack-lcs', 'dp-grid-interval'] },
     ],
   },
   {

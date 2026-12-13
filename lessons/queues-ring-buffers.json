@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "queues-ring-buffers",
+  "title": "Queues, Deques & Ring Buffers",
+  "track": "Algorithms",
+  "order": 29,
+  "summary": "First in, first out: queues for fairness and BFS, deques for both ends, and ring buffers that reuse a fixed array forever.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "queue",
+    "deque",
+    "ring buffer",
+    "fifo"
+  ],
+  "objectives": [
+    "Use **FIFO** queues",
+    "Implement a **ring buffer**",
+    "Apply **deques**"
+  ],
+  "nodes": [
+    {
+      "id": "prod",
+      "label": "Producer",
+      "sub": "sensor readings",
+      "icon": "📡",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ring",
+      "label": "Ring buffer",
+      "sub": "capacity 8",
+      "icon": "⭕",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "head",
+      "label": "head",
+      "sub": "read here",
+      "icon": "👈",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "tail",
+      "label": "tail",
+      "sub": "write here",
+      "icon": "👉",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "cons",
+      "label": "Consumer",
+      "icon": "🖥️",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "prod",
+      "to": "ring"
+    },
+    {
+      "from": "ring",
+      "to": "head"
+    },
+    {
+      "from": "ring",
+      "to": "tail"
+    },
+    {
+      "from": "head",
+      "to": "cons"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Readings arrive faster than shown",
+      "narration": "A sensor sends 1,000 readings a second; the display shows the latest few hundred. Allocating memory for every reading would grow forever.",
+      "highlight": [
+        "prod"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Queue: first in, first out",
+      "narration": "A queue adds at the tail and removes from the head, so items leave in arrival order. That is fair for print jobs and exactly what breadth-first search needs.",
+      "keyIdea": "**FIFO** preserves arrival order; a **ring buffer** does it in fixed memory.",
+      "flows": [
+        {
+          "from": "prod",
+          "to": "ring",
+          "label": "enqueue"
+        },
+        {
+          "from": "head",
+          "to": "cons",
+          "label": "dequeue"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Wrap around",
+      "narration": "A ring buffer uses a fixed array. Head and tail indexes move forward and wrap to 0 with modulo. When full, either refuse new items or overwrite the oldest.",
+      "flows": [
+        {
+          "from": "ring",
+          "to": "tail",
+          "label": "tail = (tail + 1) % 8"
+        },
+        {
+          "from": "ring",
+          "to": "head",
+          "label": "head = (head + 1) % 8"
+        }
+      ],
+      "detail": "Removing from the front of a plain array is O(n) because everything shifts. A ring buffer makes both ends O(1) and never allocates after startup, which is why it is used in audio pipelines, network cards and logging systems.",
+      "card": {
+        "title": "Ring buffer, capacity 8",
+        "rows": [
+          {
+            "label": "head",
+            "value": "index 6"
+          },
+          {
+            "label": "tail",
+            "value": "index 2 (wrapped)"
+          },
+          {
+            "label": "size",
+            "value": "4 items"
+          },
+          {
+            "label": "when full",
+            "value": "overwrite oldest"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Deques for both ends",
+      "narration": "A double-ended queue supports push and pop at both ends in O(1). It powers sliding-window maximums and work-stealing schedulers.",
+      "highlight": [
+        "head",
+        "tail"
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "In Python use collections.deque, not list.pop(0). For producer-consumer threads, use a thread-safe bounded queue so a slow consumer applies back-pressure instead of exhausting memory."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Queues are FIFO, ring buffers give O(1) queue operations in fixed memory by wrapping indexes, and deques work at both ends.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Circular buffer",
+      "url": "https://en.wikipedia.org/wiki/Circular_buffer",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "collections.deque",
+      "url": "https://docs.python.org/3/library/collections.html#collections.deque",
+      "publisher": "Python docs"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How does a ring buffer reuse memory?",
+      "options": [
+        "It allocates more",
+        "Head and tail indexes wrap around with modulo",
+        "It deletes the array",
+        "It sorts items"
+      ],
+      "answer": 1,
+      "explanation": "Wrap-around."
+    },
+    {
+      "question": "Why avoid list.pop(0) for queues in Python?",
+      "options": [
+        "It is illegal",
+        "It is O(n) because elements shift",
+        "It returns the wrong item",
+        "It needs threads"
+      ],
+      "answer": 1,
+      "explanation": "Use deque."
+    }
+  ]
+}

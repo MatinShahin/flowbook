@@ -1,0 +1,250 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "segment-fenwick-trees",
+  "title": "Segment Trees & Fenwick Trees",
+  "track": "Algorithms",
+  "order": 32,
+  "summary": "When values change and range queries keep coming, prefix sums break. These trees answer range sums and apply updates in O(log n).",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "segment tree",
+    "fenwick tree",
+    "range query",
+    "data structures"
+  ],
+  "objectives": [
+    "Build a **segment tree**",
+    "Query and update in **O(log n)**",
+    "Choose **Fenwick vs segment**"
+  ],
+  "metrics": [
+    {
+      "id": "cost",
+      "label": "Update cost"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "label": "[0..7] sum 36",
+      "icon": "🌳",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "l",
+      "label": "[0..3] sum 10",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "r",
+      "label": "[4..7] sum 26",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "ll",
+      "label": "[0..1]",
+      "icon": "🍃",
+      "kind": "store",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "lr",
+      "label": "[2..3]",
+      "icon": "🍃",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "q",
+      "label": "Query [2..5]",
+      "icon": "❓",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "root",
+      "to": "l"
+    },
+    {
+      "from": "root",
+      "to": "r"
+    },
+    {
+      "from": "l",
+      "to": "ll"
+    },
+    {
+      "from": "l",
+      "to": "lr"
+    },
+    {
+      "from": "q",
+      "to": "r"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Live leaderboard totals",
+      "narration": "A game sums scores over ranges of players while scores update every second. Prefix sums need an O(n) rebuild after each change.",
+      "highlight": [
+        "q"
+      ],
+      "metrics": {
+        "cost": {
+          "value": "O(n) per update",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Store sums of segments",
+      "narration": "A segment tree stores the sum of each segment: the root covers everything, each child covers half. Leaves are single elements.",
+      "keyIdea": "Split the array into **halves recursively**; any range is a union of **O(log n)** stored segments.",
+      "highlight": [
+        "root",
+        "l",
+        "r"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Query a range",
+      "narration": "For [2..5], combine the nodes that exactly cover it: [2..3] from the left half and [4..5] from the right. Only O(log n) nodes are touched.",
+      "flows": [
+        {
+          "from": "q",
+          "to": "r",
+          "label": "need [4..5]"
+        },
+        {
+          "from": "root",
+          "to": "l",
+          "label": "go left"
+        },
+        {
+          "from": "l",
+          "to": "lr",
+          "label": "take [2..3]"
+        }
+      ],
+      "card": {
+        "title": "Operation costs",
+        "rows": [
+          {
+            "label": "Build",
+            "value": "O(n)"
+          },
+          {
+            "label": "Range query",
+            "value": "O(log n)",
+            "tone": "good"
+          },
+          {
+            "label": "Point update",
+            "value": "O(log n)",
+            "tone": "good"
+          },
+          {
+            "label": "Memory",
+            "value": "about 4n"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Update a value",
+      "narration": "Changing one element updates its leaf and every ancestor on the way to the root: again O(log n).",
+      "flows": [
+        {
+          "from": "l",
+          "to": "ll",
+          "label": "leaf changed"
+        },
+        {
+          "from": "root",
+          "to": "l",
+          "label": "recompute sums"
+        }
+      ],
+      "metrics": {
+        "cost": {
+          "value": "O(log n)",
+          "tone": "good"
+        }
+      },
+      "detail": "Segment trees work for any associative operation: sum, minimum, maximum, GCD. With lazy propagation they also apply range updates in O(log n), by recording pending updates on internal nodes and pushing them down only when needed."
+    },
+    {
+      "phase": "techniques",
+      "title": "Fenwick tree: smaller and simpler",
+      "narration": "A Fenwick (binary indexed) tree uses one array and bit tricks to support prefix sums and point updates in O(log n), with less code and memory.",
+      "highlight": [
+        "root"
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Choose a Fenwick tree for prefix sums with point updates; choose a segment tree when you need min or max, range updates, or custom merge logic."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Segment trees store segment aggregates for O(log n) queries and updates; Fenwick trees do prefix sums more compactly.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Segment tree",
+      "url": "https://en.wikipedia.org/wiki/Segment_tree",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Fenwick tree",
+      "url": "https://en.wikipedia.org/wiki/Fenwick_tree",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How many nodes does a segment-tree range query touch?",
+      "options": [
+        "O(n)",
+        "O(log n)",
+        "O(1)",
+        "O(n²)"
+      ],
+      "answer": 1,
+      "explanation": "Logarithmic."
+    },
+    {
+      "question": "When is a Fenwick tree a good choice?",
+      "options": [
+        "Range minimum with range updates",
+        "Prefix sums with point updates",
+        "Graph search",
+        "Sorting"
+      ],
+      "answer": 1,
+      "explanation": "Simple prefix sums."
+    }
+  ]
+}

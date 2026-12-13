@@ -1,0 +1,213 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "string-algorithms",
+  "title": "String Basics: Palindromes, Anagrams & Hashing",
+  "track": "Algorithms",
+  "order": 24,
+  "summary": "Everyday string problems solved efficiently: two pointers for palindromes, character counts for anagrams, and rolling hashes for fast substring checks.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "strings",
+    "anagram",
+    "palindrome",
+    "rolling hash"
+  ],
+  "objectives": [
+    "Check **palindromes** with two pointers",
+    "Detect **anagrams** by counting",
+    "Search with a **rolling hash**"
+  ],
+  "nodes": [
+    {
+      "id": "s",
+      "label": "Input",
+      "sub": "\"racecar\"",
+      "icon": "🔤",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "tp",
+      "label": "Two pointers",
+      "sub": "ends inward",
+      "icon": "👉",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "count",
+      "label": "Character counts",
+      "sub": "26 buckets",
+      "icon": "🧺",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "hash",
+      "label": "Rolling hash",
+      "sub": "window",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "out",
+      "label": "Answers",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "s",
+      "to": "tp"
+    },
+    {
+      "from": "s",
+      "to": "count"
+    },
+    {
+      "from": "tp",
+      "to": "hash"
+    },
+    {
+      "from": "count",
+      "to": "hash"
+    },
+    {
+      "from": "hash",
+      "to": "out"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Three questions about text",
+      "narration": "Is \"racecar\" a palindrome? Are \"listen\" and \"silent\" anagrams? Does a 5 MB log contain a given 40-character token?",
+      "highlight": [
+        "s"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Palindrome: two pointers",
+      "narration": "Compare the first and last characters, move both inward, stop at a mismatch. O(n) time, O(1) extra space.",
+      "keyIdea": "Many string problems are **counting** or **comparing from both ends**.",
+      "flows": [
+        {
+          "from": "s",
+          "to": "tp",
+          "label": "r…r, a…a, c…c, e"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Anagram: count characters",
+      "narration": "Count each letter in the first word, subtract counts for the second. All zeros means anagrams. O(n), no sorting needed.",
+      "flows": [
+        {
+          "from": "s",
+          "to": "count",
+          "label": "listen / silent"
+        }
+      ],
+      "card": {
+        "title": "Counts after both words",
+        "rows": [
+          {
+            "label": "e",
+            "value": "1 − 1 = 0"
+          },
+          {
+            "label": "i, l, n",
+            "value": "0"
+          },
+          {
+            "label": "s, t",
+            "value": "0"
+          },
+          {
+            "label": "Result",
+            "value": "anagram",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Rolling hash for substrings",
+      "narration": "Hash the 40-character pattern once. Slide a window over the text, updating its hash in O(1) per step by removing the old character and adding the new one. Compare text only when hashes match.",
+      "flows": [
+        {
+          "from": "tp",
+          "to": "hash",
+          "label": "window"
+        },
+        {
+          "from": "count",
+          "to": "hash",
+          "label": "pattern"
+        },
+        {
+          "from": "hash",
+          "to": "out",
+          "label": "found at 1,204,551",
+          "kind": "data"
+        }
+      ],
+      "detail": "This is the Rabin–Karp algorithm. Hash collisions are possible, so a match is always confirmed by comparing the actual characters. With a good modulus collisions are rare, giving expected linear time for the whole search."
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Use two pointers for palindromes, character counts for anagrams, and rolling hashes for fast substring search.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Rabin–Karp algorithm",
+      "url": "https://en.wikipedia.org/wiki/Rabin%E2%80%93Karp_algorithm",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Anagram",
+      "url": "https://en.wikipedia.org/wiki/Anagram",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How can you check two words are anagrams in O(n)?",
+      "options": [
+        "Sort both always",
+        "Compare character counts",
+        "Reverse one",
+        "Hash only the first letter"
+      ],
+      "answer": 1,
+      "explanation": "Counting."
+    },
+    {
+      "question": "Why confirm characters after a rolling-hash match?",
+      "options": [
+        "It is faster",
+        "Different strings can share a hash (collisions)",
+        "Required by Unicode",
+        "To log it"
+      ],
+      "answer": 1,
+      "explanation": "Collisions."
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "balanced-trees-avl",
+  "title": "Balanced Search Trees: AVL & Red-Black",
+  "track": "Algorithms",
+  "order": 31,
+  "summary": "Why an unbalanced BST can degrade to a linked list, and how rotations keep height logarithmic so search stays O(log n).",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "avl tree",
+    "red-black tree",
+    "rotations",
+    "balanced bst"
+  ],
+  "objectives": [
+    "Spot **unbalanced** trees",
+    "Apply **rotations**",
+    "Compare **AVL** and **red-black**"
+  ],
+  "metrics": [
+    {
+      "id": "h",
+      "label": "Tree height"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "label": "10",
+      "sub": "unbalanced",
+      "icon": "🔴",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "b",
+      "label": "20",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "c",
+      "label": "30",
+      "icon": "🔵",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "rot",
+      "label": "Rotate left",
+      "sub": "at 10",
+      "icon": "🔄",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "bal",
+      "label": "Balanced",
+      "sub": "20 at root",
+      "icon": "🌳",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "a",
+      "to": "rot"
+    },
+    {
+      "from": "rot",
+      "to": "bal"
+    },
+    {
+      "from": "c",
+      "to": "bal"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Sorted input, slow tree",
+      "narration": "Inserting 10, 20, 30, 40… into a plain BST builds a straight line. Searching is now O(n), no better than a list.",
+      "flows": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "right"
+        },
+        {
+          "from": "b",
+          "to": "c",
+          "label": "right"
+        }
+      ],
+      "metrics": {
+        "h": {
+          "value": "n",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Track balance",
+      "narration": "AVL trees store each node's height. If the left and right subtree heights differ by more than one, the node is unbalanced.",
+      "keyIdea": "Keep height **O(log n)** and every operation stays **O(log n)**.",
+      "highlight": [
+        "a"
+      ],
+      "card": {
+        "title": "Balance factors after inserting 30",
+        "rows": [
+          {
+            "label": "Node 30",
+            "value": "0"
+          },
+          {
+            "label": "Node 20",
+            "value": "−1"
+          },
+          {
+            "label": "Node 10",
+            "value": "−2: unbalanced",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Rotate",
+      "narration": "A left rotation at 10 makes 20 the new root with 10 on its left and 30 on its right. In-order sequence is unchanged; height drops.",
+      "flows": [
+        {
+          "from": "a",
+          "to": "rot",
+          "label": "rotate left"
+        },
+        {
+          "from": "rot",
+          "to": "bal",
+          "label": "20 root"
+        },
+        {
+          "from": "c",
+          "to": "bal",
+          "label": "right child"
+        }
+      ],
+      "metrics": {
+        "h": {
+          "value": "log n",
+          "tone": "good"
+        }
+      },
+      "detail": "There are four cases: left-left and right-right need one rotation, left-right and right-left need two. Each rotation changes only a few pointers, so rebalancing is O(1) per node on the path and O(log n) per insert overall."
+    },
+    {
+      "phase": "techniques",
+      "title": "Red-black trees",
+      "narration": "Red-black trees use colour rules instead of exact heights. They are slightly less strictly balanced but need fewer rotations on updates, so many standard libraries use them.",
+      "highlight": [
+        "bal"
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Java's TreeMap and C++ std::map are typically red-black trees. Databases prefer B-trees, which balance the same way but store many keys per node to match disk pages."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Unbalanced BSTs degrade to O(n); AVL and red-black trees use rotations to keep height logarithmic and operations O(log n).",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "AVL tree",
+      "url": "https://en.wikipedia.org/wiki/AVL_tree",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Red–black tree",
+      "url": "https://en.wikipedia.org/wiki/Red%E2%80%93black_tree",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What happens when you insert sorted keys into a plain BST?",
+      "options": [
+        "It balances itself",
+        "It degrades into a linked-list shape",
+        "It errors",
+        "It becomes a heap"
+      ],
+      "answer": 1,
+      "explanation": "Height n."
+    },
+    {
+      "question": "Does a rotation change the in-order sequence?",
+      "options": [
+        "Yes",
+        "No, it preserves the BST order",
+        "Sometimes",
+        "Only for AVL"
+      ],
+      "answer": 1,
+      "explanation": "Order preserved."
+    }
+  ]
+}
