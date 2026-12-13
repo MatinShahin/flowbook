@@ -1,0 +1,245 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "kubernetes-fundamentals",
+  "title": "Kubernetes Fundamentals: Pods, Deployments & Services",
+  "track": "DevOps",
+  "order": 32,
+  "summary": "The core objects: pods run containers, deployments keep the right number running and roll out updates, services give them a stable address.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "kubernetes",
+    "pods",
+    "deployments",
+    "services"
+  ],
+  "objectives": [
+    "Explain **pods**, **deployments** and **services**",
+    "Understand **desired state**",
+    "Use **probes** for safe rollouts"
+  ],
+  "nodes": [
+    {
+      "id": "yaml",
+      "label": "Deployment YAML",
+      "sub": "replicas: 3",
+      "icon": "📄",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "api",
+      "label": "API server",
+      "sub": "desired state",
+      "icon": "🧠",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "rs",
+      "label": "ReplicaSet",
+      "sub": "keeps 3 pods",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "p1",
+      "label": "Pod",
+      "icon": "📦",
+      "kind": "service",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "p2",
+      "label": "Pod",
+      "icon": "📦",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "svc",
+      "label": "Service",
+      "sub": "stable IP + DNS",
+      "icon": "🧭",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "yaml",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "rs"
+    },
+    {
+      "from": "rs",
+      "to": "p1"
+    },
+    {
+      "from": "rs",
+      "to": "p2"
+    },
+    {
+      "from": "svc",
+      "to": "p2"
+    },
+    {
+      "from": "api",
+      "to": "svc"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Containers that need babysitting",
+      "narration": "A team runs containers with docker run on three servers. When one crashes at night, nobody restarts it until morning.",
+      "highlight": [
+        "p1",
+        "p2"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Declare desired state",
+      "narration": "You submit a Deployment saying \"run 3 replicas of image api:2.1\". Kubernetes stores it and controllers work continuously to make reality match.",
+      "keyIdea": "You describe **what you want**; controllers **keep it true**.",
+      "flows": [
+        {
+          "from": "yaml",
+          "to": "api",
+          "label": "kubectl apply"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Pods and self-healing",
+      "narration": "A ReplicaSet creates pods, the smallest unit that runs one or more containers. If a pod or node dies, a replacement is created automatically.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "rs",
+          "label": "replicas: 3"
+        },
+        {
+          "from": "rs",
+          "to": "p1",
+          "label": "create"
+        },
+        {
+          "from": "rs",
+          "to": "p2",
+          "label": "create"
+        }
+      ],
+      "card": {
+        "title": "Core objects",
+        "rows": [
+          {
+            "label": "Pod",
+            "value": "runs containers"
+          },
+          {
+            "label": "Deployment",
+            "value": "versions + rollouts"
+          },
+          {
+            "label": "Service",
+            "value": "stable address"
+          },
+          {
+            "label": "ConfigMap / Secret",
+            "value": "configuration"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Rolling updates",
+      "narration": "Changing the image to api:2.2 makes the Deployment start new pods and remove old ones gradually, waiting for readiness checks before continuing.",
+      "flows": [
+        {
+          "from": "rs",
+          "to": "p2",
+          "label": "replace with 2.2"
+        }
+      ],
+      "detail": "Readiness probes tell Kubernetes when a pod can take traffic; liveness probes tell it when to restart a stuck one. Without them, a rollout happily sends traffic to pods that are still starting, and a hung process is never restarted."
+    },
+    {
+      "phase": "action",
+      "title": "Services give a stable address",
+      "narration": "Pods come and go with new IPs. A Service gives one stable name and IP and load-balances to whichever pods match its label selector.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "svc",
+          "label": "app=api"
+        },
+        {
+          "from": "svc",
+          "to": "p2",
+          "label": "route"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Always set resource requests and limits plus readiness and liveness probes; most \"Kubernetes is unstable\" stories are missing probes or memory limits."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Deployments declare desired pods, controllers self-heal and roll out updates with probes, and Services give stable addresses.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Kubernetes: Deployments",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "publisher": "Kubernetes docs"
+    },
+    {
+      "title": "Kubernetes: Service",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "publisher": "Kubernetes docs"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What restores a crashed pod automatically?",
+      "options": [
+        "The developer",
+        "The ReplicaSet controller managed by the Deployment",
+        "DNS",
+        "The load balancer"
+      ],
+      "answer": 1,
+      "explanation": "Self-healing."
+    },
+    {
+      "question": "Why do you need a Service?",
+      "options": [
+        "To build images",
+        "Pods change IPs; a Service gives a stable address and load balancing",
+        "To store secrets",
+        "For logging"
+      ],
+      "answer": 1,
+      "explanation": "Stable endpoint."
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ansible-configuration",
+  "title": "Configuration Management with Ansible",
+  "track": "DevOps",
+  "order": 24,
+  "summary": "Describe how servers should be configured, push it over SSH with no agents, and run it again safely thanks to idempotent modules.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "ansible",
+    "configuration management",
+    "idempotency",
+    "automation"
+  ],
+  "objectives": [
+    "Write **declarative tasks**",
+    "Use **inventory groups**",
+    "Rely on **idempotent** modules"
+  ],
+  "nodes": [
+    {
+      "id": "ctl",
+      "label": "Control node",
+      "sub": "playbook",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "inv",
+      "label": "Inventory",
+      "sub": "web · db groups",
+      "icon": "📒",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "w1",
+      "label": "web-01",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "w2",
+      "label": "web-02",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "d1",
+      "label": "db-01",
+      "icon": "🗄️",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "ctl",
+      "to": "inv"
+    },
+    {
+      "from": "inv",
+      "to": "w1"
+    },
+    {
+      "from": "ctl",
+      "to": "w2"
+    },
+    {
+      "from": "ctl",
+      "to": "d1"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Forty snowflake servers",
+      "narration": "Every server was configured by hand over years. No two are the same, and nobody knows which setting fixed last year's outage.",
+      "highlight": [
+        "w1",
+        "w2",
+        "d1"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Declare the desired state",
+      "narration": "A playbook lists tasks in YAML: install nginx, place this config file, ensure the service is running. The inventory groups hosts.",
+      "keyIdea": "Describe **what should be true**, not the commands to get there.",
+      "highlight": [
+        "ctl",
+        "inv"
+      ],
+      "card": {
+        "title": "A playbook task",
+        "lines": [
+          "- name: nginx is installed",
+          "  ansible.builtin.package:",
+          "    name: nginx",
+          "    state: present"
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Push over SSH",
+      "narration": "Ansible connects over SSH, runs small modules on each host and reports what changed. No agent runs on the servers.",
+      "flows": [
+        {
+          "from": "ctl",
+          "to": "inv",
+          "label": "web group"
+        },
+        {
+          "from": "inv",
+          "to": "w1",
+          "label": "apply"
+        },
+        {
+          "from": "ctl",
+          "to": "w2",
+          "label": "apply"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Run it again, safely",
+      "narration": "Modules are idempotent: if nginx is already installed, nothing changes. Running the playbook nightly corrects any drift.",
+      "flows": [
+        {
+          "from": "ctl",
+          "to": "d1",
+          "label": "ok=12 changed=0"
+        }
+      ],
+      "detail": "Idempotency is what makes configuration management safe to repeat. Shell commands are not idempotent by default, which is why playbooks prefer purpose-built modules and use conditions like \"creates\" when a raw command is unavoidable.",
+      "practice": {
+        "label": "In production",
+        "text": "Keep playbooks in Git, test them against throwaway VMs or containers in CI, and use Ansible Vault or a secrets manager for passwords instead of plain variables."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Ansible declares desired configuration in playbooks, pushes it agentlessly over SSH, and stays safe to rerun because modules are idempotent.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Ansible: Getting started",
+      "url": "https://docs.ansible.com/ansible/latest/getting_started/index.html",
+      "publisher": "Ansible docs"
+    },
+    {
+      "title": "Idempotence",
+      "url": "https://en.wikipedia.org/wiki/Idempotence",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does idempotent mean for a playbook?",
+      "options": [
+        "Runs only once",
+        "Running it again makes no changes if already in the desired state",
+        "Always restarts servers",
+        "Needs an agent"
+      ],
+      "answer": 1,
+      "explanation": "Safe repetition."
+    },
+    {
+      "question": "How does Ansible reach servers by default?",
+      "options": [
+        "A resident agent",
+        "SSH (or WinRM for Windows)",
+        "Email",
+        "FTP"
+      ],
+      "answer": 1,
+      "explanation": "Agentless."
+    }
+  ]
+}

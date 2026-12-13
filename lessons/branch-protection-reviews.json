@@ -1,0 +1,216 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "branch-protection-reviews",
+  "title": "Branch Protection & Pull Request Reviews",
+  "track": "DevOps",
+  "order": 20,
+  "summary": "Protect the main branch with required reviews, status checks and code owners, so every change is seen and tested before it merges.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "git",
+    "pull requests",
+    "code review",
+    "branch protection"
+  ],
+  "objectives": [
+    "Configure **branch protection**",
+    "Require **checks and code owners**",
+    "Keep **PRs small**"
+  ],
+  "nodes": [
+    {
+      "id": "dev",
+      "label": "Developer",
+      "sub": "feature branch",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "pr",
+      "label": "Pull request",
+      "icon": "🔀",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "ci",
+      "label": "Status checks",
+      "sub": "build · test · scan",
+      "icon": "🧪",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "owners",
+      "label": "Code owners",
+      "sub": "payments/*",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "main",
+      "label": "main",
+      "sub": "protected",
+      "icon": "🛡️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "dev",
+      "to": "pr"
+    },
+    {
+      "from": "pr",
+      "to": "ci"
+    },
+    {
+      "from": "pr",
+      "to": "owners"
+    },
+    {
+      "from": "ci",
+      "to": "main"
+    },
+    {
+      "from": "owners",
+      "to": "main"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A Friday push to main",
+      "narration": "Someone pushes a \"quick fix\" straight to main. It skips tests, breaks the build, and the payment page is down all weekend.",
+      "highlight": [
+        "main"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Require a pull request",
+      "narration": "Branch protection blocks direct pushes. Every change arrives as a pull request that others can see and discuss.",
+      "keyIdea": "Make the **safe path** the **only path** to main.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "pr",
+          "label": "open PR"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Required checks and reviews",
+      "narration": "The PR can merge only when status checks pass and the required number of reviewers approve. Code owners must approve changes to the files they own.",
+      "flows": [
+        {
+          "from": "pr",
+          "to": "ci",
+          "label": "run checks"
+        },
+        {
+          "from": "pr",
+          "to": "owners",
+          "label": "request review"
+        }
+      ],
+      "card": {
+        "title": "Rules on main",
+        "rows": [
+          {
+            "label": "Direct pushes",
+            "value": "blocked",
+            "tone": "good"
+          },
+          {
+            "label": "Required checks",
+            "value": "build, test, scan"
+          },
+          {
+            "label": "Approvals",
+            "value": "1 + code owner"
+          },
+          {
+            "label": "Stale approvals",
+            "value": "dismissed on new commits"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Merge, then release",
+      "narration": "Once green and approved, the change merges. Linear history or squash merges keep main easy to read and revert.",
+      "flows": [
+        {
+          "from": "ci",
+          "to": "main",
+          "label": "green"
+        },
+        {
+          "from": "owners",
+          "to": "main",
+          "label": "approved"
+        }
+      ],
+      "detail": "Dismissing approvals when new commits are pushed stops a common trick: getting approval and then adding unreviewed changes. Requiring branches to be up to date before merging ensures checks ran against the code that will actually land.",
+      "practice": {
+        "label": "In production",
+        "text": "Keep PRs small: under a few hundred lines get reviewed properly. Large PRs collect a quick \"looks good\" and that is how bugs ship."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Protect main, require PRs with passing checks and code-owner approval, dismiss stale approvals, and keep PRs small.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "About protected branches",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+      "publisher": "GitHub Docs"
+    },
+    {
+      "title": "About code owners",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+      "publisher": "GitHub Docs"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What do code owners add?",
+      "options": [
+        "Faster builds",
+        "Required review from the team that owns the changed files",
+        "Free hosting",
+        "Automatic merges"
+      ],
+      "answer": 1,
+      "explanation": "Ownership-based review."
+    },
+    {
+      "question": "Why dismiss approvals on new commits?",
+      "options": [
+        "To annoy people",
+        "So later changes cannot slip in unreviewed",
+        "Required by Git",
+        "To save CI minutes"
+      ],
+      "answer": 1,
+      "explanation": "Review integrity."
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "incident-management-postmortems",
+  "title": "Incident Management & Blameless Postmortems",
+  "track": "DevOps",
+  "order": 29,
+  "summary": "Roles, severity levels and communication during an incident, and a blameless review afterwards that actually prevents a repeat.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "incident management",
+    "on-call",
+    "postmortem",
+    "sre"
+  ],
+  "objectives": [
+    "Run incidents with **clear roles**",
+    "**Mitigate** before fixing",
+    "Write **blameless postmortems**"
+  ],
+  "nodes": [
+    {
+      "id": "alert",
+      "label": "Alert",
+      "sub": "checkout errors",
+      "icon": "🚨",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ic",
+      "label": "Incident commander",
+      "sub": "coordinates",
+      "icon": "🧭",
+      "kind": "actor",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "ops",
+      "label": "Responders",
+      "sub": "investigate · fix",
+      "icon": "🛠️",
+      "kind": "actor",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "comms",
+      "label": "Comms lead",
+      "sub": "status page",
+      "icon": "📣",
+      "kind": "actor",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "pm",
+      "label": "Postmortem",
+      "sub": "actions tracked",
+      "icon": "📝",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "alert",
+      "to": "ic"
+    },
+    {
+      "from": "ic",
+      "to": "ops"
+    },
+    {
+      "from": "ic",
+      "to": "comms"
+    },
+    {
+      "from": "ops",
+      "to": "pm"
+    },
+    {
+      "from": "comms",
+      "to": "pm"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Everyone debugging, nobody leading",
+      "narration": "During an outage, twelve engineers jump into a call. Three make conflicting changes, nobody updates customers, and the outage doubles in length.",
+      "highlight": [
+        "alert"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Declare and assign roles",
+      "narration": "Declare an incident with a severity. An incident commander coordinates; responders investigate; a comms lead updates the status page and stakeholders.",
+      "keyIdea": "The commander **coordinates**, not debugs: one voice, clear roles.",
+      "flows": [
+        {
+          "from": "alert",
+          "to": "ic",
+          "label": "SEV-2 declared"
+        },
+        {
+          "from": "ic",
+          "to": "ops",
+          "label": "assign"
+        },
+        {
+          "from": "ic",
+          "to": "comms",
+          "label": "assign"
+        }
+      ],
+      "card": {
+        "title": "Severity levels",
+        "rows": [
+          {
+            "label": "SEV-1",
+            "value": "major outage, all hands"
+          },
+          {
+            "label": "SEV-2",
+            "value": "key feature degraded"
+          },
+          {
+            "label": "SEV-3",
+            "value": "minor, business hours"
+          },
+          {
+            "label": "Update cadence",
+            "value": "every 30 min for SEV-1/2"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Mitigate first, fix later",
+      "narration": "The first goal is to stop user impact: roll back, fail over, or disable a feature flag. The root-cause fix can wait until users are safe.",
+      "flows": [
+        {
+          "from": "ops",
+          "to": "pm",
+          "label": "rolled back 10:27"
+        },
+        {
+          "from": "comms",
+          "to": "pm",
+          "label": "status: resolved"
+        }
+      ],
+      "detail": "Mitigation and diagnosis pull in different directions. A rollback might destroy evidence, but users come first; capture what you can (logs, a heap dump, the deploy diff) and then mitigate. A timeline kept during the incident makes the later review accurate."
+    },
+    {
+      "phase": "action",
+      "title": "Blameless postmortem",
+      "narration": "Within days, write what happened, why the system allowed it, and what will change. Ask \"how did our process make this easy to do?\", not \"who did it?\".",
+      "flows": [
+        {
+          "from": "ops",
+          "to": "pm",
+          "label": "timeline + causes"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Track postmortem action items like any other work, with owners and dates. A postmortem whose actions never close is just a story."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Declare with severity, assign commander, responders and comms, mitigate before fixing, and run blameless postmortems with tracked actions.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Google SRE Book: Managing Incidents",
+      "url": "https://sre.google/sre-book/managing-incidents/",
+      "publisher": "Google SRE"
+    },
+    {
+      "title": "Google SRE Book: Postmortem Culture",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "publisher": "Google SRE"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is the incident commander's main job?",
+      "options": [
+        "Fix the bug personally",
+        "Coordinate roles, decisions and updates",
+        "Write the press release",
+        "Restart servers"
+      ],
+      "answer": 1,
+      "explanation": "Coordination."
+    },
+    {
+      "question": "Why are postmortems blameless?",
+      "options": [
+        "To be polite",
+        "So people share facts openly and fixes target the system",
+        "Legal reasons",
+        "They are optional"
+      ],
+      "answer": 1,
+      "explanation": "Learning culture."
+    }
+  ]
+}

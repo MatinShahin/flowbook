@@ -1,0 +1,243 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "devsecops-gates",
+  "title": "DevSecOps: Security Gates in the Pipeline",
+  "track": "DevOps",
+  "order": 27,
+  "summary": "Find vulnerabilities, secrets and misconfigurations while code is still a pull request: SAST, dependency scanning, IaC checks and DAST.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "devsecops",
+    "sast",
+    "sca",
+    "pipeline security"
+  ],
+  "objectives": [
+    "Run **SAST, SCA, secret and IaC** scans",
+    "Gate on **severity**",
+    "Keep gates **trusted**"
+  ],
+  "nodes": [
+    {
+      "id": "pr",
+      "label": "Pull request",
+      "icon": "🔀",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "secrets",
+      "label": "Secret scan",
+      "icon": "🔑",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "sast",
+      "label": "SAST",
+      "sub": "code patterns",
+      "icon": "🔍",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "sca",
+      "label": "Dependency scan",
+      "sub": "known CVEs",
+      "icon": "📦",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "iac",
+      "label": "IaC scan",
+      "sub": "misconfig",
+      "icon": "🏗️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "gate",
+      "label": "Gate",
+      "sub": "block critical",
+      "icon": "🚦",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "pr",
+      "to": "secrets"
+    },
+    {
+      "from": "pr",
+      "to": "sast"
+    },
+    {
+      "from": "pr",
+      "to": "sca"
+    },
+    {
+      "from": "sast",
+      "to": "iac"
+    },
+    {
+      "from": "iac",
+      "to": "gate"
+    },
+    {
+      "from": "secrets",
+      "to": "iac"
+    },
+    {
+      "from": "sca",
+      "to": "iac"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Security finds it in production",
+      "narration": "A quarterly penetration test finds an SQL injection and a public storage bucket, both introduced months ago and now hard to unpick.",
+      "highlight": [
+        "pr"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Shift checks left",
+      "narration": "Every pull request runs automated scans in parallel: secrets, source code patterns, dependencies with known vulnerabilities, and infrastructure code.",
+      "keyIdea": "The **cheapest** place to fix a security bug is the **pull request** that introduced it.",
+      "flows": [
+        {
+          "from": "pr",
+          "to": "secrets",
+          "label": "scan"
+        },
+        {
+          "from": "pr",
+          "to": "sast",
+          "label": "scan"
+        },
+        {
+          "from": "pr",
+          "to": "sca",
+          "label": "scan"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Each scanner has a job",
+      "narration": "SAST spots risky code like string-built SQL. Dependency scanning flags libraries with known CVEs. IaC scanning catches open buckets and missing encryption.",
+      "flows": [
+        {
+          "from": "sast",
+          "to": "iac",
+          "label": "findings"
+        },
+        {
+          "from": "sca",
+          "to": "iac",
+          "label": "findings"
+        }
+      ],
+      "card": {
+        "title": "PR #4821 findings",
+        "rows": [
+          {
+            "label": "Hard-coded token",
+            "value": "critical",
+            "bar": 1.0,
+            "tone": "bad"
+          },
+          {
+            "label": "SQL built from input",
+            "value": "high",
+            "bar": 0.8,
+            "tone": "bad"
+          },
+          {
+            "label": "Vulnerable lodash",
+            "value": "medium",
+            "bar": 0.5
+          },
+          {
+            "label": "Bucket logging off",
+            "value": "low",
+            "bar": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Gate with judgement",
+      "narration": "Critical and high findings block the merge; others create tickets. Developers see results inline in the PR with fix suggestions.",
+      "flows": [
+        {
+          "from": "iac",
+          "to": "gate",
+          "label": "block: 2 critical/high",
+          "kind": "error"
+        }
+      ],
+      "detail": "Gates that block on every low-severity finding train developers to ignore or bypass them. Start by blocking only on new critical issues, tune false positives, and tighten over time. DAST against a running staging app adds a later, complementary check.",
+      "practice": {
+        "label": "In production",
+        "text": "Track mean time to remediate by severity and the false-positive rate per scanner; both tell you whether the gates help or just add friction."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Run secret, SAST, dependency and IaC scans on every PR, block on critical findings, ticket the rest, and tune gates to stay trusted.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "OWASP DevSecOps Guideline",
+      "url": "https://owasp.org/www-project-devsecops-guideline/",
+      "publisher": "OWASP"
+    },
+    {
+      "title": "About code scanning",
+      "url": "https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning",
+      "publisher": "GitHub Docs"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does dependency scanning (SCA) find?",
+      "options": [
+        "Typos",
+        "Third-party libraries with known vulnerabilities",
+        "Slow queries",
+        "Bad UX"
+      ],
+      "answer": 1,
+      "explanation": "Known CVEs."
+    },
+    {
+      "question": "Why not block merges on every low finding?",
+      "options": [
+        "They are always false",
+        "Developers start ignoring or bypassing noisy gates",
+        "Low findings are illegal",
+        "It costs money"
+      ],
+      "answer": 1,
+      "explanation": "Gate trust."
+    }
+  ]
+}

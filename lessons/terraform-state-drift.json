@@ -1,0 +1,217 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "terraform-state-drift",
+  "title": "Terraform State, Locking & Drift",
+  "track": "DevOps",
+  "order": 23,
+  "summary": "How Terraform knows what exists, why state must be remote and locked, and how to catch changes made outside code.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "terraform",
+    "infrastructure as code",
+    "state",
+    "drift"
+  ],
+  "objectives": [
+    "Explain **Terraform state**",
+    "Use **remote locked** backends",
+    "Detect and resolve **drift**"
+  ],
+  "nodes": [
+    {
+      "id": "dev",
+      "label": "Engineer",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "tf",
+      "label": "Terraform",
+      "sub": "plan · apply",
+      "icon": "🏗️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "state",
+      "label": "Remote state",
+      "sub": "locked, versioned",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "cloud",
+      "label": "Cloud resources",
+      "icon": "☁️",
+      "kind": "external",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "console",
+      "label": "Portal click",
+      "sub": "manual change",
+      "icon": "🖱️",
+      "kind": "actor",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "dev",
+      "to": "tf"
+    },
+    {
+      "from": "tf",
+      "to": "state"
+    },
+    {
+      "from": "tf",
+      "to": "cloud"
+    },
+    {
+      "from": "console",
+      "to": "cloud"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Two applies at once",
+      "narration": "Two engineers run terraform apply at the same moment with state files on their laptops. One overwrites the other's state; Terraform now thinks resources do not exist.",
+      "highlight": [
+        "state"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "What state is",
+      "narration": "State maps your code's resources to real IDs in the cloud. Terraform compares code, state and reality to produce a plan.",
+      "keyIdea": "**State** is Terraform's memory of what it manages: protect it like a database.",
+      "flows": [
+        {
+          "from": "tf",
+          "to": "state",
+          "label": "read mapping"
+        },
+        {
+          "from": "tf",
+          "to": "cloud",
+          "label": "refresh"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Remote, locked, versioned",
+      "narration": "State lives in a remote backend such as a storage account. A lock stops two applies from running together; versioning allows recovery.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "tf",
+          "label": "apply"
+        },
+        {
+          "from": "tf",
+          "to": "state",
+          "label": "acquire lock"
+        }
+      ],
+      "detail": "State files can contain secrets such as generated passwords, so access should be tightly restricted and encryption enabled. Splitting state per environment and per component also limits the blast radius of a bad apply.",
+      "card": {
+        "title": "Backend settings",
+        "rows": [
+          {
+            "label": "Location",
+            "value": "storage account"
+          },
+          {
+            "label": "Locking",
+            "value": "blob lease",
+            "tone": "good"
+          },
+          {
+            "label": "Versioning",
+            "value": "on",
+            "tone": "good"
+          },
+          {
+            "label": "Access",
+            "value": "pipeline identity only"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Detect drift",
+      "narration": "Someone changes a firewall rule in the portal. A scheduled plan shows the difference between code and reality, so the team can revert it or codify it.",
+      "flows": [
+        {
+          "from": "console",
+          "to": "cloud",
+          "label": "edit rule"
+        },
+        {
+          "from": "tf",
+          "to": "cloud",
+          "label": "plan: 1 to change"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Run applies only from a pipeline with a reviewed plan, schedule nightly drift detection, and lock down portal write access for resources managed as code."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "State maps code to real resources; keep it remote, locked, versioned and restricted, apply from pipelines, and detect drift regularly.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Terraform: State",
+      "url": "https://developer.hashicorp.com/terraform/language/state",
+      "publisher": "HashiCorp"
+    },
+    {
+      "title": "Terraform: azurerm backend",
+      "url": "https://developer.hashicorp.com/terraform/language/backend/azurerm",
+      "publisher": "HashiCorp"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a state lock prevent?",
+      "options": [
+        "Reading code",
+        "Two applies modifying the same state at once",
+        "Cloud outages",
+        "Typos"
+      ],
+      "answer": 1,
+      "explanation": "Concurrent applies."
+    },
+    {
+      "question": "What is drift?",
+      "options": [
+        "A slow plan",
+        "Real resources differing from code because of out-of-band changes",
+        "A Terraform version",
+        "A provider bug"
+      ],
+      "answer": 1,
+      "explanation": "Code vs reality."
+    }
+  ]
+}

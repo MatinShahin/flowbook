@@ -1,0 +1,242 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "platform-engineering-idp",
+  "title": "Platform Engineering & Internal Developer Platforms",
+  "track": "DevOps",
+  "order": 30,
+  "summary": "A platform team builds paved roads (templates, self-service and golden paths) so product teams ship safely without becoming infrastructure experts.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "platform engineering",
+    "idp",
+    "golden paths",
+    "developer experience"
+  ],
+  "objectives": [
+    "Build **golden paths**",
+    "Offer **self-service** automation",
+    "Run the platform **as a product**"
+  ],
+  "metrics": [
+    {
+      "id": "lead",
+      "label": "Time to new service"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dev",
+      "label": "Product developer",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "portal",
+      "label": "Developer portal",
+      "sub": "catalog · templates",
+      "icon": "🧭",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "tmpl",
+      "label": "Golden path template",
+      "sub": "service + CI + infra",
+      "icon": "🛣️",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "auto",
+      "label": "Platform automation",
+      "icon": "⚙️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "cloud",
+      "label": "Cloud + cluster",
+      "sub": "with guardrails",
+      "icon": "☁️",
+      "kind": "external",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "pteam",
+      "label": "Platform team",
+      "sub": "product mindset",
+      "icon": "🧑‍🔧",
+      "kind": "actor",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "dev",
+      "to": "portal"
+    },
+    {
+      "from": "portal",
+      "to": "tmpl"
+    },
+    {
+      "from": "portal",
+      "to": "auto"
+    },
+    {
+      "from": "auto",
+      "to": "cloud"
+    },
+    {
+      "from": "pteam",
+      "to": "auto"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Three weeks to a new service",
+      "narration": "Starting a service means tickets for a repo, a pipeline, a database, DNS, monitoring and secrets. It takes three weeks and every team does it slightly differently.",
+      "highlight": [
+        "dev"
+      ],
+      "metrics": {
+        "lead": {
+          "value": "3 weeks",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Golden paths",
+      "narration": "The platform team offers opinionated templates for common needs: a web API with CI, observability, security scans and infrastructure already wired in.",
+      "keyIdea": "Make the **right way** the **easy way**.",
+      "highlight": [
+        "tmpl"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Self-service through a portal",
+      "narration": "A developer picks \"Python API with Postgres\" in the portal. Automation creates the repo, pipeline, database, secrets and dashboards in minutes.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "portal",
+          "label": "new service"
+        },
+        {
+          "from": "portal",
+          "to": "tmpl",
+          "label": "use template"
+        },
+        {
+          "from": "portal",
+          "to": "auto",
+          "label": "provision"
+        },
+        {
+          "from": "auto",
+          "to": "cloud",
+          "label": "resources"
+        }
+      ],
+      "metrics": {
+        "lead": {
+          "value": "20 minutes",
+          "tone": "good"
+        }
+      },
+      "card": {
+        "title": "Created by one click",
+        "rows": [
+          {
+            "label": "Repository",
+            "value": "with CI and CODEOWNERS"
+          },
+          {
+            "label": "Infrastructure",
+            "value": "Terraform module"
+          },
+          {
+            "label": "Observability",
+            "value": "dashboards + alerts"
+          },
+          {
+            "label": "Catalog entry",
+            "value": "owner, docs, SLO"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Platform as a product",
+      "narration": "The platform team treats developers as customers: user research, roadmaps, documentation and adoption metrics. Golden paths are recommended, not forced.",
+      "flows": [
+        {
+          "from": "pteam",
+          "to": "auto",
+          "label": "improve"
+        }
+      ],
+      "detail": "Platforms fail when they become mandatory ticket queues with a new name. Successful ones measure developer satisfaction, time to first deploy and adoption, and they keep escape hatches for teams with unusual needs.",
+      "practice": {
+        "label": "In production",
+        "text": "Start with the single most painful workflow, often \"create a new service\" or \"get a preview environment\", and make it self-service before building a full portal."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Platform teams build golden paths and self-service automation, run the platform as a product, and measure developer outcomes.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "CNCF Platforms White Paper",
+      "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
+      "publisher": "CNCF"
+    },
+    {
+      "title": "Backstage",
+      "url": "https://backstage.io/docs/overview/what-is-backstage",
+      "publisher": "Backstage"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is a golden path?",
+      "options": [
+        "A billing plan",
+        "An opinionated, supported way to build a common kind of service",
+        "A network route",
+        "A security exception"
+      ],
+      "answer": 1,
+      "explanation": "Paved road."
+    },
+    {
+      "question": "Why treat the platform as a product?",
+      "options": [
+        "To sell it",
+        "So it serves developers' real needs and gets adopted",
+        "For compliance only",
+        "To add tickets"
+      ],
+      "answer": 1,
+      "explanation": "User focus."
+    }
+  ]
+}

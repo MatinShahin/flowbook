@@ -117,11 +117,14 @@ export const PATHS: PathDef[] = [
   },
   {
     track: 'DevOps',
-    blurb: 'From a commit to a safe release, and keeping it healthy once it runs.',
+    blurb: 'From a commit to a safe release and a healthy system: Git workflows, pipelines, infrastructure as code, Kubernetes, security and operations.',
     modules: [
-      { title: 'Code to release', lessons: ['git-branching', 'ci-cd-pipeline', 'containers-vs-vms', 'docker-image-layers', 'supply-chain-sbom', 'feature-flags', 'canary-release'] },
-      { title: 'Infrastructure as code', lessons: ['terraform-plan-apply', 'gitops-reconcile', 'kubernetes-scheduling', 'k8s-services-ingress', 'service-mesh'] },
-      { title: 'Running in production', lessons: ['observability-traces', 'slo-error-budget', 'chaos-engineering'] },
+      { title: 'Code and review', lessons: ['git-branching', 'branch-protection-reviews', 'ci-cd-pipeline', 'artifacts-environments', 'devsecops-gates'] },
+      { title: 'Containers and Kubernetes', lessons: ['containers-vs-vms', 'docker-image-layers', 'kubernetes-fundamentals', 'kubernetes-scheduling', 'k8s-services-ingress', 'service-mesh'] },
+      { title: 'Releasing safely', lessons: ['feature-flags', 'canary-release', 'blue-green-deployment', 'supply-chain-sbom'] },
+      { title: 'Infrastructure as code', lessons: ['terraform-plan-apply', 'terraform-state-drift', 'ansible-configuration', 'gitops-reconcile', 'cloud-vpc-subnets', 'cloud-iam', 'secrets-management'] },
+      { title: 'Running in production', lessons: ['observability-traces', 'slo-error-budget', 'incident-management-postmortems', 'chaos-engineering'] },
+      { title: 'Platforms and AI', lessons: ['platform-engineering-idp', 'ai-assisted-devops'] },
     ],
   },
   {

@@ -1,0 +1,228 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "cloud-vpc-subnets",
+  "title": "Cloud Networking: VPCs, Subnets & Routing",
+  "track": "DevOps",
+  "order": 25,
+  "summary": "Public and private subnets, route tables, NAT for outbound traffic and peering, the network layout most cloud apps share.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "vpc",
+    "subnets",
+    "nat",
+    "cloud networking"
+  ],
+  "objectives": [
+    "Design **public and private** subnets",
+    "Route outbound via **NAT**",
+    "Connect with **peering**"
+  ],
+  "nodes": [
+    {
+      "id": "igw",
+      "label": "Internet gateway",
+      "icon": "🌐",
+      "kind": "external",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "pub",
+      "label": "Public subnet",
+      "sub": "load balancer",
+      "icon": "🚪",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "priv",
+      "label": "Private subnet",
+      "sub": "app servers",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "nat",
+      "label": "NAT gateway",
+      "sub": "outbound only",
+      "icon": "↗️",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "data",
+      "label": "Data subnet",
+      "sub": "no internet",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "peer",
+      "label": "Peered network",
+      "sub": "shared services",
+      "icon": "🔗",
+      "kind": "external",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "igw",
+      "to": "pub"
+    },
+    {
+      "from": "pub",
+      "to": "priv"
+    },
+    {
+      "from": "priv",
+      "to": "data"
+    },
+    {
+      "from": "igw",
+      "to": "nat"
+    },
+    {
+      "from": "nat",
+      "to": "priv"
+    },
+    {
+      "from": "priv",
+      "to": "peer"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Servers with public IPs",
+      "narration": "Every server in a startup's cloud account has a public IP \"so it can download updates\". Scanners find their admin ports within hours.",
+      "highlight": [
+        "priv"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Public vs private subnets",
+      "narration": "Only the load balancer sits in a public subnet with a route to the internet gateway. App servers live in private subnets with no inbound route from the internet.",
+      "keyIdea": "Only the **front door** is public; everything else is **private by default**.",
+      "flows": [
+        {
+          "from": "igw",
+          "to": "pub",
+          "label": "HTTPS"
+        },
+        {
+          "from": "pub",
+          "to": "priv",
+          "label": "to app"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Outbound through NAT",
+      "narration": "Private servers still need updates. A NAT gateway lets them start outbound connections while blocking any inbound connection attempts.",
+      "flows": [
+        {
+          "from": "priv",
+          "to": "nat",
+          "label": "apt update"
+        },
+        {
+          "from": "nat",
+          "to": "igw",
+          "label": "outbound"
+        }
+      ],
+      "detail": "Route tables decide where each subnet's traffic goes: 0.0.0.0/0 to the internet gateway for public subnets, to the NAT for private ones, and no default route at all for the data tier. Reading route tables is the fastest way to understand any cloud network.",
+      "card": {
+        "title": "Route tables",
+        "rows": [
+          {
+            "label": "Public",
+            "value": "0.0.0.0/0 → IGW"
+          },
+          {
+            "label": "Private",
+            "value": "0.0.0.0/0 → NAT"
+          },
+          {
+            "label": "Data",
+            "value": "local only"
+          },
+          {
+            "label": "All",
+            "value": "10.1.0.0/16 → peering"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Peer with shared services",
+      "narration": "Peering connects this network privately to another one, such as shared logging or a hub firewall, without crossing the internet.",
+      "flows": [
+        {
+          "from": "priv",
+          "to": "peer",
+          "label": "private traffic"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Use private endpoints for managed services like storage and databases so that traffic to them also never leaves the private network."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Public subnets for the front door only, private subnets for apps with NAT for outbound, isolated data subnets, and peering for shared services.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Amazon VPC: How it works",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html",
+      "publisher": "AWS docs"
+    },
+    {
+      "title": "What is Azure NAT Gateway?",
+      "url": "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a NAT gateway allow?",
+      "options": [
+        "Inbound connections to private servers",
+        "Outbound connections from private servers while blocking inbound",
+        "DNS only",
+        "Load balancing"
+      ],
+      "answer": 1,
+      "explanation": "Outbound only."
+    },
+    {
+      "question": "What should sit in a public subnet?",
+      "options": [
+        "The database",
+        "The internet-facing load balancer",
+        "All servers",
+        "Backups"
+      ],
+      "answer": 1,
+      "explanation": "Front door only."
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "cloud-iam",
+  "title": "Cloud IAM: Least Privilege in Practice",
+  "track": "DevOps",
+  "order": 26,
+  "summary": "Identities, roles, policies and scopes across clouds, and how to move from broad admin access to just enough, just in time.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "iam",
+    "least privilege",
+    "cloud security",
+    "roles"
+  ],
+  "objectives": [
+    "Combine **identity, role, scope**",
+    "Tighten with **usage data**",
+    "Use **workload identity** and **JIT**"
+  ],
+  "metrics": [
+    {
+      "id": "perm",
+      "label": "CI permissions"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "id",
+      "label": "Identity",
+      "sub": "user · workload",
+      "icon": "🪪",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "role",
+      "label": "Role",
+      "sub": "set of permissions",
+      "icon": "🎭",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "scope",
+      "label": "Scope",
+      "sub": "account · group · resource",
+      "icon": "🎯",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "res",
+      "label": "Resource",
+      "sub": "storage bucket",
+      "icon": "🪣",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "analyzer",
+      "label": "Access analysis",
+      "sub": "unused permissions",
+      "icon": "🔍",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "id",
+      "to": "role"
+    },
+    {
+      "from": "role",
+      "to": "scope"
+    },
+    {
+      "from": "scope",
+      "to": "res"
+    },
+    {
+      "from": "scope",
+      "to": "analyzer"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Everyone is an admin",
+      "narration": "To \"save time\", every developer and CI job has full admin on the production account. A leaked CI token could delete everything.",
+      "highlight": [
+        "id"
+      ],
+      "metrics": {
+        "perm": {
+          "value": "*:* everywhere",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Identity, role, scope",
+      "narration": "Access is a combination: an identity is granted a role (a set of permissions) at a scope (account, group or single resource).",
+      "keyIdea": "Grant the **smallest role** at the **narrowest scope** for the **shortest time**.",
+      "flows": [
+        {
+          "from": "id",
+          "to": "role",
+          "label": "deploy-role"
+        },
+        {
+          "from": "role",
+          "to": "scope",
+          "label": "rg-web only"
+        },
+        {
+          "from": "scope",
+          "to": "res",
+          "label": "write"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Trim with real usage",
+      "narration": "Access analysis compares granted permissions with what was actually used in the last 90 days, and suggests a tighter policy.",
+      "flows": [
+        {
+          "from": "scope",
+          "to": "analyzer",
+          "label": "90 days of logs"
+        }
+      ],
+      "metrics": {
+        "perm": {
+          "value": "12 actions, 1 group",
+          "tone": "good"
+        }
+      },
+      "detail": "Every cloud offers this in some form: AWS IAM Access Analyzer, Azure's access reviews and Defender recommendations, Google's IAM recommender. Starting broad and tightening with data is far more practical than guessing the perfect policy on day one.",
+      "card": {
+        "title": "CI role, before and after",
+        "rows": [
+          {
+            "label": "Before",
+            "value": "* on account",
+            "bar": 1.0,
+            "tone": "bad"
+          },
+          {
+            "label": "Used actions",
+            "value": "12",
+            "bar": 0.1
+          },
+          {
+            "label": "After",
+            "value": "12 actions on rg-web",
+            "bar": 0.1,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Workload identity and JIT",
+      "narration": "CI uses federated workload identity, with no stored keys. Humans get elevated rights just in time, with approval and expiry.",
+      "highlight": [
+        "id"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Alert on any new high-privilege grant and on use of break-glass accounts; both should be rare and always explainable."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Combine identity, role and scope narrowly, tighten from real usage data, use keyless workload identity, and elevate humans just in time.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "AWS IAM: Security best practices",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+      "publisher": "AWS docs"
+    },
+    {
+      "title": "Best practices for Azure RBAC",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/best-practices",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What three things define a cloud access grant?",
+      "options": [
+        "CPU, RAM, disk",
+        "Identity, role and scope",
+        "User, password, URL",
+        "Region, zone, VM"
+      ],
+      "answer": 1,
+      "explanation": "Who, what, where."
+    },
+    {
+      "question": "How can you tighten permissions safely?",
+      "options": [
+        "Guess",
+        "Compare granted permissions with actual usage logs",
+        "Remove all access",
+        "Ask the vendor"
+      ],
+      "answer": 1,
+      "explanation": "Data-driven least privilege."
+    }
+  ]
+}

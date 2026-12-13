@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "artifacts-environments",
+  "title": "Build Once, Promote Everywhere",
+  "track": "DevOps",
+  "order": 21,
+  "summary": "Build an immutable artifact once, store it in a registry, and promote the same artifact through dev, staging and production with approvals.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "artifacts",
+    "environments",
+    "promotion",
+    "ci/cd"
+  ],
+  "objectives": [
+    "Build **immutable artifacts**",
+    "**Promote** by digest",
+    "Use **environment protections**"
+  ],
+  "nodes": [
+    {
+      "id": "ci",
+      "label": "CI build",
+      "icon": "🏗️",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "reg",
+      "label": "Artifact registry",
+      "sub": "app:1.42.0 sha256",
+      "icon": "📦",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "dev",
+      "label": "Dev",
+      "icon": "🧪",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "stg",
+      "label": "Staging",
+      "icon": "🧫",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "prod",
+      "label": "Production",
+      "sub": "approval required",
+      "icon": "🚀",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "ci",
+      "to": "reg"
+    },
+    {
+      "from": "reg",
+      "to": "dev"
+    },
+    {
+      "from": "reg",
+      "to": "stg"
+    },
+    {
+      "from": "reg",
+      "to": "prod"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Works in staging, breaks in prod",
+      "narration": "Each environment rebuilds the app from source. Production pulled a newer library version during its build and crashed.",
+      "highlight": [
+        "prod"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Build once",
+      "narration": "CI builds one artifact, tags it with a version and digest, and pushes it to a registry. Nothing is rebuilt later.",
+      "keyIdea": "**Same bytes** in every environment; only **configuration** changes.",
+      "flows": [
+        {
+          "from": "ci",
+          "to": "reg",
+          "label": "push app:1.42.0",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Promote the same artifact",
+      "narration": "Dev deploys it, tests run, then staging deploys the identical digest. Production requires a manual approval and deploys it again.",
+      "flows": [
+        {
+          "from": "reg",
+          "to": "dev",
+          "label": "deploy"
+        },
+        {
+          "from": "reg",
+          "to": "stg",
+          "label": "deploy same digest"
+        },
+        {
+          "from": "reg",
+          "to": "prod",
+          "label": "approved deploy"
+        }
+      ],
+      "detail": "Environment-specific values such as database URLs and feature flags come from configuration and secrets at deploy time, never baked into the artifact. That way what you tested is exactly what runs.",
+      "card": {
+        "title": "Release 1.42.0",
+        "rows": [
+          {
+            "label": "Dev",
+            "value": "deployed 10:12",
+            "tone": "good"
+          },
+          {
+            "label": "Staging",
+            "value": "deployed 11:30",
+            "tone": "good"
+          },
+          {
+            "label": "Production",
+            "value": "awaiting approval"
+          },
+          {
+            "label": "Digest",
+            "value": "sha256:9f2c…"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Environment protection",
+      "narration": "Environments can require reviewers, wait timers and branch restrictions, and hold their own secrets so only approved jobs can use production credentials.",
+      "highlight": [
+        "prod"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Deploy by digest, not by mutable tags like \"latest\", and sign artifacts so the cluster can verify they came from your pipeline."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Build one immutable artifact, promote it by digest through environments with protections, and inject configuration at deploy time.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Using environments for deployment",
+      "url": "https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments",
+      "publisher": "GitHub Docs"
+    },
+    {
+      "title": "The Twelve-Factor App: Build, release, run",
+      "url": "https://12factor.net/build-release-run",
+      "publisher": "12factor.net"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why build once and promote?",
+      "options": [
+        "Saves disk only",
+        "So production runs exactly what was tested",
+        "Faster typing",
+        "Required by Docker"
+      ],
+      "answer": 1,
+      "explanation": "Identical artifacts."
+    },
+    {
+      "question": "What should differ between environments?",
+      "options": [
+        "The code",
+        "Configuration and secrets",
+        "The artifact digest",
+        "The language"
+      ],
+      "answer": 1,
+      "explanation": "Config only."
+    }
+  ]
+}

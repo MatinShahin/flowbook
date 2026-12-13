@@ -1,0 +1,216 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ai-assisted-devops",
+  "title": "AI-Assisted DevOps",
+  "track": "DevOps",
+  "order": 31,
+  "summary": "Where AI helps across delivery and operations today: pipeline failure triage, review assistance, incident summaries and safe automation.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "ai",
+    "devops",
+    "automation",
+    "ci/cd"
+  ],
+  "objectives": [
+    "Use AI for **failure triage**",
+    "Route AI changes through **review**",
+    "Draft **incident summaries**"
+  ],
+  "nodes": [
+    {
+      "id": "ci",
+      "label": "Failed pipeline",
+      "icon": "❌",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ai",
+      "label": "Assistant",
+      "sub": "reads logs + diff",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "pr",
+      "label": "Suggested fix",
+      "sub": "as a PR",
+      "icon": "🔀",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "inc",
+      "label": "Incident summary",
+      "sub": "for on-call",
+      "icon": "📝",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "human",
+      "label": "Engineer",
+      "sub": "reviews",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "ci",
+      "to": "ai"
+    },
+    {
+      "from": "ai",
+      "to": "pr"
+    },
+    {
+      "from": "ai",
+      "to": "inc"
+    },
+    {
+      "from": "pr",
+      "to": "human"
+    },
+    {
+      "from": "inc",
+      "to": "human"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Forty minutes reading logs",
+      "narration": "A build fails with 8,000 lines of output. An engineer spends forty minutes finding the one line that matters: a renamed environment variable.",
+      "highlight": [
+        "ci"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Triage failures",
+      "narration": "The assistant reads the log and the recent diff, finds the failing step, and explains the likely cause in two sentences.",
+      "keyIdea": "AI is strongest at **reading and summarising** large, messy context quickly.",
+      "flows": [
+        {
+          "from": "ci",
+          "to": "ai",
+          "label": "log + diff"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Propose, do not push",
+      "narration": "The assistant opens a pull request with a fix. It goes through the same checks and human review as any other change.",
+      "flows": [
+        {
+          "from": "ai",
+          "to": "pr",
+          "label": "rename env var"
+        },
+        {
+          "from": "pr",
+          "to": "human",
+          "label": "review"
+        }
+      ],
+      "card": {
+        "title": "Good fits today",
+        "rows": [
+          {
+            "label": "CI failure triage",
+            "value": "high value"
+          },
+          {
+            "label": "PR summaries",
+            "value": "high value"
+          },
+          {
+            "label": "Incident timelines",
+            "value": "high value"
+          },
+          {
+            "label": "Unreviewed prod changes",
+            "value": "avoid",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Summaries for humans",
+      "narration": "During incidents, the assistant keeps a running timeline and drafts status updates and the first postmortem draft from chat and alerts.",
+      "flows": [
+        {
+          "from": "ai",
+          "to": "inc",
+          "label": "timeline"
+        },
+        {
+          "from": "inc",
+          "to": "human",
+          "label": "review + send"
+        }
+      ],
+      "detail": "The common pattern is to let AI draft and humans decide. Drafting is cheap to check and saves real time; letting an assistant change production directly adds a new, hard-to-predict failure mode to the systems you are trying to keep stable.",
+      "practice": {
+        "label": "In production",
+        "text": "Give assistants read access to logs and code, write access only through pull requests, and measure time saved per task so investment follows real value."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Use AI to triage failures, summarise changes and incidents, and propose fixes through normal review; keep humans deciding on production.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "DORA: Impact of generative AI in software development",
+      "url": "https://dora.dev/research/ai/",
+      "publisher": "DORA"
+    },
+    {
+      "title": "GitHub Copilot code review",
+      "url": "https://docs.github.com/en/copilot/how-tos/use-copilot-agents/request-a-code-review/use-code-review",
+      "publisher": "GitHub Docs"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is a safe way for an AI assistant to change code?",
+      "options": [
+        "Push directly to main",
+        "Open a pull request that goes through checks and review",
+        "Edit production servers",
+        "Email the code"
+      ],
+      "answer": 1,
+      "explanation": "Normal review path."
+    },
+    {
+      "question": "Where does AI help most in DevOps today?",
+      "options": [
+        "Replacing on-call",
+        "Reading and summarising large logs, diffs and incident chatter",
+        "Buying hardware",
+        "Writing contracts"
+      ],
+      "answer": 1,
+      "explanation": "Summarisation."
+    }
+  ]
+}

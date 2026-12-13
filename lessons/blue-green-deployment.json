@@ -1,0 +1,211 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "blue-green-deployment",
+  "title": "Blue-Green Deployment",
+  "track": "DevOps",
+  "order": 22,
+  "summary": "Run the new version beside the old one, test it, then switch all traffic at once, with an instant way back.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "blue-green",
+    "deployment",
+    "rollback",
+    "release"
+  ],
+  "objectives": [
+    "Run **blue and green** side by side",
+    "Switch and **roll back** instantly",
+    "Use **expand-and-contract** schemas"
+  ],
+  "nodes": [
+    {
+      "id": "users",
+      "label": "Users",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "router",
+      "label": "Router",
+      "sub": "points to blue",
+      "icon": "🔀",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "blue",
+      "label": "Blue",
+      "sub": "v1.8 live",
+      "icon": "🟦",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "green",
+      "label": "Green",
+      "sub": "v1.9 idle",
+      "icon": "🟩",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "db",
+      "label": "Database",
+      "sub": "shared",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "router"
+    },
+    {
+      "from": "router",
+      "to": "blue"
+    },
+    {
+      "from": "router",
+      "to": "green"
+    },
+    {
+      "from": "blue",
+      "to": "db"
+    },
+    {
+      "from": "green",
+      "to": "db"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Deploys mean downtime",
+      "narration": "Every release takes the site down for ten minutes while servers update. Rollback means another ten-minute outage.",
+      "highlight": [
+        "router"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Two identical environments",
+      "narration": "Blue serves users. Green gets the new version, warms up and passes smoke tests with no user traffic.",
+      "keyIdea": "Release becomes a **switch**, and rollback becomes **switching back**.",
+      "flows": [
+        {
+          "from": "router",
+          "to": "blue",
+          "label": "live traffic"
+        },
+        {
+          "from": "green",
+          "to": "db",
+          "label": "smoke tests"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Switch traffic",
+      "narration": "The router flips to green. Blue stays running untouched for a while, ready to take traffic back in seconds.",
+      "flows": [
+        {
+          "from": "router",
+          "to": "green",
+          "label": "all traffic"
+        }
+      ],
+      "card": {
+        "title": "Compare strategies",
+        "rows": [
+          {
+            "label": "Blue-green",
+            "value": "all at once, fast undo"
+          },
+          {
+            "label": "Canary",
+            "value": "gradual, by percentage"
+          },
+          {
+            "label": "Rolling",
+            "value": "instance by instance"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "The database is shared",
+      "narration": "Both versions talk to the same database, so schema changes must work for both: expand first (add columns), deploy, then contract later.",
+      "flows": [
+        {
+          "from": "blue",
+          "to": "db",
+          "label": "old schema"
+        },
+        {
+          "from": "green",
+          "to": "db",
+          "label": "new + old columns"
+        }
+      ],
+      "detail": "The expand-and-contract pattern splits a breaking change into safe steps: add the new column, write to both, backfill, switch reads, and only drop the old column after the old version is gone for good. Every step is reversible.",
+      "practice": {
+        "label": "In production",
+        "text": "Blue-green doubles capacity during the switch; in the cloud that is temporary and cheap, but plan for it. Combine with health checks so the switch aborts automatically if green misbehaves."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Run blue and green side by side, test green, switch traffic at once, keep blue for instant rollback, and make schema changes backward compatible.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Blue Green Deployment",
+      "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html",
+      "publisher": "martinfowler.com"
+    },
+    {
+      "title": "Parallel Change (expand and contract)",
+      "url": "https://martinfowler.com/bliki/ParallelChange.html",
+      "publisher": "martinfowler.com"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How do you roll back in blue-green?",
+      "options": [
+        "Rebuild the old version",
+        "Switch the router back to the old environment",
+        "Restore a backup",
+        "Restart servers"
+      ],
+      "answer": 1,
+      "explanation": "Switch back."
+    },
+    {
+      "question": "Why use expand-and-contract for schema changes?",
+      "options": [
+        "It is faster",
+        "Both versions share the database and must keep working",
+        "Required by SQL",
+        "To save disk"
+      ],
+      "answer": 1,
+      "explanation": "Compatibility."
+    }
+  ]
+}
