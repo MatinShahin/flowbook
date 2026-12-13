@@ -1,0 +1,246 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "incident-response-lifecycle",
+  "title": "The Incident Response Lifecycle",
+  "track": "Cybersecurity",
+  "order": 15,
+  "summary": "Prepare, detect, contain, eradicate, recover, learn: how a team handles a breach calmly instead of improvising under pressure.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "incident response",
+    "containment",
+    "forensics",
+    "nist"
+  ],
+  "objectives": [
+    "Name the **IR phases**",
+    "Order **containment** and **eradication**",
+    "Run a **blameless** review"
+  ],
+  "metrics": [
+    {
+      "id": "phase",
+      "label": "Current phase"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "prep",
+      "label": "Prepare",
+      "sub": "playbooks · contacts",
+      "icon": "📋",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "detect",
+      "label": "Detect & analyse",
+      "sub": "scope it",
+      "icon": "🔍",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "contain",
+      "label": "Contain",
+      "sub": "stop the spread",
+      "icon": "🛑",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "recover",
+      "label": "Eradicate & recover",
+      "sub": "clean + restore",
+      "icon": "🧹",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "learn",
+      "label": "Lessons learned",
+      "sub": "blameless review",
+      "icon": "🎓",
+      "kind": "actor",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "prep",
+      "to": "detect"
+    },
+    {
+      "from": "detect",
+      "to": "contain"
+    },
+    {
+      "from": "contain",
+      "to": "recover"
+    },
+    {
+      "from": "recover",
+      "to": "learn"
+    },
+    {
+      "from": "learn",
+      "to": "contain",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Friday, 18:40",
+      "narration": "EDR flags credential dumping on a file server. The weekend is starting, and nobody is sure who is in charge.",
+      "highlight": [
+        "detect"
+      ],
+      "metrics": {
+        "phase": "detection"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Preparation decides the outcome",
+      "narration": "Teams that wrote playbooks, know their contacts (legal, PR, insurer) and practise tabletop exercises respond in minutes instead of hours.",
+      "keyIdea": "The incident is won or lost **before** it starts.",
+      "highlight": [
+        "prep"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Scope it",
+      "narration": "Analysts confirm the alert, find two other servers with the same tool, and identify the compromised admin account. An incident lead is named and a timeline begins.",
+      "flows": [
+        {
+          "from": "prep",
+          "to": "detect",
+          "label": "run playbook"
+        },
+        {
+          "from": "detect",
+          "to": "contain",
+          "label": "3 hosts, 1 account"
+        }
+      ],
+      "metrics": {
+        "phase": "analysis"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Contain, then eradicate",
+      "narration": "Isolate the three hosts, disable the account, block the attacker's domains. Then remove persistence, rotate credentials and patch the entry point.",
+      "flows": [
+        {
+          "from": "contain",
+          "to": "recover",
+          "label": "contained"
+        }
+      ],
+      "metrics": {
+        "phase": "recovery"
+      },
+      "detail": "Order matters. Wiping one machine before you know the full scope tips off the attacker, who may still hold access elsewhere. Short-term containment comes first, then a planned, simultaneous eradication once you understand everything they touched.",
+      "card": {
+        "title": "Incident timeline",
+        "rows": [
+          {
+            "label": "18:40",
+            "value": "EDR alert"
+          },
+          {
+            "label": "18:55",
+            "value": "lead assigned"
+          },
+          {
+            "label": "19:30",
+            "value": "3 hosts isolated",
+            "tone": "good"
+          },
+          {
+            "label": "Sat 14:00",
+            "value": "restored",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Learn without blame",
+      "narration": "A blameless review asks how the system let this happen: no MFA on admin accounts, an unpatched VPN. Actions get owners and dates.",
+      "flows": [
+        {
+          "from": "recover",
+          "to": "learn",
+          "label": "review"
+        },
+        {
+          "from": "learn",
+          "to": "contain",
+          "label": "better playbooks",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "phase": "improve"
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Decide notification duties in advance. Many regulations set short deadlines for reporting certain breaches, so legal and privacy contacts belong in the playbook, not in a frantic search on the night."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Prepare, detect and scope, contain before eradicating, recover cleanly, and feed lessons back into preparation.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "NIST SP 800-61 Rev. 3: Incident Response Recommendations",
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "publisher": "NIST"
+    },
+    {
+      "title": "CISA incident response playbooks",
+      "url": "https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks",
+      "publisher": "CISA"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why contain before wiping compromised machines?",
+      "options": [
+        "Wiping is slow",
+        "To understand full scope without alerting the attacker",
+        "Wiping is illegal",
+        "No difference"
+      ],
+      "answer": 1,
+      "explanation": "Premature cleanup can leave access behind."
+    },
+    {
+      "question": "What is the goal of a blameless review?",
+      "options": [
+        "Find who to fire",
+        "Fix the conditions that allowed the incident",
+        "Skip documentation",
+        "Satisfy marketing"
+      ],
+      "answer": 1,
+      "explanation": "Systems over scapegoats."
+    }
+  ]
+}

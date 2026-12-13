@@ -1,0 +1,271 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "multi-region-dr",
+  "title": "Multi-Region & Disaster Recovery",
+  "track": "System Design",
+  "order": 40,
+  "summary": "Plan for a whole region going dark: set RPO and RTO, pick active-passive or active-active, replicate data, and rehearse failover.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "disaster recovery",
+    "multi-region",
+    "rpo",
+    "rto"
+  ],
+  "objectives": [
+    "Define **RPO** and **RTO**",
+    "Choose a **DR strategy**",
+    "Rehearse **failover**"
+  ],
+  "metrics": [
+    {
+      "id": "rto",
+      "label": "RTO"
+    },
+    {
+      "id": "rpo",
+      "label": "RPO"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dns",
+      "label": "Global traffic manager",
+      "sub": "health-based routing",
+      "icon": "🌍",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "east",
+      "label": "Region East",
+      "sub": "primary",
+      "icon": "🏙️",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "west",
+      "label": "Region West",
+      "sub": "standby",
+      "icon": "🏙️",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "dbE",
+      "label": "DB East",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "dbW",
+      "label": "DB West",
+      "sub": "async replica",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "dns",
+      "to": "east"
+    },
+    {
+      "from": "dns",
+      "to": "west"
+    },
+    {
+      "from": "east",
+      "to": "dbE"
+    },
+    {
+      "from": "west",
+      "to": "dbW"
+    },
+    {
+      "from": "dbE",
+      "to": "dbW"
+    }
+  ],
+  "zones": [
+    {
+      "label": "Primary region",
+      "nodes": [
+        "east",
+        "dbE"
+      ],
+      "tone": "blue"
+    },
+    {
+      "label": "Recovery region",
+      "nodes": [
+        "west",
+        "dbW"
+      ],
+      "tone": "slate"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A whole region goes dark",
+      "narration": "A power failure takes out an entire cloud region for six hours. Every service deployed only there is down.",
+      "flows": [
+        {
+          "from": "dns",
+          "to": "east",
+          "label": "health check fails",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "rto": "?",
+        "rpo": "?"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Two numbers first",
+      "narration": "**RPO**: how much data you can afford to lose. **RTO**: how long you can be down. A bank ledger might need RPO near zero; a blog can lose an hour.",
+      "keyIdea": "Agree **RPO** and **RTO** with the business before choosing an architecture.",
+      "highlight": [
+        "dbE",
+        "dbW"
+      ],
+      "card": {
+        "title": "Strategies vs targets",
+        "rows": [
+          {
+            "label": "Backup & restore",
+            "value": "RTO hours",
+            "bar": 0.9,
+            "tone": "bad"
+          },
+          {
+            "label": "Pilot light",
+            "value": "RTO ~1 h",
+            "bar": 0.6
+          },
+          {
+            "label": "Warm standby",
+            "value": "RTO minutes",
+            "bar": 0.3
+          },
+          {
+            "label": "Active-active",
+            "value": "RTO ~0",
+            "bar": 0.05,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Replicate the data",
+      "narration": "The database ships changes asynchronously to the other region. Async keeps writes fast but means the last few seconds may be lost if the primary dies.",
+      "flows": [
+        {
+          "from": "dbE",
+          "to": "dbW",
+          "label": "replicate (async)",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "rpo": {
+          "value": "~5 s",
+          "tone": "neutral"
+        }
+      },
+      "detail": "Synchronous replication across regions would give zero data loss but add the full cross-region round trip, often tens of milliseconds, to every write. Most systems accept a small RPO for normal operations and reserve synchronous writes for the few records that truly cannot be lost."
+    },
+    {
+      "phase": "action",
+      "title": "Fail over",
+      "narration": "Health checks fail, traffic shifts to West, the replica is promoted and the standby app tier scales up. Users are back in minutes.",
+      "flows": [
+        {
+          "from": "dns",
+          "to": "west",
+          "label": "route all traffic"
+        },
+        {
+          "from": "west",
+          "to": "dbW",
+          "label": "promote to primary"
+        }
+      ],
+      "metrics": {
+        "rto": {
+          "value": "8 min",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Untested DR is a hope",
+      "narration": "Failover that has never been rehearsed usually fails: missing secrets, wrong DNS TTLs, a standby too small for full load. Run game days and fail back too.",
+      "highlight": [
+        "west"
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Use paired or chosen secondary regions, geo-replication for Azure SQL or Cosmos DB, Front Door or Traffic Manager for global routing, and Azure Site Recovery for VM workloads, then test failover on a schedule."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Set RPO and RTO, choose a strategy that meets them at acceptable cost, replicate data, automate failover, and rehearse it regularly.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Disaster recovery overview",
+      "url": "https://learn.microsoft.com/en-us/azure/reliability/disaster-recovery-overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Google SRE Workbook: Data integrity",
+      "url": "https://sre.google/sre-book/data-integrity/",
+      "publisher": "Google SRE"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does RPO measure?",
+      "options": [
+        "Time to recover",
+        "Maximum acceptable data loss",
+        "Cost",
+        "Number of regions"
+      ],
+      "answer": 1,
+      "explanation": "Recovery point objective."
+    },
+    {
+      "question": "Why is async cross-region replication common?",
+      "options": [
+        "It is free",
+        "Sync would add cross-region latency to every write",
+        "It is more secure",
+        "Required by DNS"
+      ],
+      "answer": 1,
+      "explanation": "Latency trade-off."
+    }
+  ]
+}

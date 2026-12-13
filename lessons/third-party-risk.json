@@ -1,0 +1,220 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "third-party-risk",
+  "title": "Third-Party & Vendor Risk",
+  "track": "Cybersecurity",
+  "order": 22,
+  "summary": "Your security is only as strong as the vendors that hold your data or run your code. Tier them, assess proportionally, and plan for their incidents.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "vendor risk",
+    "supply chain",
+    "tprm",
+    "contracts"
+  ],
+  "objectives": [
+    "**Tier** vendors by risk",
+    "Use **contracts** as controls",
+    "Run **ongoing monitoring**"
+  ],
+  "nodes": [
+    {
+      "id": "team",
+      "label": "Business team",
+      "sub": "wants a new SaaS",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "tier",
+      "label": "Risk tiering",
+      "sub": "what data? how critical?",
+      "icon": "🎚️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "assess",
+      "label": "Assessment",
+      "sub": "SOC 2 · questionnaire",
+      "icon": "📋",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "vendor",
+      "label": "Vendor",
+      "icon": "🏢",
+      "kind": "external",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "monitor",
+      "label": "Ongoing monitoring",
+      "sub": "breaches · renewals",
+      "icon": "📡",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "team",
+      "to": "tier"
+    },
+    {
+      "from": "tier",
+      "to": "assess"
+    },
+    {
+      "from": "assess",
+      "to": "vendor"
+    },
+    {
+      "from": "assess",
+      "to": "monitor"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A breach you did not cause",
+      "narration": "Customer data leaks, not from your systems but from a small marketing tool that a team connected two years ago with full CRM access.",
+      "highlight": [
+        "vendor"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Tier by data and criticality",
+      "narration": "A vendor that hosts customer personal data or runs in production gets deep review. A tool with only public data gets a light check.",
+      "keyIdea": "Spend review effort **in proportion** to the data and access a vendor gets.",
+      "flows": [
+        {
+          "from": "team",
+          "to": "tier",
+          "label": "new tool request"
+        }
+      ],
+      "card": {
+        "title": "Tiers",
+        "rows": [
+          {
+            "label": "Tier 1",
+            "value": "PII or prod access",
+            "bar": 1.0,
+            "tone": "bad"
+          },
+          {
+            "label": "Tier 2",
+            "value": "internal data",
+            "bar": 0.5
+          },
+          {
+            "label": "Tier 3",
+            "value": "no sensitive data",
+            "bar": 0.15,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Assess proportionally",
+      "narration": "Tier 1 vendors provide a SOC 2 or ISO report, answer a focused questionnaire, and sign contract terms on breach notification and data deletion.",
+      "flows": [
+        {
+          "from": "tier",
+          "to": "assess",
+          "label": "Tier 1"
+        },
+        {
+          "from": "assess",
+          "to": "vendor",
+          "label": "evidence + contract"
+        }
+      ],
+      "detail": "Contracts are a control too: how quickly the vendor must tell you about a breach, where data is stored, whether subcontractors can access it, and how data is returned or deleted when the contract ends. These matter most on the day something goes wrong."
+    },
+    {
+      "phase": "action",
+      "title": "Limit what they can reach",
+      "narration": "Grant the narrowest API scopes, use separate credentials per vendor, and review integrations regularly, removing ones nobody uses.",
+      "flows": [
+        {
+          "from": "assess",
+          "to": "vendor",
+          "label": "least-privilege access"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Keep a live inventory of every vendor, what data and access it has, and an internal owner. During a vendor breach, the first question is \"what did they have of ours?\", and the inventory answers it in minutes."
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Keep watching",
+      "narration": "Monitor vendors for breaches and certificate renewals, re-assess at renewal, and rehearse what you would do if a critical vendor went down.",
+      "flows": [
+        {
+          "from": "assess",
+          "to": "monitor",
+          "label": "schedule reviews",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Inventory vendors, tier by data and criticality, assess proportionally, limit access, contract for incidents, and monitor continuously.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "NIST SP 800-161: Cybersecurity Supply Chain Risk Management",
+      "url": "https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final",
+      "publisher": "NIST"
+    },
+    {
+      "title": "Third-party risk management",
+      "url": "https://en.wikipedia.org/wiki/Third-party_risk_management",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How should review depth be decided?",
+      "options": [
+        "Equal for every vendor",
+        "By the data and access the vendor will have",
+        "By vendor size only",
+        "Alphabetically"
+      ],
+      "answer": 1,
+      "explanation": "Risk-based tiering."
+    },
+    {
+      "question": "Why maintain a vendor inventory with data access?",
+      "options": [
+        "For marketing",
+        "To know instantly what is exposed when a vendor is breached",
+        "To get discounts",
+        "It is not needed"
+      ],
+      "answer": 1,
+      "explanation": "Fast impact assessment."
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "mitre-attack-threat-intel",
+  "title": "Threat Intelligence & MITRE ATT&CK",
+  "track": "Cybersecurity",
+  "order": 14,
+  "summary": "Describe attacker behaviour in a shared language, map your detections to it, and find the gaps before an attacker does.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "mitre att&ck",
+    "threat intelligence",
+    "ttps",
+    "detection engineering"
+  ],
+  "objectives": [
+    "Explain **tactics vs techniques**",
+    "Map intel to **ATT&CK**",
+    "Find and close **coverage gaps**"
+  ],
+  "nodes": [
+    {
+      "id": "intel",
+      "label": "Threat report",
+      "sub": "group targeting retail",
+      "icon": "📰",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "attck",
+      "label": "ATT&CK matrix",
+      "sub": "tactics + techniques",
+      "icon": "🗺️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "det",
+      "label": "Your detections",
+      "sub": "120 rules",
+      "icon": "📐",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "gap",
+      "label": "Coverage map",
+      "sub": "gaps in red",
+      "icon": "🧩",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "team",
+      "label": "Detection engineers",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "intel",
+      "to": "attck"
+    },
+    {
+      "from": "attck",
+      "to": "gap"
+    },
+    {
+      "from": "det",
+      "to": "gap"
+    },
+    {
+      "from": "gap",
+      "to": "team"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Indicators go stale",
+      "narration": "Last month's bad IP addresses and file hashes are useless today: attackers rotate them in hours. What stays the same is how they operate.",
+      "highlight": [
+        "intel"
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "Behaviour over indicators",
+      "narration": "MITRE ATT&CK catalogues real-world attacker tactics (the goal, like persistence) and techniques (the how, like a scheduled task), with IDs everyone shares.",
+      "keyIdea": "Detect **techniques** attackers must use, not **indicators** they can change.",
+      "highlight": [
+        "attck"
+      ],
+      "detail": "This is the idea behind the \"pyramid of pain\": changing an IP address costs an attacker nothing, changing a whole technique costs a lot. Detections aimed at techniques keep working when the infrastructure changes."
+    },
+    {
+      "phase": "how",
+      "title": "Map the report",
+      "narration": "A new report on a group targeting retailers is mapped to techniques: phishing attachment, PowerShell, credential dumping, data staged in cloud storage.",
+      "flows": [
+        {
+          "from": "intel",
+          "to": "attck",
+          "label": "map to T-IDs"
+        }
+      ],
+      "card": {
+        "title": "Report mapped to ATT&CK",
+        "lines": [
+          "T1566.001 Spearphishing attachment",
+          "T1059.001 PowerShell",
+          "T1003 OS credential dumping",
+          "T1567 Exfil to cloud storage"
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Find the gaps",
+      "narration": "Overlaying your detections on the same techniques shows coverage for three of four. Exfiltration to cloud storage has nothing watching it.",
+      "flows": [
+        {
+          "from": "det",
+          "to": "gap",
+          "label": "120 rules mapped"
+        },
+        {
+          "from": "attck",
+          "to": "gap",
+          "label": "report techniques"
+        },
+        {
+          "from": "gap",
+          "to": "team",
+          "label": "1 gap: T1567",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Close and test",
+      "narration": "Engineers write a detection for unusual uploads to personal cloud storage, then test it by safely emulating the technique.",
+      "flows": [
+        {
+          "from": "gap",
+          "to": "team",
+          "label": "new rule + test"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Treat detections like code: version them, review them, and test them with attack emulation (purple teaming) so you know a rule fires before you need it."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Map intelligence to ATT&CK techniques, overlay your detections, close the gaps, and prove each detection with emulation.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "MITRE ATT&CK",
+      "url": "https://attack.mitre.org/",
+      "publisher": "MITRE"
+    },
+    {
+      "title": "Cyber threat intelligence",
+      "url": "https://en.wikipedia.org/wiki/Cyber_threat_intelligence",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why focus detections on techniques rather than IP addresses?",
+      "options": [
+        "IPs are private",
+        "Attackers change indicators easily but techniques are costly to change",
+        "Techniques are fewer",
+        "Required by law"
+      ],
+      "answer": 1,
+      "explanation": "Pyramid of pain."
+    },
+    {
+      "question": "What is an ATT&CK tactic?",
+      "options": [
+        "A specific tool",
+        "The attacker's goal at a stage, such as persistence",
+        "A firewall rule",
+        "A CVE"
+      ],
+      "answer": 1,
+      "explanation": "Tactics are the why."
+    }
+  ]
+}

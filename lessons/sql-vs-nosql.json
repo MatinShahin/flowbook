@@ -1,0 +1,215 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "sql-vs-nosql",
+  "title": "SQL vs NoSQL: Choosing a Database",
+  "track": "System Design",
+  "order": 34,
+  "summary": "Relational, document, key-value, wide-column and graph databases each shine for different access patterns. Start from the queries you need.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "databases",
+    "sql",
+    "nosql",
+    "data modelling"
+  ],
+  "objectives": [
+    "Match **database types** to patterns",
+    "Value **transactions** where needed",
+    "Use **polyglot persistence** sparingly"
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "App",
+      "sub": "access patterns",
+      "icon": "📱",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "sql",
+      "label": "Relational",
+      "sub": "joins · transactions",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "doc",
+      "label": "Document",
+      "sub": "flexible JSON",
+      "icon": "📄",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "kv",
+      "label": "Key-value",
+      "sub": "fast lookups",
+      "icon": "🔑",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "graph",
+      "label": "Graph",
+      "sub": "relationships",
+      "icon": "🕸️",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "sql"
+    },
+    {
+      "from": "app",
+      "to": "doc"
+    },
+    {
+      "from": "app",
+      "to": "kv"
+    },
+    {
+      "from": "doc",
+      "to": "graph"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"NoSQL scales, so use NoSQL\"",
+      "narration": "A team picks a document database for a banking ledger because it \"scales better\", then spends months hand-writing transactions it lost.",
+      "highlight": [
+        "doc"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Relational: structure and transactions",
+      "narration": "Tables with schemas, joins and ACID transactions. Ideal when data is related and correctness matters: orders, payments, inventory.",
+      "keyIdea": "Choose a database by your **access patterns** and **consistency needs**, not by hype.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "sql",
+          "label": "debit + credit in one transaction"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Document and key-value",
+      "narration": "Document stores keep a whole object together, great for flexible profiles or catalogs read as a unit. Key-value stores give very fast get/set by key, ideal for sessions and caches.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "doc",
+          "label": "get product 42"
+        },
+        {
+          "from": "app",
+          "to": "kv",
+          "label": "get session"
+        }
+      ],
+      "detail": "The trade is query flexibility for scale and speed. Document and key-value stores partition easily because each item is fetched by its key, but questions that cut across items, like \"all orders over €100 last week by region\", become harder or need extra indexes."
+    },
+    {
+      "phase": "how",
+      "title": "Graph and wide-column",
+      "narration": "Graph databases follow relationships quickly (\"friends of friends who like jazz\"). Wide-column stores handle huge write volumes like time series and event logs.",
+      "flows": [
+        {
+          "from": "doc",
+          "to": "graph",
+          "label": "relationships"
+        }
+      ],
+      "card": {
+        "title": "Pick by pattern",
+        "rows": [
+          {
+            "label": "Transactions, joins",
+            "value": "relational"
+          },
+          {
+            "label": "Flexible objects",
+            "value": "document"
+          },
+          {
+            "label": "Get by key, fast",
+            "value": "key-value"
+          },
+          {
+            "label": "Deep relationships",
+            "value": "graph"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Polyglot, but sparingly",
+      "narration": "Large systems often use several: Postgres for orders, Redis for sessions, a search engine for text. Each extra store is more to run, back up and secure.",
+      "highlight": [
+        "app"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Modern relational databases scale further than many teams need, with read replicas, partitioning and JSON columns. Start relational unless a specific access pattern clearly needs something else."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "List your queries and consistency needs, map them to the database type that serves them, and add stores only when a pattern demands it.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Polyglot Persistence",
+      "url": "https://martinfowler.com/bliki/PolyglotPersistence.html",
+      "publisher": "martinfowler.com"
+    },
+    {
+      "title": "Understand data store models",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/data-store-overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Best fit for a payments ledger?",
+      "options": [
+        "Key-value cache",
+        "Relational database with transactions",
+        "Graph database",
+        "Plain files"
+      ],
+      "answer": 1,
+      "explanation": "Correctness and transactions."
+    },
+    {
+      "question": "What do you trade for easy partitioning in document stores?",
+      "options": [
+        "Nothing",
+        "Flexible cross-item queries and joins",
+        "Durability",
+        "Security"
+      ],
+      "answer": 1,
+      "explanation": "Query flexibility."
+    }
+  ]
+}

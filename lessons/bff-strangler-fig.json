@@ -1,0 +1,251 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "bff-strangler-fig",
+  "title": "Backend for Frontend & the Strangler Fig",
+  "track": "Architecture & Patterns",
+  "order": 6,
+  "summary": "Give each client a backend shaped for its screens, and replace a legacy system gradually by routing one feature at a time to new code.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "bff",
+    "strangler fig",
+    "migration",
+    "legacy"
+  ],
+  "objectives": [
+    "Design a **BFF**",
+    "Plan a **strangler fig** migration",
+    "Handle **data** during migration"
+  ],
+  "nodes": [
+    {
+      "id": "web",
+      "label": "Web app",
+      "icon": "🖥️",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "mobile",
+      "label": "Mobile app",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "bffw",
+      "label": "Web BFF",
+      "icon": "🧩",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "bffm",
+      "label": "Mobile BFF",
+      "icon": "🧩",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "router",
+      "label": "Routing facade",
+      "sub": "old or new?",
+      "icon": "🔀",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "legacy",
+      "label": "Legacy system",
+      "sub": "shrinking",
+      "icon": "🏚️",
+      "kind": "service",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "new",
+      "label": "New services",
+      "sub": "growing",
+      "icon": "🌱",
+      "kind": "service",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "web",
+      "to": "bffw"
+    },
+    {
+      "from": "mobile",
+      "to": "bffm"
+    },
+    {
+      "from": "bffw",
+      "to": "router"
+    },
+    {
+      "from": "bffm",
+      "to": "router"
+    },
+    {
+      "from": "router",
+      "to": "legacy"
+    },
+    {
+      "from": "router",
+      "to": "new"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One API, two very different clients",
+      "narration": "The mobile app needs tiny payloads over slow networks; the web dashboard wants rich data. One generic API serves both badly.",
+      "highlight": [
+        "web",
+        "mobile"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Backend for Frontend",
+      "narration": "Each client gets its own thin backend, owned by the client team, which aggregates and shapes data exactly for its screens.",
+      "keyIdea": "A **BFF** shapes the API for one client so the client stays simple.",
+      "flows": [
+        {
+          "from": "mobile",
+          "to": "bffm",
+          "label": "home screen"
+        },
+        {
+          "from": "web",
+          "to": "bffw",
+          "label": "dashboard"
+        }
+      ]
+    },
+    {
+      "phase": "scenario",
+      "title": "A legacy system nobody dares touch",
+      "narration": "Underneath sits a 15-year-old system. A big-bang rewrite was tried once and abandoned after two years.",
+      "highlight": [
+        "legacy"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Strangle it gradually",
+      "narration": "A routing facade sends each feature to the legacy system or new code. Move one feature at a time; the old system shrinks until it can be switched off.",
+      "flows": [
+        {
+          "from": "bffm",
+          "to": "router",
+          "label": "GET /orders"
+        },
+        {
+          "from": "router",
+          "to": "new",
+          "label": "orders: new ✓"
+        },
+        {
+          "from": "router",
+          "to": "legacy",
+          "label": "invoices: still old"
+        }
+      ],
+      "detail": "Each step is small and reversible: if the new orders service misbehaves, the facade routes traffic back to the old one. Value ships continuously instead of after a multi-year rewrite, and risk stays bounded.",
+      "card": {
+        "title": "Migration progress",
+        "rows": [
+          {
+            "label": "Catalog",
+            "value": "new",
+            "bar": 1.0,
+            "tone": "good"
+          },
+          {
+            "label": "Orders",
+            "value": "new",
+            "bar": 1.0,
+            "tone": "good"
+          },
+          {
+            "label": "Invoices",
+            "value": "legacy",
+            "bar": 0.0
+          },
+          {
+            "label": "Reports",
+            "value": "legacy",
+            "bar": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Data is the hard part",
+      "narration": "Features move easily; shared data does not. Plan how new services get data, often via change data capture or dual writes for a transition period.",
+      "highlight": [
+        "legacy",
+        "new"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Track the migration on a visible board with a target date for switching off each legacy module. Strangler projects that never finish leave you running two systems forever."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "BFFs tailor APIs per client; the strangler fig replaces legacy feature by feature behind a facade, with a plan for the data.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Strangler Fig Application",
+      "url": "https://martinfowler.com/bliki/StranglerFigApplication.html",
+      "publisher": "martinfowler.com"
+    },
+    {
+      "title": "Backends for Frontends pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Who usually owns a BFF?",
+      "options": [
+        "The database team",
+        "The team building that client",
+        "Security",
+        "Nobody"
+      ],
+      "answer": 1,
+      "explanation": "Client team ownership."
+    },
+    {
+      "question": "Why is the strangler fig safer than a big-bang rewrite?",
+      "options": [
+        "It is faster to code",
+        "Small reversible steps deliver value and limit risk",
+        "It needs no tests",
+        "It avoids data"
+      ],
+      "answer": 1,
+      "explanation": "Incremental migration."
+    }
+  ]
+}

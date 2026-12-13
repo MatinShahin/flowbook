@@ -1,0 +1,248 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "cache-stampede-invalidation",
+  "title": "Cache Invalidation & Stampedes",
+  "track": "System Design",
+  "order": 37,
+  "summary": "The two hard parts of caching: knowing when data changed, and surviving the moment a hot key expires and thousands of requests hit the database at once.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "caching",
+    "invalidation",
+    "thundering herd",
+    "stampede"
+  ],
+  "objectives": [
+    "Prevent **stampedes**",
+    "Invalidate with **events**",
+    "Handle **races** safely"
+  ],
+  "metrics": [
+    {
+      "id": "dbq",
+      "label": "DB queries for the key"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "users",
+      "label": "10,000 requests/s",
+      "sub": "for one hot key",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "cache",
+      "label": "Cache",
+      "sub": "key: homepage",
+      "icon": "⚡",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "lock",
+      "label": "Single-flight lock",
+      "sub": "one rebuild",
+      "icon": "🔒",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "db",
+      "label": "Database",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "events",
+      "label": "Change events",
+      "sub": "invalidate on write",
+      "icon": "📢",
+      "kind": "queue",
+      "x": 500,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "cache"
+    },
+    {
+      "from": "cache",
+      "to": "lock"
+    },
+    {
+      "from": "cache",
+      "to": "db"
+    },
+    {
+      "from": "events",
+      "to": "cache"
+    },
+    {
+      "from": "lock",
+      "to": "events",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The homepage expires",
+      "narration": "The cached homepage expires at 12:00:00. In the next 50 ms, 500 requests miss and all query the database for the same expensive page.",
+      "flows": [
+        {
+          "from": "users",
+          "to": "cache",
+          "label": "miss ×500"
+        },
+        {
+          "from": "cache",
+          "to": "db",
+          "label": "500 identical queries",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "dbq": {
+          "value": "500",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Single-flight: one rebuild",
+      "narration": "Only the first miss takes a short lock and rebuilds the value. The others wait briefly or get the slightly stale copy.",
+      "keyIdea": "When a hot key expires, let **one** request rebuild it.",
+      "flows": [
+        {
+          "from": "cache",
+          "to": "lock",
+          "label": "acquire"
+        },
+        {
+          "from": "cache",
+          "to": "db",
+          "label": "1 query"
+        }
+      ],
+      "metrics": {
+        "dbq": {
+          "value": "1",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Serve stale while revalidating",
+      "narration": "Keep the old value a little past its TTL and refresh it in the background. Users never wait on a rebuild.",
+      "highlight": [
+        "cache"
+      ],
+      "detail": "Adding random jitter to TTLs also helps: if a thousand keys were cached at the same moment with the same TTL, they would all expire together. Spreading expiry times turns one big spike into a gentle stream of rebuilds.",
+      "card": {
+        "title": "Stampede defences",
+        "rows": [
+          {
+            "label": "Single-flight lock",
+            "value": "one rebuild"
+          },
+          {
+            "label": "Stale-while-revalidate",
+            "value": "no waiting"
+          },
+          {
+            "label": "TTL jitter",
+            "value": "spread expiry"
+          },
+          {
+            "label": "Early refresh",
+            "value": "before expiry"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Invalidate on change",
+      "narration": "Instead of waiting for a TTL, publish an event when data changes and delete or update the affected keys right away.",
+      "flows": [
+        {
+          "from": "events",
+          "to": "cache",
+          "label": "product 42 changed: delete"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Race conditions",
+      "narration": "A slow reader can write an old value back into the cache just after an invalidation. Use versioned values or short TTLs as a safety net.",
+      "flows": [
+        {
+          "from": "cache",
+          "to": "db",
+          "label": "old value written back?",
+          "kind": "error"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Always keep a TTL even when you invalidate on events. Events get lost, and a TTL caps how long a wrong value can live."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Prevent stampedes with single-flight, stale-while-revalidate and TTL jitter; invalidate on change events; keep TTLs as a safety net against races.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Cache stampede",
+      "url": "https://en.wikipedia.org/wiki/Cache_stampede",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "RFC 5861: stale-while-revalidate",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861",
+      "publisher": "IETF"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is a cache stampede?",
+      "options": [
+        "A full cache",
+        "Many simultaneous misses on one key overwhelming the database",
+        "A slow network",
+        "A security attack only"
+      ],
+      "answer": 1,
+      "explanation": "Thundering herd on expiry."
+    },
+    {
+      "question": "Why keep a TTL even with event-based invalidation?",
+      "options": [
+        "Speed",
+        "Events can be lost, so the TTL limits how long stale data survives",
+        "Required by Redis",
+        "To save memory only"
+      ],
+      "answer": 1,
+      "explanation": "Safety net."
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "hipaa-compliance-architecture",
+  "title": "Compliance by Design: HIPAA Architecture",
+  "track": "Architecture & Patterns",
+  "order": 9,
+  "summary": "How a health app protects patient data in its architecture: minimum necessary access, encryption, audit trails and agreements with every provider.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "hipaa",
+    "phi",
+    "compliance",
+    "healthcare"
+  ],
+  "objectives": [
+    "Define a **PHI boundary**",
+    "Apply **minimum necessary** access",
+    "Use **BAAs** and **audit trails**"
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "Patient app",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "api",
+      "label": "Clinic API",
+      "sub": "authz per role",
+      "icon": "🏥",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "db",
+      "label": "PHI database",
+      "sub": "encrypted",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "audit",
+      "label": "Audit log",
+      "sub": "who saw what",
+      "icon": "🧾",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "vendor",
+      "label": "Cloud provider",
+      "sub": "signed BAA",
+      "icon": "☁️",
+      "kind": "external",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "db"
+    },
+    {
+      "from": "api",
+      "to": "audit"
+    },
+    {
+      "from": "db",
+      "to": "vendor"
+    }
+  ],
+  "zones": [
+    {
+      "label": "PHI boundary",
+      "nodes": [
+        "api",
+        "db",
+        "audit"
+      ],
+      "tone": "rose"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Health data has rules",
+      "narration": "A telehealth startup stores appointments, prescriptions and notes. In the US this is protected health information (PHI) under HIPAA.",
+      "highlight": [
+        "db"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Draw the PHI boundary",
+      "narration": "Know exactly which systems store or touch PHI, and keep that boundary small. Analytics and logs outside it get de-identified data only.",
+      "keyIdea": "The smaller the **PHI boundary**, the smaller the compliance burden and the blast radius.",
+      "highlight": [
+        "api",
+        "db",
+        "audit"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Minimum necessary access",
+      "narration": "A receptionist sees appointment times, not clinical notes; a doctor sees their own patients. Every access is checked by role and relationship.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "api",
+          "label": "view record 8812"
+        },
+        {
+          "from": "api",
+          "to": "db",
+          "label": "notes: doctor only"
+        }
+      ],
+      "detail": "HIPAA's \"minimum necessary\" principle maps directly onto authorisation design: fine-grained roles, patient-provider relationships and break-the-glass access for emergencies that is allowed but specially logged and reviewed."
+    },
+    {
+      "phase": "action",
+      "title": "Encrypt and audit everything",
+      "narration": "PHI is encrypted in transit and at rest. Every read and write of a record is logged with who, what and when, in an append-only audit trail.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "audit",
+          "label": "Dr Lee read 8812 at 10:14",
+          "kind": "data"
+        }
+      ],
+      "card": {
+        "title": "Safeguards checklist",
+        "rows": [
+          {
+            "label": "Encryption in transit",
+            "value": "TLS 1.2+",
+            "tone": "good"
+          },
+          {
+            "label": "Encryption at rest",
+            "value": "AES-256",
+            "tone": "good"
+          },
+          {
+            "label": "Access logs",
+            "value": "append-only",
+            "tone": "good"
+          },
+          {
+            "label": "BAA with providers",
+            "value": "signed",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Agreements with every provider",
+      "narration": "Any vendor that handles PHI, including the cloud provider and email or SMS tools, must sign a Business Associate Agreement and use only eligible services.",
+      "flows": [
+        {
+          "from": "db",
+          "to": "vendor",
+          "label": "hosted under BAA"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Microsoft offers a HIPAA Business Associate Agreement covering in-scope Azure services; you are still responsible for configuring them securely, restricting access and keeping audit logs."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Keep a tight PHI boundary, enforce minimum-necessary access, encrypt and audit everything, and sign BAAs with every provider in scope.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "HHS: Summary of the HIPAA Security Rule",
+      "url": "https://www.hhs.gov/hipaa/for-professionals/security/laws-regulations/index.html",
+      "publisher": "US HHS"
+    },
+    {
+      "title": "HIPAA - Azure compliance",
+      "url": "https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-hipaa-us",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does \"minimum necessary\" mean for system design?",
+      "options": [
+        "Store less data",
+        "Each role gets access only to the PHI it needs",
+        "Use small servers",
+        "Fewer users"
+      ],
+      "answer": 1,
+      "explanation": "Least privilege for PHI."
+    },
+    {
+      "question": "Who needs a Business Associate Agreement?",
+      "options": [
+        "Only hospitals",
+        "Any vendor that creates, stores or transmits PHI for you",
+        "Only patients",
+        "Nobody"
+      ],
+      "answer": 1,
+      "explanation": "Vendors handling PHI."
+    }
+  ]
+}

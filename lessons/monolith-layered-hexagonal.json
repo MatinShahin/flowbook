@@ -1,0 +1,229 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "monolith-layered-hexagonal",
+  "title": "Monoliths, Layers & Hexagonal Architecture",
+  "track": "Architecture & Patterns",
+  "order": 1,
+  "summary": "How to structure one codebase so business rules stay clean: layered (N-tier), modular monolith, and ports-and-adapters.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "architecture",
+    "monolith",
+    "hexagonal",
+    "clean architecture"
+  ],
+  "objectives": [
+    "Compare **layered** and **hexagonal**",
+    "Define **ports** and **adapters**",
+    "Use a **modular monolith** as a start"
+  ],
+  "nodes": [
+    {
+      "id": "ui",
+      "label": "Web UI / API",
+      "sub": "adapter in",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "port_in",
+      "label": "Use cases",
+      "sub": "PlaceOrder",
+      "icon": "🎯",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "domain",
+      "label": "Domain model",
+      "sub": "Order, Price rules",
+      "icon": "💎",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "port_out",
+      "label": "Repository port",
+      "sub": "interface",
+      "icon": "🔌",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "db",
+      "label": "Postgres adapter",
+      "sub": "adapter out",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 380
+    },
+    {
+      "id": "test",
+      "label": "In-memory fake",
+      "sub": "for tests",
+      "icon": "🧪",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "ui",
+      "to": "port_in"
+    },
+    {
+      "from": "port_in",
+      "to": "domain"
+    },
+    {
+      "from": "domain",
+      "to": "port_out"
+    },
+    {
+      "from": "port_out",
+      "to": "db"
+    },
+    {
+      "from": "port_out",
+      "to": "test"
+    }
+  ],
+  "zones": [
+    {
+      "label": "Core: no framework code",
+      "nodes": [
+        "port_in",
+        "domain",
+        "port_out"
+      ],
+      "tone": "violet"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Business rules everywhere",
+      "narration": "Discount logic lives in a controller, a SQL view and a front-end helper. Changing one rule means hunting through three layers and breaking two.",
+      "highlight": [
+        "ui",
+        "db"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Layers: a first step",
+      "narration": "Classic N-tier splits presentation, business logic and data access. It helps, but often the business layer still depends directly on the database library.",
+      "highlight": [
+        "ui",
+        "port_in",
+        "db"
+      ],
+      "detail": "A layered monolith is a perfectly good architecture for many products. The trouble starts when the core logic imports framework and database code directly: you cannot test a pricing rule without a database, and swapping technology means touching the rules."
+    },
+    {
+      "phase": "idea",
+      "title": "Ports and adapters",
+      "narration": "Hexagonal architecture puts the domain at the centre. It defines **ports** (interfaces) for what it needs; **adapters** plug in the web, the database or a fake.",
+      "keyIdea": "Dependencies point **inwards**: the core knows nothing about frameworks or databases.",
+      "highlight": [
+        "domain",
+        "port_out"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "One request",
+      "narration": "An API call hits the PlaceOrder use case, the domain applies pricing rules, and the repository port saves the order through the Postgres adapter.",
+      "flows": [
+        {
+          "from": "ui",
+          "to": "port_in",
+          "label": "POST /orders"
+        },
+        {
+          "from": "port_in",
+          "to": "domain",
+          "label": "place order"
+        },
+        {
+          "from": "domain",
+          "to": "port_out",
+          "label": "save(order)"
+        },
+        {
+          "from": "port_out",
+          "to": "db",
+          "label": "INSERT",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Swap adapters freely",
+      "narration": "Tests plug an in-memory fake into the same port, so domain tests run in milliseconds with no database.",
+      "flows": [
+        {
+          "from": "port_out",
+          "to": "test",
+          "label": "save(order)"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "A modular monolith with clear internal boundaries is often the best starting point. If a module later needs to scale or deploy independently, its ports become the natural seam to extract a service."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Layers separate concerns; hexagonal architecture goes further by making the core depend only on its own ports, so adapters can change freely.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Hexagonal architecture (Alistair Cockburn)",
+      "url": "https://alistair.cockburn.us/hexagonal-architecture/",
+      "publisher": "Alistair Cockburn"
+    },
+    {
+      "title": "Monolith First",
+      "url": "https://martinfowler.com/bliki/MonolithFirst.html",
+      "publisher": "martinfowler.com"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In hexagonal architecture, which way do dependencies point?",
+      "options": [
+        "Outwards to the database",
+        "Inwards towards the domain core",
+        "Randomly",
+        "Upwards to the UI"
+      ],
+      "answer": 1,
+      "explanation": "The core is independent."
+    },
+    {
+      "question": "Why does a port help testing?",
+      "options": [
+        "It is faster to type",
+        "You can plug in a fake adapter instead of a real database",
+        "It removes tests",
+        "It compiles faster"
+      ],
+      "answer": 1,
+      "explanation": "Swap adapters."
+    }
+  ]
+}

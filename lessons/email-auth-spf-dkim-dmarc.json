@@ -1,0 +1,218 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "email-auth-spf-dkim-dmarc",
+  "title": "DNS Security & Email Authentication",
+  "track": "Cybersecurity",
+  "order": 11,
+  "summary": "SPF, DKIM and DMARC let receiving mail servers check that a message claiming to be from your domain really is, and stop spoofed phishing.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "email security",
+    "spf",
+    "dkim",
+    "dmarc",
+    "dns"
+  ],
+  "objectives": [
+    "Explain **SPF**, **DKIM** and **DMARC**",
+    "Plan a **DMARC rollout**",
+    "Recognise **lookalike** domains"
+  ],
+  "nodes": [
+    {
+      "id": "sender",
+      "label": "Your mail server",
+      "sub": "contoso.com",
+      "icon": "📤",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "dns",
+      "label": "DNS records",
+      "sub": "SPF · DKIM key · DMARC",
+      "icon": "📇",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "recv",
+      "label": "Recipient's mail server",
+      "sub": "checks",
+      "icon": "📥",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "inbox",
+      "label": "Inbox",
+      "icon": "📬",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "spoof",
+      "label": "Spoofer",
+      "sub": "fake \"contoso.com\"",
+      "icon": "🎭",
+      "kind": "external",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "sender",
+      "to": "recv"
+    },
+    {
+      "from": "recv",
+      "to": "dns"
+    },
+    {
+      "from": "recv",
+      "to": "inbox"
+    },
+    {
+      "from": "spoof",
+      "to": "recv"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Your CEO's address, not your CEO",
+      "narration": "Attackers send invoices \"from\" ceo@contoso.com. Plain email lets anyone write any From address.",
+      "flows": [
+        {
+          "from": "spoof",
+          "to": "recv",
+          "label": "From: ceo@contoso.com",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "SPF: who may send",
+      "narration": "A DNS record lists which servers may send mail for your domain. The receiver checks whether the sending server's IP is on the list.",
+      "flows": [
+        {
+          "from": "recv",
+          "to": "dns",
+          "label": "SPF for contoso.com?"
+        }
+      ],
+      "card": {
+        "title": "DNS TXT records",
+        "lines": [
+          "v=spf1 include:mail.contoso.com -all",
+          "v=DMARC1; p=reject; rua=mailto:dmarc@…"
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "DKIM: signed messages",
+      "narration": "Your server signs each message; the public key is published in DNS. A valid signature proves the message came through your domain and was not altered.",
+      "flows": [
+        {
+          "from": "sender",
+          "to": "recv",
+          "label": "signed message"
+        },
+        {
+          "from": "dns",
+          "to": "recv",
+          "label": "DKIM public key",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "DMARC: the policy",
+      "narration": "DMARC requires the visible From domain to align with SPF or DKIM, and tells receivers what to do on failure: nothing, quarantine or reject. It also sends you reports.",
+      "keyIdea": "SPF and DKIM give **signals**; DMARC turns them into a **policy** tied to the From address.",
+      "flows": [
+        {
+          "from": "recv",
+          "to": "dns",
+          "label": "DMARC policy?"
+        }
+      ],
+      "detail": "Roll DMARC out gradually. Start with p=none and read the aggregate reports to find every legitimate service that sends as your domain, such as marketing or billing tools. Fix their SPF and DKIM, then move to quarantine and finally reject."
+    },
+    {
+      "phase": "action",
+      "title": "Spoof rejected",
+      "narration": "The spoofed invoice fails alignment and the domain's policy says reject. The real message passes and lands in the inbox.",
+      "flows": [
+        {
+          "from": "spoof",
+          "to": "recv",
+          "label": "fails DMARC ✗",
+          "kind": "error"
+        },
+        {
+          "from": "recv",
+          "to": "inbox",
+          "label": "real mail ✓",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Lookalike domains (contos0.com) pass all three checks because they are a different domain. Pair email authentication with domain monitoring, external-sender banners and user reporting buttons."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "SPF lists senders, DKIM signs messages, DMARC enforces alignment and reports, rolled out from none to reject.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 7489: Domain-based Message Authentication, Reporting, and Conformance (DMARC)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7489",
+      "publisher": "IETF"
+    },
+    {
+      "title": "RFC 6376: DomainKeys Identified Mail (DKIM) Signatures",
+      "url": "https://www.rfc-editor.org/rfc/rfc6376",
+      "publisher": "IETF"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does DMARC add to SPF and DKIM?",
+      "options": [
+        "Encryption",
+        "A policy for failures and alignment with the visible From domain",
+        "Spam filtering",
+        "Faster delivery"
+      ],
+      "answer": 1,
+      "explanation": "Policy plus reporting."
+    },
+    {
+      "question": "Why start DMARC at p=none?",
+      "options": [
+        "It is more secure",
+        "To discover legitimate senders from reports before enforcing",
+        "Required by law",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Avoid blocking your own mail."
+    }
+  ]
+}

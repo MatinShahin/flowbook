@@ -1,0 +1,215 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "digital-signatures",
+  "title": "Hashing, Salting & Digital Signatures",
+  "track": "Cybersecurity",
+  "order": 2,
+  "summary": "How a hash fingerprints data, why passwords get a salt, and how a signature proves who sent something and that it was not changed.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "hashing",
+    "sha-256",
+    "signatures",
+    "integrity"
+  ],
+  "objectives": [
+    "Explain **hash** properties",
+    "Use **salts** for passwords",
+    "Describe **signing and verification**"
+  ],
+  "nodes": [
+    {
+      "id": "release",
+      "label": "Software release",
+      "sub": "app-v4.2.zip",
+      "icon": "📦",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "hash",
+      "label": "SHA-256",
+      "sub": "fingerprint",
+      "icon": "#️⃣",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "sign",
+      "label": "Sign",
+      "sub": "with private key",
+      "icon": "✍️",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "user",
+      "label": "User's computer",
+      "sub": "checks before install",
+      "icon": "💻",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "mirror",
+      "label": "Download mirror",
+      "sub": "untrusted",
+      "icon": "🌐",
+      "kind": "external",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "release",
+      "to": "hash"
+    },
+    {
+      "from": "hash",
+      "to": "sign"
+    },
+    {
+      "from": "sign",
+      "to": "user"
+    },
+    {
+      "from": "release",
+      "to": "mirror",
+      "dashed": true
+    },
+    {
+      "from": "mirror",
+      "to": "user"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Is this the real installer?",
+      "narration": "Users download an app from a fast third-party mirror. How can they know nobody swapped in malware along the way?",
+      "highlight": [
+        "mirror",
+        "user"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A hash is a fingerprint",
+      "narration": "A cryptographic hash turns any input into a fixed 256-bit value. Change one byte of the file and the hash changes completely, and you cannot work backwards from the hash.",
+      "flows": [
+        {
+          "from": "release",
+          "to": "hash",
+          "label": "whole file"
+        }
+      ],
+      "detail": "Good hash functions are collision resistant: it is computationally infeasible to find two different files with the same SHA-256 hash. That is what lets a short fingerprint stand in for gigabytes of data. MD5 and SHA-1 no longer meet this bar and should not be used for security.",
+      "card": {
+        "title": "SHA-256 of two files, one byte apart",
+        "lines": [
+          "app.zip   9f2c…4e1a",
+          "app.zip*  03b7…c90d"
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Sign the hash",
+      "narration": "The publisher signs the hash with their private key. Anyone with the public key can check the signature, but only the private key could have made it.",
+      "keyIdea": "A signature proves **who** signed and that the data **was not changed**.",
+      "flows": [
+        {
+          "from": "hash",
+          "to": "sign",
+          "label": "9f2c…4e1a"
+        },
+        {
+          "from": "sign",
+          "to": "user",
+          "label": "signature",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Verify after download",
+      "narration": "The user's computer hashes the downloaded file and checks the signature with the publisher's public key. A tampered file fails, wherever it came from.",
+      "flows": [
+        {
+          "from": "mirror",
+          "to": "user",
+          "label": "app.zip"
+        },
+        {
+          "from": "sign",
+          "to": "user",
+          "label": "signature ✓",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Operating systems and package managers do this automatically: code signing on Windows and macOS, signed packages in apt, and signed container images with tools like Sigstore. Your job is to protect the signing key, ideally in a hardware security module."
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Passwords need salt, not just a hash",
+      "narration": "Hashing passwords with plain SHA-256 is not enough: identical passwords get identical hashes and fast GPUs guess billions per second. Add a unique **salt** and use a slow password hash like Argon2id.",
+      "highlight": [
+        "hash"
+      ],
+      "detail": "A salt is a random value stored next to each password hash. It makes precomputed tables useless and hides when two users picked the same password. Slow, memory-hard functions then make each guess expensive. Fast hashes are for integrity; password hashes are deliberately slow."
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Hashes fingerprint data, salts protect passwords, and signatures bind a fingerprint to an identity so anyone can check integrity and origin.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Digital signature",
+      "url": "https://en.wikipedia.org/wiki/Digital_signature",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Sigstore documentation",
+      "url": "https://docs.sigstore.dev/",
+      "publisher": "Sigstore"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a valid digital signature prove?",
+      "options": [
+        "The file is encrypted",
+        "Who signed it and that it was not altered",
+        "The file is small",
+        "The download was fast"
+      ],
+      "answer": 1,
+      "explanation": "Authenticity and integrity."
+    },
+    {
+      "question": "Why add a unique salt to each password hash?",
+      "options": [
+        "To make hashing faster",
+        "So identical passwords get different hashes and precomputed tables fail",
+        "To encrypt the password",
+        "To shorten the hash"
+      ],
+      "answer": 1,
+      "explanation": "Salts defeat rainbow tables."
+    }
+  ]
+}

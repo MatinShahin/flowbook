@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "event-driven-architecture",
+  "title": "Event-Driven & Microkernel Architectures",
+  "track": "Architecture & Patterns",
+  "order": 5,
+  "summary": "Systems that react to facts as they happen, and products that stay small at the core while plugins add features.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "event-driven",
+    "pub/sub",
+    "microkernel",
+    "plugins"
+  ],
+  "objectives": [
+    "Publish **events as facts**",
+    "Add **consumers** independently",
+    "Recognise **microkernel** designs"
+  ],
+  "nodes": [
+    {
+      "id": "pos",
+      "label": "Point of sale",
+      "sub": "emits events",
+      "icon": "🧾",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "broker",
+      "label": "Event broker",
+      "sub": "topics",
+      "icon": "📢",
+      "kind": "queue",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "stock",
+      "label": "Stock",
+      "sub": "subscriber",
+      "icon": "📦",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "loyalty",
+      "label": "Loyalty",
+      "sub": "subscriber",
+      "icon": "⭐",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "fraud",
+      "label": "Fraud",
+      "sub": "new subscriber",
+      "icon": "🕵️",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "pos",
+      "to": "broker"
+    },
+    {
+      "from": "broker",
+      "to": "stock"
+    },
+    {
+      "from": "broker",
+      "to": "loyalty"
+    },
+    {
+      "from": "broker",
+      "to": "fraud"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Every new feature edits the till",
+      "narration": "Each time a team needs sales data, the point-of-sale code gets another direct call. It is now slow, fragile and owned by everyone.",
+      "highlight": [
+        "pos"
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "Publish facts, not commands",
+      "narration": "The till publishes SaleCompleted once. Anyone who cares subscribes. The publisher does not know or wait for its consumers.",
+      "keyIdea": "Producers announce **what happened**; consumers decide **what to do**.",
+      "flows": [
+        {
+          "from": "pos",
+          "to": "broker",
+          "label": "SaleCompleted"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Fan out",
+      "narration": "Stock decrements inventory, Loyalty adds points. Each consumer scales and fails independently.",
+      "flows": [
+        {
+          "from": "broker",
+          "to": "stock",
+          "label": "SaleCompleted"
+        },
+        {
+          "from": "broker",
+          "to": "loyalty",
+          "label": "SaleCompleted"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Add a consumer without touching the till",
+      "narration": "The fraud team subscribes to the same events next quarter. The point of sale is not changed or even redeployed.",
+      "flows": [
+        {
+          "from": "broker",
+          "to": "fraud",
+          "label": "SaleCompleted",
+          "kind": "data"
+        }
+      ],
+      "detail": "This is the extensibility that makes event-driven systems attractive. The cost is visibility: there is no single place that shows what happens after a sale, so event catalogues, schemas and distributed tracing become essential.",
+      "practice": {
+        "label": "In production",
+        "text": "Version event schemas and register them. A producer that silently renames a field can break consumers it has never heard of."
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Microkernel: small core, plugins",
+      "narration": "Some products use a different shape: a minimal core plus plugins that add features, like an IDE with extensions or a browser with add-ons.",
+      "highlight": [
+        "broker"
+      ],
+      "card": {
+        "title": "Pick the shape",
+        "rows": [
+          {
+            "label": "Event-driven",
+            "value": "many reacting services"
+          },
+          {
+            "label": "Microkernel",
+            "value": "core + plugins"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Event-driven systems decouple producers from consumers and add features without touching the source; microkernels extend a small core with plugins.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What do you mean by \"Event-Driven\"?",
+      "url": "https://martinfowler.com/articles/201701-event-driven.html",
+      "publisher": "martinfowler.com"
+    },
+    {
+      "title": "Event-driven architecture style",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In event-driven architecture, what does the producer know about consumers?",
+      "options": [
+        "Their addresses",
+        "Nothing; it just publishes facts",
+        "Their source code",
+        "Their databases"
+      ],
+      "answer": 1,
+      "explanation": "Loose coupling."
+    },
+    {
+      "question": "What is a microkernel architecture?",
+      "options": [
+        "A tiny server",
+        "A minimal core extended by plugins",
+        "A kernel module",
+        "A message broker"
+      ],
+      "answer": 1,
+      "explanation": "Plugin-based design."
+    }
+  ]
+}

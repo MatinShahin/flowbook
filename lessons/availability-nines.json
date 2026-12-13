@@ -1,0 +1,225 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "availability-nines",
+  "title": "Availability, Redundancy & the Nines",
+  "track": "System Design",
+  "order": 33,
+  "summary": "What 99.9 versus 99.99 percent really means in minutes, how dependencies multiply downtime, and how redundancy buys it back.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "availability",
+    "redundancy",
+    "sla",
+    "reliability"
+  ],
+  "objectives": [
+    "Convert **nines** to downtime",
+    "Multiply **serial dependencies**",
+    "Use **redundancy** realistically"
+  ],
+  "nodes": [
+    {
+      "id": "users",
+      "label": "Users",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "web",
+      "label": "Web tier",
+      "sub": "99.95%",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "db1",
+      "label": "DB primary",
+      "sub": "99.9%",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "db2",
+      "label": "DB standby",
+      "sub": "automatic failover",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "pay",
+      "label": "Payment API",
+      "sub": "99.9%",
+      "icon": "💳",
+      "kind": "external",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "web"
+    },
+    {
+      "from": "web",
+      "to": "db1"
+    },
+    {
+      "from": "web",
+      "to": "db2"
+    },
+    {
+      "from": "db1",
+      "to": "db2",
+      "dashed": true
+    },
+    {
+      "from": "web",
+      "to": "pay"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"We need five nines\"",
+      "narration": "A product manager asks for 99.999 percent availability. Nobody has asked what that means, or what it costs.",
+      "highlight": [
+        "users"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Nines in minutes",
+      "narration": "Each extra nine cuts allowed downtime by ten. 99.9 percent allows about 43 minutes a month; 99.99 about 4 minutes; 99.999 about 26 seconds.",
+      "highlight": [
+        "web"
+      ],
+      "card": {
+        "title": "Downtime allowed per month",
+        "rows": [
+          {
+            "label": "99%",
+            "value": "7.2 h",
+            "bar": 1.0
+          },
+          {
+            "label": "99.9%",
+            "value": "43 min",
+            "bar": 0.1
+          },
+          {
+            "label": "99.99%",
+            "value": "4.3 min",
+            "bar": 0.01
+          },
+          {
+            "label": "99.999%",
+            "value": "26 s",
+            "bar": 0.001,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Dependencies multiply",
+      "narration": "If a request needs the web tier, the database and the payment API, overall availability is roughly the product: 0.9995 × 0.999 × 0.999, about 99.75 percent.",
+      "keyIdea": "Serial dependencies **multiply**: you can never be more available than your weakest required link.",
+      "flows": [
+        {
+          "from": "web",
+          "to": "db1",
+          "label": "query"
+        },
+        {
+          "from": "web",
+          "to": "pay",
+          "label": "charge"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Redundancy adds nines",
+      "narration": "A standby database with automatic failover means both must fail at once. Two independent 99.9 percent copies give roughly 99.9999 percent in theory.",
+      "flows": [
+        {
+          "from": "db1",
+          "to": "db2",
+          "label": "replicate"
+        },
+        {
+          "from": "web",
+          "to": "db2",
+          "label": "failover"
+        }
+      ],
+      "detail": "The theory assumes failures are independent and failover is instant and reliable. In practice, shared causes such as the same bad deploy, the same region or the same config push take out both copies together, and failover itself fails if it is never tested."
+    },
+    {
+      "phase": "techniques",
+      "title": "Spend nines where users feel them",
+      "narration": "Make checkout highly available; let recommendations degrade. Use timeouts and fallbacks so optional dependencies do not count against the core path.",
+      "highlight": [
+        "pay"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Agree an SLO with the business based on what users actually need, then compare it with the SLAs of every dependency. If a payment provider promises 99.9 percent, your checkout cannot honestly promise 99.99."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Translate nines into minutes, multiply serial dependencies, add independent redundancy with tested failover, and spend reliability where it matters.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Google SRE Book: Embracing Risk",
+      "url": "https://sre.google/sre-book/embracing-risk/",
+      "publisher": "Google SRE"
+    },
+    {
+      "title": "High availability",
+      "url": "https://en.wikipedia.org/wiki/High_availability",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Roughly how much downtime per month does 99.9% allow?",
+      "options": [
+        "26 seconds",
+        "4 minutes",
+        "43 minutes",
+        "7 hours"
+      ],
+      "answer": 2,
+      "explanation": "About 43 minutes."
+    },
+    {
+      "question": "Three required dependencies at 99.9% each give about…",
+      "options": [
+        "99.9%",
+        "99.7%",
+        "99.99%",
+        "100%"
+      ],
+      "answer": 1,
+      "explanation": "Availabilities multiply."
+    }
+  ]
+}

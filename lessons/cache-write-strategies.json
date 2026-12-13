@@ -1,0 +1,235 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "cache-write-strategies",
+  "title": "Caching Strategies: Write-Through, Write-Back & More",
+  "track": "System Design",
+  "order": 36,
+  "summary": "Cache-aside is only one option. Write-through keeps the cache fresh, write-back speeds writes, read-through hides the cache. Know the trade-offs.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "caching",
+    "write-through",
+    "write-back",
+    "consistency"
+  ],
+  "objectives": [
+    "Compare **cache strategies**",
+    "Match strategy to **data type**",
+    "Weigh **freshness** vs **speed** vs **durability**"
+  ],
+  "metrics": [
+    {
+      "id": "fresh",
+      "label": "Freshness"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "App",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "cache",
+      "label": "Cache",
+      "sub": "Redis",
+      "icon": "⚡",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "db",
+      "label": "Database",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "q",
+      "label": "Write buffer",
+      "sub": "write-back queue",
+      "icon": "📥",
+      "kind": "queue",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "cache"
+    },
+    {
+      "from": "cache",
+      "to": "db"
+    },
+    {
+      "from": "cache",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "db"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Stale prices",
+      "narration": "A shop uses cache-aside. After a price change the cache keeps the old price for its full 10-minute TTL, and customers see two different prices.",
+      "highlight": [
+        "cache"
+      ],
+      "metrics": {
+        "fresh": {
+          "value": "up to 10 min stale",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Write-through",
+      "narration": "Every write goes to the cache and the database together. Reads always find fresh data, at the cost of slower writes and caching data that may never be read.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "cache",
+          "label": "set price"
+        },
+        {
+          "from": "cache",
+          "to": "db",
+          "label": "write (sync)"
+        }
+      ],
+      "metrics": {
+        "fresh": {
+          "value": "always fresh",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Write-back (write-behind)",
+      "narration": "Writes land in the cache and are flushed to the database later in batches. Writes are very fast, but a cache crash before the flush loses data.",
+      "keyIdea": "**Write-back** trades durability for write speed: good for counters, risky for money.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "cache",
+          "label": "like +1"
+        },
+        {
+          "from": "cache",
+          "to": "q",
+          "label": "buffer"
+        },
+        {
+          "from": "q",
+          "to": "db",
+          "label": "batch flush",
+          "kind": "data"
+        }
+      ],
+      "detail": "Write-back shines for high-volume, loss-tolerant writes such as view counts or likes, where batching thousands of increments into one database write saves enormous load. It is the wrong choice for orders or balances unless the buffer itself is durable and replicated."
+    },
+    {
+      "phase": "how",
+      "title": "Read-through and refresh-ahead",
+      "narration": "With read-through, the cache itself loads missing data from the database. Refresh-ahead reloads popular keys just before they expire, so users rarely see a miss.",
+      "flows": [
+        {
+          "from": "cache",
+          "to": "db",
+          "label": "load on miss"
+        }
+      ],
+      "card": {
+        "title": "Strategy cheat sheet",
+        "rows": [
+          {
+            "label": "Cache-aside",
+            "value": "app loads on miss"
+          },
+          {
+            "label": "Read-through",
+            "value": "cache loads on miss"
+          },
+          {
+            "label": "Write-through",
+            "value": "fresh, slower writes"
+          },
+          {
+            "label": "Write-back",
+            "value": "fast writes, risk loss",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Mix per data type",
+      "narration": "Prices: write-through or invalidate on change. Likes: write-back. Product pages: cache-aside with a TTL. There is no single right answer for a whole system.",
+      "highlight": [
+        "app",
+        "cache"
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Azure Cache for Redis and Azure Managed Redis support all these patterns; the strategy is implemented in your application or data layer, not chosen in the portal."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Pick per data type: cache-aside for simplicity, write-through for freshness, write-back for fast loss-tolerant writes, refresh-ahead for hot keys.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Cache (computing): writing policies",
+      "url": "https://en.wikipedia.org/wiki/Cache_(computing)",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Redis caching patterns",
+      "url": "https://redis.io/solutions/caching/",
+      "publisher": "Redis"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Main risk of write-back caching?",
+      "options": [
+        "Stale reads",
+        "Losing writes if the cache fails before flushing",
+        "Slow reads",
+        "No risk"
+      ],
+      "answer": 1,
+      "explanation": "Durability risk."
+    },
+    {
+      "question": "Which strategy keeps cached data fresh on every write?",
+      "options": [
+        "Write-back",
+        "Write-through",
+        "Cache-aside with long TTL",
+        "None"
+      ],
+      "answer": 1,
+      "explanation": "Writes update both."
+    }
+  ]
+}

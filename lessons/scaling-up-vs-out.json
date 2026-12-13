@@ -1,0 +1,242 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "scaling-up-vs-out",
+  "title": "Scaling Up vs Scaling Out",
+  "track": "System Design",
+  "order": 31,
+  "summary": "Buy a bigger machine or add more machines? Vertical scaling is simple until it isn't; horizontal scaling needs stateless design.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "scalability",
+    "vertical scaling",
+    "horizontal scaling",
+    "stateless"
+  ],
+  "objectives": [
+    "Contrast **vertical** and **horizontal** scaling",
+    "Design **stateless** services",
+    "Combine both strategies"
+  ],
+  "metrics": [
+    {
+      "id": "cap",
+      "label": "Capacity"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "lb",
+      "label": "Load balancer",
+      "icon": "⚖️",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "big",
+      "label": "One big server",
+      "sub": "64 cores",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "s1",
+      "label": "Server 1",
+      "sub": "stateless",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "s2",
+      "label": "Server 2",
+      "sub": "stateless",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "sess",
+      "label": "Session store",
+      "sub": "Redis",
+      "icon": "🗃️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "lb",
+      "to": "big"
+    },
+    {
+      "from": "lb",
+      "to": "s1"
+    },
+    {
+      "from": "lb",
+      "to": "s2"
+    },
+    {
+      "from": "s1",
+      "to": "sess"
+    },
+    {
+      "from": "s2",
+      "to": "sess"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The server is at 90 percent",
+      "narration": "Traffic doubled after a TV ad. The single app server is maxed out and response times are climbing.",
+      "highlight": [
+        "big"
+      ],
+      "metrics": {
+        "cap": {
+          "value": "maxed",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Scale up",
+      "narration": "Move to a machine with more CPU and memory. No code changes, but there is a ceiling, cost rises steeply, and it is still a single point of failure.",
+      "keyIdea": "**Vertical**: bigger box. Simple, but capped and fragile.",
+      "flows": [
+        {
+          "from": "lb",
+          "to": "big",
+          "label": "all traffic"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Scale out",
+      "narration": "Add more identical servers behind a load balancer. Capacity grows by adding machines, and one failing server only removes a slice of capacity.",
+      "flows": [
+        {
+          "from": "lb",
+          "to": "s1",
+          "label": "request"
+        },
+        {
+          "from": "lb",
+          "to": "s2",
+          "label": "request"
+        }
+      ],
+      "metrics": {
+        "cap": {
+          "value": "elastic",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Make servers stateless",
+      "narration": "Scaling out only works if any server can handle any request. Move session data and uploads out of server memory into a shared store.",
+      "flows": [
+        {
+          "from": "s1",
+          "to": "sess",
+          "label": "session 7f2"
+        },
+        {
+          "from": "s2",
+          "to": "sess",
+          "label": "session 7f2"
+        }
+      ],
+      "detail": "If a user's shopping cart lives in Server 1's memory, the load balancer must keep sending them there (sticky sessions), and the cart disappears if that server dies. Externalising state turns servers into interchangeable cattle that autoscaling can add and remove freely.",
+      "card": {
+        "title": "Where state should live",
+        "rows": [
+          {
+            "label": "Sessions",
+            "value": "Redis / cache"
+          },
+          {
+            "label": "Files",
+            "value": "object storage"
+          },
+          {
+            "label": "Data",
+            "value": "database"
+          },
+          {
+            "label": "Server memory",
+            "value": "nothing important",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Use both",
+      "narration": "Many teams scale up the database (hard to split) and scale out the stateless web tier (easy to copy), then add read replicas or sharding when the database hits its ceiling.",
+      "highlight": [
+        "sess"
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "App Service and Container Apps scale out by instance count with autoscale rules, while scaling up means picking a larger plan or SKU; Virtual Machine Scale Sets do the same for VMs."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Scale up for simplicity until the ceiling; scale out stateless tiers for elasticity and resilience; move state to shared stores.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Scalability",
+      "url": "https://en.wikipedia.org/wiki/Scalability",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Autoscaling best practices",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What must be true to scale out web servers easily?",
+      "options": [
+        "They must be huge",
+        "They should be stateless",
+        "They need GPUs",
+        "They must share a disk"
+      ],
+      "answer": 1,
+      "explanation": "Any server handles any request."
+    },
+    {
+      "question": "A drawback of scaling up only?",
+      "options": [
+        "Too many machines",
+        "A hard ceiling and a single point of failure",
+        "Needs a load balancer",
+        "Stateless code"
+      ],
+      "answer": 1,
+      "explanation": "Limits and fragility."
+    }
+  ]
+}

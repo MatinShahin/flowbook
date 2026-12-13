@@ -1,0 +1,247 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "microservices-fundamentals",
+  "title": "Microservices Fundamentals",
+  "track": "Architecture & Patterns",
+  "order": 2,
+  "summary": "Small services around business capabilities, each owning its data and deploying alone, and the real costs that come with that freedom.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "microservices",
+    "bounded context",
+    "database per service",
+    "ddd"
+  ],
+  "objectives": [
+    "Split by **bounded context**",
+    "Apply **database per service**",
+    "Weigh the **distributed tax**"
+  ],
+  "nodes": [
+    {
+      "id": "gw",
+      "label": "API gateway",
+      "icon": "🚪",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "orders",
+      "label": "Orders service",
+      "icon": "📦",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "pay",
+      "label": "Payments service",
+      "icon": "💳",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "odb",
+      "label": "Orders DB",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "pdb",
+      "label": "Payments DB",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "bus",
+      "label": "Event bus",
+      "icon": "📢",
+      "kind": "queue",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "gw",
+      "to": "orders"
+    },
+    {
+      "from": "gw",
+      "to": "pay"
+    },
+    {
+      "from": "orders",
+      "to": "odb"
+    },
+    {
+      "from": "pay",
+      "to": "pdb"
+    },
+    {
+      "from": "orders",
+      "to": "bus"
+    },
+    {
+      "from": "bus",
+      "to": "pay"
+    }
+  ],
+  "zones": [
+    {
+      "label": "Orders team",
+      "nodes": [
+        "orders",
+        "odb"
+      ],
+      "tone": "blue"
+    },
+    {
+      "label": "Payments team",
+      "nodes": [
+        "pay",
+        "pdb"
+      ],
+      "tone": "green"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One app, forty developers",
+      "narration": "Every release needs all teams to coordinate. A bug in reporting delays a payments fix by two weeks.",
+      "highlight": [
+        "gw"
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "Split by business capability",
+      "narration": "Each service matches a business capability (a bounded context), is owned by one team, and can be deployed on its own schedule.",
+      "keyIdea": "Split by **business capability**, not by technical layer.",
+      "highlight": [
+        "orders",
+        "pay"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Database per service",
+      "narration": "Each service owns its data. Others never read its tables; they call its API or react to its events.",
+      "flows": [
+        {
+          "from": "orders",
+          "to": "odb",
+          "label": "write"
+        },
+        {
+          "from": "pay",
+          "to": "pdb",
+          "label": "write"
+        }
+      ],
+      "detail": "Shared databases quietly couple services: one team renames a column and another team's service breaks. Owning data privately is what makes independent deployment real, at the price of no cross-service joins or transactions."
+    },
+    {
+      "phase": "action",
+      "title": "Collaborate through events",
+      "narration": "Orders publishes OrderPlaced; Payments reacts and charges the card. Neither waits on the other's release.",
+      "flows": [
+        {
+          "from": "orders",
+          "to": "bus",
+          "label": "OrderPlaced"
+        },
+        {
+          "from": "bus",
+          "to": "pay",
+          "label": "OrderPlaced",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "The distributed tax",
+      "narration": "Network calls fail, data is eventually consistent, debugging spans many services, and you need CI/CD, tracing and on-call per team. Small teams often pay more than they gain.",
+      "highlight": [
+        "bus"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Move to microservices when team coordination is the bottleneck, not because the codebase feels big. Extract one well-bounded service at a time from a modular monolith."
+      },
+      "card": {
+        "title": "Costs that arrive with microservices",
+        "rows": [
+          {
+            "label": "Network failures",
+            "value": "every call"
+          },
+          {
+            "label": "Data consistency",
+            "value": "eventual"
+          },
+          {
+            "label": "Ops tooling",
+            "value": "per service"
+          },
+          {
+            "label": "Debugging",
+            "value": "distributed traces"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Services follow business capabilities, own their data, talk through APIs and events, and bring real operational costs to weigh.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Microservices (Lewis & Fowler)",
+      "url": "https://martinfowler.com/articles/microservices.html",
+      "publisher": "martinfowler.com"
+    },
+    {
+      "title": "Microservices architecture design",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why does each microservice own its own database?",
+      "options": [
+        "Databases are cheap",
+        "So teams can change and deploy independently",
+        "To store more data",
+        "Required by Kubernetes"
+      ],
+      "answer": 1,
+      "explanation": "Avoid hidden coupling."
+    },
+    {
+      "question": "When are microservices usually worth it?",
+      "options": [
+        "For any new app",
+        "When team coordination limits delivery speed",
+        "When code exceeds 1,000 lines",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "An organisational fix."
+    }
+  ]
+}

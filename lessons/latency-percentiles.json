@@ -1,0 +1,217 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "latency-percentiles",
+  "title": "Latency, Throughput & Percentiles",
+  "track": "System Design",
+  "order": 32,
+  "summary": "Averages hide pain. Measure p50, p95 and p99 latency, know your throughput limits, and watch how queues explode near capacity.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "latency",
+    "throughput",
+    "p99",
+    "performance"
+  ],
+  "objectives": [
+    "Read **percentiles**",
+    "Explain **tail amplification**",
+    "Keep **utilisation headroom**"
+  ],
+  "metrics": [
+    {
+      "id": "util",
+      "label": "Utilisation"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "users",
+      "label": "Users",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "api",
+      "label": "API",
+      "sub": "measured",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "hist",
+      "label": "Latency histogram",
+      "sub": "p50 · p95 · p99",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "queue",
+      "label": "Request queue",
+      "sub": "grows near capacity",
+      "icon": "📥",
+      "kind": "queue",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "hist"
+    },
+    {
+      "from": "api",
+      "to": "queue"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"Average latency is fine\"",
+      "narration": "The dashboard says 120 ms average. Support says customers complain checkout \"sometimes takes forever\".",
+      "highlight": [
+        "hist"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Percentiles tell the truth",
+      "narration": "p50 is the median request; p99 is slower than 99 percent of requests. A 120 ms average can hide a p99 of 4 seconds.",
+      "keyIdea": "Watch the **tail**: p95 and p99 are what your unhappiest users feel.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "hist",
+          "label": "record every request",
+          "kind": "data"
+        }
+      ],
+      "card": {
+        "title": "Checkout latency",
+        "rows": [
+          {
+            "label": "Average",
+            "value": "120 ms",
+            "bar": 0.03
+          },
+          {
+            "label": "p50",
+            "value": "80 ms",
+            "bar": 0.02,
+            "tone": "good"
+          },
+          {
+            "label": "p95",
+            "value": "600 ms",
+            "bar": 0.15
+          },
+          {
+            "label": "p99",
+            "value": "4.1 s",
+            "bar": 1.0,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Tails multiply",
+      "narration": "A page that calls 20 services waits for the slowest. If each has a 1 percent chance of being slow, about 18 percent of page loads hit at least one slow call.",
+      "highlight": [
+        "api"
+      ],
+      "detail": "The chance that all 20 calls are fast is 0.99 to the power 20, about 0.82. So nearly one page load in five sees a tail-latency call, even though each service looks fine on its own dashboard. This is why large systems obsess over p99 and p99.9."
+    },
+    {
+      "phase": "how",
+      "title": "Throughput and queues",
+      "narration": "Throughput is how many requests per second the system completes. As utilisation approaches 100 percent, queues grow sharply and latency rises much faster than load.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "queue",
+          "label": "waiting requests"
+        }
+      ],
+      "metrics": {
+        "util": {
+          "value": "92%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Leave headroom",
+      "narration": "Run at 60 to 70 percent utilisation at peak, set SLOs on p95 or p99, and use timeouts and load shedding so overload degrades gracefully.",
+      "highlight": [
+        "queue"
+      ],
+      "metrics": {
+        "util": {
+          "value": "65%",
+          "tone": "good"
+        }
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Record latency as histograms, not averages, and never average percentiles across servers: compute them from the merged distribution, or the numbers lie."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Measure percentiles, remember tails multiply across calls, keep utilisation below the knee of the curve, and set SLOs on p95/p99.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "The Tail at Scale (Dean & Barroso)",
+      "url": "https://research.google/pubs/the-tail-at-scale/",
+      "publisher": "Google Research"
+    },
+    {
+      "title": "Little's law",
+      "url": "https://en.wikipedia.org/wiki/Little%27s_law",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does p99 latency mean?",
+      "options": [
+        "The average",
+        "99% of requests are faster than this value",
+        "The fastest request",
+        "99 requests per second"
+      ],
+      "answer": 1,
+      "explanation": "Tail latency."
+    },
+    {
+      "question": "Why does latency rise sharply near 100% utilisation?",
+      "options": [
+        "Servers slow down",
+        "Queues grow non-linearly as spare capacity disappears",
+        "Logging overhead",
+        "DNS"
+      ],
+      "answer": 1,
+      "explanation": "Queueing behaviour."
+    }
+  ]
+}

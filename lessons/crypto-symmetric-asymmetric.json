@@ -1,0 +1,230 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "crypto-symmetric-asymmetric",
+  "title": "Symmetric vs Asymmetric Encryption",
+  "track": "Cybersecurity",
+  "order": 1,
+  "summary": "One shared key is fast; a key pair solves sharing. Real systems use both: asymmetric to agree on a key, symmetric for the data.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "cryptography",
+    "aes",
+    "rsa",
+    "key exchange"
+  ],
+  "objectives": [
+    "Contrast **symmetric** and **asymmetric** encryption",
+    "Explain **hybrid** encryption",
+    "Spot the **key distribution** problem"
+  ],
+  "nodes": [
+    {
+      "id": "alice",
+      "label": "Alice",
+      "sub": "sender",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "pub",
+      "label": "Bob's public key",
+      "sub": "anyone can have it",
+      "icon": "🔓",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "aes",
+      "label": "AES-256-GCM",
+      "sub": "shared session key",
+      "icon": "🔐",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "net",
+      "label": "Open network",
+      "sub": "attacker listening",
+      "icon": "🌐",
+      "kind": "external",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "bob",
+      "label": "Bob",
+      "sub": "holds the private key",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "alice",
+      "to": "pub"
+    },
+    {
+      "from": "alice",
+      "to": "aes"
+    },
+    {
+      "from": "aes",
+      "to": "net"
+    },
+    {
+      "from": "pub",
+      "to": "net"
+    },
+    {
+      "from": "net",
+      "to": "bob"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Send a secret over a public wire",
+      "narration": "Alice wants to send Bob a 2 GB contract over the internet, where anyone on the path can read the packets.",
+      "highlight": [
+        "alice",
+        "net",
+        "bob"
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "Symmetric: one shared key",
+      "narration": "With **symmetric** encryption, the same key locks and unlocks. AES is extremely fast, often several gigabytes per second with hardware support.",
+      "keyIdea": "Symmetric encryption is fast, but both sides must already share the key.",
+      "flows": [
+        {
+          "from": "alice",
+          "to": "aes",
+          "label": "encrypt with K"
+        }
+      ],
+      "detail": "The hard part is not the maths but the key. If Alice emails the key, the attacker reads it too. If she has to meet Bob in person, it does not scale to millions of websites. Symmetric crypto alone leaves the key distribution problem unsolved."
+    },
+    {
+      "phase": "how",
+      "title": "Asymmetric: a key pair",
+      "narration": "With **asymmetric** encryption, Bob publishes a public key and keeps a private key. What the public key locks, only the private key unlocks.",
+      "flows": [
+        {
+          "from": "alice",
+          "to": "pub",
+          "label": "look up Bob's key"
+        }
+      ],
+      "detail": "Public keys can be posted anywhere, so distribution is easy. The cost is speed: RSA and elliptic-curve operations are thousands of times slower than AES and only work on small inputs, so nobody encrypts a 2 GB file with them directly.",
+      "card": {
+        "title": "Rough speed on one CPU core",
+        "rows": [
+          {
+            "label": "AES-256-GCM",
+            "value": "~3 GB/s",
+            "bar": 1.0,
+            "tone": "good"
+          },
+          {
+            "label": "RSA-2048 encrypt",
+            "value": "tiny blocks only",
+            "bar": 0.02,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Hybrid: use both",
+      "narration": "Alice and Bob use asymmetric crypto only to agree on a fresh random session key. The contract itself travels encrypted with AES under that key.",
+      "keyIdea": "Asymmetric to **agree on a key**, symmetric to **move the data**. TLS works exactly like this.",
+      "flows": [
+        {
+          "from": "pub",
+          "to": "net",
+          "label": "key exchange"
+        },
+        {
+          "from": "aes",
+          "to": "net",
+          "label": "AES ciphertext"
+        },
+        {
+          "from": "net",
+          "to": "bob",
+          "label": "decrypt with K",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "You almost never call these primitives yourself. Use TLS for data in transit and a vetted library or cloud key service for data at rest; hand-rolled crypto is a classic source of serious bugs."
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "The attacker in the middle",
+      "narration": "If Alice fetches \"Bob's\" public key from an untrusted place, an attacker can hand her their own key and read everything. Public keys must be authenticated, which is the job of certificates.",
+      "flows": [
+        {
+          "from": "net",
+          "to": "pub",
+          "label": "attacker's key swapped in",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Symmetric is fast but needs a shared key; asymmetric solves sharing but is slow. Hybrid schemes use each for what it does best, and certificates prove whose key is whose.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Public-key cryptography",
+      "url": "https://en.wikipedia.org/wiki/Public-key_cryptography",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "NIST: Advanced Encryption Standard (FIPS 197)",
+      "url": "https://csrc.nist.gov/pubs/fips/197/final",
+      "publisher": "NIST"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why don't systems encrypt large files with RSA directly?",
+      "options": [
+        "RSA is insecure",
+        "It is far slower and only handles small inputs",
+        "It needs no key",
+        "It is illegal"
+      ],
+      "answer": 1,
+      "explanation": "Asymmetric operations are slow and size-limited."
+    },
+    {
+      "question": "In TLS, what is asymmetric cryptography mainly used for?",
+      "options": [
+        "Compressing data",
+        "Agreeing on a session key and proving identity",
+        "Encrypting every packet",
+        "Hashing passwords"
+      ],
+      "answer": 1,
+      "explanation": "Bulk data uses the symmetric session key."
+    }
+  ]
+}

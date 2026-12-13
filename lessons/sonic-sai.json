@@ -1,0 +1,214 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "sonic-sai",
+  "title": "The Switch Abstraction Interface (SAI)",
+  "track": "Architecture & Patterns",
+  "order": 11,
+  "summary": "One standard API between the network OS and switch chips from different vendors, so the same software runs on many ASICs.",
+  "level": "advanced",
+  "minutes": 4,
+  "tags": [
+    "sai",
+    "asic",
+    "sonic",
+    "networking"
+  ],
+  "objectives": [
+    "Explain **SAI**",
+    "Trace a call from **syncd** to the **ASIC**",
+    "Plan for **feature differences**"
+  ],
+  "nodes": [
+    {
+      "id": "syncd",
+      "label": "syncd",
+      "sub": "SONiC container",
+      "icon": "🔄",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "sai",
+      "label": "SAI API",
+      "sub": "standard calls",
+      "icon": "🔌",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "libA",
+      "label": "Vendor A SAI lib",
+      "icon": "📚",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "libB",
+      "label": "Vendor B SAI lib",
+      "icon": "📚",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "asicA",
+      "label": "ASIC A",
+      "icon": "🔲",
+      "kind": "external",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "asicB",
+      "label": "ASIC B",
+      "icon": "🔲",
+      "kind": "external",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "syncd",
+      "to": "sai"
+    },
+    {
+      "from": "sai",
+      "to": "libA"
+    },
+    {
+      "from": "sai",
+      "to": "libB"
+    },
+    {
+      "from": "libA",
+      "to": "asicA"
+    },
+    {
+      "from": "libB",
+      "to": "asicB"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Every chip speaks differently",
+      "narration": "Each switch chip vendor has its own SDK. Supporting a new chip used to mean rewriting the lowest layer of the network OS.",
+      "highlight": [
+        "asicA",
+        "asicB"
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "A common contract",
+      "narration": "SAI defines one C API for switch objects: ports, routes, next hops, ACLs. Vendors implement it for their chip; the network OS calls only SAI.",
+      "keyIdea": "Write to **SAI** once; any chip with a SAI library can run the software.",
+      "highlight": [
+        "sai"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Create a route",
+      "narration": "syncd calls create_route_entry through SAI. The vendor library translates it into its chip's own programming.",
+      "flows": [
+        {
+          "from": "syncd",
+          "to": "sai",
+          "label": "create_route_entry"
+        },
+        {
+          "from": "sai",
+          "to": "libA",
+          "label": "vendor call"
+        },
+        {
+          "from": "libA",
+          "to": "asicA",
+          "label": "program table"
+        }
+      ],
+      "card": {
+        "title": "A SAI call (simplified)",
+        "lines": [
+          "sai_route_api->create_route_entry(",
+          "  &route_entry, attr_count, attrs);"
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Same code, other chip",
+      "narration": "On a switch with a different chip, the same syncd binary loads Vendor B's SAI library instead. No changes above SAI.",
+      "flows": [
+        {
+          "from": "sai",
+          "to": "libB",
+          "label": "vendor call"
+        },
+        {
+          "from": "libB",
+          "to": "asicB",
+          "label": "program table"
+        }
+      ],
+      "detail": "This is what makes hardware choice a procurement decision rather than a software project. Operators can buy from several vendors, swap chips between generations and still run one tested software image."
+    },
+    {
+      "phase": "watch-out",
+      "title": "Not every feature is equal",
+      "narration": "Chips differ in capabilities, and SAI exposes optional attributes. Test feature support per platform before rolling out a new design.",
+      "highlight": [
+        "libA",
+        "libB"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "SAI is the standard API between the network OS and switch chips, letting one software stack run across vendors.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Switch Abstraction Interface (GitHub)",
+      "url": "https://github.com/opencomputeproject/SAI",
+      "publisher": "Open Compute Project"
+    },
+    {
+      "title": "SONiC architecture (GitHub wiki)",
+      "url": "https://github.com/sonic-net/SONiC/wiki/Architecture",
+      "publisher": "sonic-net"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does SAI standardise?",
+      "options": [
+        "Cable colours",
+        "The API between the network OS and switch chips",
+        "BGP itself",
+        "Linux kernels"
+      ],
+      "answer": 1,
+      "explanation": "Hardware abstraction."
+    },
+    {
+      "question": "Who implements a SAI library for a chip?",
+      "options": [
+        "The end user",
+        "The chip or platform vendor",
+        "IETF",
+        "The browser"
+      ],
+      "answer": 1,
+      "explanation": "Vendors implement the interface."
+    }
+  ]
+}

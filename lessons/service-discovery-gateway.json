@@ -1,0 +1,214 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "service-discovery-gateway",
+  "title": "API Gateways & Service Discovery",
+  "track": "Architecture & Patterns",
+  "order": 4,
+  "summary": "Clients need one front door; services need to find each other as instances come and go. Gateways and discovery solve both.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "api gateway",
+    "service discovery",
+    "routing",
+    "microservices"
+  ],
+  "objectives": [
+    "Use an **API gateway** for edge concerns",
+    "Explain **service discovery**",
+    "Avoid the **god gateway**"
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Mobile app",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "gw",
+      "label": "API gateway",
+      "sub": "auth · routing · limits",
+      "icon": "🚪",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "reg",
+      "label": "Service registry",
+      "sub": "healthy instances",
+      "icon": "📒",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "svc",
+      "label": "Catalog service",
+      "sub": "3 instances",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "svc2",
+      "label": "Reviews service",
+      "sub": "2 instances",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "gw"
+    },
+    {
+      "from": "gw",
+      "to": "reg"
+    },
+    {
+      "from": "gw",
+      "to": "svc"
+    },
+    {
+      "from": "gw",
+      "to": "svc2"
+    },
+    {
+      "from": "svc",
+      "to": "reg"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Twelve addresses to remember",
+      "narration": "The mobile app calls twelve services directly. Each needs its own auth, rate limits and TLS, and instance addresses change on every deploy.",
+      "highlight": [
+        "client"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "One front door",
+      "narration": "An API gateway gives clients a single entry point. It handles authentication, rate limiting and request routing to the right internal service.",
+      "keyIdea": "The gateway handles **cross-cutting concerns** once, at the edge.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "gw",
+          "label": "GET /products/42"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Find healthy instances",
+      "narration": "Services register themselves and send heartbeats. The registry knows which instances are healthy right now.",
+      "flows": [
+        {
+          "from": "svc",
+          "to": "reg",
+          "label": "register + heartbeat"
+        },
+        {
+          "from": "gw",
+          "to": "reg",
+          "label": "where is catalog?"
+        },
+        {
+          "from": "reg",
+          "to": "gw",
+          "label": "10.0.3.7, 10.0.3.9",
+          "kind": "response"
+        }
+      ],
+      "detail": "In Kubernetes this is built in: a Service gives a stable DNS name and the platform tracks healthy pods behind it. Outside Kubernetes, tools like Consul or cloud-native registries play the same role."
+    },
+    {
+      "phase": "action",
+      "title": "Route and aggregate",
+      "narration": "The gateway routes to a healthy catalog instance and can combine catalog and reviews into one response for the mobile screen.",
+      "flows": [
+        {
+          "from": "gw",
+          "to": "svc",
+          "label": "product"
+        },
+        {
+          "from": "gw",
+          "to": "svc2",
+          "label": "reviews"
+        },
+        {
+          "from": "gw",
+          "to": "client",
+          "label": "combined",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Azure API Management acts as a managed gateway with policies for authentication, rate limits and transformation, while AKS and Container Apps provide built-in service discovery for workloads inside."
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Do not build a god gateway",
+      "narration": "Keep business logic out of the gateway. When it grows into a shared monolith that every team must change, it becomes the bottleneck again.",
+      "highlight": [
+        "gw"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "A gateway centralises edge concerns, a registry or platform DNS tracks healthy instances, and business logic stays in the services.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "About API Management",
+      "url": "https://learn.microsoft.com/en-us/azure/azure/api-management/api-management-key-concepts",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Pattern: Service registry",
+      "url": "https://microservices.io/patterns/service-registry.html",
+      "publisher": "microservices.io"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a service registry track?",
+      "options": [
+        "Source code",
+        "Which service instances are currently healthy and where",
+        "User passwords",
+        "Logs"
+      ],
+      "answer": 1,
+      "explanation": "Live instance addresses."
+    },
+    {
+      "question": "What should NOT live in the gateway?",
+      "options": [
+        "Authentication",
+        "Rate limiting",
+        "Core business rules",
+        "Routing"
+      ],
+      "answer": 2,
+      "explanation": "Avoid a god gateway."
+    }
+  ]
+}

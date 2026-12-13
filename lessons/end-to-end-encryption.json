@@ -1,0 +1,242 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "end-to-end-encryption",
+  "title": "End-to-End Encryption",
+  "track": "Cybersecurity",
+  "order": 4,
+  "summary": "Messages encrypted on the sender's device and decrypted only on the recipient's, so even the service that relays them cannot read them.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "e2ee",
+    "signal protocol",
+    "forward secrecy",
+    "messaging"
+  ],
+  "objectives": [
+    "Contrast **TLS** with **E2EE**",
+    "Explain **forward secrecy**",
+    "Recognise **metadata** limits"
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "label": "Sara's phone",
+      "sub": "private keys",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "server",
+      "label": "Chat server",
+      "sub": "relays ciphertext",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "b",
+      "label": "Omid's phone",
+      "sub": "private keys",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "keys",
+      "label": "Key directory",
+      "sub": "public keys",
+      "icon": "🗂️",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "db",
+      "label": "Message store",
+      "sub": "encrypted blobs",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "server"
+    },
+    {
+      "from": "server",
+      "to": "b"
+    },
+    {
+      "from": "a",
+      "to": "keys"
+    },
+    {
+      "from": "keys",
+      "to": "b"
+    },
+    {
+      "from": "server",
+      "to": "db"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Encrypted, but from whom?",
+      "narration": "Most apps use TLS, which protects messages on the wire but lets the provider read them on its servers. A breach or an insider exposes everything.",
+      "flows": [
+        {
+          "from": "a",
+          "to": "server",
+          "label": "TLS"
+        },
+        {
+          "from": "server",
+          "to": "db",
+          "label": "readable text",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "Only the endpoints hold keys",
+      "narration": "With end-to-end encryption, keys live only on users' devices. The server stores and forwards ciphertext it cannot decrypt.",
+      "keyIdea": "The service is a **courier**, not a reader.",
+      "highlight": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Agree on keys without meeting",
+      "narration": "Each phone publishes public keys to a directory. Sara fetches Omid's and derives a shared secret, even if Omid is offline.",
+      "flows": [
+        {
+          "from": "a",
+          "to": "keys",
+          "label": "fetch Omid's keys"
+        },
+        {
+          "from": "keys",
+          "to": "b",
+          "label": "published keys",
+          "kind": "data"
+        }
+      ],
+      "detail": "Protocols like the Signal protocol combine several key-agreement steps so sessions can start asynchronously, then keep evolving the keys with every message. That ratchet gives forward secrecy: stealing today's keys does not reveal yesterday's messages."
+    },
+    {
+      "phase": "action",
+      "title": "Send and relay",
+      "narration": "Sara's phone encrypts the message; the server stores the blob and delivers it; only Omid's phone can decrypt.",
+      "flows": [
+        {
+          "from": "a",
+          "to": "server",
+          "label": "ciphertext"
+        },
+        {
+          "from": "server",
+          "to": "db",
+          "label": "blob"
+        },
+        {
+          "from": "server",
+          "to": "b",
+          "label": "ciphertext",
+          "kind": "response"
+        }
+      ],
+      "card": {
+        "title": "What the server can see",
+        "rows": [
+          {
+            "label": "Message text",
+            "value": "no",
+            "tone": "good"
+          },
+          {
+            "label": "Who talks to whom",
+            "value": "often yes",
+            "tone": "bad"
+          },
+          {
+            "label": "When and how much",
+            "value": "yes",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Metadata and key verification",
+      "narration": "E2EE hides content, not necessarily who, when and how often. And if the key directory lies, a man-in-the-middle is possible, so apps let users compare safety numbers.",
+      "flows": [
+        {
+          "from": "keys",
+          "to": "a",
+          "label": "swapped key?",
+          "kind": "error"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "E2EE changes product design: the server cannot search, moderate or recover message content. Plan backup, multi-device sync and abuse reporting around that from the start instead of bolting them on later."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Keys stay on devices, servers relay ciphertext, ratchets give forward secrecy, and key verification plus metadata protection close the remaining gaps.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Signal protocol documentation",
+      "url": "https://signal.org/docs/",
+      "publisher": "Signal"
+    },
+    {
+      "title": "End-to-end encryption",
+      "url": "https://en.wikipedia.org/wiki/End-to-end_encryption",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What can an E2EE chat server read?",
+      "options": [
+        "All message text",
+        "Ciphertext and some metadata, but not content",
+        "Private keys",
+        "Nothing at all, not even timing"
+      ],
+      "answer": 1,
+      "explanation": "Content is protected; metadata often is not."
+    },
+    {
+      "question": "What does forward secrecy mean?",
+      "options": [
+        "Messages arrive faster",
+        "Stealing current keys does not decrypt past messages",
+        "Keys never change",
+        "The server keeps a copy"
+      ],
+      "answer": 1,
+      "explanation": "Old session keys are gone."
+    }
+  ]
+}

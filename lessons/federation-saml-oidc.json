@@ -1,0 +1,199 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "federation-saml-oidc",
+  "title": "Enterprise Federation: SAML & OpenID Connect",
+  "track": "Cybersecurity",
+  "order": 5,
+  "summary": "Sign in once with your company identity and get into dozens of apps, without any app ever seeing your password.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "sso",
+    "saml",
+    "oidc",
+    "identity provider"
+  ],
+  "objectives": [
+    "Explain **SSO federation**",
+    "Compare **SAML** and **OIDC**",
+    "Use central **offboarding** and **SCIM**"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Employee",
+      "sub": "browser",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "app",
+      "label": "HR app",
+      "sub": "service provider",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "idp",
+      "label": "Identity provider",
+      "sub": "Entra ID, Okta…",
+      "icon": "🏛️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "dir",
+      "label": "Directory",
+      "sub": "users, groups, MFA",
+      "icon": "🗂️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "idp"
+    },
+    {
+      "from": "idp",
+      "to": "dir"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Forty apps, forty passwords",
+      "narration": "An employee uses forty cloud apps. Separate passwords mean reuse, phishing risk and painful offboarding when someone leaves.",
+      "highlight": [
+        "user",
+        "app"
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "Trust a central identity provider",
+      "narration": "With **federation**, apps trust one identity provider (IdP) to authenticate users. Apps receive a signed statement about who the user is, never the password.",
+      "keyIdea": "Apps trust the IdP's **signed assertion**, not the user's password.",
+      "highlight": [
+        "idp"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Sign-in redirect",
+      "narration": "The HR app redirects the browser to the IdP. The user signs in there, with MFA, and the IdP checks the directory.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "app",
+          "label": "open HR app"
+        },
+        {
+          "from": "app",
+          "to": "idp",
+          "label": "redirect: who is this?"
+        },
+        {
+          "from": "idp",
+          "to": "dir",
+          "label": "check user + MFA"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Signed answer comes back",
+      "narration": "The IdP sends back a signed SAML assertion or OIDC ID token with the user's identity and groups. The app verifies the signature and starts a session.",
+      "flows": [
+        {
+          "from": "idp",
+          "to": "app",
+          "label": "signed token: sara, group=HR",
+          "kind": "response"
+        },
+        {
+          "from": "app",
+          "to": "user",
+          "label": "signed in",
+          "kind": "response"
+        }
+      ],
+      "detail": "SAML is XML-based and common in older enterprise apps; OpenID Connect sits on top of OAuth 2.0, uses JSON Web Tokens and suits modern web and mobile apps. Both deliver the same idea: a signed, short-lived statement from a party the app has been configured to trust.",
+      "card": {
+        "title": "ID token claims (simplified)",
+        "lines": [
+          "iss: login.contoso.com",
+          "aud: hr-app",
+          "sub: sara@contoso.com",
+          "groups: [\"HR\"]  exp: +1h"
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Offboarding in one place",
+      "narration": "Disable the account in the directory and the user loses access to every federated app at once. SCIM provisioning creates and removes app accounts automatically.",
+      "highlight": [
+        "dir"
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Microsoft Entra ID acts as the identity provider for Microsoft 365 and thousands of SaaS apps through SAML and OIDC, with conditional access policies deciding when to require MFA or block a sign-in."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Apps redirect to an IdP, the IdP authenticates with MFA, a signed assertion comes back, and access is managed and revoked centrally.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "OpenID Connect Core 1.0",
+      "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+      "publisher": "OpenID Foundation"
+    },
+    {
+      "title": "SAML",
+      "url": "https://en.wikipedia.org/wiki/Security_Assertion_Markup_Language",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a federated app receive from the IdP?",
+      "options": [
+        "The user's password",
+        "A signed statement of identity",
+        "The directory database",
+        "An SSH key"
+      ],
+      "answer": 1,
+      "explanation": "Assertions or ID tokens."
+    },
+    {
+      "question": "Why does federation make offboarding easier?",
+      "options": [
+        "Apps delete users themselves",
+        "Disabling one directory account cuts access to every connected app",
+        "Passwords expire",
+        "It doesn't"
+      ],
+      "answer": 1,
+      "explanation": "Central control."
+    }
+  ]
+}

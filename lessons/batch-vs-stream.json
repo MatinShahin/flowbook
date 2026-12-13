@@ -1,0 +1,218 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "batch-vs-stream",
+  "title": "Batch vs Stream Processing",
+  "track": "System Design",
+  "order": 39,
+  "summary": "Process yesterday's data in bulk overnight, or every event within seconds. Each fits different questions, and many systems need both.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "stream processing",
+    "batch processing",
+    "windows",
+    "analytics"
+  ],
+  "objectives": [
+    "Contrast **batch** and **stream**",
+    "Use **windows** and **event time**",
+    "Combine both"
+  ],
+  "nodes": [
+    {
+      "id": "events",
+      "label": "Card transactions",
+      "sub": "continuous",
+      "icon": "💳",
+      "kind": "queue",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "stream",
+      "label": "Stream processor",
+      "sub": "1-minute windows",
+      "icon": "🌊",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "alert",
+      "label": "Fraud alert",
+      "sub": "seconds",
+      "icon": "🚨",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "lake",
+      "label": "Data lake",
+      "sub": "all history",
+      "icon": "🏞️",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "batch",
+      "label": "Nightly batch job",
+      "sub": "full recompute",
+      "icon": "🗓️",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "events",
+      "to": "stream"
+    },
+    {
+      "from": "stream",
+      "to": "alert"
+    },
+    {
+      "from": "events",
+      "to": "lake"
+    },
+    {
+      "from": "lake",
+      "to": "batch"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Two questions, two clocks",
+      "narration": "The fraud team needs to block a stolen card within seconds. Finance needs exact daily totals that reconcile to the cent.",
+      "highlight": [
+        "events"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Stream: answers in seconds",
+      "narration": "A stream processor handles each event as it arrives, keeping running state in time windows: \"more than 5 transactions from 3 countries in 1 minute\".",
+      "keyIdea": "Streams trade **completeness** for **freshness**.",
+      "flows": [
+        {
+          "from": "events",
+          "to": "stream",
+          "label": "event by event"
+        },
+        {
+          "from": "stream",
+          "to": "alert",
+          "label": "card 4417: suspicious"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Windows and late data",
+      "narration": "Events can arrive late or out of order. Processors use event time, not arrival time, and allow late events within a grace period.",
+      "highlight": [
+        "stream"
+      ],
+      "detail": "A phone that was offline may send a transaction from 10:02 at 10:09. Tumbling windows count it in the 10:02 window if it arrives within the allowed lateness; after that it is either dropped or sent to a correction path. Deciding that policy is a business choice, not just a technical one.",
+      "card": {
+        "title": "Window types",
+        "rows": [
+          {
+            "label": "Tumbling",
+            "value": "fixed, no overlap"
+          },
+          {
+            "label": "Sliding",
+            "value": "overlapping"
+          },
+          {
+            "label": "Session",
+            "value": "gap-based"
+          },
+          {
+            "label": "Late data",
+            "value": "grace period"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Batch: complete and exact",
+      "narration": "Overnight, a batch job reads every event of the day from the lake and computes exact totals, including late arrivals and corrections.",
+      "flows": [
+        {
+          "from": "events",
+          "to": "lake",
+          "label": "append"
+        },
+        {
+          "from": "lake",
+          "to": "batch",
+          "label": "full day",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Use both deliberately",
+      "narration": "Many systems stream for fast, approximate views and batch for the authoritative record. Some unify both with one engine and replayable streams.",
+      "highlight": [
+        "stream",
+        "batch"
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Azure Stream Analytics and Spark Structured Streaming in Microsoft Fabric or Databricks handle real-time windows, while scheduled Spark or SQL jobs over the lake produce the reconciled daily numbers."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Stream for low latency with windows and late-data rules; batch for complete, exact results; combine them where both matter.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Streaming 101 (Tyler Akidau)",
+      "url": "https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/",
+      "publisher": "O'Reilly Radar"
+    },
+    {
+      "title": "Stream processing",
+      "url": "https://en.wikipedia.org/wiki/Stream_processing",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why use event time instead of arrival time in windows?",
+      "options": [
+        "It is faster",
+        "Late or out-of-order events still count in the right window",
+        "Required by SQL",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Correct windowing."
+    },
+    {
+      "question": "Which suits exact daily financial totals?",
+      "options": [
+        "A 1-second stream window only",
+        "A batch job over the complete day's data",
+        "A cache",
+        "A webhook"
+      ],
+      "answer": 1,
+      "explanation": "Completeness."
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "database-sharding",
+  "title": "Sharding & Partitioning",
+  "track": "System Design",
+  "order": 35,
+  "summary": "When one database can't hold the data or the writes, split it across machines by a shard key, and live with the trade-offs that brings.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "sharding",
+    "partitioning",
+    "shard key",
+    "databases"
+  ],
+  "objectives": [
+    "Choose a **shard key**",
+    "Handle **hot keys**",
+    "Plan **cross-shard** queries and **resharding**"
+  ],
+  "metrics": [
+    {
+      "id": "load",
+      "label": "Write load"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "App",
+      "icon": "📱",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "router",
+      "label": "Shard router",
+      "sub": "hash(user_id)",
+      "icon": "🧭",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "s1",
+      "label": "Shard A",
+      "sub": "users 0–33%",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "s2",
+      "label": "Shard B",
+      "sub": "users 33–66%",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "s3",
+      "label": "Shard C",
+      "sub": "users 66–100%",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "router"
+    },
+    {
+      "from": "router",
+      "to": "s1"
+    },
+    {
+      "from": "router",
+      "to": "s2"
+    },
+    {
+      "from": "router",
+      "to": "s3"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One database, too many writes",
+      "narration": "A social app writes 60,000 posts per second. The biggest database server available can handle 20,000.",
+      "highlight": [
+        "app"
+      ],
+      "metrics": {
+        "load": {
+          "value": "300% of one DB",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Pick a shard key",
+      "narration": "Choose a key that spreads load evenly and keeps related data together. user_id works: a user's posts live on one shard.",
+      "keyIdea": "The **shard key** decides everything: balance, locality and which queries stay cheap.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "router",
+          "label": "post by user 7712"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Route by key",
+      "narration": "The router hashes user_id to pick a shard. Each shard handles a third of the load.",
+      "flows": [
+        {
+          "from": "router",
+          "to": "s2",
+          "label": "user 7712 → B"
+        }
+      ],
+      "metrics": {
+        "load": {
+          "value": "~100% each",
+          "tone": "neutral"
+        }
+      },
+      "card": {
+        "title": "Writes per shard",
+        "rows": [
+          {
+            "label": "Shard A",
+            "value": "20 k/s",
+            "bar": 0.33
+          },
+          {
+            "label": "Shard B",
+            "value": "20 k/s",
+            "bar": 0.33
+          },
+          {
+            "label": "Shard C",
+            "value": "20 k/s",
+            "bar": 0.33
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Hot keys and cross-shard queries",
+      "narration": "A celebrity with 50 million followers turns one shard hot. And \"trending posts across everyone\" must now ask every shard and merge.",
+      "flows": [
+        {
+          "from": "router",
+          "to": "s1",
+          "label": "celebrity: hot",
+          "kind": "error"
+        },
+        {
+          "from": "router",
+          "to": "s3",
+          "label": "scatter-gather"
+        }
+      ],
+      "detail": "Hot keys are handled by splitting them further, caching them heavily, or treating them specially. Cross-shard queries are usually moved to a separate read model, such as a search index or analytics store, fed by events from all shards."
+    },
+    {
+      "phase": "techniques",
+      "title": "Plan for resharding",
+      "narration": "Consistent hashing or many small virtual shards let you move data to new machines gradually instead of rehashing everything at once.",
+      "highlight": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Azure Cosmos DB partitions data automatically by a partition key you choose, and Azure Database for PostgreSQL with elastic clusters distributes tables across nodes by a distribution column."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Shard when one machine is not enough, choose the key carefully, watch for hot keys, move cross-shard queries to read models, and design for resharding.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Shard (database architecture)",
+      "url": "https://en.wikipedia.org/wiki/Shard_(database_architecture)",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Sharding pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What makes a good shard key?",
+      "options": [
+        "Random every request",
+        "Even spread of load plus related data kept together",
+        "The timestamp only",
+        "The table name"
+      ],
+      "answer": 1,
+      "explanation": "Balance and locality."
+    },
+    {
+      "question": "How are queries across all shards often handled?",
+      "options": [
+        "Forbidden",
+        "A separate read model such as a search index",
+        "One shard answers for all",
+        "Disable sharding"
+      ],
+      "answer": 1,
+      "explanation": "Dedicated read models."
+    }
+  ]
+}

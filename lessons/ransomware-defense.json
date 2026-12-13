@@ -1,0 +1,238 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ransomware-defense",
+  "title": "Ransomware: Attack Chain & Defence",
+  "track": "Cybersecurity",
+  "order": 19,
+  "summary": "Modern ransomware steals data, then encrypts everything it can reach. Break the chain early and make recovery boring.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "ransomware",
+    "backups",
+    "segmentation",
+    "recovery"
+  ],
+  "objectives": [
+    "Trace the **ransomware chain**",
+    "Apply **prevention controls**",
+    "Design **immutable backup** recovery"
+  ],
+  "metrics": [
+    {
+      "id": "down",
+      "label": "Systems"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "entry",
+      "label": "Initial access",
+      "sub": "stolen VPN login",
+      "icon": "🚪",
+      "kind": "external",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "spread",
+      "label": "Lateral movement",
+      "sub": "admin creds",
+      "icon": "🕸️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "exfil",
+      "label": "Data theft",
+      "sub": "double extortion",
+      "icon": "📤",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "encrypt",
+      "label": "Encryption",
+      "sub": "servers locked",
+      "icon": "🔒",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "backup",
+      "label": "Immutable backups",
+      "sub": "offline copy",
+      "icon": "💾",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "entry",
+      "to": "spread"
+    },
+    {
+      "from": "spread",
+      "to": "exfil"
+    },
+    {
+      "from": "spread",
+      "to": "encrypt"
+    },
+    {
+      "from": "encrypt",
+      "to": "backup"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Monday 06:00",
+      "narration": "Every server shows a ransom note. File shares, ERP and even some backups are encrypted, and the attackers claim to have 400 GB of customer data.",
+      "highlight": [
+        "encrypt"
+      ],
+      "metrics": {
+        "down": {
+          "value": "all systems",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "How they got here",
+      "narration": "A VPN login without MFA, weeks of quiet exploration, theft of admin credentials, then data exfiltration before encryption to add a second threat.",
+      "keyIdea": "Ransomware is the **last** step of a long intrusion, which gives defenders many chances to stop it.",
+      "flows": [
+        {
+          "from": "entry",
+          "to": "spread",
+          "label": "VPN, no MFA"
+        },
+        {
+          "from": "spread",
+          "to": "exfil",
+          "label": "400 GB",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Break the chain early",
+      "narration": "MFA on remote access, patching edge devices, separate admin accounts and EDR alerts on credential theft each stop or expose a step.",
+      "highlight": [
+        "entry",
+        "spread"
+      ],
+      "detail": "Most of these controls are unglamorous basics. Network segmentation limits how far one compromised machine can reach, and tiered admin accounts mean a stolen helpdesk login cannot touch domain controllers or backup servers."
+    },
+    {
+      "phase": "action",
+      "title": "Recovery that works",
+      "narration": "Backups that cannot be changed or deleted, plus a tested restore plan, let the company rebuild from clean copies without paying.",
+      "flows": [
+        {
+          "from": "encrypt",
+          "to": "backup",
+          "label": "restore clean copies",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "down": {
+          "value": "restoring",
+          "tone": "good"
+        }
+      },
+      "card": {
+        "title": "Backup rule of thumb",
+        "rows": [
+          {
+            "label": "Copies",
+            "value": "3"
+          },
+          {
+            "label": "Media types",
+            "value": "2"
+          },
+          {
+            "label": "Offsite",
+            "value": "1"
+          },
+          {
+            "label": "Immutable / offline",
+            "value": "1",
+            "tone": "good"
+          },
+          {
+            "label": "Restore tested",
+            "value": "quarterly",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Practise the restore",
+      "narration": "Time a full restore of a critical system. Many companies discover during a real attack that restoring everything would take weeks.",
+      "highlight": [
+        "backup"
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Azure Backup supports immutable vaults and soft delete so backup data cannot be wiped by a compromised admin account, and Multi-User Authorization adds an extra approval for risky backup changes."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Ransomware ends a long chain: secure entry points, limit spread, detect credential theft, and keep immutable, tested backups.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "CISA #StopRansomware Guide",
+      "url": "https://www.cisa.gov/stopransomware/ransomware-guide",
+      "publisher": "CISA"
+    },
+    {
+      "title": "Immutable vault for Azure Backup",
+      "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does \"double extortion\" mean?",
+      "options": [
+        "Two ransom notes",
+        "Stealing data before encrypting it, then threatening to publish",
+        "Encrypting twice",
+        "Attacking two companies"
+      ],
+      "answer": 1,
+      "explanation": "Theft plus encryption."
+    },
+    {
+      "question": "What makes backups resilient to ransomware?",
+      "options": [
+        "Storing them on the same server",
+        "Immutable or offline copies plus tested restores",
+        "Daily emails",
+        "Compression"
+      ],
+      "answer": 1,
+      "explanation": "Attackers cannot delete them."
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "open-networking-sonic",
+  "title": "Open Networking & SONiC",
+  "track": "Architecture & Patterns",
+  "order": 10,
+  "summary": "Data center switches used to be sealed boxes. Open networking separates hardware from software, and SONiC runs the network OS as containerised services.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "sonic",
+    "open networking",
+    "data center",
+    "disaggregation"
+  ],
+  "objectives": [
+    "Explain **disaggregation**",
+    "Describe **SONiC containers**",
+    "Trace **state** through Redis"
+  ],
+  "nodes": [
+    {
+      "id": "ops",
+      "label": "Network team",
+      "sub": "automation",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "nos",
+      "label": "SONiC",
+      "sub": "open-source NOS",
+      "icon": "🧩",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "redis",
+      "label": "Redis DBs",
+      "sub": "shared state",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "ctr",
+      "label": "Containers",
+      "sub": "BGP · LLDP · syncd",
+      "icon": "📦",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "hw",
+      "label": "White-box switch",
+      "sub": "merchant silicon",
+      "icon": "🔌",
+      "kind": "external",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "ops",
+      "to": "nos"
+    },
+    {
+      "from": "nos",
+      "to": "ctr"
+    },
+    {
+      "from": "ctr",
+      "to": "redis"
+    },
+    {
+      "from": "ctr",
+      "to": "hw"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Locked-in switches",
+      "narration": "A cloud operator runs tens of thousands of switches from several vendors, each with its own OS, CLI and bug schedule. Fixing one bug means waiting on a vendor.",
+      "highlight": [
+        "hw"
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "Disaggregate hardware and software",
+      "narration": "Open networking buys \"white-box\" switch hardware and runs a separate network operating system on it, the way servers run any Linux.",
+      "keyIdea": "Separate the **switch hardware** from the **network OS** so each can be chosen and updated independently.",
+      "highlight": [
+        "nos",
+        "hw"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "SONiC is built from containers",
+      "narration": "SONiC runs on Linux. Routing (BGP), neighbour discovery, and the hardware driver each run in their own container, so one can be upgraded or restarted without the rest.",
+      "flows": [
+        {
+          "from": "nos",
+          "to": "ctr",
+          "label": "start services"
+        }
+      ],
+      "detail": "This is a big shift from monolithic network OSs. A bug in the BGP container can be patched and that container restarted, often without dropping traffic, while the team reuses the same CI/CD and observability tools it uses for any containerised software."
+    },
+    {
+      "phase": "how",
+      "title": "State in a shared database",
+      "narration": "Containers do not talk to each other directly. They read and write state such as routes and port status in Redis databases, and react to changes.",
+      "flows": [
+        {
+          "from": "ctr",
+          "to": "redis",
+          "label": "APPL_DB: route 10.0.0.0/24",
+          "kind": "data"
+        }
+      ],
+      "card": {
+        "title": "Key SONiC databases",
+        "rows": [
+          {
+            "label": "CONFIG_DB",
+            "value": "desired config"
+          },
+          {
+            "label": "APPL_DB",
+            "value": "app state (routes)"
+          },
+          {
+            "label": "ASIC_DB",
+            "value": "what to program"
+          },
+          {
+            "label": "STATE_DB",
+            "value": "operational state"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Programme the chip",
+      "narration": "The sync daemon turns the desired state into calls that program the switch chip, and the packets start flowing.",
+      "flows": [
+        {
+          "from": "ctr",
+          "to": "hw",
+          "label": "program routes"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "SONiC started inside Microsoft's Azure data centers and is now an open-source project used by several large operators; the value comes with investment in automation and testing, since you own the software lifecycle."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Open networking splits hardware from software; SONiC runs network functions as containers that share state through Redis and program the ASIC.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "SONiC Foundation",
+      "url": "https://sonicfoundation.dev/",
+      "publisher": "Linux Foundation"
+    },
+    {
+      "title": "SONiC architecture (GitHub wiki)",
+      "url": "https://github.com/sonic-net/SONiC/wiki/Architecture",
+      "publisher": "sonic-net"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does disaggregated networking separate?",
+      "options": [
+        "Cables from ports",
+        "Switch hardware from the network operating system",
+        "IPv4 from IPv6",
+        "Users from admins"
+      ],
+      "answer": 1,
+      "explanation": "Hardware and software chosen independently."
+    },
+    {
+      "question": "How do SONiC containers share state?",
+      "options": [
+        "Direct sockets only",
+        "Through Redis databases",
+        "Email",
+        "Shared files on USB"
+      ],
+      "answer": 1,
+      "explanation": "Redis-based state."
+    }
+  ]
+}

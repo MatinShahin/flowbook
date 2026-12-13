@@ -1,0 +1,218 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "pki-certificates",
+  "title": "PKI & Certificates",
+  "track": "Cybersecurity",
+  "order": 3,
+  "summary": "Certificates bind a public key to a name, and a chain of certificate authorities lets your browser trust a site it has never seen.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "pki",
+    "x.509",
+    "certificate authority",
+    "tls"
+  ],
+  "objectives": [
+    "Explain what a **certificate** proves",
+    "Trace a **chain of trust**",
+    "Use **CT** and **automation**"
+  ],
+  "nodes": [
+    {
+      "id": "browser",
+      "label": "Browser",
+      "sub": "trust store",
+      "icon": "🌐",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "site",
+      "label": "shop.example",
+      "sub": "leaf certificate",
+      "icon": "🏪",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "inter",
+      "label": "Intermediate CA",
+      "sub": "signs leaves",
+      "icon": "🏢",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "root",
+      "label": "Root CA",
+      "sub": "offline, in trust store",
+      "icon": "🏛️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "ct",
+      "label": "CT logs",
+      "sub": "public record",
+      "icon": "📜",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "browser",
+      "to": "site"
+    },
+    {
+      "from": "site",
+      "to": "inter"
+    },
+    {
+      "from": "inter",
+      "to": "root"
+    },
+    {
+      "from": "inter",
+      "to": "ct"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Whose key is this?",
+      "narration": "Your browser connects to shop.example and receives a public key. Without proof, an attacker on the network could present their own key instead.",
+      "flows": [
+        {
+          "from": "browser",
+          "to": "site",
+          "label": "hello"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A certificate binds key to name",
+      "narration": "An X.509 certificate says \"this public key belongs to shop.example, valid until 3 March\". It is signed by a certificate authority (CA).",
+      "flows": [
+        {
+          "from": "site",
+          "to": "browser",
+          "label": "certificate + chain",
+          "kind": "response"
+        }
+      ],
+      "detail": "The certificate also lists which names it covers, what it may be used for (for example server authentication) and its validity period. Modern public certificates last at most a year and are moving towards much shorter lifetimes, so automation is essential."
+    },
+    {
+      "phase": "how",
+      "title": "Follow the chain",
+      "narration": "The site's certificate is signed by an intermediate CA, whose certificate is signed by a root CA. The browser already trusts a few hundred roots shipped with the operating system.",
+      "keyIdea": "Trust flows from a small set of **roots** down a **chain** of signatures.",
+      "flows": [
+        {
+          "from": "site",
+          "to": "inter",
+          "label": "signed by"
+        },
+        {
+          "from": "inter",
+          "to": "root",
+          "label": "signed by"
+        }
+      ],
+      "detail": "Roots are kept offline in vaults precisely because everything depends on them. Day-to-day signing happens with intermediates, which can be revoked and replaced without touching every device on the planet."
+    },
+    {
+      "phase": "action",
+      "title": "Checks pass",
+      "narration": "The browser verifies each signature, the name, the dates and the key usage. Everything matches, so the padlock appears and the TLS handshake continues.",
+      "flows": [
+        {
+          "from": "root",
+          "to": "inter",
+          "label": "trusted ✓",
+          "kind": "response"
+        },
+        {
+          "from": "inter",
+          "to": "site",
+          "label": "valid ✓",
+          "kind": "response"
+        },
+        {
+          "from": "site",
+          "to": "browser",
+          "label": "connection secure",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Transparency and automation",
+      "narration": "Every public certificate is also published to Certificate Transparency logs, so a wrongly issued certificate for your domain can be spotted. ACME clients renew certificates automatically.",
+      "flows": [
+        {
+          "from": "inter",
+          "to": "ct",
+          "label": "log every certificate",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Expired certificates are one of the most common causes of outages. Automate issuance and renewal (ACME, or your cloud provider's certificate service), alert well before expiry, and monitor CT logs for certificates you did not request."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Certificates bind names to keys, chains link them to trusted roots, CT logs keep issuance honest, and automation keeps certificates from expiring.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 5280: Internet X.509 PKI Certificate and CRL Profile",
+      "url": "https://www.rfc-editor.org/rfc/rfc5280",
+      "publisher": "IETF"
+    },
+    {
+      "title": "RFC 6962: Certificate Transparency",
+      "url": "https://www.rfc-editor.org/rfc/rfc6962",
+      "publisher": "IETF"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a certificate authority sign?",
+      "options": [
+        "Your password",
+        "A binding between a public key and a name",
+        "Every packet",
+        "The DNS zone"
+      ],
+      "answer": 1,
+      "explanation": "That binding is the certificate."
+    },
+    {
+      "question": "Why are Certificate Transparency logs useful?",
+      "options": [
+        "They speed up TLS",
+        "Domain owners can spot certificates issued without permission",
+        "They store private keys",
+        "They replace CAs"
+      ],
+      "answer": 1,
+      "explanation": "Public logs expose mis-issuance."
+    }
+  ]
+}

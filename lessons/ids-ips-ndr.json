@@ -1,0 +1,215 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ids-ips-ndr",
+  "title": "IDS, IPS & Network Detection",
+  "track": "Cybersecurity",
+  "order": 9,
+  "summary": "Firewalls decide what may pass; detection systems watch what actually happens on the network and raise the alarm when traffic looks malicious.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "ids",
+    "ips",
+    "ndr",
+    "network monitoring"
+  ],
+  "objectives": [
+    "Compare **IDS**, **IPS** and **NDR**",
+    "Detect **beaconing**",
+    "Manage **alert fatigue**"
+  ],
+  "nodes": [
+    {
+      "id": "net",
+      "label": "Network traffic",
+      "sub": "mirrored copy",
+      "icon": "🔀",
+      "kind": "external",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ids",
+      "label": "Detection engine",
+      "sub": "signatures + anomalies",
+      "icon": "🔍",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "alert",
+      "label": "Alert",
+      "icon": "🚨",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "soc",
+      "label": "SOC analyst",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "block",
+      "label": "Inline IPS",
+      "sub": "can drop packets",
+      "icon": "🛑",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "net",
+      "to": "ids"
+    },
+    {
+      "from": "ids",
+      "to": "alert"
+    },
+    {
+      "from": "alert",
+      "to": "soc"
+    },
+    {
+      "from": "ids",
+      "to": "block"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Something inside is talking",
+      "narration": "A compromised laptop starts sending small, regular messages to an unknown server every 60 seconds. The firewall allows it: it looks like ordinary HTTPS.",
+      "flows": [
+        {
+          "from": "net",
+          "to": "ids",
+          "label": "beacon every 60 s"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "IDS: watch and alert",
+      "narration": "An intrusion detection system analyses a copy of the traffic. Signatures catch known attacks; behaviour models catch odd patterns like this regular beaconing.",
+      "keyIdea": "IDS **watches** a copy; IPS **sits inline** and can block.",
+      "flows": [
+        {
+          "from": "ids",
+          "to": "alert",
+          "label": "possible C2 beacon"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "IPS: block inline",
+      "narration": "An intrusion prevention system sits in the traffic path and can drop matching packets in real time. The trade-off is latency and the risk of blocking legitimate traffic.",
+      "flows": [
+        {
+          "from": "ids",
+          "to": "block",
+          "label": "drop known exploit",
+          "kind": "error"
+        }
+      ],
+      "detail": "Many teams run detection broadly and prevention only for high-confidence signatures. A wrongly blocked payroll system at month-end is its own kind of incident."
+    },
+    {
+      "phase": "action",
+      "title": "NDR adds context",
+      "narration": "Network detection and response tools baseline normal behaviour per device. The analyst sees which laptop, which destination, how long, and similar hosts.",
+      "flows": [
+        {
+          "from": "alert",
+          "to": "soc",
+          "label": "laptop-114 → rare domain, 6 h",
+          "kind": "data"
+        }
+      ],
+      "card": {
+        "title": "Beacon evidence",
+        "rows": [
+          {
+            "label": "Interval",
+            "value": "60 s ± 2 s"
+          },
+          {
+            "label": "Payload size",
+            "value": "~180 bytes"
+          },
+          {
+            "label": "Destination age",
+            "value": "registered 3 days ago",
+            "tone": "bad"
+          },
+          {
+            "label": "Other hosts",
+            "value": "0"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Encryption limits inspection",
+      "narration": "Most traffic is encrypted, so payload signatures see less. Modern detection leans on metadata: timing, sizes, destinations, certificate details and DNS.",
+      "highlight": [
+        "ids"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Alert fatigue is the main failure mode. Tune noisy rules, add asset context and route only actionable alerts to people; everything else goes to searchable logs."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "IDS alerts, IPS blocks, NDR baselines behaviour, and metadata-driven detection works even when payloads are encrypted.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "NIST SP 800-94: Guide to IDPS",
+      "url": "https://csrc.nist.gov/pubs/sp/800/94/final",
+      "publisher": "NIST"
+    },
+    {
+      "title": "Intrusion detection system",
+      "url": "https://en.wikipedia.org/wiki/Intrusion_detection_system",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Main difference between IDS and IPS?",
+      "options": [
+        "IDS is newer",
+        "IPS sits inline and can block; IDS only watches and alerts",
+        "IDS encrypts traffic",
+        "No difference"
+      ],
+      "answer": 1,
+      "explanation": "Inline versus passive."
+    },
+    {
+      "question": "How can detection work on encrypted traffic?",
+      "options": [
+        "It cannot",
+        "By analysing metadata like timing, size, destination and DNS",
+        "By breaking the encryption",
+        "By asking users"
+      ],
+      "answer": 1,
+      "explanation": "Behaviour, not payload."
+    }
+  ]
+}

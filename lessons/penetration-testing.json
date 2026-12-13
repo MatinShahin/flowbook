@@ -1,0 +1,233 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "penetration-testing",
+  "title": "Penetration Testing Methodology",
+  "track": "Cybersecurity",
+  "order": 17,
+  "summary": "An authorised, scoped attack simulation: recon, exploitation, escalation and a report that turns findings into fixes.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "penetration testing",
+    "red team",
+    "recon",
+    "ethical hacking"
+  ],
+  "objectives": [
+    "Define **scope** and **rules of engagement**",
+    "Follow the **test phases**",
+    "Write an actionable **report**"
+  ],
+  "nodes": [
+    {
+      "id": "scope",
+      "label": "Scope & rules",
+      "sub": "signed authorisation",
+      "icon": "📝",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "recon",
+      "label": "Recon",
+      "sub": "map the attack surface",
+      "icon": "🔭",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "exploit",
+      "label": "Exploit",
+      "sub": "gain a foothold",
+      "icon": "🗝️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "esc",
+      "label": "Escalate & pivot",
+      "sub": "reach the crown jewels",
+      "icon": "🪜",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "report",
+      "label": "Report",
+      "sub": "findings + fixes",
+      "icon": "📄",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "scope",
+      "to": "recon"
+    },
+    {
+      "from": "recon",
+      "to": "exploit"
+    },
+    {
+      "from": "exploit",
+      "to": "esc"
+    },
+    {
+      "from": "exploit",
+      "to": "report"
+    },
+    {
+      "from": "esc",
+      "to": "report"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Will our defences hold?",
+      "narration": "Before launching a new customer portal, the company hires testers to attack it the way a real adversary would.",
+      "highlight": [
+        "scope"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Rules first",
+      "narration": "A signed scope lists targets, dates, allowed techniques and emergency contacts. Without written authorisation, the same activity is a crime.",
+      "keyIdea": "Authorisation and scope are what make it a **test** rather than an **attack**.",
+      "highlight": [
+        "scope"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Recon and foothold",
+      "narration": "Testers map subdomains, open ports and app endpoints, then find an exposed admin page with a default password.",
+      "flows": [
+        {
+          "from": "scope",
+          "to": "recon",
+          "label": "targets"
+        },
+        {
+          "from": "recon",
+          "to": "exploit",
+          "label": "admin.portal.example"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Escalate",
+      "narration": "From the admin page they read a config file with a database password, and from there reach customer records: the real impact.",
+      "flows": [
+        {
+          "from": "exploit",
+          "to": "esc",
+          "label": "config → DB creds",
+          "kind": "error"
+        }
+      ],
+      "detail": "A single medium finding rarely tells the story. Chaining them, a default password plus a secret in a config file plus an over-privileged database user, shows how an attacker actually gets from the internet to sensitive data, and which one fix would break the chain."
+    },
+    {
+      "phase": "action",
+      "title": "Report that drives fixes",
+      "narration": "Each finding has evidence, risk rating, reproduction steps and a concrete fix. An executive summary explains business impact in plain language.",
+      "flows": [
+        {
+          "from": "esc",
+          "to": "report",
+          "label": "attack chain"
+        },
+        {
+          "from": "exploit",
+          "to": "report",
+          "label": "findings",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Book a retest. The value is in confirmed fixes, not the PDF. Many teams also run continuous testing or bug bounties between annual tests."
+      },
+      "card": {
+        "title": "Findings",
+        "rows": [
+          {
+            "label": "Critical",
+            "value": "1",
+            "bar": 0.2,
+            "tone": "bad"
+          },
+          {
+            "label": "High",
+            "value": "3",
+            "bar": 0.5,
+            "tone": "bad"
+          },
+          {
+            "label": "Medium",
+            "value": "7",
+            "bar": 0.9
+          },
+          {
+            "label": "Retest after fixes",
+            "value": "all closed",
+            "bar": 1.0,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Authorise and scope, recon, exploit, chain to real impact, report actionable fixes, and retest.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "OWASP Web Security Testing Guide",
+      "url": "https://owasp.org/www-project-web-security-testing-guide/",
+      "publisher": "OWASP"
+    },
+    {
+      "title": "NIST SP 800-115: Technical Guide to Security Testing",
+      "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
+      "publisher": "NIST"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What makes a penetration test legal?",
+      "options": [
+        "Good intentions",
+        "Written authorisation and an agreed scope",
+        "Using open-source tools",
+        "Working at night"
+      ],
+      "answer": 1,
+      "explanation": "Permission is essential."
+    },
+    {
+      "question": "Why show attack chains rather than single findings?",
+      "options": [
+        "Longer reports",
+        "They reveal real impact and the best place to break the chain",
+        "Required by CVSS",
+        "To impress"
+      ],
+      "answer": 1,
+      "explanation": "Impact and prioritisation."
+    }
+  ]
+}

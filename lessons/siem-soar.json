@@ -1,0 +1,251 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "siem-soar",
+  "title": "SOC Architecture: SIEM & SOAR",
+  "track": "Cybersecurity",
+  "order": 12,
+  "summary": "A security operations centre collects logs from everything, correlates them into alerts with a SIEM, and automates routine responses with SOAR.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "soc",
+    "siem",
+    "soar",
+    "detection"
+  ],
+  "objectives": [
+    "Explain **SIEM** correlation",
+    "Use **SOAR** playbooks",
+    "Measure **coverage** and **noise**"
+  ],
+  "nodes": [
+    {
+      "id": "src",
+      "label": "Log sources",
+      "sub": "identity · endpoints · cloud",
+      "icon": "📥",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "siem",
+      "label": "SIEM",
+      "sub": "normalise + correlate",
+      "icon": "🧠",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "rule",
+      "label": "Detection rule",
+      "sub": "impossible travel",
+      "icon": "📐",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "soar",
+      "label": "SOAR playbook",
+      "sub": "automated steps",
+      "icon": "⚙️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "analyst",
+      "label": "Analyst",
+      "sub": "decides",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "idp",
+      "label": "Identity provider",
+      "sub": "disable / reset",
+      "icon": "🏛️",
+      "kind": "external",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "src",
+      "to": "siem"
+    },
+    {
+      "from": "rule",
+      "to": "siem"
+    },
+    {
+      "from": "siem",
+      "to": "soar"
+    },
+    {
+      "from": "soar",
+      "to": "analyst"
+    },
+    {
+      "from": "soar",
+      "to": "idp"
+    }
+  ],
+  "zones": [
+    {
+      "label": "Security operations",
+      "nodes": [
+        "siem",
+        "rule",
+        "soar",
+        "analyst"
+      ],
+      "tone": "violet"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A billion log lines a day",
+      "narration": "Sign-ins, firewall events, endpoint alerts and cloud audit logs pour in. Somewhere inside is one compromised account.",
+      "flows": [
+        {
+          "from": "src",
+          "to": "siem",
+          "label": "1.2 B events/day",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Normalise and correlate",
+      "narration": "The SIEM parses every source into a common schema, then rules join events across sources: the same user signed in from Toronto and then Singapore 20 minutes later.",
+      "keyIdea": "A SIEM finds the story by **joining** events that look harmless alone.",
+      "flows": [
+        {
+          "from": "rule",
+          "to": "siem",
+          "label": "impossible travel"
+        }
+      ],
+      "detail": "Correlation is where the value is. A single failed sign-in means nothing; ten failures, one success from a new country, then a mailbox rule forwarding invoices to an outside address is a clear pattern only visible when identity, email and network logs sit together.",
+      "card": {
+        "title": "Correlated events, user sara",
+        "rows": [
+          {
+            "label": "09:02 Toronto",
+            "value": "sign-in ✓"
+          },
+          {
+            "label": "09:21 Singapore",
+            "value": "sign-in ✓",
+            "tone": "bad"
+          },
+          {
+            "label": "09:24",
+            "value": "new inbox rule",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Playbook runs",
+      "narration": "A SOAR playbook enriches the alert: device, location history, risk score. For high-confidence cases it revokes sessions and forces a password reset automatically.",
+      "flows": [
+        {
+          "from": "siem",
+          "to": "soar",
+          "label": "alert: impossible travel"
+        },
+        {
+          "from": "soar",
+          "to": "idp",
+          "label": "revoke sessions"
+        },
+        {
+          "from": "idp",
+          "to": "soar",
+          "label": "done",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Human in the loop",
+      "narration": "The analyst receives a ticket with the evidence already gathered and the containment done. They confirm the compromise and look for what else the attacker touched.",
+      "flows": [
+        {
+          "from": "soar",
+          "to": "analyst",
+          "label": "case + evidence",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Microsoft Sentinel is a cloud SIEM and SOAR: it ingests logs from Entra ID, Defender and many third-party sources, runs analytics rules, and triggers Logic Apps playbooks for automated response."
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Garbage in, noise out",
+      "narration": "Missing log sources create blind spots, and untuned rules bury analysts in false alarms. Track detection coverage and false-positive rates like product metrics.",
+      "highlight": [
+        "src",
+        "rule"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Collect broadly, normalise, correlate into high-signal alerts, automate the routine with SOAR, and keep humans for judgement.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Microsoft Sentinel?",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "NIST SP 800-92: Guide to Security Log Management",
+      "url": "https://csrc.nist.gov/pubs/sp/800/92/final",
+      "publisher": "NIST"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a SIEM mainly do?",
+      "options": [
+        "Encrypts disks",
+        "Collects and correlates security events into alerts",
+        "Replaces firewalls",
+        "Writes code"
+      ],
+      "answer": 1,
+      "explanation": "Central visibility and detection."
+    },
+    {
+      "question": "What is SOAR for?",
+      "options": [
+        "Storing logs",
+        "Automating response steps in playbooks",
+        "Network routing",
+        "Backups"
+      ],
+      "answer": 1,
+      "explanation": "Orchestration and automation."
+    }
+  ]
+}

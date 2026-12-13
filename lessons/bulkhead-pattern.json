@@ -1,0 +1,262 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "bulkhead-pattern",
+  "title": "Circuit Breakers & Bulkheads",
+  "track": "Architecture & Patterns",
+  "order": 7,
+  "summary": "Stop one slow dependency from sinking the whole service: isolate resources into compartments and fail fast when a dependency is unhealthy.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "bulkhead",
+    "circuit breaker",
+    "resilience",
+    "thread pools"
+  ],
+  "objectives": [
+    "Apply **bulkheads**",
+    "Explain **circuit breaker** states",
+    "Design **fallbacks**"
+  ],
+  "metrics": [
+    {
+      "id": "pay",
+      "label": "Payments"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "req",
+      "label": "Incoming requests",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "api",
+      "label": "Product API",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "poolA",
+      "label": "Pool: recommendations",
+      "sub": "10 slots",
+      "icon": "🧱",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "poolB",
+      "label": "Pool: payments",
+      "sub": "30 slots",
+      "icon": "🧱",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "rec",
+      "label": "Recommendations",
+      "sub": "slow!",
+      "icon": "🐢",
+      "kind": "external",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "pay",
+      "label": "Payments",
+      "sub": "healthy",
+      "icon": "💳",
+      "kind": "external",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "req",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "poolA"
+    },
+    {
+      "from": "api",
+      "to": "poolB"
+    },
+    {
+      "from": "poolA",
+      "to": "rec"
+    },
+    {
+      "from": "poolB",
+      "to": "pay"
+    }
+  ],
+  "zones": [
+    {
+      "label": "Compartment A",
+      "nodes": [
+        "poolA",
+        "rec"
+      ],
+      "tone": "amber"
+    },
+    {
+      "label": "Compartment B",
+      "nodes": [
+        "poolB",
+        "pay"
+      ],
+      "tone": "green"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The slow neighbour",
+      "narration": "The recommendations service starts taking 30 seconds. Every thread in the product API ends up waiting on it, and payments stop too.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "poolA",
+          "label": "all threads waiting",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "pay": {
+          "value": "failing",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Bulkheads: compartments",
+      "narration": "Like watertight compartments in a ship, give each dependency its own limited pool of threads or connections. If one floods, the others stay dry.",
+      "keyIdea": "Isolate resources **per dependency** so one failure cannot use them all.",
+      "highlight": [
+        "poolA",
+        "poolB"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "The flood is contained",
+      "narration": "Recommendations can use at most 10 slots. They fill up, but payments still have their own 30 slots and keep working.",
+      "flows": [
+        {
+          "from": "poolA",
+          "to": "rec",
+          "label": "10/10 busy",
+          "kind": "error"
+        },
+        {
+          "from": "poolB",
+          "to": "pay",
+          "label": "charge",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "pay": {
+          "value": "healthy",
+          "tone": "good"
+        }
+      },
+      "card": {
+        "title": "Slots in use",
+        "rows": [
+          {
+            "label": "Recommendations",
+            "value": "10 / 10",
+            "bar": 1.0,
+            "tone": "bad"
+          },
+          {
+            "label": "Payments",
+            "value": "7 / 30",
+            "bar": 0.23,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Circuit breaker: fail fast",
+      "narration": "After too many failures, a circuit breaker opens and returns an immediate fallback (\"no recommendations\") instead of waiting. It probes later to see if the service recovered.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "poolA",
+          "label": "circuit open: fallback"
+        }
+      ],
+      "detail": "The breaker has three states: closed (calls flow), open (calls fail instantly for a cool-down period), and half-open (a few trial calls test recovery). Failing fast frees resources and gives the struggling service room to recover instead of being hammered."
+    },
+    {
+      "phase": "techniques",
+      "title": "Design the fallback",
+      "narration": "A good fallback degrades gracefully: hide the recommendations widget, show bestsellers from cache, or queue the work for later.",
+      "highlight": [
+        "api"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Pair bulkheads and breakers with timeouts on every outbound call. Without a timeout, a breaker never sees the failure and a pool stays blocked anyway."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Bulkheads cap resources per dependency, circuit breakers fail fast with fallbacks, and timeouts make both work.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Bulkhead pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Circuit Breaker pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a bulkhead prevent?",
+      "options": [
+        "Data loss",
+        "One slow dependency consuming all shared resources",
+        "SQL injection",
+        "High cost"
+      ],
+      "answer": 1,
+      "explanation": "Resource isolation."
+    },
+    {
+      "question": "What happens when a circuit breaker is open?",
+      "options": [
+        "Calls wait longer",
+        "Calls fail fast or use a fallback",
+        "The service restarts",
+        "Logs are deleted"
+      ],
+      "answer": 1,
+      "explanation": "Fail fast."
+    }
+  ]
+}

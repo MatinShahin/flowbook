@@ -1,0 +1,209 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "edr-endpoint",
+  "title": "Endpoint Detection & Response",
+  "track": "Cybersecurity",
+  "order": 13,
+  "summary": "Antivirus checks files; EDR records what processes actually do on every laptop and server, so attacks can be spotted, investigated and contained.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "edr",
+    "endpoint security",
+    "xdr",
+    "malware"
+  ],
+  "objectives": [
+    "Explain **EDR** telemetry",
+    "Read a **process tree**",
+    "Use **isolation** correctly"
+  ],
+  "nodes": [
+    {
+      "id": "laptop",
+      "label": "Laptop",
+      "sub": "EDR sensor",
+      "icon": "💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "proc",
+      "label": "Process tree",
+      "sub": "what ran, from where",
+      "icon": "🌳",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "cloud",
+      "label": "EDR cloud",
+      "sub": "behaviour models",
+      "icon": "🧠",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "analyst",
+      "label": "Analyst",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "iso",
+      "label": "Isolate device",
+      "sub": "network cut",
+      "icon": "🛑",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "laptop",
+      "to": "proc"
+    },
+    {
+      "from": "laptop",
+      "to": "cloud"
+    },
+    {
+      "from": "cloud",
+      "to": "analyst"
+    },
+    {
+      "from": "laptop",
+      "to": "iso"
+    },
+    {
+      "from": "iso",
+      "to": "cloud",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "No malware file at all",
+      "narration": "A user opens a document; a macro launches PowerShell, which downloads code straight into memory. No suspicious file ever touches the disk.",
+      "highlight": [
+        "laptop"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Record behaviour",
+      "narration": "The EDR sensor records process starts, command lines, network connections and file changes, and streams them to the cloud for analysis.",
+      "keyIdea": "EDR watches **behaviour**, so it catches attacks that leave no malicious file.",
+      "flows": [
+        {
+          "from": "laptop",
+          "to": "proc",
+          "label": "Word → PowerShell → net"
+        },
+        {
+          "from": "laptop",
+          "to": "cloud",
+          "label": "telemetry",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Spot the pattern",
+      "narration": "Models flag the chain: an office app spawning a script interpreter that contacts a new domain. The alert includes the full process tree.",
+      "flows": [
+        {
+          "from": "cloud",
+          "to": "analyst",
+          "label": "alert + process tree",
+          "kind": "response"
+        }
+      ],
+      "card": {
+        "title": "Process tree",
+        "lines": [
+          "WINWORD.EXE",
+          " └ powershell.exe -enc JAB…",
+          "    └ connects 185.x.x.x:443"
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Contain in one click",
+      "narration": "The analyst isolates the laptop from the network while keeping its connection to the EDR service, then collects evidence remotely.",
+      "flows": [
+        {
+          "from": "laptop",
+          "to": "iso",
+          "label": "isolate",
+          "kind": "error"
+        }
+      ],
+      "detail": "Isolation stops spread and data theft immediately but preserves the machine's memory and logs for investigation. Re-imaging straight away would destroy evidence of what the attacker did and where else they went."
+    },
+    {
+      "phase": "techniques",
+      "title": "From EDR to XDR",
+      "narration": "Extended detection joins endpoint data with identity, email and cloud signals so one incident shows up as one story, not five separate alerts.",
+      "highlight": [
+        "cloud"
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Microsoft Defender for Endpoint provides EDR on Windows, macOS, Linux and mobile, and Defender XDR correlates its signals with identity, email and cloud app alerts into single incidents."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Record behaviour on every endpoint, detect suspicious chains, isolate fast while preserving evidence, and correlate across domains with XDR.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Endpoint detection and response",
+      "url": "https://en.wikipedia.org/wiki/Endpoint_detection_and_response",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why can EDR catch fileless attacks that antivirus misses?",
+      "options": [
+        "It scans faster",
+        "It watches process behaviour, not just files",
+        "It blocks email",
+        "It encrypts memory"
+      ],
+      "answer": 1,
+      "explanation": "Behavioural telemetry."
+    },
+    {
+      "question": "Why isolate instead of wiping immediately?",
+      "options": [
+        "Wiping is slow",
+        "Isolation stops spread but keeps evidence for investigation",
+        "Wiping is illegal",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Preserve evidence."
+    }
+  ]
+}

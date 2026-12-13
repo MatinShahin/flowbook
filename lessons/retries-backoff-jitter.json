@@ -1,0 +1,204 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "retries-backoff-jitter",
+  "title": "Timeouts, Retries, Backoff & Jitter",
+  "track": "Architecture & Patterns",
+  "order": 8,
+  "summary": "Retrying fixes brief glitches but can turn a small outage into a storm. Use timeouts, capped exponential backoff, jitter and retry budgets.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "retries",
+    "exponential backoff",
+    "jitter",
+    "resilience"
+  ],
+  "objectives": [
+    "Set **timeouts** everywhere",
+    "Use **backoff with jitter**",
+    "Apply **retry budgets** and safety rules"
+  ],
+  "metrics": [
+    {
+      "id": "load",
+      "label": "Load on service"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "clients",
+      "label": "Clients",
+      "sub": "5,000 callers",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "policy",
+      "label": "Retry policy",
+      "sub": "backoff + jitter",
+      "icon": "⏱️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "svc",
+      "label": "Inventory service",
+      "sub": "just recovering",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "budget",
+      "label": "Retry budget",
+      "sub": "≤10% extra",
+      "icon": "🎟️",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "clients",
+      "to": "policy"
+    },
+    {
+      "from": "policy",
+      "to": "svc"
+    },
+    {
+      "from": "budget",
+      "to": "policy"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The retry storm",
+      "narration": "Inventory blips for 2 seconds. All 5,000 clients retry immediately, three times each. The service, already weak, now gets 4× normal load and falls over again.",
+      "flows": [
+        {
+          "from": "policy",
+          "to": "svc",
+          "label": "retry ×3 instantly",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "load": {
+          "value": "4× normal",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Timeouts first",
+      "narration": "Every call needs a timeout, sized from the dependency's real latency. Without one, a slow call holds resources forever and a retry never happens.",
+      "keyIdea": "No timeout means no retry, no breaker, and stuck resources.",
+      "highlight": [
+        "policy"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Exponential backoff with jitter",
+      "narration": "Wait 100 ms, then 200, 400, 800, with a cap. Add random jitter so thousands of clients do not retry at the same instant.",
+      "flows": [
+        {
+          "from": "policy",
+          "to": "svc",
+          "label": "retry after 230 ms"
+        }
+      ],
+      "detail": "Without jitter, backoff still synchronises clients into waves: everyone who failed at the same moment retries at the same moment. Randomising the delay spreads the retries out, which is often the difference between a quick recovery and repeated collapse.",
+      "card": {
+        "title": "Retry delays (full jitter)",
+        "lines": [
+          "attempt 1: rand(0, 100 ms)",
+          "attempt 2: rand(0, 200 ms)",
+          "attempt 3: rand(0, 400 ms)",
+          "cap: 2 s, max 3 attempts"
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Retry budgets",
+      "narration": "A client-side budget allows retries to add at most about 10 percent extra traffic. When the budget is spent, calls fail fast instead.",
+      "flows": [
+        {
+          "from": "budget",
+          "to": "policy",
+          "label": "budget: 8% used"
+        }
+      ],
+      "metrics": {
+        "load": {
+          "value": "1.1× normal",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Only retry what is safe",
+      "narration": "Retry idempotent operations and transient errors such as timeouts or 503s. Never blindly retry a payment without an idempotency key, and do not retry 400-type client errors.",
+      "highlight": [
+        "svc"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Retry at one layer only. If the app, the SDK and the load balancer each retry three times, one user request can become 27 calls."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Timeouts on everything, capped exponential backoff with jitter, retry budgets, and retries only for safe, transient failures at one layer.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "publisher": "Amazon Builders' Library"
+    },
+    {
+      "title": "Retry pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why add jitter to backoff?",
+      "options": [
+        "To make retries faster",
+        "To spread retries so clients do not hit the service in synchronised waves",
+        "To encrypt traffic",
+        "To log more"
+      ],
+      "answer": 1,
+      "explanation": "Desynchronise retries."
+    },
+    {
+      "question": "What happens if app, SDK and proxy each retry 3 times?",
+      "options": [
+        "3 calls",
+        "Up to 27 calls per request",
+        "9 calls",
+        "1 call"
+      ],
+      "answer": 1,
+      "explanation": "Retries multiply across layers."
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "phishing-social-engineering",
+  "title": "Social Engineering & Phishing",
+  "track": "Cybersecurity",
+  "order": 18,
+  "summary": "Attackers target people, not just systems. Learn the patterns, the technical controls that catch most attempts, and a reporting culture that catches the rest.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "phishing",
+    "social engineering",
+    "mfa",
+    "security awareness"
+  ],
+  "objectives": [
+    "Recognise **social engineering** levers",
+    "Layer **technical controls**",
+    "Build a **reporting culture**"
+  ],
+  "nodes": [
+    {
+      "id": "attacker",
+      "label": "Attacker",
+      "sub": "fake invoice",
+      "icon": "🎭",
+      "kind": "external",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "filter",
+      "label": "Email filter",
+      "sub": "links · attachments",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "user",
+      "label": "Employee",
+      "sub": "busy, trusting",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "login",
+      "label": "Fake login page",
+      "sub": "steals password",
+      "icon": "🎣",
+      "kind": "external",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "report",
+      "label": "Report button",
+      "sub": "to SOC",
+      "icon": "🚩",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "attacker",
+      "to": "filter"
+    },
+    {
+      "from": "filter",
+      "to": "user"
+    },
+    {
+      "from": "user",
+      "to": "login"
+    },
+    {
+      "from": "user",
+      "to": "report"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"Urgent: overdue invoice\"",
+      "narration": "A message that looks like it is from a known supplier says payment details changed and the invoice is overdue. It is Friday afternoon.",
+      "flows": [
+        {
+          "from": "attacker",
+          "to": "filter",
+          "label": "spoofed supplier mail"
+        }
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "The levers attackers pull",
+      "narration": "Urgency, authority, fear and helpfulness short-circuit careful thinking. Phone calls, texts and fake support chats use the same levers.",
+      "keyIdea": "Pause on **urgency + money or credentials**: that pairing is the classic tell.",
+      "highlight": [
+        "user"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Most are caught before the inbox",
+      "narration": "Email filters check sender authentication, scan links at click time and detonate attachments in sandboxes.",
+      "flows": [
+        {
+          "from": "filter",
+          "to": "attacker",
+          "label": "blocked: lookalike domain",
+          "kind": "error"
+        }
+      ],
+      "card": {
+        "title": "Of 1,000 phishing attempts",
+        "rows": [
+          {
+            "label": "Blocked by filters",
+            "value": "~970",
+            "bar": 0.97,
+            "tone": "good"
+          },
+          {
+            "label": "Delivered",
+            "value": "~30",
+            "bar": 0.03,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "One gets through",
+      "narration": "A well-made message reaches the employee, who clicks and lands on a perfect copy of the company login page.",
+      "flows": [
+        {
+          "from": "filter",
+          "to": "user",
+          "label": "delivered"
+        },
+        {
+          "from": "user",
+          "to": "login",
+          "label": "enters password",
+          "kind": "error"
+        }
+      ],
+      "detail": "Phishing-resistant MFA is the strongest safety net here. Passkeys and security keys bind the login to the real website, so a password typed into a fake page is useless and the fake page cannot complete the second factor either."
+    },
+    {
+      "phase": "action",
+      "title": "Report fast, without shame",
+      "narration": "The employee realises and presses the report button. The SOC pulls the same message from 40 other inboxes and resets the password within minutes.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "report",
+          "label": "reported in 4 min",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Reward reporting, including reports of your own mistakes. A culture where people admit \"I clicked\" in minutes beats one where they hide it for days."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Know the levers, layer filters and phishing-resistant MFA, verify payment changes out of band, and make reporting easy and blame-free.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "CISA: Avoiding social engineering and phishing attacks",
+      "url": "https://www.cisa.gov/news-events/news/avoiding-social-engineering-and-phishing-attacks",
+      "publisher": "CISA"
+    },
+    {
+      "title": "Phishing",
+      "url": "https://en.wikipedia.org/wiki/Phishing",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which pairing is a classic phishing warning sign?",
+      "options": [
+        "A newsletter",
+        "Urgency combined with a request for money or credentials",
+        "A calendar invite from a colleague",
+        "An internal wiki link"
+      ],
+      "answer": 1,
+      "explanation": "Pressure plus a valuable ask."
+    },
+    {
+      "question": "Why do passkeys resist phishing?",
+      "options": [
+        "They are longer",
+        "They only work on the genuine site's origin",
+        "They expire hourly",
+        "They are secret questions"
+      ],
+      "answer": 1,
+      "explanation": "Origin binding."
+    }
+  ]
+}

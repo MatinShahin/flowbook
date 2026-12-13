@@ -1,0 +1,217 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "data-classification-dlp",
+  "title": "Data Classification & DLP",
+  "track": "Cybersecurity",
+  "order": 21,
+  "summary": "Label data by sensitivity, then let data loss prevention stop confidential information from leaving through email, uploads or AI prompts.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "dlp",
+    "data classification",
+    "labels",
+    "privacy"
+  ],
+  "objectives": [
+    "Design **sensitivity labels**",
+    "Apply **DLP** at exit points",
+    "Include **AI tools** in policy"
+  ],
+  "nodes": [
+    {
+      "id": "doc",
+      "label": "Document",
+      "sub": "salary review",
+      "icon": "📄",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "label",
+      "label": "Sensitivity label",
+      "sub": "Confidential · HR",
+      "icon": "🏷️",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "user",
+      "label": "Employee",
+      "sub": "sends to personal mail",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "dlp",
+      "label": "DLP policy",
+      "sub": "inspect + decide",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "out",
+      "label": "Outside world",
+      "sub": "email · cloud · AI chat",
+      "icon": "🌐",
+      "kind": "external",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "doc",
+      "to": "label"
+    },
+    {
+      "from": "doc",
+      "to": "user"
+    },
+    {
+      "from": "user",
+      "to": "dlp"
+    },
+    {
+      "from": "dlp",
+      "to": "out"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Data walks out the door",
+      "narration": "An employee emails a salary spreadsheet to their personal address to \"work on it at home\". Another pastes customer records into a public AI chatbot.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "dlp",
+          "label": "send salary sheet"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Classify first",
+      "narration": "Data gets a sensitivity label: Public, Internal, Confidential, Highly confidential. Labels come from the author, defaults, or automatic detection of things like card numbers.",
+      "keyIdea": "You cannot protect what you have not **classified**.",
+      "flows": [
+        {
+          "from": "doc",
+          "to": "label",
+          "label": "Confidential · HR"
+        }
+      ],
+      "card": {
+        "title": "Labels and handling",
+        "rows": [
+          {
+            "label": "Public",
+            "value": "share freely"
+          },
+          {
+            "label": "Internal",
+            "value": "staff only"
+          },
+          {
+            "label": "Confidential",
+            "value": "need to know",
+            "tone": "bad"
+          },
+          {
+            "label": "Highly conf.",
+            "value": "encrypted, no export",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "DLP inspects the action",
+      "narration": "At the point of sharing, DLP checks the label and content against policy. Sending a Confidential file to a personal domain is blocked with an explanation and a business-justification option.",
+      "flows": [
+        {
+          "from": "dlp",
+          "to": "user",
+          "label": "blocked: Confidential to personal mail",
+          "kind": "error"
+        }
+      ],
+      "detail": "Good DLP coaches as much as it blocks. A clear message explaining why, plus an override with justification for edge cases, keeps work moving and gives the security team data on real business needs instead of pushing people towards workarounds."
+    },
+    {
+      "phase": "action",
+      "title": "Cover new channels",
+      "narration": "The same policy applies to cloud uploads, USB drives and generative AI tools, so pasting customer records into an unapproved chatbot is stopped too.",
+      "flows": [
+        {
+          "from": "dlp",
+          "to": "out",
+          "label": "approved channels only"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Microsoft Purview applies sensitivity labels across Office files, email and Teams, and its DLP policies can warn or block when labelled or sensitive content is shared externally or with unsanctioned AI apps."
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Start in audit mode",
+      "narration": "Turn policies on in monitor-only mode first. Real usage patterns reveal false positives before you block the finance team at quarter end.",
+      "highlight": [
+        "dlp"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Classify data with labels, enforce handling with DLP at every exit, explain blocks, and tune in audit mode first.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Microsoft Purview Data Loss Prevention",
+      "url": "https://learn.microsoft.com/en-us/purview/dlp-learn-about-dlp",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Data loss prevention software",
+      "url": "https://en.wikipedia.org/wiki/Data_loss_prevention_software",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What must exist before DLP can work well?",
+      "options": [
+        "A firewall",
+        "Data classification or reliable content detection",
+        "A VPN",
+        "Antivirus"
+      ],
+      "answer": 1,
+      "explanation": "Policies act on labels and content types."
+    },
+    {
+      "question": "Why offer an override with justification?",
+      "options": [
+        "To weaken security",
+        "To keep legitimate work moving and learn real needs",
+        "Required by email",
+        "To reduce cost"
+      ],
+      "answer": 1,
+      "explanation": "Avoid shadow workarounds."
+    }
+  ]
+}

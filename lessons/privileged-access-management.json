@@ -1,0 +1,238 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "privileged-access-management",
+  "title": "Privileged Access Management",
+  "track": "Cybersecurity",
+  "order": 6,
+  "summary": "Admin rights are the keys attackers want most. PAM makes them temporary, approved, recorded and rare.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "pam",
+    "just-in-time access",
+    "least privilege",
+    "admin"
+  ],
+  "objectives": [
+    "Apply **just-in-time** access",
+    "Use **vaulting** and **session recording**",
+    "Plan **break-glass** accounts"
+  ],
+  "metrics": [
+    {
+      "id": "standing",
+      "label": "Standing admins"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "eng",
+      "label": "Engineer",
+      "sub": "needs prod access",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "pam",
+      "label": "PAM broker",
+      "sub": "just-in-time",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "approver",
+      "label": "Approver",
+      "sub": "on-call lead",
+      "icon": "✅",
+      "kind": "actor",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "vault",
+      "label": "Credential vault",
+      "sub": "rotated secrets",
+      "icon": "🔐",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "prod",
+      "label": "Production DB",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "rec",
+      "label": "Session recording",
+      "sub": "audit trail",
+      "icon": "🎥",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "eng",
+      "to": "pam"
+    },
+    {
+      "from": "pam",
+      "to": "approver"
+    },
+    {
+      "from": "pam",
+      "to": "vault"
+    },
+    {
+      "from": "pam",
+      "to": "prod"
+    },
+    {
+      "from": "prod",
+      "to": "rec"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Standing admin rights",
+      "narration": "Twelve engineers have permanent admin on production. One phished laptop gives an attacker the keys to everything, at any hour.",
+      "highlight": [
+        "eng",
+        "prod"
+      ],
+      "metrics": {
+        "standing": {
+          "value": "12 admins",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Zero standing privilege",
+      "narration": "Nobody holds admin rights by default. Access is requested for a task, approved, granted for a short time and then removed automatically.",
+      "keyIdea": "Privilege should be **just in time** and **just enough**, never permanent.",
+      "highlight": [
+        "pam"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Request and approve",
+      "narration": "The engineer asks for 60 minutes of read access to fix ticket INC-4821. The on-call lead approves in chat.",
+      "flows": [
+        {
+          "from": "eng",
+          "to": "pam",
+          "label": "request: 60 min, INC-4821"
+        },
+        {
+          "from": "pam",
+          "to": "approver",
+          "label": "approve?"
+        },
+        {
+          "from": "approver",
+          "to": "pam",
+          "label": "approved",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Brokered, recorded session",
+      "narration": "The broker opens the session using a vaulted credential the engineer never sees, and records every command.",
+      "flows": [
+        {
+          "from": "pam",
+          "to": "vault",
+          "label": "check out credential"
+        },
+        {
+          "from": "pam",
+          "to": "prod",
+          "label": "session"
+        },
+        {
+          "from": "prod",
+          "to": "rec",
+          "label": "keystrokes + queries",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "standing": {
+          "value": "0 admins",
+          "tone": "good"
+        }
+      },
+      "detail": "Because the human never learns the password, there is nothing to phish or reuse later. After the session the vault rotates the credential, so even a recorded or leaked value is already useless."
+    },
+    {
+      "phase": "techniques",
+      "title": "Break-glass accounts",
+      "narration": "Keep one or two emergency accounts for when the PAM system itself is down. Store them offline, alert loudly whenever they are used, and test them regularly.",
+      "highlight": [
+        "vault"
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Microsoft Entra Privileged Identity Management makes Azure and Entra roles eligible rather than permanent: users activate a role for a few hours with justification, MFA and optional approval, and every activation is logged."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "No standing admin rights, time-boxed approved elevation, vaulted rotated credentials, recorded sessions, and tested break-glass accounts.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Privileged Identity Management?",
+      "url": "https://learn.microsoft.com/en-us/azure/entra/id-governance/privileged-identity-management/pim-configure",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "NIST SP 800-53 AC-6 Least Privilege",
+      "url": "https://csf.tools/reference/nist-sp-800-53/r5/ac/ac-6/",
+      "publisher": "csf.tools"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is \"zero standing privilege\"?",
+      "options": [
+        "No one ever gets admin",
+        "Admin rights are granted only temporarily when needed",
+        "Admins share one password",
+        "Admin only on weekends"
+      ],
+      "answer": 1,
+      "explanation": "Just-in-time elevation."
+    },
+    {
+      "question": "Why use a vaulted credential the engineer never sees?",
+      "options": [
+        "It is faster",
+        "There is nothing for the engineer to leak or for an attacker to phish",
+        "To save licences",
+        "Compliance only"
+      ],
+      "answer": 1,
+      "explanation": "Removes the secret from humans."
+    }
+  ]
+}

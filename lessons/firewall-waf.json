@@ -1,0 +1,239 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "firewall-waf",
+  "title": "Firewalls, WAFs & Reverse Proxies",
+  "track": "Cybersecurity",
+  "order": 8,
+  "summary": "Network firewalls filter by address and port; web application firewalls read HTTP and block attacks like SQL injection before they reach your code.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "firewall",
+    "waf",
+    "reverse proxy",
+    "network security"
+  ],
+  "objectives": [
+    "Compare **network firewalls** and **WAFs**",
+    "Apply **default deny**",
+    "Tune with **detection mode**"
+  ],
+  "nodes": [
+    {
+      "id": "internet",
+      "label": "Internet",
+      "sub": "users + attackers",
+      "icon": "🌐",
+      "kind": "external",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "fw",
+      "label": "Network firewall",
+      "sub": "allow 443 only",
+      "icon": "🧱",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "waf",
+      "label": "WAF / reverse proxy",
+      "sub": "inspects HTTP",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "app",
+      "label": "Web app",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "logs",
+      "label": "Security logs",
+      "icon": "🧾",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "internet",
+      "to": "fw"
+    },
+    {
+      "from": "fw",
+      "to": "waf"
+    },
+    {
+      "from": "waf",
+      "to": "app"
+    },
+    {
+      "from": "waf",
+      "to": "logs"
+    }
+  ],
+  "zones": [
+    {
+      "label": "Your network",
+      "nodes": [
+        "waf",
+        "app",
+        "logs"
+      ],
+      "tone": "green"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Everything is exposed",
+      "narration": "A new server has SSH, a database port and the web app all reachable from the internet. Bots find it within minutes.",
+      "flows": [
+        {
+          "from": "internet",
+          "to": "fw",
+          "label": "scan 22, 5432, 443",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Layer 3/4: the network firewall",
+      "narration": "A network firewall allows or denies traffic by source, destination and port. Here only HTTPS on 443 is allowed in; everything else is dropped.",
+      "keyIdea": "Default deny: open **only** what must be reachable.",
+      "flows": [
+        {
+          "from": "internet",
+          "to": "fw",
+          "label": ":5432 ✗",
+          "kind": "error"
+        },
+        {
+          "from": "fw",
+          "to": "waf",
+          "label": ":443 ✓"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Layer 7: the WAF",
+      "narration": "A web application firewall sits in front of the app as a reverse proxy, reads each HTTP request and blocks known attack patterns such as SQL injection or path traversal.",
+      "flows": [
+        {
+          "from": "waf",
+          "to": "fw",
+          "label": "403: SQL injection",
+          "kind": "error"
+        },
+        {
+          "from": "waf",
+          "to": "app",
+          "label": "clean request"
+        }
+      ],
+      "detail": "WAFs use managed rule sets (for example the OWASP Core Rule Set), rate limits and bot detection. They are a safety net, not a fix: the app must still use parameterised queries, because attackers keep finding encodings that slip past patterns."
+    },
+    {
+      "phase": "action",
+      "title": "Log and tune",
+      "narration": "Every block is logged. The team reviews false positives, like a support form that legitimately contains SQL keywords, and adds narrow exceptions.",
+      "flows": [
+        {
+          "from": "waf",
+          "to": "logs",
+          "label": "blocked + allowed",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Network security groups and Azure Firewall filter at the network level, while Web Application Firewall runs on Application Gateway or Front Door to inspect HTTP with managed OWASP rule sets."
+      },
+      "card": {
+        "title": "A typical week",
+        "rows": [
+          {
+            "label": "Requests",
+            "value": "48 M",
+            "bar": 1.0
+          },
+          {
+            "label": "Blocked attacks",
+            "value": "310 k",
+            "bar": 0.06,
+            "tone": "good"
+          },
+          {
+            "label": "False positives",
+            "value": "12",
+            "bar": 0.01,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Detection mode first",
+      "narration": "Turning on a WAF in blocking mode on day one can break real users. Start in detection mode, study the logs, tune, then switch to prevention.",
+      "highlight": [
+        "waf",
+        "logs"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Firewalls cut exposure by port and address; WAFs filter malicious HTTP; logs and tuning keep both effective without blocking real users.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "OWASP Core Rule Set",
+      "url": "https://coreruleset.org/",
+      "publisher": "OWASP CRS"
+    },
+    {
+      "title": "What is Azure Web Application Firewall?",
+      "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What can a WAF inspect that a basic network firewall cannot?",
+      "options": [
+        "IP addresses",
+        "HTTP request content such as parameters and headers",
+        "Port numbers",
+        "Cables"
+      ],
+      "answer": 1,
+      "explanation": "Layer 7 inspection."
+    },
+    {
+      "question": "Why start a WAF in detection mode?",
+      "options": [
+        "It is cheaper",
+        "To find false positives before blocking real users",
+        "Detection is more secure",
+        "Required by HTTP"
+      ],
+      "answer": 1,
+      "explanation": "Tune first."
+    }
+  ]
+}

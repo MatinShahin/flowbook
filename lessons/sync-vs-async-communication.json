@@ -1,0 +1,222 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "sync-vs-async-communication",
+  "title": "Synchronous vs Asynchronous Communication",
+  "track": "Architecture & Patterns",
+  "order": 3,
+  "summary": "Request-response is simple but couples availability; messages decouple services in time. Choose per interaction, not per system.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "messaging",
+    "rest",
+    "events",
+    "coupling"
+  ],
+  "objectives": [
+    "Choose **sync** vs **async** per call",
+    "Explain **temporal decoupling**",
+    "Handle **async failure modes**"
+  ],
+  "metrics": [
+    {
+      "id": "lat",
+      "label": "Checkout latency"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "checkout",
+      "label": "Checkout",
+      "icon": "🛒",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "stock",
+      "label": "Inventory",
+      "sub": "sync check",
+      "icon": "📦",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "q",
+      "label": "Queue",
+      "icon": "📥",
+      "kind": "queue",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "email",
+      "label": "Email service",
+      "sub": "async",
+      "icon": "✉️",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "ship",
+      "label": "Shipping",
+      "sub": "async",
+      "icon": "🚚",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "checkout",
+      "to": "stock"
+    },
+    {
+      "from": "checkout",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "email"
+    },
+    {
+      "from": "q",
+      "to": "ship"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A chain of waits",
+      "narration": "Checkout calls inventory, payments, shipping and email in sequence. If email is slow, customers stare at a spinner; if it is down, orders fail.",
+      "highlight": [
+        "checkout"
+      ],
+      "metrics": {
+        "lat": {
+          "value": "2.8 s",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Sync where you need the answer",
+      "narration": "Checking stock must happen now: the customer needs a yes or no. A synchronous call with a tight timeout fits.",
+      "keyIdea": "Use **sync** when the caller cannot continue without the answer.",
+      "flows": [
+        {
+          "from": "checkout",
+          "to": "stock",
+          "label": "in stock?"
+        },
+        {
+          "from": "stock",
+          "to": "checkout",
+          "label": "yes, 3 left",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Async for everything else",
+      "narration": "Confirmation emails and shipping labels can happen a moment later. Checkout drops one message on a queue and returns immediately.",
+      "flows": [
+        {
+          "from": "checkout",
+          "to": "q",
+          "label": "OrderPlaced"
+        },
+        {
+          "from": "q",
+          "to": "email",
+          "label": "send receipt"
+        },
+        {
+          "from": "q",
+          "to": "ship",
+          "label": "create label"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "420 ms",
+          "tone": "good"
+        }
+      },
+      "detail": "The queue absorbs spikes and outages. If the email service is down for ten minutes, messages wait and are delivered when it returns; checkout never noticed. This temporal decoupling is the main benefit of asynchronous messaging."
+    },
+    {
+      "phase": "watch-out",
+      "title": "Async has its own costs",
+      "narration": "Messages can arrive twice or out of order, failures surface later, and the user sees eventual results. Handlers must be idempotent, and you need dead-letter queues and tracing.",
+      "highlight": [
+        "q"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "A useful rule: commands that need an immediate decision are sync; notifications about something that already happened are async events."
+      },
+      "card": {
+        "title": "Trade-offs",
+        "rows": [
+          {
+            "label": "Sync",
+            "value": "simple, coupled uptime"
+          },
+          {
+            "label": "Async",
+            "value": "resilient, eventual"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Sync for answers you need now, with timeouts; async events for side effects, with idempotent handlers and dead-letter queues.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Designing interservice communication",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/interservice-communication",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Enterprise Integration Patterns",
+      "url": "https://www.enterpriseintegrationpatterns.com/",
+      "publisher": "Hohpe & Woolf"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which interaction fits asynchronous messaging best?",
+      "options": [
+        "Checking a password",
+        "Sending a confirmation email after an order",
+        "Reading the current balance",
+        "Validating a coupon"
+      ],
+      "answer": 1,
+      "explanation": "It can happen later."
+    },
+    {
+      "question": "What is a cost of async messaging?",
+      "options": [
+        "Higher coupling",
+        "Duplicate or out-of-order messages to handle",
+        "No retries possible",
+        "Always slower"
+      ],
+      "answer": 1,
+      "explanation": "Idempotency needed."
+    }
+  ]
+}

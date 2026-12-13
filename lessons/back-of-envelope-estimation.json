@@ -1,0 +1,194 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "back-of-envelope-estimation",
+  "title": "Requirements & Back-of-the-Envelope Estimates",
+  "track": "System Design",
+  "order": 30,
+  "summary": "Before drawing boxes, pin down what the system must do and how big it is. A few multiplications decide caches, shards and costs.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "estimation",
+    "requirements",
+    "capacity planning",
+    "interview"
+  ],
+  "objectives": [
+    "Separate **functional** and **non-functional** requirements",
+    "Estimate **QPS** and **storage**",
+    "Use **ratios** to drive design"
+  ],
+  "nodes": [
+    {
+      "id": "req",
+      "label": "Requirements",
+      "sub": "functional + non-functional",
+      "icon": "📋",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "users",
+      "label": "Usage numbers",
+      "sub": "10 M daily users",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "math",
+      "label": "Estimate",
+      "sub": "QPS · storage · bandwidth",
+      "icon": "🧮",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "design",
+      "label": "Design decisions",
+      "sub": "cache? shards? CDN?",
+      "icon": "🏗️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "req",
+      "to": "math"
+    },
+    {
+      "from": "users",
+      "to": "math"
+    },
+    {
+      "from": "math",
+      "to": "design"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Design a photo-sharing app",
+      "narration": "An interviewer, or your manager, asks you to design a photo app. Jumping straight to \"use Kafka and Cassandra\" skips the questions that decide everything.",
+      "highlight": [
+        "req"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Functional and non-functional",
+      "narration": "Functional: upload photos, follow people, see a feed. Non-functional: feed loads in under 300 ms, photos never lost, 99.9 percent availability.",
+      "keyIdea": "Requirements first: **what** it does and **how well** it must do it.",
+      "highlight": [
+        "req"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Turn users into load",
+      "narration": "10 million daily users, each viewing 50 photos and uploading 0.2 per day. Divide by 86,400 seconds in a day to get average requests per second, then allow 2 to 3 times for peaks.",
+      "flows": [
+        {
+          "from": "users",
+          "to": "math",
+          "label": "10 M DAU"
+        }
+      ],
+      "detail": "10 M × 50 views = 500 M reads a day, about 5,800 per second. 10 M × 0.2 uploads × 2 MB = 4 TB of new photos every day, roughly 1.5 PB a year before replication. These numbers are rough on purpose: you only need the right order of magnitude.",
+      "card": {
+        "title": "Rough numbers",
+        "rows": [
+          {
+            "label": "Feed reads",
+            "value": "~5,800 /s avg"
+          },
+          {
+            "label": "Peak reads",
+            "value": "~15,000 /s"
+          },
+          {
+            "label": "Uploads",
+            "value": "~23 /s"
+          },
+          {
+            "label": "New storage",
+            "value": "~4 TB / day"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Numbers drive the design",
+      "narration": "Reads outnumber writes 250 to 1, so caching and a CDN matter most. Petabytes of photos mean object storage, not a database. 15,000 reads per second needs replicas or a cache.",
+      "keyIdea": "Ratios like **read:write** tell you where to spend effort.",
+      "flows": [
+        {
+          "from": "math",
+          "to": "design",
+          "label": "read-heavy, PB-scale"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Handy constants",
+      "narration": "Memory reads take about 100 ns, an SSD read about 100 µs, a cross-continent round trip about 100 ms. One server handles thousands of simple requests per second.",
+      "highlight": [
+        "math"
+      ],
+      "practice": {
+        "label": "In the interview",
+        "text": "Say your assumptions out loud and round aggressively. Interviewers care that you reason from numbers to decisions, not that you multiply perfectly."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Clarify functional and non-functional requirements, estimate load, storage and bandwidth, then let the ratios drive the architecture.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Latency numbers every programmer should know",
+      "url": "https://gist.github.com/jboner/2841832",
+      "publisher": "Jonas Bonér (after Jeff Dean)"
+    },
+    {
+      "title": "Back-of-the-envelope calculation",
+      "url": "https://en.wikipedia.org/wiki/Back-of-the-envelope_calculation",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "10 M users × 50 reads per day is roughly how many reads per second?",
+      "options": [
+        "~58",
+        "~580",
+        "~5,800",
+        "~58,000"
+      ],
+      "answer": 2,
+      "explanation": "500 M / 86,400 ≈ 5,800."
+    },
+    {
+      "question": "Why estimate before designing?",
+      "options": [
+        "To impress",
+        "Numbers reveal which parts need caching, sharding or special storage",
+        "Required by law",
+        "To pick a language"
+      ],
+      "answer": 1,
+      "explanation": "Scale drives design."
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "security-frameworks-grc",
+  "title": "Security Frameworks: NIST CSF, ISO 27001 & SOC 2",
+  "track": "Cybersecurity",
+  "order": 20,
+  "summary": "How organisations prove security to auditors and customers: pick a framework, map controls, collect evidence, and keep it running.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "grc",
+    "nist csf",
+    "iso 27001",
+    "soc 2",
+    "compliance"
+  ],
+  "objectives": [
+    "Compare **NIST CSF**, **ISO 27001** and **SOC 2**",
+    "Build a **mapped control set**",
+    "Automate **evidence**"
+  ],
+  "nodes": [
+    {
+      "id": "fw",
+      "label": "Framework",
+      "sub": "what good looks like",
+      "icon": "📚",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ctrl",
+      "label": "Controls",
+      "sub": "MFA, backups, reviews…",
+      "icon": "🧩",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "evid",
+      "label": "Evidence",
+      "sub": "logs, tickets, screenshots",
+      "icon": "🗂️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "audit",
+      "label": "Auditor",
+      "sub": "independent check",
+      "icon": "🧑‍⚖️",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "cust",
+      "label": "Customers",
+      "sub": "security questionnaires",
+      "icon": "🤝",
+      "kind": "actor",
+      "x": 700,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "fw",
+      "to": "ctrl"
+    },
+    {
+      "from": "ctrl",
+      "to": "evid"
+    },
+    {
+      "from": "evid",
+      "to": "audit"
+    },
+    {
+      "from": "audit",
+      "to": "cust"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The enterprise deal stalls",
+      "narration": "A large customer will not sign until the startup shows a SOC 2 report and answers a 300-question security questionnaire.",
+      "highlight": [
+        "cust"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Three common frameworks",
+      "narration": "**NIST CSF** organises security outcomes into functions like Identify, Protect, Detect, Respond and Recover. **ISO 27001** certifies a management system. **SOC 2** is an auditor's report on controls.",
+      "highlight": [
+        "fw"
+      ],
+      "card": {
+        "title": "Which one, when",
+        "rows": [
+          {
+            "label": "NIST CSF",
+            "value": "structure your program"
+          },
+          {
+            "label": "ISO 27001",
+            "value": "global certification"
+          },
+          {
+            "label": "SOC 2",
+            "value": "US customer assurance"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Map controls once",
+      "narration": "One control, such as \"MFA required for all staff\", satisfies requirements in several frameworks. Map each control to all of them instead of running separate projects.",
+      "keyIdea": "Build **one** control set and map it to **many** frameworks.",
+      "flows": [
+        {
+          "from": "fw",
+          "to": "ctrl",
+          "label": "map requirements"
+        }
+      ],
+      "detail": "Frameworks overlap heavily. Access reviews, change management, logging, backups and incident response appear in all of them in slightly different words. A single control library avoids doing the same work three times and keeps evidence consistent."
+    },
+    {
+      "phase": "action",
+      "title": "Evidence, continuously",
+      "narration": "Automated checks collect evidence: MFA enabled for everyone, backups succeeded, quarterly access reviews done. The auditor samples it over the review period.",
+      "flows": [
+        {
+          "from": "ctrl",
+          "to": "evid",
+          "label": "automated evidence"
+        },
+        {
+          "from": "evid",
+          "to": "audit",
+          "label": "samples"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "A SOC 2 Type II report covers how controls operated over a period, often 6 to 12 months, not just on one day. Start collecting evidence early, because you cannot backfill months of operation."
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Trust unlocked",
+      "narration": "The clean report goes to customers under NDA and answers most of their questionnaire. The deal closes.",
+      "flows": [
+        {
+          "from": "audit",
+          "to": "cust",
+          "label": "SOC 2 report",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Pick frameworks that match your customers, build one mapped control set, automate evidence, and remember compliance is a floor, not the ceiling.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "NIST Cybersecurity Framework 2.0",
+      "url": "https://www.nist.gov/cyberframework",
+      "publisher": "NIST"
+    },
+    {
+      "title": "ISO/IEC 27001",
+      "url": "https://www.iso.org/standard/27001",
+      "publisher": "ISO"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a SOC 2 Type II report show?",
+      "options": [
+        "A single scan",
+        "How controls operated over a period of time",
+        "Penetration test results only",
+        "Encryption keys"
+      ],
+      "answer": 1,
+      "explanation": "Operating effectiveness over time."
+    },
+    {
+      "question": "Why map one control set to several frameworks?",
+      "options": [
+        "To pass faster by cheating",
+        "Frameworks overlap, so one control can satisfy many requirements",
+        "Auditors require it",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Avoid duplicate work."
+    }
+  ]
+}

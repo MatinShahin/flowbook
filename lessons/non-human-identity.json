@@ -1,0 +1,230 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "non-human-identity",
+  "title": "Non-Human Identities & Workload Identity",
+  "track": "Cybersecurity",
+  "order": 7,
+  "summary": "Services, pipelines and AI agents now outnumber people. Give them real identities with short-lived credentials instead of hard-coded keys.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "workload identity",
+    "service accounts",
+    "secrets",
+    "agents"
+  ],
+  "objectives": [
+    "Inventory **non-human identities**",
+    "Use **workload identity federation**",
+    "Scope **agent** permissions"
+  ],
+  "metrics": [
+    {
+      "id": "life",
+      "label": "Credential lifetime"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "pipe",
+      "label": "CI pipeline",
+      "sub": "deploys to cloud",
+      "icon": "🏗️",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "oidc",
+      "label": "Token issuer",
+      "sub": "signs workload identity",
+      "icon": "🏛️",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "sts",
+      "label": "Cloud token service",
+      "sub": "trust policy",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "cloud",
+      "label": "Cloud resources",
+      "icon": "☁️",
+      "kind": "external",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "leak",
+      "label": "Leaked key in repo",
+      "sub": "valid for years",
+      "icon": "🔑",
+      "kind": "external",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "pipe",
+      "to": "oidc"
+    },
+    {
+      "from": "oidc",
+      "to": "sts"
+    },
+    {
+      "from": "pipe",
+      "to": "sts"
+    },
+    {
+      "from": "sts",
+      "to": "cloud"
+    },
+    {
+      "from": "pipe",
+      "to": "leak",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The forgotten key",
+      "narration": "A deploy pipeline uses a cloud access key pasted into settings three years ago. Nobody owns it, it never expires, and a copy ended up in a public repo.",
+      "flows": [
+        {
+          "from": "pipe",
+          "to": "leak",
+          "label": "static key",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "life": {
+          "value": "3 years",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Machines need identities too",
+      "narration": "Service accounts, pipelines, bots and AI agents act on systems just like people. Each needs its own identity, an owner, least privilege and short-lived credentials.",
+      "keyIdea": "Treat every workload as an **identity**, not as a **secret** to paste around.",
+      "highlight": [
+        "pipe"
+      ],
+      "detail": "In most organisations non-human identities now outnumber employees many times over, and they are rarely reviewed. Stale service accounts with broad permissions are a favourite target because nobody notices when they are used at 3 a.m."
+    },
+    {
+      "phase": "how",
+      "title": "Federate instead of storing keys",
+      "narration": "The pipeline gets a signed token describing exactly which repository and branch is running. The cloud trusts that issuer and exchanges the token for 15-minute credentials.",
+      "flows": [
+        {
+          "from": "pipe",
+          "to": "oidc",
+          "label": "who am I?"
+        },
+        {
+          "from": "oidc",
+          "to": "sts",
+          "label": "token: repo=shop, branch=main"
+        },
+        {
+          "from": "sts",
+          "to": "pipe",
+          "label": "creds, 15 min",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "life": {
+          "value": "15 minutes",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Scoped access",
+      "narration": "The trust policy only accepts tokens from the main branch of this repository, and the role can only deploy one app. Nothing long-lived is stored anywhere.",
+      "flows": [
+        {
+          "from": "pipe",
+          "to": "sts",
+          "label": "deploy"
+        },
+        {
+          "from": "sts",
+          "to": "cloud",
+          "label": "scoped role",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Workload identity federation lets GitHub Actions or Kubernetes workloads sign in to Microsoft Entra ID with their own OIDC tokens, and managed identities give Azure resources an identity with no secret to store at all."
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "AI agents are workloads too",
+      "narration": "An agent that calls tools on behalf of users needs its own identity, tightly scoped permissions and an audit trail, never a shared admin key.",
+      "highlight": [
+        "sts",
+        "cloud"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Inventory machine identities, give each an owner, federate for short-lived tokens, scope tightly, and include AI agents.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Workload identity federation",
+      "url": "https://learn.microsoft.com/en-us/azure/entra/workload-id/workload-identity-federation",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Secrets Management Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+      "publisher": "OWASP"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What replaces a long-lived cloud key in a modern pipeline?",
+      "options": [
+        "A longer key",
+        "A federated token exchanged for short-lived credentials",
+        "An email approval",
+        "A VPN"
+      ],
+      "answer": 1,
+      "explanation": "Workload identity federation."
+    },
+    {
+      "question": "Why are non-human identities risky?",
+      "options": [
+        "They are slow",
+        "They are numerous, often over-privileged and rarely reviewed",
+        "They cannot use MFA",
+        "They are always public"
+      ],
+      "answer": 1,
+      "explanation": "Unmanaged sprawl."
+    }
+  ]
+}

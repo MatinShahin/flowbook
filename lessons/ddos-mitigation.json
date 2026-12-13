@@ -1,0 +1,233 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ddos-mitigation",
+  "title": "DDoS Attacks & Mitigation",
+  "track": "Cybersecurity",
+  "order": 10,
+  "summary": "Floods of traffic from thousands of machines try to knock a service offline. Absorb at the edge, filter by layer, and scale the rest.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "ddos",
+    "anycast",
+    "rate limiting",
+    "availability"
+  ],
+  "objectives": [
+    "Classify **DDoS** attacks",
+    "Use **anycast** scrubbing",
+    "Defend **layer 7**"
+  ],
+  "metrics": [
+    {
+      "id": "up",
+      "label": "Site status"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "bots",
+      "label": "Botnet",
+      "sub": "40,000 devices",
+      "icon": "🤖",
+      "kind": "external",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "edge",
+      "label": "Global edge",
+      "sub": "anycast scrubbing",
+      "icon": "🌍",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "waf",
+      "label": "Rate limits + WAF",
+      "sub": "layer 7 rules",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "origin",
+      "label": "Origin servers",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "users",
+      "label": "Real users",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "bots",
+      "to": "edge"
+    },
+    {
+      "from": "users",
+      "to": "edge"
+    },
+    {
+      "from": "edge",
+      "to": "waf"
+    },
+    {
+      "from": "waf",
+      "to": "origin"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Flash flood",
+      "narration": "At 9 p.m. traffic jumps from 2 to 400 Gbps. The origin's 10 Gbps link is saturated and real customers cannot reach the site.",
+      "flows": [
+        {
+          "from": "bots",
+          "to": "edge",
+          "label": "400 Gbps",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "up": {
+          "value": "down",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Three kinds of flood",
+      "narration": "Volumetric attacks fill the pipe; protocol attacks exhaust connection tables; application attacks send expensive but valid-looking HTTP requests.",
+      "keyIdea": "Match the defence to the **layer** under attack.",
+      "highlight": [
+        "bots"
+      ],
+      "card": {
+        "title": "Attack types",
+        "rows": [
+          {
+            "label": "Volumetric",
+            "value": "Gbps, UDP floods"
+          },
+          {
+            "label": "Protocol",
+            "value": "SYN floods"
+          },
+          {
+            "label": "Application",
+            "value": "costly HTTP"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Absorb at the edge",
+      "narration": "Anycast spreads the flood across hundreds of edge locations, each with huge capacity. Obvious junk like spoofed UDP is dropped long before it reaches you.",
+      "flows": [
+        {
+          "from": "bots",
+          "to": "edge",
+          "label": "scrubbed"
+        },
+        {
+          "from": "users",
+          "to": "edge",
+          "label": "normal traffic"
+        }
+      ],
+      "detail": "Because the same IP address is announced from many places, each attacking device is routed to its nearest edge. No single location takes the full 400 Gbps, and the provider's total capacity is far larger than any one customer's link."
+    },
+    {
+      "phase": "action",
+      "title": "Filter layer 7",
+      "narration": "Rate limits per client, bot challenges and WAF rules stop the HTTP flood. Cached pages are served from the edge so the origin only sees real work.",
+      "flows": [
+        {
+          "from": "edge",
+          "to": "waf",
+          "label": "clean traffic"
+        },
+        {
+          "from": "waf",
+          "to": "origin",
+          "label": "legit requests"
+        }
+      ],
+      "metrics": {
+        "up": {
+          "value": "serving",
+          "tone": "good"
+        }
+      },
+      "practice": {
+        "label": "On Azure",
+        "text": "Azure DDoS Protection guards public IPs against network-layer floods, while Front Door and Web Application Firewall handle HTTP floods with rate limiting and bot rules at the edge."
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Prepare before the attack",
+      "narration": "Hide origin IPs behind the edge, set autoscaling limits, cache aggressively, and rehearse a runbook with the provider's response team.",
+      "highlight": [
+        "origin"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Know the attack layer, absorb volume at an anycast edge, filter application floods with rate limits and WAF, and keep the origin hidden.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is a DDoS attack?",
+      "url": "https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/",
+      "publisher": "Cloudflare"
+    },
+    {
+      "title": "Azure DDoS Protection overview",
+      "url": "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which attack type sends valid-looking but expensive HTTP requests?",
+      "options": [
+        "Volumetric",
+        "Protocol",
+        "Application layer",
+        "Physical"
+      ],
+      "answer": 2,
+      "explanation": "Layer 7 floods."
+    },
+    {
+      "question": "Why hide the origin's IP address?",
+      "options": [
+        "To save money",
+        "So attackers cannot bypass the protective edge",
+        "For SEO",
+        "It speeds up DNS"
+      ],
+      "answer": 1,
+      "explanation": "Direct hits skip protections."
+    }
+  ]
+}
