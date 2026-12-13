@@ -108,7 +108,8 @@
           "to": "exp",
           "label": "orders/min stays ±5%"
         }
-      ]
+      ],
+      "detail": "Steady state is a measurable sign that the system works for users, such as successful checkouts per minute. Experiments then ask: if this dependency fails, does steady state hold? It turns resilience into a hypothesis you can test."
     },
     {
       "phase": "action",
@@ -121,7 +122,11 @@
           "label": "blackhole zone B",
           "kind": "error"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Start in staging with a small blast radius and an abort switch, then run carefully scoped experiments in production during working hours with the team watching."
+      }
     },
     {
       "phase": "action",

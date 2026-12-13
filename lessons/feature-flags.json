@@ -120,7 +120,8 @@
           "to": "app",
           "label": "new checkout (off)"
         }
-      ]
+      ],
+      "detail": "Code ships to production switched off. Deploying and releasing become separate decisions: the deploy is a technical event, turning the flag on is a business one."
     },
     {
       "phase": "action",
@@ -138,7 +139,11 @@
           "label": "new checkout",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Give every flag an owner and an expiry date; old flags pile up into confusing code paths that nobody dares to remove."
+      }
     },
     {
       "phase": "action",

@@ -118,7 +118,8 @@
           "to": "pa",
           "label": "GET /stock"
         }
-      ]
+      ],
+      "detail": "A mesh runs a small proxy next to every service instance. Services talk to their local proxy, and the proxies handle encryption, retries, timeouts and metrics, so application code does not have to."
     },
     {
       "phase": "action",
@@ -141,7 +142,11 @@
           "label": "42 in stock",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "A mesh adds latency and operational complexity; adopt it when you need consistent mTLS, traffic shifting or observability across many services, not for a handful."
+      }
     },
     {
       "phase": "how",

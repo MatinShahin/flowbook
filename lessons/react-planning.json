@@ -124,7 +124,8 @@
           "label": "A: +12%",
           "kind": "response"
         }
-      ]
+      ],
+      "detail": "ReAct interleaves short reasoning steps with actions: think about what is needed, call a tool, read the observation, then think again. Grounding each step in real observations reduces made-up facts."
     },
     {
       "phase": "how",
@@ -166,7 +167,11 @@
           "label": "C: +19%",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Cap the number of steps and give the agent a clear way to finish or ask for help, so it does not loop when a tool keeps failing."
+      }
     },
     {
       "phase": "action",

@@ -119,7 +119,8 @@
       "highlight": [
         "agg",
         "view"
-      ]
+      ],
+      "detail": "CQRS separates the model that handles commands (place an order) from the models that answer queries (order history page). Each can be shaped and scaled for its own job instead of one schema serving both badly."
     },
     {
       "phase": "how",
@@ -160,7 +161,11 @@
           "label": "render",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Projections lag slightly behind the event log, so design the UI for it, for example by showing the user's own change immediately while the read model catches up."
+      }
     },
     {
       "phase": "watch-out",

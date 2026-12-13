@@ -120,7 +120,8 @@
       "narration": "An **orchestrator** breaks the goal into subtasks with clear inputs and outputs. Each worker gets a small, focused context and only the tools it needs.",
       "highlight": [
         "orch"
-      ]
+      ],
+      "detail": "Splitting work by specialty gives each agent a narrow role, a small toolset and its own clean context. An orchestrator plans, assigns subtasks and combines the results."
     },
     {
       "phase": "action",
@@ -142,6 +143,10 @@
       "metrics": {
         "agents": "2",
         "cost": "2.1×"
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Multiple agents multiply cost and coordination failures; use them when subtasks are genuinely parallel or need different tools, not for simple linear tasks."
       }
     },
     {

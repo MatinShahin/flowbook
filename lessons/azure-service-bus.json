@@ -132,7 +132,8 @@
           "value": "loose",
           "tone": "good"
         }
-      }
+      },
+      "detail": "A topic receives each message once, and every subscription gets its own copy with optional filters. Different teams can react to the same OrderPlaced event without knowing about each other or slowing down the publisher."
     },
     {
       "phase": "how",
@@ -167,7 +168,11 @@
           "label": "complete ✓",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Use peek-lock with explicit completion, set a sensible max delivery count, and monitor the dead-letter queue; it is where poison messages and bugs quietly collect."
+      }
     },
     {
       "phase": "watch-out",

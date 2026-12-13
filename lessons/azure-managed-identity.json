@@ -106,7 +106,8 @@
       "highlight": [
         "app",
         "entra"
-      ]
+      ],
+      "detail": "A managed identity is an identity in Entra ID that Azure creates and rotates for a resource. The app asks the local identity endpoint for a token and presents it to services like Key Vault or Storage; no secret ever appears in code or configuration."
     },
     {
       "phase": "action",
@@ -124,7 +125,11 @@
           "label": "access token (1 h)",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Prefer user-assigned identities when several resources share the same permissions or when you want the identity to outlive one resource; grant it roles at the narrowest scope."
+      }
     },
     {
       "phase": "action",

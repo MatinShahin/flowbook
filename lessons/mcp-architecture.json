@@ -117,7 +117,8 @@
           "label": "capabilities: tools",
           "kind": "response"
         }
-      ]
+      ],
+      "detail": "When a host app starts, its MCP client connects to each configured server and they agree on protocol version and capabilities. The server then lists the tools, resources and prompts it offers."
     },
     {
       "phase": "how",
@@ -153,7 +154,11 @@
           "to": "llm",
           "label": "prompt + all tools"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Treat MCP servers like any third-party code: review what they can access, run them with least privilege, and require user approval for tools that change data."
+      }
     },
     {
       "phase": "action",

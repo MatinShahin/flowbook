@@ -119,7 +119,8 @@
           "to": "assign",
           "label": "3 centres"
         }
-      ]
+      ],
+      "detail": "Start by placing k centres, often at random data points. The algorithm then alternates two steps until nothing changes: assign each point to its nearest centre, and move each centre to the mean of its points."
     },
     {
       "phase": "action",
@@ -131,7 +132,11 @@
           "to": "move",
           "label": "groups of 412, 208, 80"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Scale features first so one large-valued column does not dominate distances, and try several values of k with the elbow or silhouette method."
+      }
     },
     {
       "phase": "action",

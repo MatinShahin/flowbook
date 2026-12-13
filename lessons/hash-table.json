@@ -111,7 +111,8 @@
       ],
       "metrics": {
         "load": "0 / 4"
-      }
+      },
+      "detail": "A hash function turns a key into a number, and that number modulo the array size gives a slot. Looking up a key jumps straight to its slot instead of searching, so average lookups take constant time."
     },
     {
       "phase": "how",
@@ -177,6 +178,10 @@
           "value": "3 / 4",
           "tone": "neutral"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Keep the load factor moderate by resizing, and use keyed or randomised hash functions for untrusted input to prevent collision attacks."
       }
     },
     {

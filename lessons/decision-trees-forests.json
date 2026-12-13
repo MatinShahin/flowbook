@@ -125,7 +125,8 @@
       "keyIdea": "Each split is chosen to make the groups below it **as pure as possible**.",
       "highlight": [
         "q1"
-      ]
+      ],
+      "detail": "At each node the tree picks the question that best separates the labels, measured by how much it reduces impurity such as Gini or entropy. Asking the most informative question first keeps trees short and readable."
     },
     {
       "phase": "action",
@@ -143,7 +144,11 @@
           "label": "no",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Use a random forest or gradient-boosted trees rather than one deep tree; averaging many trees reduces overfitting and is a strong default for tabular data."
+      }
     },
     {
       "phase": "watch-out",

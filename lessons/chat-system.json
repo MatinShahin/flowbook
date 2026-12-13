@@ -155,7 +155,8 @@
         "gw1",
         "gw2",
         "chat"
-      ]
+      ],
+      "detail": "Chat needs messages delivered within a second, so clients keep a persistent WebSocket connection to a gateway instead of polling. The server can push new messages the moment they arrive."
     },
     {
       "phase": "action",
@@ -178,7 +179,11 @@
           "label": "append m1 · seq 41",
           "kind": "data"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Store messages durably before acknowledging the sender, assign per-conversation sequence numbers, and let reconnecting clients fetch anything they missed by sequence."
+      }
     },
     {
       "phase": "action",

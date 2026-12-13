@@ -131,7 +131,8 @@
           "value": "58%",
           "tone": "bad"
         }
-      }
+      },
+      "detail": "Fixed-size chunks are simple and predictable, but they cut sentences and tables in half. Overlap between chunks reduces lost context; structure-aware chunking that follows headings and paragraphs usually retrieves better."
     },
     {
       "phase": "how",
@@ -186,7 +187,11 @@
           "label": "vectors + metadata",
           "kind": "data"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Store the document title, section heading and page number with every chunk; they improve retrieval and let answers cite exactly where information came from."
+      }
     },
     {
       "phase": "techniques",

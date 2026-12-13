@@ -120,7 +120,8 @@
           "label": "days_since_last = 41",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Raw columns rarely express what matters. Ratios, time since last event, rolling averages and counts by category turn raw data into signals that a model can learn from easily."
     },
     {
       "phase": "how",
@@ -150,6 +151,10 @@
           "value": "0.84",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Compute features the same way in training and serving, ideally with shared code or a feature store, to avoid training-serving skew."
       }
     },
     {

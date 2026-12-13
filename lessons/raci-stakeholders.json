@@ -138,7 +138,8 @@
           "to": "a",
           "label": "product director"
         }
-      ]
+      ],
+      "detail": "Responsible people do the work; the Accountable person owns the outcome and makes the final call. Exactly one accountable person per task avoids both gaps and turf wars."
     },
     {
       "phase": "how",
@@ -179,6 +180,10 @@
           "value": "2 days",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Review the RACI with the people named in it; a chart drawn alone by the project manager often assigns roles that nobody has accepted."
       }
     },
     {

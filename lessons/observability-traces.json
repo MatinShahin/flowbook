@@ -155,7 +155,8 @@
           "label": "p99 latency ↑",
           "kind": "error"
         }
-      ]
+      ],
+      "detail": "Metrics answer \"is something wrong?\" cheaply, with numbers over time. Logs explain individual events. Traces follow one request across services, showing where time was spent."
     },
     {
       "phase": "how",
@@ -197,7 +198,11 @@
           "label": "trace 4f2a: payment 7.9 s",
           "kind": "error"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Propagate trace context across every service and queue, and sample intelligently: keep all slow and failed traces, and a fraction of the healthy ones."
+      }
     },
     {
       "phase": "action",

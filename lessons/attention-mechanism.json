@@ -132,7 +132,8 @@
           "label": "keys of all tokens",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Each token produces a query (what it is looking for), a key (what it offers) and a value (what it passes on). Comparing a token's query with every key gives scores, softmax turns them into weights, and the token's new representation is the weighted mix of values."
     },
     {
       "phase": "how",
@@ -173,7 +174,11 @@
           "label": "Σ weight × value",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Models run many attention heads in parallel, each free to learn a different pattern, such as linking pronouns to names or tracking nearby syntax."
+      }
     },
     {
       "phase": "how",

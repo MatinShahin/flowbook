@@ -124,7 +124,8 @@
           "label": "append change",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Durability comes first in both designs: a write is recorded in a log before it is acknowledged. B-trees then update pages in place; LSM trees buffer writes in memory and later write sorted files in bulk, trading read work for much faster writes."
     },
     {
       "phase": "action",
@@ -172,6 +173,10 @@
             }
           }
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Choose B-tree engines (PostgreSQL, SQL Server) for read-heavy, update-in-place workloads and LSM engines (Cassandra, RocksDB) for very high write volumes."
       }
     },
     {

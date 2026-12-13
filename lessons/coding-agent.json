@@ -130,7 +130,8 @@
           "label": "3 files + tests",
           "kind": "response"
         }
-      ]
+      ],
+      "detail": "Before changing anything, a good coding agent reads the relevant files, searches for usages, and runs the tests to see the current state. Edits made without that context are the main source of plausible-looking but wrong changes."
     },
     {
       "phase": "how",
@@ -184,6 +185,10 @@
           "value": "2 failing",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Give the agent a conventions file with build and test commands, and require every change to pass the same CI and review as human changes."
       }
     },
     {

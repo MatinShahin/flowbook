@@ -127,7 +127,8 @@
           "value": "miss",
           "tone": "bad"
         }
-      }
+      },
+      "detail": "Most lookups never leave the machine or the local resolver: browsers, operating systems and resolvers cache answers for the record's TTL. Only a cache miss triggers the walk from root to top-level domain to the authoritative server."
     },
     {
       "phase": "how",
@@ -214,6 +215,10 @@
           "value": "stored 1 h",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Lower TTLs a day before a planned migration so the change spreads quickly, then raise them again afterwards to reduce load and latency."
       }
     },
     {

@@ -120,7 +120,8 @@
           "label": "[791, 6864, 315, 9822, 374]",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Text is split into tokens, and each token becomes a vector of numbers. The model processes all of them together and produces a score for every possible next token."
     },
     {
       "phase": "how",
@@ -154,7 +155,11 @@
           "label": "\" Paris\"",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Generation repeats one token at a time, so long answers cost more time and money than long prompts per token; streaming shows tokens as they are produced."
+      }
     },
     {
       "phase": "action",

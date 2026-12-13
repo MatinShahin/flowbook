@@ -139,7 +139,8 @@
           "narration": "The naive design: save to the database, then publish to the broker. Two separate systems, with no transaction spanning both.",
           "keyIdea": "Two writes to two systems are **never atomic** on their own."
         }
-      }
+      },
+      "detail": "Instead of writing to the database and publishing to a broker separately, the service writes the event into an outbox table in the same local transaction as the business change. Either both happen or neither does."
     },
     {
       "phase": "action",
@@ -175,6 +176,10 @@
             }
           ]
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "A relay or change data capture publishes outbox rows; consumers must still be idempotent because the relay may publish an event more than once."
       }
     },
     {

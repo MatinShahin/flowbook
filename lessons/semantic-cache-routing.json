@@ -147,7 +147,8 @@
       "keyIdea": "The cheapest, fastest model call is the one you **don't make**.",
       "highlight": [
         "gw"
-      ]
+      ],
+      "detail": "Many requests are simple: greetings, FAQs, short rewrites. Sending them to the largest model wastes money and time, while a small model or a cached answer handles them just as well."
     },
     {
       "phase": "action",
@@ -176,6 +177,10 @@
           "value": "40 ms (hit)",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Set the semantic cache similarity threshold conservatively and exclude personalised or time-sensitive questions, or users will receive someone else's answer."
       }
     },
     {

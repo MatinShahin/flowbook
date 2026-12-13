@@ -120,7 +120,8 @@
           "to": "work",
           "label": "goal: guest checkout"
         }
-      ]
+      ],
+      "detail": "A sprint goal is one sentence about the outcome, not a list of tickets: \"customers can reset their password without calling support\". It lets the team make trade-offs during the sprint while still knowing what success means."
     },
     {
       "phase": "how",
@@ -152,6 +153,10 @@
           "value": "2 weeks",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Demo working software to real users at the review, not slides. Their reactions are the most valuable input for the next sprint plan."
       }
     },
     {

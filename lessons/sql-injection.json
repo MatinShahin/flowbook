@@ -95,7 +95,8 @@
           "to": "db",
           "label": "WHERE user='alice' AND pass=..."
         }
-      ]
+      ],
+      "detail": "When a query is built by joining strings with user input, the input becomes part of the SQL code. A crafted value can close the intended condition and add its own."
     },
     {
       "phase": "action",
@@ -114,6 +115,10 @@
           "value": "critical",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Use parameterised queries everywhere, give the application database account only the permissions it needs, and never build table or column names from raw input."
       }
     },
     {

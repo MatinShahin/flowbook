@@ -127,7 +127,8 @@
           "label": "~400-token chunks",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Documents are split into chunks small enough to retrieve precisely but large enough to keep their meaning. Each chunk is embedded and stored with metadata such as source and section."
     },
     {
       "phase": "how",
@@ -164,7 +165,11 @@
           "label": "query vector",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Show citations with every answer and keep the index fresh with incremental updates; stale documents are a common cause of confidently wrong answers."
+      }
     },
     {
       "phase": "action",

@@ -123,7 +123,8 @@
       "keyIdea": "A cache is a **small, fast copy** of what people ask for most.",
       "highlight": [
         "shelf"
-      ]
+      ],
+      "detail": "A front shelf near the desk holds the most requested books. Fetching from it takes seconds instead of a trip to the basement, which is exactly what a cache does for data."
     },
     {
       "phase": "action",
@@ -153,6 +154,10 @@
           "tone": "good"
         },
         "hits": "80%"
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Real caches add the rules the librarian uses: how many books fit, which to remove when full, and when an edition is too old to lend."
       }
     },
     {

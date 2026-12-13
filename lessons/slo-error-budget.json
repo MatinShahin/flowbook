@@ -115,7 +115,8 @@
           "label": "good / total",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "A good indicator measures what users experience, such as the share of requests served successfully within 300 ms, measured as close to the user as possible."
     },
     {
       "phase": "how",
@@ -151,6 +152,10 @@
           "value": "70% left",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Agree in advance what happens when the budget runs out, such as pausing risky releases to focus on reliability, so the decision is not argued during an incident."
       }
     },
     {

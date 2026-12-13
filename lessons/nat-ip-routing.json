@@ -108,7 +108,8 @@
           "to": "router",
           "label": "to 93.184.216.34:443"
         }
-      ]
+      ],
+      "detail": "A device sends anything outside its own subnet to its default gateway, usually the home or office router. The router forwards it onwards, and each hop only needs to know the next step, not the full path."
     },
     {
       "phase": "how",
@@ -142,6 +143,10 @@
       ],
       "metrics": {
         "hops": "11"
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "NAT lets many private devices share one public address, but it also blocks unsolicited inbound connections, which is why peer-to-peer apps need relay or hole-punching techniques."
       }
     },
     {

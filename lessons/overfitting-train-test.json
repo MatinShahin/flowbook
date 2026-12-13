@@ -153,7 +153,8 @@
           "to": "test",
           "label": "15%"
         }
-      ]
+      ],
+      "detail": "Holding back a test set that the model never sees during training gives an honest estimate of how it will do on new data. Without it, you only know how well it memorised."
     },
     {
       "phase": "how",
@@ -193,6 +194,10 @@
           "value": "falling",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Split by time or by customer when data has those structures; random splits can leak near-duplicate rows into the test set and flatter the model."
       }
     },
     {

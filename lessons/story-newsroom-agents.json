@@ -111,7 +111,8 @@
         "rep",
         "arch",
         "fact"
-      ]
+      ],
+      "detail": "Instead of one writer doing everything, the newsroom gives each role a desk: researchers, fact-checkers and an editor. Each focuses on one job with the tools it needs."
     },
     {
       "phase": "how",
@@ -156,7 +157,11 @@
       "narration": "The editor combines archive and quotes into a draft. Ask, gather, write, check: that is the agent loop.",
       "highlight": [
         "editor"
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Multi-agent systems work the same way and fail the same way: unclear handoffs and nobody owning the final check. Give the editor role clear acceptance criteria."
+      }
     },
     {
       "phase": "watch-out",

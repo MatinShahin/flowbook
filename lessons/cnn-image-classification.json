@@ -109,7 +109,8 @@
           "to": "conv1",
           "label": "slide 3×3 filters"
         }
-      ]
+      ],
+      "detail": "A small filter, such as 3 by 3 pixels, slides across the image and responds strongly where its pattern appears, like an edge at a certain angle. The same weights are reused everywhere, so the network learns a pattern once and finds it anywhere."
     },
     {
       "phase": "how",
@@ -145,6 +146,10 @@
           "value": "94% cat",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Start from a model pretrained on a large image dataset and fine-tune it; with a few thousand labelled images this usually beats training from scratch by a wide margin."
       }
     },
     {

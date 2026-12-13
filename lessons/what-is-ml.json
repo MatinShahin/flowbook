@@ -116,7 +116,8 @@
           "label": "emails + labels",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Instead of writing rules by hand, you give the algorithm examples with the right answers. It finds patterns that map inputs to outputs and applies them to new cases."
     },
     {
       "phase": "how",
@@ -152,6 +153,10 @@
           "value": "98%",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Start with a simple baseline, such as a rule or a linear model, so you know whether the complex model is actually adding value."
       }
     },
     {

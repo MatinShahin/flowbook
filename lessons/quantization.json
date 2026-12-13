@@ -118,7 +118,8 @@
       "keyIdea": "Quantization trades a little **precision** for a lot of **memory** and **speed**.",
       "highlight": [
         "quant"
-      ]
+      ],
+      "detail": "Weights trained in 16-bit floats can be stored in 8 or 4 bits with small accuracy loss. The model then needs a fraction of the memory and moves less data per token, which speeds up generation."
     },
     {
       "phase": "how",
@@ -159,6 +160,10 @@
           "value": "~2.5×",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Evaluate the quantized model on your own task, not just public benchmarks; sensitive tasks such as maths or code can degrade more than chat."
       }
     },
     {

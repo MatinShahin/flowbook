@@ -123,7 +123,8 @@
       "highlight": [
         "cust",
         "keys"
-      ]
+      ],
+      "detail": "The client creates one idempotency key per payment intent and sends it with every attempt. The server stores the key with the result, so retries after a timeout return the original outcome instead of charging again."
     },
     {
       "phase": "action",
@@ -155,6 +156,10 @@
       ],
       "metrics": {
         "charged": "€40"
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Store keys with the request fingerprint and an expiry, reject a reused key with different parameters, and make the check and the charge one atomic operation."
       }
     },
     {

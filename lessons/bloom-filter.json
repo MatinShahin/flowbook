@@ -106,7 +106,8 @@
           "label": "set bits 17, 902, 4410",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Adding an item sets k bits chosen by k hash functions. Checking an item tests the same k bits: if any is 0, the item was never added; if all are 1, it was probably added, but other items may have set those bits."
     },
     {
       "phase": "action",
@@ -125,6 +126,10 @@
           "value": "skipped",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Databases put Bloom filters in front of disk files to skip reads for keys that cannot be there. Size the filter from expected items and an acceptable false-positive rate."
       }
     },
     {

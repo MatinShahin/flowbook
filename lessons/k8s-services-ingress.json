@@ -111,7 +111,8 @@
       "keyIdea": "Talk to **Services**, never to pod IPs.",
       "highlight": [
         "svc"
-      ]
+      ],
+      "detail": "A Service gives a set of pods one stable name and virtual IP. Pods come and go with new addresses, but clients keep calling the Service and traffic goes to whichever matching pods are ready."
     },
     {
       "phase": "how",
@@ -145,7 +146,11 @@
           "to": "p2",
           "label": "request 2"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Use an Ingress or Gateway for HTTP routing and TLS at the edge, and readiness probes so traffic only reaches pods that can serve it."
+      }
     },
     {
       "phase": "action",

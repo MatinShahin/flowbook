@@ -120,7 +120,8 @@
       "keyIdea": "A fast \"no\" beats a slow \"yes\" that times out anyway.",
       "highlight": [
         "queue"
-      ]
+      ],
+      "detail": "Every queue, pool and buffer needs a limit. Unbounded queues turn overload into ever-growing latency and memory use; bounded ones make overload visible immediately and force a decision: wait, slow the sender, or reject."
     },
     {
       "phase": "how",
@@ -157,6 +158,10 @@
           "value": "400 ms",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Shed the least valuable work first, such as background refreshes or anonymous traffic, and return 429 or 503 with Retry-After so well-behaved clients back off."
       }
     },
     {

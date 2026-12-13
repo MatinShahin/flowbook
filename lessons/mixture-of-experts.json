@@ -128,7 +128,8 @@
         "e1",
         "e2",
         "idle"
-      ]
+      ],
+      "detail": "A mixture-of-experts layer contains many feed-forward experts, but a small router picks only a few for each token. The model has a huge number of parameters, while each token uses only a fraction of them."
     },
     {
       "phase": "how",
@@ -174,7 +175,11 @@
           "label": "output × 0.4",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "MoE models need all experts in memory even though few run per token, so they save compute more than memory; serving them well requires careful expert placement across GPUs."
+      }
     },
     {
       "phase": "watch-out",

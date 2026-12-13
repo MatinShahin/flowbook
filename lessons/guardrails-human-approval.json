@@ -129,7 +129,8 @@
           "to": "agent",
           "label": "clean ✓"
         }
-      ]
+      ],
+      "detail": "Input guardrails check what enters the system: jailbreak attempts, off-topic requests, personal data that should be removed. Blocking bad input early is cheaper than cleaning up bad output later."
     },
     {
       "phase": "how",
@@ -156,7 +157,11 @@
           "label": "approved ✓",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Show the human approver exactly what will happen, with the key details, and log every decision for audit and for improving the automatic checks."
+      }
     },
     {
       "phase": "action",

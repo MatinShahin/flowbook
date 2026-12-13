@@ -112,7 +112,8 @@
           "to": "pivot",
           "label": "pick 5"
         }
-      ]
+      ],
+      "detail": "The pivot splits the array into smaller and larger elements. A good pivot splits roughly in half; a bad one, such as always the first element of sorted input, leads to quadratic time."
     },
     {
       "phase": "action",
@@ -130,7 +131,11 @@
           "to": "gt",
           "label": "7, 9"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Pick pivots randomly or with median-of-three, and fall back to another algorithm when recursion gets too deep, as introsort does."
+      }
     },
     {
       "phase": "action",

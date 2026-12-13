@@ -117,7 +117,8 @@
         "stm",
         "ltm",
         "epi"
-      ]
+      ],
+      "detail": "Short-term memory is the current conversation. Long-term memory holds durable facts about the user or task, stored outside the model and retrieved when relevant. Procedural memory is learned how-to, such as instructions or examples that worked. Each needs different storage and different rules for forgetting."
     },
     {
       "phase": "how",
@@ -176,7 +177,11 @@
           "label": "add to context",
           "kind": "data"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Let users see and delete what is remembered about them. Memory people cannot inspect quickly becomes a trust and privacy problem."
+      }
     },
     {
       "phase": "action",

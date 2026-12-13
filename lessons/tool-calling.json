@@ -110,7 +110,8 @@
           "to": "llm",
           "label": "tools: get_weather, create_event"
         }
-      ]
+      ],
+      "detail": "The model never runs tools itself. It sees a description of each tool, with a name, purpose and input schema, and replies with a structured request that your code decides whether to execute."
     },
     {
       "phase": "action",
@@ -123,7 +124,11 @@
           "label": "get_weather(city, date)",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Write tool descriptions like documentation for a new colleague, validate every argument, and return clear error messages the model can act on."
+      }
     },
     {
       "phase": "action",

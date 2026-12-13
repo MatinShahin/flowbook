@@ -132,7 +132,8 @@
       ],
       "metrics": {
         "split": "95 / 5"
-      }
+      },
+      "detail": "A canary sends a small slice of real traffic, say 5 percent, to the new version while the rest stays on the old one. Real users exercise paths that tests miss, but only a few are affected if something is wrong."
     },
     {
       "phase": "how",
@@ -160,6 +161,10 @@
       ],
       "metrics": {
         "split": "50 / 50"
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Define automatic rollback criteria before ramping, such as error rate or p95 latency worse than the baseline, and compare canary and baseline over the same time window."
       }
     },
     {

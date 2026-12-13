@@ -140,7 +140,8 @@
       ],
       "metrics": {
         "pods": "10 (6 pending)"
-      }
+      },
+      "detail": "Two autoscalers work together. The horizontal pod autoscaler adds pod replicas when CPU or custom metrics rise. If the new pods do not fit on existing nodes, they wait as Pending, and the cluster autoscaler adds nodes to make room."
     },
     {
       "phase": "watch-out",
@@ -153,7 +154,11 @@
           "label": "no capacity",
           "kind": "error"
         }
-      ]
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Set accurate resource requests on pods; both autoscalers rely on them. Add KEDA for event-driven scaling on queue length, and keep spare capacity for sudden spikes since new nodes take minutes."
+      }
     },
     {
       "phase": "action",

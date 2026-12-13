@@ -120,7 +120,8 @@
           "to": "dev",
           "label": "pull card"
         }
-      ]
+      ],
+      "detail": "A board with columns for each stage shows every piece of work and where it is stuck. Making work visible is the first step to seeing bottlenecks and too much work in progress."
     },
     {
       "phase": "how",
@@ -154,6 +155,10 @@
           "value": "5",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Set WIP limits per column and stop starting new work when a column is full; finishing work speeds up delivery more than starting it."
       }
     },
     {

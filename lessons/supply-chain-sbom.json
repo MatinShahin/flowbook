@@ -127,7 +127,8 @@
           "to": "ci",
           "label": "locked versions + hashes"
         }
-      ]
+      ],
+      "detail": "Pinning exact dependency versions, with lockfiles and hashes, means every build uses the same code you reviewed. Unpinned ranges can pull in a new, compromised release without anyone noticing."
     },
     {
       "phase": "how",
@@ -160,6 +161,10 @@
           "value": "minutes",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Generate an SBOM for every build and store it with the artifact; when a new vulnerability is announced, you can search for affected services in minutes."
       }
     },
     {

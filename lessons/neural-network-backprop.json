@@ -127,7 +127,8 @@
           "to": "h1",
           "label": "784 pixels"
         }
-      ]
+      ],
+      "detail": "Each unit computes a weighted sum of its inputs plus a bias, then applies a non-linear activation. Stacking layers of these units lets the network represent complex functions."
     },
     {
       "phase": "action",
@@ -155,6 +156,10 @@
           "value": "2.1",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Use frameworks that compute gradients automatically, and watch for vanishing or exploding gradients; normalisation layers and sensible initialisation help."
       }
     },
     {

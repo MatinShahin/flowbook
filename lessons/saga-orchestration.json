@@ -116,7 +116,8 @@
       "keyIdea": "Sagas trade isolation for availability: partial states are briefly visible.",
       "highlight": [
         "orch"
-      ]
+      ],
+      "detail": "Each service performs a local transaction and publishes the result. If a later step fails, earlier steps are undone by compensating actions, such as refunding a payment."
     },
     {
       "phase": "action",
@@ -137,6 +138,10 @@
       ],
       "metrics": {
         "order": "PENDING"
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Design compensations as real business operations, make every step idempotent, and store saga state durably so a restart can continue or roll back."
       }
     },
     {

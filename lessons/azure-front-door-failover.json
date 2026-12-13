@@ -129,7 +129,8 @@
           "value": "35 ms to edge",
           "tone": "good"
         }
-      }
+      },
+      "detail": "Front Door accepts connections at edge locations close to users, so the TCP and TLS handshakes are short. From the edge, requests travel over Microsoft's backbone to the healthiest origin, and health probes steer traffic away from a failing region."
     },
     {
       "phase": "how",
@@ -162,7 +163,11 @@
           "label": "served from edge",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Lock origins so they accept traffic only from Front Door, using the AzureFrontDoor.Backend service tag and the X-Azure-FDID header; otherwise attackers can bypass the edge WAF."
+      }
     },
     {
       "phase": "action",

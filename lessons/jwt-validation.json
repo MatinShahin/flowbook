@@ -102,7 +102,8 @@
       "keyIdea": "Base64 is **encoding**, not encryption. The **signature** is what makes it trustworthy.",
       "highlight": [
         "api"
-      ]
+      ],
+      "detail": "A JWT has a header, a payload of claims, and a signature over both. Anyone can read the payload; the signature only proves it was not changed and who issued it."
     },
     {
       "phase": "how",
@@ -145,7 +146,11 @@
           "label": "alg: none ✗",
           "kind": "error"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Pin the expected algorithm, verify issuer, audience and expiry, and fetch signing keys from the issuer's published key set rather than trusting the token header."
+      }
     },
     {
       "phase": "action",

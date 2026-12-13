@@ -96,7 +96,8 @@
       "highlight": [
         "draft",
         "target"
-      ]
+      ],
+      "detail": "A small draft model quickly guesses several next tokens. The large model checks all of them in one parallel pass and keeps the longest correct prefix, so several tokens can be accepted for the cost of one big step."
     },
     {
       "phase": "action",
@@ -108,7 +109,11 @@
           "to": "target",
           "label": "\" Paris\" \",\" \" a\" \" city\""
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Speed-up depends on how often the draft is right; it works best for predictable text such as code and structured output, and never changes the final output."
+      }
     },
     {
       "phase": "action",

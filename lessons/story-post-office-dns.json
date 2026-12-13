@@ -120,7 +120,8 @@
           "label": "ask the .shop depot",
           "kind": "response"
         }
-      ]
+      ],
+      "detail": "When the local office does not know an address, it asks the national hub, which knows which regional office handles that area. Each level only needs to know who to ask next."
     },
     {
       "phase": "how",
@@ -156,7 +157,11 @@
           "label": "14 Elm St (203.0.113.7)",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "DNS uses the same hierarchy: root servers, then top-level domain servers, then the domain's own authoritative servers, with caching at every step."
+      }
     },
     {
       "phase": "action",

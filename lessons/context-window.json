@@ -135,7 +135,8 @@
       "metrics": {
         "used": "6k / 128k",
         "cost": "$0.02"
-      }
+      },
+      "detail": "The window holds everything the model can see at once: system instructions, the conversation so far, retrieved documents, tool results and the answer being written. All of it is measured in tokens, and when the total exceeds the limit something must be dropped or summarised."
     },
     {
       "phase": "action",
@@ -162,6 +163,10 @@
           "value": "$0.31 / turn",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Summarise or trim old turns and large tool outputs before they crowd out instructions; long conversations often fail because the important parts were pushed out, not because the model forgot."
       }
     },
     {

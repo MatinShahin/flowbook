@@ -114,7 +114,8 @@
           "label": "Set-Cookie: sid",
           "kind": "response"
         }
-      ]
+      ],
+      "detail": "With server sessions, the browser holds only a random session ID in a cookie, and the server keeps the session data. Logging out or revoking access is instant: delete the session."
     },
     {
       "phase": "how",
@@ -145,7 +146,11 @@
           "label": "valid until exp",
           "kind": "error"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Use short-lived access tokens with refresh tokens, or server sessions, depending on whether instant revocation or stateless verification matters more for your system."
+      }
     },
     {
       "phase": "techniques",

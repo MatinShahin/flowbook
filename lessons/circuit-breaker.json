@@ -123,7 +123,8 @@
       "keyIdea": "A fast \"no\" protects you more than a slow \"maybe\".",
       "highlight": [
         "cb"
-      ]
+      ],
+      "detail": "When a dependency keeps failing, waiting on every call wastes threads and time. A breaker counts failures, and after a threshold it opens, failing calls instantly or returning a fallback until the dependency shows signs of recovery."
     },
     {
       "phase": "action",
@@ -162,6 +163,10 @@
           "value": "40 ms",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Pair breakers with timeouts and a meaningful fallback, and expose breaker state on dashboards so on-call engineers see which dependencies are being isolated."
       }
     },
     {

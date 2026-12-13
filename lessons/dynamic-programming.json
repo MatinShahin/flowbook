@@ -123,6 +123,10 @@
           "value": "2.7 million calls",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Bottom-up tables avoid recursion depth limits, and you can often keep only the last row or two, reducing memory dramatically."
       }
     },
     {
@@ -148,7 +152,8 @@
           "value": "59 calls",
           "tone": "good"
         }
-      }
+      },
+      "detail": "Memoisation stores the result of each subproblem the first time it is computed, so repeated calls return instantly. A naive recursive Fibonacci makes an exponential number of calls; with memoisation it makes one per value of n."
     },
     {
       "phase": "how",

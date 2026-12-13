@@ -128,7 +128,8 @@
           "value": "0% users on v2",
           "tone": "good"
         }
-      }
+      },
+      "detail": "In shadow mode the new model receives a copy of real production requests, but its predictions are only logged, never shown to users. You see how it behaves on real traffic with zero user risk."
     },
     {
       "phase": "action",
@@ -146,7 +147,11 @@
           "label": "decisions + latency",
           "kind": "data"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Compare shadow and live predictions per segment, check latency and cost, and promote to a small canary only when the shadow results hold up."
+      }
     },
     {
       "phase": "how",

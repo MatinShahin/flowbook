@@ -118,7 +118,8 @@
           "value": "page 40,000: 3.2 s",
           "tone": "bad"
         }
-      }
+      },
+      "detail": "Offset paging asks for rows 41 to 60. It is simple and supports jumping to page 7, but deep pages get slow because the database still scans and skips every earlier row, and inserts between requests shift what appears on each page."
     },
     {
       "phase": "watch-out",
@@ -131,7 +132,11 @@
           "label": "insert at top",
           "kind": "error"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Use cursor (keyset) pagination for feeds and large lists: return an opaque cursor built from the last item's sort key, and keep offset paging only where users truly need page numbers."
+      }
     },
     {
       "phase": "how",

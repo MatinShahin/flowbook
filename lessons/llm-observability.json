@@ -135,7 +135,8 @@
           "label": "spans",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "One trace per request links every step: the user's input, retrieval, each model call with its prompt version, tool calls, latency and token counts. When something goes wrong, the whole story is in one place."
     },
     {
       "phase": "how",
@@ -170,6 +171,10 @@
           "value": "$212/day",
           "tone": "neutral"
         }
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Watch cost per request, latency percentiles, error and fallback rates, and user feedback by prompt version, so a bad prompt change shows up within hours."
       }
     },
     {

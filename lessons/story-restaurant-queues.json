@@ -121,7 +121,8 @@
           "label": "table 4: pasta",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Waiters pin order tickets to a rail instead of waiting at the pass. The kitchen works through tickets in order, and a busy evening becomes a longer rail rather than a crowd of waiting waiters."
     },
     {
       "phase": "action",
@@ -144,6 +145,10 @@
           "value": "12 min",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "In software the rail is a queue with competing consumers; adding cooks is adding workers, and the rail's length is the backlog metric to watch."
       }
     },
     {

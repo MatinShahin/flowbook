@@ -124,7 +124,8 @@
           "to": "gpu",
           "label": "prefill: 1,200 tokens"
         }
-      ]
+      ],
+      "detail": "Prefill processes the whole prompt in parallel and fills the key-value cache; it is compute-heavy and sets time to first token. Decode then produces one token at a time, limited mostly by memory bandwidth."
     },
     {
       "phase": "how",
@@ -191,6 +192,10 @@
           "tone": "good"
         },
         "seqs": "32"
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Track time to first token and time per output token separately, and use continuous batching so new requests join the running batch at every step."
       }
     },
     {

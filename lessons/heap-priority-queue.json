@@ -137,7 +137,8 @@
       "title": "The heap rule",
       "narration": "In a **min-heap**, every parent is smaller than or equal to its children. The tree is complete, filled left to right, so it fits in a plain array: children of index i live at 2i + 1 and 2i + 2.",
       "keyIdea": "Only parent vs child order is kept, not full sorting. That is why updates are cheap.",
-      "highlight": []
+      "highlight": [],
+      "detail": "A min-heap keeps one rule: every parent is smaller than its children. The smallest item is always at the root, and the tree stays complete so it fits neatly in an array."
     },
     {
       "phase": "action",
@@ -159,6 +160,10 @@
           "label": "1",
           "sub": "[6] new"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Heaps power schedulers, Dijkstra's algorithm and top-k queries; for top-k of a stream, keep a min-heap of size k."
       }
     },
     {

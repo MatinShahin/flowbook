@@ -102,7 +102,8 @@
       "highlight": [
         "browser",
         "evil"
-      ]
+      ],
+      "detail": "Browsers only let a page read responses from the same origin: the same scheme, host and port. CORS is how a server explicitly allows other origins, and it protects users, not servers; tools like curl ignore it entirely."
     },
     {
       "phase": "how",
@@ -138,7 +139,11 @@
           "label": "200 · Allow-Origin",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Allow specific origins rather than \"*\" for anything that uses credentials, and cache preflight results with Access-Control-Max-Age to avoid an extra round trip on every call."
+      }
     },
     {
       "phase": "watch-out",

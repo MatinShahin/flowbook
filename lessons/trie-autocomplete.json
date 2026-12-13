@@ -161,7 +161,8 @@
         "ca",
         "cat",
         "car"
-      ]
+      ],
+      "detail": "Words that share a prefix share the path from the root. Storing \"car\", \"cart\" and \"care\" reuses the c-a-r path, and finding all words starting with \"ca\" means walking two steps and exploring below."
     },
     {
       "phase": "action",
@@ -181,6 +182,10 @@
       ],
       "metrics": {
         "steps": "2"
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Store top suggestions at each node, precomputed offline, so autocomplete returns instantly without exploring large subtrees per keystroke."
       }
     },
     {

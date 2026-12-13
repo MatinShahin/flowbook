@@ -116,7 +116,8 @@
           "to": "gen",
           "label": "rpc GetPrice(Item) returns Price"
         }
-      ]
+      ],
+      "detail": "The contract is written in a .proto file: services, methods and message types with numbered fields. Code generators produce client and server stubs in many languages from the same file."
     },
     {
       "phase": "how",
@@ -162,6 +163,10 @@
           "value": "5× smaller than JSON",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Never reuse or renumber field numbers; add new fields with new numbers so old and new clients stay compatible."
       }
     },
     {

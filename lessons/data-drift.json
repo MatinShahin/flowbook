@@ -132,7 +132,8 @@
       "highlight": [
         "live",
         "labels"
-      ]
+      ],
+      "detail": "Data drift means the inputs change, such as new customer types or a different camera. Concept drift means the relationship changes, for example fraud patterns evolve so the same inputs now mean something else. Both silently lower accuracy."
     },
     {
       "phase": "how",
@@ -168,7 +169,11 @@
           "label": "basket_size PSI 0.31",
           "kind": "error"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Alert with context: which features shifted, how much, and since when. A drift alert without that information gets ignored."
+      }
     },
     {
       "phase": "how",

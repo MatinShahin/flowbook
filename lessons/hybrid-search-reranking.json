@@ -140,7 +140,8 @@
       "highlight": [
         "bm25",
         "vec"
-      ]
+      ],
+      "detail": "Keyword search matches exact terms such as product codes and names. Vector search matches meaning, even with different words. Each misses what the other finds, so combining them improves recall."
     },
     {
       "phase": "how",
@@ -193,7 +194,11 @@
           "label": "top 5 passages",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Merge results with reciprocal rank fusion, then rerank the top candidates with a cross-encoder before sending a handful to the model."
+      }
     },
     {
       "phase": "recap",

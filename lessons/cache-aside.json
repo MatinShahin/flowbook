@@ -117,7 +117,8 @@
           "to": "cache",
           "label": "GET product:42"
         }
-      ]
+      ],
+      "detail": "The application owns the logic: look in the cache, and on a miss read the database, then store the result with a time to live. The cache never talks to the database itself, which keeps it simple and lets it fail without taking the app down."
     },
     {
       "phase": "how",
@@ -207,6 +208,10 @@
           "value": "8%",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Invalidate or update cached entries when the underlying data changes, keep a TTL as a safety net, and protect hot keys from stampedes when they expire."
       }
     },
     {

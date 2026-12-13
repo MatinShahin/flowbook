@@ -175,7 +175,8 @@
             }
           }
         }
-      }
+      },
+      "detail": "HTTP/1.1 needs a TCP connection and, for HTTPS, a TLS handshake before the first request. HTTP/2 multiplexes many requests on one connection; HTTP/3 runs over QUIC and combines transport and TLS setup."
     },
     {
       "phase": "action",
@@ -256,6 +257,10 @@
             }
           }
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Enable HTTP/2 and HTTP/3 at your CDN or load balancer; old tricks like domain sharding and sprite sheets can hurt performance on modern protocols."
       }
     },
     {

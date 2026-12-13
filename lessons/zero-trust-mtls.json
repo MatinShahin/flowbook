@@ -122,7 +122,8 @@
       "highlight": [
         "a",
         "b"
-      ]
+      ],
+      "detail": "Zero trust means no request is trusted because of where it comes from. Every call, even inside the network, must prove its identity and be authorised for that specific action."
     },
     {
       "phase": "how",
@@ -157,7 +158,11 @@
           "label": "verified ✓",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Issue short-lived workload certificates automatically through a mesh or identity platform, since manual certificate management does not scale."
+      }
     },
     {
       "phase": "action",

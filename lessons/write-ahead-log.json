@@ -121,7 +121,8 @@
           "label": "debit A, credit B",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Before changing data pages, the database appends a record of the change to a sequential log and flushes it to disk. Appending is fast, and the log is the durable truth."
     },
     {
       "phase": "how",
@@ -162,7 +163,11 @@
           "label": "redo committed",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "The same log feeds replication and change data capture; its retention and disk usage deserve monitoring like any critical resource."
+      }
     },
     {
       "phase": "techniques",

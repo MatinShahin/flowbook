@@ -142,7 +142,8 @@
           "value": "GBs each",
           "tone": "bad"
         }
-      }
+      },
+      "detail": "A virtual machine emulates hardware and runs a full guest operating system, which gives strong isolation but takes more memory and starts in tens of seconds or minutes. Containers share the host kernel and start in about a second."
     },
     {
       "phase": "how",
@@ -183,7 +184,11 @@
           "label": "same image",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Use containers for application packaging and density; reach for VMs or sandboxed runtimes when you need stronger isolation, such as running untrusted code."
+      }
     },
     {
       "phase": "watch-out",

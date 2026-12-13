@@ -111,7 +111,8 @@
       "keyIdea": "Ask: if this agent were fooled, what is the worst it could do?",
       "highlight": [
         "policy"
-      ]
+      ],
+      "detail": "Least privilege means the agent can reach only what the task needs: a scratch directory, not the home folder; read access to one repository, not every system. If the agent is tricked or wrong, the damage stays inside those limits."
     },
     {
       "phase": "how",
@@ -170,7 +171,11 @@
           "label": "blocked: needs approval",
           "kind": "error"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Run code-executing agents in containers or VMs with no credentials, no network by default, and resource limits. Treat anything they produce as untrusted until reviewed."
+      }
     },
     {
       "phase": "recap",

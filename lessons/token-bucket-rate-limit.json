@@ -101,7 +101,8 @@
       "keyIdea": "Capacity sets the burst; refill rate sets the long-run limit.",
       "highlight": [
         "redis"
-      ]
+      ],
+      "detail": "The bucket fills with tokens at a steady rate up to a maximum. Each request takes a token; when the bucket is empty, requests are rejected or delayed. The maximum size controls how big a burst is allowed."
     },
     {
       "phase": "action",
@@ -132,6 +133,10 @@
       ],
       "metrics": {
         "tokens": "9 / 10"
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Return 429 with Retry-After and the remaining quota in headers, and keep counters in a shared store when several servers enforce the same limit."
       }
     },
     {

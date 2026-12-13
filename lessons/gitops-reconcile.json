@@ -118,7 +118,8 @@
       "highlight": [
         "git",
         "ctrl"
-      ]
+      ],
+      "detail": "Git holds the desired state of the cluster. An agent inside the cluster continuously compares it with the real state and applies any difference, so changes happen only through reviewed commits."
     },
     {
       "phase": "action",
@@ -130,7 +131,11 @@
           "to": "git",
           "label": "PR: image 2.4, replicas 5"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Keep secrets out of Git (use sealed secrets or an external secret store) and alert when the controller cannot reconcile, since drift otherwise goes unnoticed."
+      }
     },
     {
       "phase": "action",

@@ -123,7 +123,8 @@
       "keyIdea": "Same code, same numbers: that removes **training-serving skew**.",
       "highlight": [
         "pipe"
-      ]
+      ],
+      "detail": "Defining a feature once, with its code and metadata, lets training pipelines and online services use the same logic. Offline storage serves training, an online store serves low-latency lookups."
     },
     {
       "phase": "how",
@@ -183,7 +184,11 @@
           "label": "future leak ✗",
           "kind": "error"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Use point-in-time correct joins for training data so models never see feature values from after the moment being predicted."
+      }
     },
     {
       "phase": "recap",

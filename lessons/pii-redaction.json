@@ -133,7 +133,8 @@
       "keyIdea": "Combine **rules** for structured PII with **ML** for names and places.",
       "highlight": [
         "detect"
-      ]
+      ],
+      "detail": "Detection combines patterns for structured data such as card and phone numbers with named-entity recognition for names and addresses. Each finding is replaced by a placeholder before the text leaves your boundary."
     },
     {
       "phase": "how",
@@ -175,7 +176,11 @@
           "to": "restore",
           "label": "lookup"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Test detection recall on your real data and languages; missed entities are leaks, so measure them like any other quality metric."
+      }
     },
     {
       "phase": "watch-out",

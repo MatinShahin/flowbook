@@ -120,7 +120,8 @@
           "label": "red · run · shoe",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Analysis turns text into searchable terms: lowercasing, splitting into words, removing very common words and reducing words to their stems. The same steps run on queries, so \"Running\" matches \"run\"."
     },
     {
       "phase": "how",
@@ -147,6 +148,10 @@
           "value": "3 lists",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Rank matches with BM25 or similar scoring, and choose analysers per language; the wrong stemmer can quietly ruin relevance."
       }
     },
     {

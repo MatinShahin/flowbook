@@ -129,7 +129,8 @@
           "label": "your ratings",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Collaborative filtering learns from everyone's behaviour: people who liked similar items in the past will probably like similar items in future. It needs no understanding of what the items are."
     },
     {
       "phase": "how",
@@ -169,6 +170,10 @@
           "value": "180 ms",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Split serving into fast candidate retrieval and a slower, richer ranking stage, and handle cold-start users and items with content features or popularity."
       }
     },
     {

@@ -125,7 +125,8 @@
           "value": "6 / 6",
           "tone": "good"
         }
-      }
+      },
+      "detail": "The conductor decides where each player sits based on space and needs, just as the scheduler places pods on nodes with enough CPU and memory."
     },
     {
       "phase": "watch-out",
@@ -144,6 +145,10 @@
           "value": "5 / 6",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "When a player falls ill, a replacement takes the seat: Kubernetes controllers replace failed pods automatically to keep the desired count."
       }
     },
     {

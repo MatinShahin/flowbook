@@ -117,7 +117,8 @@
       "keyIdea": "Score **retrieval** and **generation** separately to know what to fix.",
       "highlight": [
         "judge"
-      ]
+      ],
+      "detail": "RAG can fail in three separate places: the retrieved context is irrelevant, the answer is not supported by the context, or the answer does not address the question. Measuring each tells you where to fix."
     },
     {
       "phase": "action",
@@ -140,6 +141,10 @@
           "value": "0.6",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Build a labelled set of questions with known source passages so retrieval recall can be measured directly, not only through final answers."
       }
     },
     {

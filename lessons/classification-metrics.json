@@ -138,7 +138,8 @@
           "to": "fn",
           "label": "20"
         }
-      ]
+      ],
+      "detail": "The confusion matrix counts four outcomes: true positives, false positives, true negatives and false negatives. Precision, recall and accuracy are all just ratios of these four numbers, each answering a different question."
     },
     {
       "phase": "how",
@@ -196,6 +197,10 @@
           "value": "95%",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Choose the threshold from the cost of each mistake: for fraud, a missed case may cost far more than a false alarm, so trade precision for recall."
       }
     },
     {

@@ -148,7 +148,8 @@
           "value": "high",
           "tone": "bad"
         }
-      }
+      },
+      "detail": "If a server fetches any URL a user provides, an attacker can point it at internal addresses, such as admin panels or the cloud metadata service, that are reachable from the server but not from the internet."
     },
     {
       "phase": "watch-out",
@@ -174,6 +175,10 @@
           "value": "credentials leaked",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Allow-list destinations, block private and link-local ranges after DNS resolution, and require session tokens for cloud metadata endpoints."
       }
     },
     {

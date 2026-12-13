@@ -130,7 +130,8 @@
           "label": "billing 0.7 · account 0.25",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "A large teacher model labels a dataset, often with full probability distributions rather than single answers. A smaller student learns to imitate those outputs, capturing much of the teacher's skill."
     },
     {
       "phase": "how",
@@ -170,6 +171,10 @@
           "value": "92%",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Check the teacher model's licence terms, and measure the student on your real task; distilled models can match the teacher on narrow tasks but lose general ability."
       }
     },
     {

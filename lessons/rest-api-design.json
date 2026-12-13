@@ -101,7 +101,8 @@
       ],
       "metrics": {
         "last": "200 OK"
-      }
+      },
+      "detail": "REST models the domain as resources with URLs, such as /orders/42, and uses HTTP methods for actions: GET reads, POST creates, PUT or PATCH updates, DELETE removes. Status codes report the outcome."
     },
     {
       "phase": "action",
@@ -128,6 +129,10 @@
       ],
       "metrics": {
         "last": "201 Created"
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Version breaking changes, document the API with OpenAPI, and keep error responses consistent with a machine-readable code and a human message."
       }
     },
     {

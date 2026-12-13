@@ -134,7 +134,8 @@
           "label": "store as text",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "A comment field that stores HTML can carry a script. When another user views the page, their browser runs it with full access to that user's session on the site."
     },
     {
       "phase": "action",
@@ -182,6 +183,10 @@
             }
           }
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Escape output by context with your template engine, sanitise any HTML you must allow, and add a Content Security Policy as a second layer."
       }
     },
     {

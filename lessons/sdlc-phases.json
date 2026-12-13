@@ -130,7 +130,8 @@
           "to": "arch",
           "label": "12 user stories + acceptance criteria"
         }
-      ]
+      ],
+      "detail": "Requirements capture what the software must do and how well, in terms users and testers can check. Mistakes here are the cheapest to fix and the most expensive to discover late."
     },
     {
       "phase": "how",
@@ -183,7 +184,11 @@
           "label": "online booking live",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Keep phases short and overlapping in practice: small slices that go from requirement to release in weeks reveal problems sooner than one long pass."
+      }
     },
     {
       "phase": "action",

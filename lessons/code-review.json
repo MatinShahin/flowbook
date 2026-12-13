@@ -119,7 +119,8 @@
           "to": "desc",
           "label": "why · what · how to test"
         }
-      ]
+      ],
+      "detail": "Small, well-described pull requests get real review. A reviewer can hold 200 lines in their head and spot problems; 2,000 lines usually get a quick approval and the bugs slip through."
     },
     {
       "phase": "how",
@@ -154,7 +155,11 @@
           "label": "\"what if list is empty?\"",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Let automation catch formatting, lint and test failures so human reviewers spend their attention on design, correctness and risk."
+      }
     },
     {
       "phase": "action",

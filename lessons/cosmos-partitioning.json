@@ -128,7 +128,8 @@
       "keyIdea": "Pick the key from your **busiest query and write pattern**.",
       "highlight": [
         "router"
-      ]
+      ],
+      "detail": "The partition key decides which physical partition stores each item and how load spreads. A good key has many distinct values, spreads reads and writes evenly, and keeps items you query together in the same partition."
     },
     {
       "phase": "action",
@@ -159,6 +160,10 @@
       },
       "nodeText": {
         "p2": {}
+      },
+      "practice": {
+        "label": "On Azure",
+        "text": "Choose the key from your most frequent queries; cross-partition queries cost more request units. Hierarchical partition keys help when one tenant grows far larger than the rest."
       }
     },
     {

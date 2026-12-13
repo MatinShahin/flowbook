@@ -187,7 +187,8 @@
             }
           ]
         }
-      }
+      },
+      "detail": "Pinning a ticket and moving on is asynchronous work: the counter records the order and immediately serves the next customer, while bakers process tickets at their own pace."
     },
     {
       "phase": "action",
@@ -242,6 +243,10 @@
             }
           }
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Message queues play the ticket rail's role in software, absorbing bursts so the front end stays fast even when the back end is busy."
       }
     },
     {

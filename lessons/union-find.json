@@ -148,7 +148,8 @@
         "d",
         "e",
         "f"
-      ]
+      ],
+      "detail": "Every element points towards a leader that represents its group. Two elements are in the same group exactly when following pointers leads to the same leader."
     },
     {
       "phase": "action",
@@ -178,6 +179,10 @@
         "c": {
           "sub": "→ A"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Use path compression and union by rank together; operations then run in nearly constant time even for millions of elements."
       }
     },
     {

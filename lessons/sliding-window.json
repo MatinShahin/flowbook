@@ -164,7 +164,8 @@
         "i0": {
           "sub": "[0] L R"
         }
-      }
+      },
+      "detail": "Two pointers mark a window's left and right edges. The right edge grows the window by one item; the left edge shrinks it when a condition breaks. Each item enters and leaves at most once, so the scan is linear."
     },
     {
       "phase": "action",
@@ -198,6 +199,10 @@
         "i2": {
           "sub": "[2] R"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Keep the window's state in a structure that updates in constant time, such as a count map or running sum, or the linear scan becomes quadratic again."
       }
     },
     {

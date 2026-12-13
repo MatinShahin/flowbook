@@ -112,7 +112,8 @@
           "to": "recv",
           "label": "POST + Signature header"
         }
-      ]
+      ],
+      "detail": "The sender signs each payload with a shared secret and a timestamp. The receiver recomputes the signature and rejects messages that do not match or are too old, which stops forged and replayed calls."
     },
     {
       "phase": "action",
@@ -125,7 +126,11 @@
           "label": "200 OK",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Respond 2xx immediately and process asynchronously, deduplicate by event ID, and expose a way to replay missed events."
+      }
     },
     {
       "phase": "watch-out",

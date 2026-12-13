@@ -145,7 +145,8 @@
           "value": "Maya ✓",
           "tone": "good"
         }
-      }
+      },
+      "detail": "At the front desk you prove who you are with a passport. That is authentication. The key card you receive is the token you carry around afterwards, so you do not show your passport at every door."
     },
     {
       "phase": "how",
@@ -178,6 +179,10 @@
           "value": "room 512 ✓",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Software splits the same way: an identity provider authenticates the user once, and services check the token's claims to decide what is allowed."
       }
     },
     {

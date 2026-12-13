@@ -162,7 +162,8 @@
             }
           }
         }
-      }
+      },
+      "detail": "Integrating small changes daily into the main branch keeps merges small and conflicts rare. Long-lived branches drift apart, and merging them becomes a risky event."
     },
     {
       "phase": "how",
@@ -225,6 +226,10 @@
             }
           }
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Use feature flags to merge unfinished work safely, and protect main with required reviews and passing checks."
       }
     },
     {

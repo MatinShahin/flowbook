@@ -145,7 +145,8 @@
           "label": "300 inputs + references",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "A model's output varies between runs, so one good answer proves little. Evaluation runs a fixed set of cases, measures pass rates and scores, and compares them with the current production version."
     },
     {
       "phase": "how",
@@ -199,7 +200,11 @@
           "label": "blocked: −7 pts faithfulness",
           "kind": "error"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Mark critical cases as must-pass; a release that improves the average but breaks one of them should still be blocked."
+      }
     },
     {
       "phase": "action",

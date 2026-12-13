@@ -132,7 +132,8 @@
           "label": "A ≻ B",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "People compare pairs of model answers and pick the better one. These preferences capture qualities that are hard to write as rules, such as helpfulness and tone."
     },
     {
       "phase": "how",
@@ -163,6 +164,10 @@
           "value": "68%",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Direct preference optimisation trains on preference pairs directly without a separate reward model, which is simpler and more stable for many teams."
       }
     },
     {

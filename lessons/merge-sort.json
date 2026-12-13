@@ -137,7 +137,8 @@
           "to": "right",
           "label": "[5, 1]"
         }
-      ]
+      ],
+      "detail": "Divide splits the list in half again and again until each piece has one element, which is trivially sorted. All the real work happens later, when sorted halves are merged."
     },
     {
       "phase": "how",
@@ -182,7 +183,11 @@
           "label": "take 8",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Merge sort is stable and has guaranteed O(n log n) time, which is why it underpins library sorts such as Timsort and external sorting of data larger than memory."
+      }
     },
     {
       "phase": "how",

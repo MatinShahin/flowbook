@@ -137,7 +137,8 @@
         "k1": {
           "sub": "candidate · term 1"
         }
-      }
+      },
+      "detail": "When keepers stop hearing from the lead lighthouse, one of them stands for election and asks the others for votes. Whoever gets a majority becomes the new leader for that term."
     },
     {
       "phase": "how",
@@ -206,6 +207,10 @@
           "value": "#7 (2 of 3)",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Clusters such as etcd and Consul run exactly this election, usually with three or five members, so a majority survives one or two failures."
       }
     },
     {

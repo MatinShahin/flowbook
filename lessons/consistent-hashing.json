@@ -130,6 +130,10 @@
           "value": "~75%",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Give each server many virtual nodes on the ring to spread load evenly, and weight them by capacity when servers differ in size."
       }
     },
     {
@@ -139,7 +143,8 @@
       "keyIdea": "A key's owner depends only on its **neighbours** on the ring, not on how many servers exist.",
       "highlight": [
         "ring"
-      ]
+      ],
+      "detail": "Servers and keys are placed on the same ring by hashing. Each key belongs to the next server clockwise. Adding a server only moves the keys between it and its neighbour, instead of reshuffling almost everything as hash modulo N does."
     },
     {
       "phase": "action",

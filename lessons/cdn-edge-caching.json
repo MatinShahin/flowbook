@@ -108,7 +108,8 @@
       "keyIdea": "The fastest request is the one that never leaves the user's city.",
       "highlight": [
         "edge"
-      ]
+      ],
+      "detail": "A CDN keeps copies of content in many locations near users. The first request in a region misses and goes to the origin; later requests are served from the edge in milliseconds, and the origin sees a fraction of the traffic."
     },
     {
       "phase": "action",
@@ -148,7 +149,11 @@
           "label": "jpg",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Use long cache lifetimes with fingerprinted file names for static assets, and purge or version content rather than waiting for caches to expire."
+      }
     },
     {
       "phase": "action",

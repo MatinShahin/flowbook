@@ -118,7 +118,8 @@
       "highlight": [],
       "metrics": {
         "cmp": "0"
-      }
+      },
+      "detail": "Every node follows one rule: smaller keys to the left, larger keys to the right. That rule means each comparison discards a whole subtree, so a balanced tree of a million keys is searched in about 20 steps."
     },
     {
       "phase": "action",
@@ -133,6 +134,10 @@
       ],
       "metrics": {
         "cmp": "1"
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Use a balanced variant (red-black or AVL) or a B-tree in real systems; a plain BST built from sorted input degrades into a slow linked list."
       }
     },
     {

@@ -147,7 +147,8 @@
           "label": "snapshot v42 · #a91f",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Versioning the data means you can say exactly which records trained a model. Without it, reproducing a result or explaining a regression becomes guesswork."
     },
     {
       "phase": "how",
@@ -194,6 +195,10 @@
           "tone": "good"
         },
         "ver": "v7 (prod)"
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Deploy models gradually with shadow or canary rollouts, monitor live metrics, and keep the previous version ready for instant rollback."
       }
     },
     {

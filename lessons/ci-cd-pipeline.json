@@ -147,7 +147,8 @@
           "to": "ci",
           "label": "webhook: build #214"
         }
-      ]
+      ],
+      "detail": "A pull request triggers the pipeline: build, unit tests, linting and security scans run automatically, and results appear on the change before anyone reviews it. Problems are caught while the author still has the context in mind."
     },
     {
       "phase": "how",
@@ -179,7 +180,11 @@
           "label": "app:1.4.0 (signed)",
           "kind": "data"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Build the artifact once and promote the same artifact through every environment; rebuilding per environment is a common source of \"works in staging\" surprises."
+      }
     },
     {
       "phase": "action",

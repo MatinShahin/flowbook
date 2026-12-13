@@ -126,7 +126,8 @@
           "label": "push ✓ email ✓ sms ✗",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Before sending, the system checks what the user wants: which channels, quiet hours, frequency caps and unsubscribes. Respecting preferences is both a legal requirement and what keeps users from switching notifications off entirely."
     },
     {
       "phase": "how",
@@ -157,6 +158,10 @@
           "value": "0 duplicates",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Deduplicate with idempotency keys, retry failed deliveries with backoff, and track delivery and open rates per channel to tune what you send."
       }
     },
     {

@@ -159,7 +159,8 @@
             "bob"
           ]
         }
-      }
+      },
+      "detail": "Fan-out on write pushes each new post into every follower's feed when it is created. Reading a feed is then a quick lookup, at the cost of more work and storage when posting."
     },
     {
       "phase": "action",
@@ -218,6 +219,10 @@
             }
           }
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Use a hybrid: push posts from normal accounts, but pull posts from celebrity accounts at read time, since pushing to millions of followers is too expensive."
       }
     },
     {

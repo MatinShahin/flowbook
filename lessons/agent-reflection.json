@@ -129,7 +129,8 @@
       "keyIdea": "Critique works best with **concrete criteria** or real **tests**, not \"is this good?\"",
       "highlight": [
         "critic"
-      ]
+      ],
+      "detail": "Asking the same model to grade its own answer in the same breath tends to approve it. Separating the steps, with a distinct critique prompt, a different model, or better still an external check like running the tests, gives the critique real teeth."
     },
     {
       "phase": "action",
@@ -147,7 +148,11 @@
           "label": "expected 12,400 · got 13,950",
           "kind": "error"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Ground critiques in facts the agent can verify: test results, linter output, schema validation. Free-form self-criticism without evidence adds tokens more than quality."
+      }
     },
     {
       "phase": "action",

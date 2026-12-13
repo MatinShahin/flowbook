@@ -120,7 +120,8 @@
           "label": "hidden form → bank",
           "kind": "error"
         }
-      ]
+      ],
+      "detail": "A malicious page can make the browser send a request to your site, and the browser attaches your session cookie automatically. If the site trusts the cookie alone, it cannot tell a real action from a forged one."
     },
     {
       "phase": "watch-out",
@@ -146,6 +147,10 @@
           "value": "money moved",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Use SameSite=Lax or Strict cookies, anti-CSRF tokens for state-changing forms, and never perform changes on GET requests."
       }
     },
     {

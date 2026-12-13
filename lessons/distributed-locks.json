@@ -125,7 +125,8 @@
           "label": "granted, token 33",
           "kind": "response"
         }
-      ]
+      ],
+      "detail": "A lock in a distributed system is a lease with an expiry. If the holder crashes, the lease runs out and another worker can proceed, instead of everything waiting forever."
     },
     {
       "phase": "watch-out",
@@ -149,7 +150,11 @@
           "label": "granted, token 34",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Use fencing tokens: each lease carries an increasing number, and the protected resource rejects writes with an older number, which stops a paused former holder from corrupting data."
+      }
     },
     {
       "phase": "how",

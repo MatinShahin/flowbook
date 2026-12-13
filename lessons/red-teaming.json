@@ -105,7 +105,8 @@
       "keyIdea": "Test what could **actually hurt** this system, not generic scary prompts.",
       "highlight": [
         "red"
-      ]
+      ],
+      "detail": "A threat model lists who might attack, what they want, and which harms matter most for this product. It focuses red-team effort on realistic risks instead of random prompt tricks."
     },
     {
       "phase": "action",
@@ -135,6 +136,10 @@
           "value": "9%",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Turn every successful attack into a regression test, and rerun the suite whenever the model, prompt or tools change."
       }
     },
     {

@@ -139,7 +139,8 @@
       ],
       "metrics": {
         "ready": "A, C"
-      }
+      },
+      "detail": "Count incoming arrows for each node: the number of prerequisites. Nodes with zero can start immediately and go into a queue."
     },
     {
       "phase": "action",
@@ -171,6 +172,10 @@
         "E": {
           "sub": "in-degree 0"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "If nodes remain after the queue empties, the graph has a cycle; build tools use this to report circular dependencies."
       }
     },
     {

@@ -147,7 +147,8 @@
         "S": {
           "sub": "start · visited"
         }
-      }
+      },
+      "detail": "Breadth-first search explores neighbours level by level with a queue, so it finds the shortest path in unweighted graphs. Depth-first search follows one path as deep as possible with a stack or recursion, which suits cycle detection and ordering."
     },
     {
       "phase": "action",
@@ -205,6 +206,10 @@
             "seen": "3"
           }
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Track visited nodes, or both searches loop forever on graphs with cycles."
       }
     },
     {

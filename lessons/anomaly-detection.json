@@ -115,7 +115,8 @@
           "label": "8 weeks of history",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "A baseline describes what normal looks like for this metric at this time, often with daily and weekly patterns. An anomaly is a value far outside that expected range, measured in standard deviations or by a learned model, rather than a fixed threshold."
     },
     {
       "phase": "action",
@@ -138,6 +139,10 @@
           "value": "0 false pages",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Feed known events such as releases, holidays and marketing campaigns into the detector, or it will alert on every expected spike."
       }
     },
     {

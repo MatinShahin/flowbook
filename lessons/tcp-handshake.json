@@ -85,7 +85,8 @@
       ],
       "metrics": {
         "state": "SYN-SENT"
-      }
+      },
+      "detail": "The client sends SYN with a random initial sequence number. The server answers SYN-ACK with its own, and the client confirms with ACK. Both sides now agree on sequence numbers for reliable delivery."
     },
     {
       "phase": "how",
@@ -136,7 +137,11 @@
           "label": "ACK 2461",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Each new connection costs a round trip before data flows, which is why connection reuse, keep-alive and HTTP/2 matter for latency."
+      }
     },
     {
       "phase": "action",

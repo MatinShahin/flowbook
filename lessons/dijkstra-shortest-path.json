@@ -164,7 +164,8 @@
         "C": {
           "sub": "dist 1"
         }
-      }
+      },
+      "detail": "Relaxing an edge asks: is the path through this node shorter than the best known path to the neighbour? If so, update it. Dijkstra always expands the closest unfinished node next, using a priority queue."
     },
     {
       "phase": "how",
@@ -295,6 +296,10 @@
         "E": {
           "sub": "dist 11 ✓"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Dijkstra requires non-negative weights. Map routing adds heuristics (A*) and precomputation so continent-scale queries finish in milliseconds."
       }
     },
     {

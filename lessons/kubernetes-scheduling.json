@@ -137,7 +137,8 @@
           "label": "store Deployment",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Every request to create a pod goes through the API server, which authenticates it, runs admission checks and stores the desired state in etcd. Nothing runs yet; controllers and the scheduler act on what was stored."
     },
     {
       "phase": "how",
@@ -197,6 +198,10 @@
           "value": "3 / 3",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Set resource requests so the scheduler can place pods sensibly, and use affinity or topology spread rules to keep replicas on different nodes and zones."
       }
     },
     {

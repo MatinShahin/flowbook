@@ -132,7 +132,8 @@
         "lc": {
           "narration": "**Least connections** sends each request to the server with the fewest requests in progress, so it adapts when some requests are much heavier."
         }
-      }
+      },
+      "detail": "Round robin sends requests to servers in turn; least connections picks the least busy; hashing sends the same client or key to the same server. The right choice depends on whether requests are similar in cost and whether servers hold state."
     },
     {
       "phase": "action",
@@ -163,6 +164,10 @@
         "s2": {
           "sub": "busy: export"
         }
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Combine the algorithm with health checks and connection draining, so servers leave rotation gracefully during deploys and failures."
       }
     },
     {

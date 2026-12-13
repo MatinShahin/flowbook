@@ -140,7 +140,8 @@
         "map",
         "p1",
         "p3"
-      ]
+      ],
+      "detail": "A hash map finds any entry in constant time. A doubly linked list keeps entries in order of use, with the most recent at the front. Together they make get, put and eviction all constant time."
     },
     {
       "phase": "action",
@@ -175,6 +176,10 @@
         "p2": {
           "label": "A"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Real caches often use approximate LRU or LFU variants that are cheaper under heavy concurrency and resist one-off scans that would flush hot entries."
       }
     },
     {

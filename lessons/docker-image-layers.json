@@ -133,7 +133,8 @@
           "to": "cache",
           "label": "layer exists? reuse"
         }
-      ]
+      ],
+      "detail": "Each Dockerfile instruction creates a read-only layer. Layers are cached and shared, so rebuilding only reruns from the first instruction whose inputs changed."
     },
     {
       "phase": "action",
@@ -157,6 +158,10 @@
           "value": "25 s",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Copy dependency manifests and install them before copying source code, use multi-stage builds, and start from small base images to cut build time and attack surface."
       }
     },
     {

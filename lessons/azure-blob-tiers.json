@@ -121,7 +121,8 @@
         "hot",
         "cool",
         "archive"
-      ]
+      ],
+      "detail": "Hot, cool, cold and archive tiers trade storage price against access price and latency. Hot costs the most to store and the least to read; archive is very cheap to keep but reading means rehydrating for hours first."
     },
     {
       "phase": "how",
@@ -156,6 +157,10 @@
           "value": "≈35%",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "On Azure",
+        "text": "Lifecycle management rules move blobs between tiers by age or last access automatically. Mind the minimum storage durations, since moving data out early incurs a charge."
       }
     },
     {

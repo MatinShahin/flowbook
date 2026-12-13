@@ -115,7 +115,8 @@
       "keyIdea": "Models are optimised for **plausible**, not **true**.",
       "highlight": [
         "bot"
-      ]
+      ],
+      "detail": "Language models generate likely text, not verified facts. When the needed information is missing from the context, the most likely continuation can still be fluent and confident, and wrong."
     },
     {
       "phase": "how",
@@ -175,7 +176,11 @@
           "label": "Not covered: ask a pharmacist",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Instruct the model to answer only from provided sources and to say when the sources do not cover the question; measure how often it correctly abstains."
+      }
     },
     {
       "phase": "watch-out",

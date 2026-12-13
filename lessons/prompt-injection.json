@@ -134,6 +134,10 @@
           "value": "high",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Limit what an injected instruction could do: least-privilege tools, no secrets in context, and human approval for actions that send data or spend money."
       }
     },
     {
@@ -143,7 +147,8 @@
       "keyIdea": "Treat every byte the agent reads from outside as **untrusted input**, like user input to a web form.",
       "highlight": [
         "agent"
-      ]
+      ],
+      "detail": "Models read instructions and data in the same stream of text. When a web page or document contains text that looks like instructions, the model may follow it as if the user had asked."
     },
     {
       "phase": "action",

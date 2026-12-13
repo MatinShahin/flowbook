@@ -128,7 +128,8 @@
           "label": "store chunks",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Large uploads are split into chunks sent separately, so a dropped connection resumes from the last chunk instead of starting over."
     },
     {
       "phase": "how",
@@ -166,6 +167,10 @@
           "value": "0 stalls",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Encode each video into several bitrates and short segments; players switch quality per segment based on measured bandwidth."
       }
     },
     {

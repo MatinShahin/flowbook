@@ -102,7 +102,8 @@
       "keyIdea": "Generation is **denoising** run from pure noise.",
       "highlight": [
         "unet"
-      ]
+      ],
+      "detail": "Training adds noise to images step by step and teaches a network to predict that noise. Generation runs the process backwards: start from pure noise and remove a little predicted noise at each step until an image emerges."
     },
     {
       "phase": "how",
@@ -157,6 +158,10 @@
       ],
       "metrics": {
         "step": "15 / 30"
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Fewer sampling steps with better schedulers trade a little quality for much faster generation; guidance strength controls how closely the image follows the prompt."
       }
     },
     {

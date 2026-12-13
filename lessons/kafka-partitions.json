@@ -137,7 +137,8 @@
           "to": "p1",
           "label": "order#7 · key=cust-42"
         }
-      ]
+      ],
+      "detail": "The message key is hashed to choose a partition. All messages with the same key land in the same partition, and order is guaranteed within a partition, not across the whole topic."
     },
     {
       "phase": "how",
@@ -207,7 +208,11 @@
           "to": "cb",
           "label": "reassigned · from 88"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Pick keys that spread load evenly; one hot key can overload a single partition. Plan partition counts ahead, since increasing them changes the key-to-partition mapping."
+      }
     },
     {
       "phase": "watch-out",

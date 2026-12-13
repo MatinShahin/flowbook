@@ -126,7 +126,8 @@
           "label": "history + prefs",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "The loop is simple: read the situation, decide the next step, act with a tool, look at the result, repeat. Gathering context first matters most, because a model that starts acting before it understands the task wastes steps and makes avoidable mistakes."
     },
     {
       "phase": "how",
@@ -174,7 +175,11 @@
           "label": "3 flights found",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Set a step budget and a clear stop condition. Most runaway agents are loops without either, repeating the same failing tool call."
+      }
     },
     {
       "phase": "action",

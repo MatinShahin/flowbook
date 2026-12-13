@@ -114,7 +114,8 @@
       "highlight": [
         "bpe",
         "vocab"
-      ]
+      ],
+      "detail": "Byte-pair encoding builds a vocabulary of common pieces: frequent words stay whole, rare words split into smaller parts. Any text can be encoded, even words the model never saw."
     },
     {
       "phase": "how",
@@ -150,6 +151,10 @@
           "value": "4 tokens",
           "tone": "neutral"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Token counts drive cost and context limits, and they vary by language; measure tokens on your real text instead of estimating from word counts."
       }
     },
     {

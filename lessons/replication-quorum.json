@@ -116,7 +116,8 @@
       ],
       "metrics": {
         "copies": "3"
-      }
+      },
+      "detail": "Keeping several copies of data on different machines means one failure does not lose data or availability. The question is how many copies must confirm a write before it counts."
     },
     {
       "phase": "action",
@@ -149,6 +150,10 @@
       ],
       "metrics": {
         "lag": "~80 ms"
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "With N replicas, choosing write and read quorums where W + R > N guarantees reads see the latest acknowledged write, at the cost of latency."
       }
     },
     {

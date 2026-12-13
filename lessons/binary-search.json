@@ -157,7 +157,8 @@
       "title": "Look in the middle",
       "narration": "Compare the target with the middle element. If the target is bigger, it can only be on the right, so the left half is discarded in one step.",
       "keyIdea": "Each comparison **halves** what is left: 8, then 4, then 2, then 1.",
-      "highlight": []
+      "highlight": [],
+      "detail": "Binary search works only on sorted data. Each comparison with the middle element rules out half of the remaining range, so a million items need at most about 20 comparisons."
     },
     {
       "phase": "action",
@@ -180,6 +181,10 @@
         "i7": {
           "sub": "[7] hi"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "The same idea finds the first failing commit (git bisect), the right capacity setting, or the boundary in any monotonic yes/no question."
       }
     },
     {

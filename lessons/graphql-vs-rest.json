@@ -133,7 +133,8 @@
           "value": "1 request",
           "tone": "good"
         }
-      }
+      },
+      "detail": "A GraphQL client sends a query describing exactly which fields it needs, across related objects, and gets that shape back in one request. REST often needs several calls or returns more data than needed."
     },
     {
       "phase": "how",
@@ -164,7 +165,11 @@
           "label": "friends{friends{friends...}}",
           "kind": "error"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Protect GraphQL servers with query depth and cost limits, and batch database lookups (data loaders) to avoid N+1 queries."
+      }
     },
     {
       "phase": "techniques",

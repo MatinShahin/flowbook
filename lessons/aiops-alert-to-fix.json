@@ -153,7 +153,8 @@
           "label": "common schema + topology",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Raw alerts arrive in different formats from different tools. Normalising gives them common fields, and enrichment adds the owner, the service tier, recent deploys and similar past incidents, so the right person sees useful context in the first minute."
     },
     {
       "phase": "how",
@@ -204,6 +205,10 @@
           "value": "11 min",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Automate remediation only for well-understood, reversible actions such as restarting a stuck worker, and log every automatic action so humans can review it."
       }
     },
     {

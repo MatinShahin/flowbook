@@ -126,7 +126,8 @@
       "keyIdea": "Put the **stable** part first and the **changing** part last.",
       "highlight": [
         "cache"
-      ]
+      ],
+      "detail": "The model's work on a long, repeated prefix, such as a system prompt or a document, can be stored and reused. Later requests that start with the exact same prefix skip that computation, cutting latency and cost."
     },
     {
       "phase": "how",
@@ -177,6 +178,10 @@
           "value": "≈20%",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Put stable content first and variable content last; any change early in the prompt invalidates the cache for everything after it."
       }
     },
     {

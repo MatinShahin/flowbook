@@ -137,7 +137,8 @@
       ],
       "metrics": {
         "pv": "€40k"
-      }
+      },
+      "detail": "Planned value is the budgeted cost of the work that should be done by today according to the plan. Comparing it with earned value (work actually done) and actual cost shows both schedule and cost performance."
     },
     {
       "phase": "how",
@@ -184,6 +185,10 @@
           "value": "SPI 0.75 · CPI 0.67",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Track SPI and CPI as trends over time; a CPI drifting below 0.9 early in a project rarely recovers without changing scope or plan."
       }
     },
     {

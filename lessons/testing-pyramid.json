@@ -121,7 +121,8 @@
           "to": "unit",
           "label": "run on every save"
         }
-      ]
+      ],
+      "detail": "Unit tests check small pieces of logic in milliseconds, so you can have thousands and run them on every change. They form the wide, cheap base of the pyramid."
     },
     {
       "phase": "how",
@@ -168,6 +169,10 @@
           "value": "0.5%",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Quarantine and fix flaky tests quickly; a pipeline people do not trust gets bypassed, and then it protects nothing."
       }
     },
     {

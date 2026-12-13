@@ -171,7 +171,8 @@
       ],
       "metrics": {
         "time": "12 ms"
-      }
+      },
+      "detail": "Before anything else, the browser must find the server's address. DNS turns the name into an IP address, much like looking up a shop's street address before walking there."
     },
     {
       "phase": "how",
@@ -241,6 +242,10 @@
             }
           ]
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Every step of this journey can be observed in the browser's developer tools: DNS, connection, TLS, waiting for the server and downloading are shown per request."
       }
     },
     {

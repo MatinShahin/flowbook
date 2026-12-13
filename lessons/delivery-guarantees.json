@@ -148,7 +148,8 @@
             }
           ]
         }
-      }
+      },
+      "detail": "If the consumer acknowledges a message before processing it and then crashes, the message is gone: at-most-once. If it acknowledges after processing, a crash causes redelivery and duplicates: at-least-once. Most systems choose the second and make processing idempotent."
     },
     {
       "phase": "watch-out",
@@ -196,6 +197,10 @@
             }
           ]
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Record processed message IDs or use idempotent writes such as upserts, so a redelivered message has no extra effect."
       }
     },
     {

@@ -128,7 +128,8 @@
           "value": "~1,000 image tokens",
           "tone": "neutral"
         }
-      }
+      },
+      "detail": "An image is cut into small patches, such as 16 by 16 pixels, and each patch becomes a vector, much like a word token. The transformer then processes image patches and text tokens in one sequence."
     },
     {
       "phase": "how",
@@ -165,7 +166,11 @@
           "label": "£42.80",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Image resolution drives token count and cost; resize or crop to the region that matters before sending images to a model."
+      }
     },
     {
       "phase": "watch-out",

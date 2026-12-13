@@ -123,7 +123,8 @@
           "to": "prompt",
           "label": "role · audience · rules"
         }
-      ]
+      ],
+      "detail": "Telling the model who it is helping and why, with the context a new colleague would need, improves answers far more than clever phrasing. Clear goals, constraints and examples beat vague instructions."
     },
     {
       "phase": "how",
@@ -172,6 +173,10 @@
           "value": "5/5",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Keep prompts in version control with an evaluation set, and change one thing at a time so you know what helped."
       }
     },
     {

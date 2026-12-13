@@ -115,7 +115,8 @@
       "highlight": [
         "bill",
         "tech"
-      ]
+      ],
+      "detail": "Small toolboxes make each specialist reliable. A billing agent with four billing tools rarely picks the wrong one; a single agent with forty tools often does. A triage step decides who should own the conversation, and the handoff passes along a summary so the customer never repeats themselves."
     },
     {
       "phase": "action",
@@ -132,7 +133,11 @@
           "to": "bill",
           "label": "handoff + summary"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Log every handoff with its reason. Loops between two specialists, or handoffs that lose context, show up quickly in those logs and are easy to fix."
+      }
     },
     {
       "phase": "action",

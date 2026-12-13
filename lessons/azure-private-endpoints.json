@@ -138,7 +138,8 @@
           "to": "sql",
           "label": "private link"
         }
-      ]
+      ],
+      "detail": "A private endpoint gives a PaaS service a private IP address inside your virtual network. Private DNS maps the service's normal name to that IP, so the app's connection string stays the same while traffic never touches the public internet."
     },
     {
       "phase": "how",
@@ -179,7 +180,11 @@
           "label": "query",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "After adding a private endpoint, disable public network access on the service, and check private DNS zone links for every network that needs to resolve the name."
+      }
     },
     {
       "phase": "action",

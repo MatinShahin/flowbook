@@ -119,7 +119,8 @@
           "to": "llm",
           "label": "schema: {vendor, date, total:number}"
         }
-      ]
+      ],
+      "detail": "Give the model a schema: field names, types, allowed values and required fields. Many APIs can enforce the schema during generation, so the output always parses."
     },
     {
       "phase": "how",
@@ -185,7 +186,11 @@
           "label": "save ✓",
           "kind": "data"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Validate output against the schema anyway, and on failure retry with the validation error included; a short repair loop fixes most mistakes."
+      }
     },
     {
       "phase": "watch-out",

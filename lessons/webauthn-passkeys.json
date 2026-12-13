@@ -127,7 +127,8 @@
           "label": "store for user 7",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "At registration the device creates a key pair for this site. The private key never leaves the device; the site stores only the public key, so there is no shared secret to steal from its database."
     },
     {
       "phase": "action",
@@ -156,7 +157,11 @@
           "label": "verify ✓",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Offer passkeys alongside existing sign-in, keep account recovery strong, and allow several passkeys per account so losing one device is not fatal."
+      }
     },
     {
       "phase": "how",

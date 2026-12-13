@@ -121,7 +121,8 @@
       ],
       "metrics": {
         "depth": "3 frames"
-      }
+      },
+      "detail": "Every function call gets a stack frame holding its parameters, local variables and return address. Recursion pushes a new frame per call, so deep recursion can run out of stack space."
     },
     {
       "phase": "action",
@@ -130,7 +131,11 @@
       "keyIdea": "Every recursion needs a **base case** that makes progress toward it.",
       "highlight": [
         "f1"
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Convert deep recursion to an explicit loop with your own stack when input depth is unbounded, such as walking user-supplied trees."
+      }
     },
     {
       "phase": "action",

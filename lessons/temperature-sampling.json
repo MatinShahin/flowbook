@@ -116,7 +116,8 @@
           "label": "blue 62% · clear 18% · ...",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "The model produces a score for every token; softmax turns scores into probabilities that sum to one. Temperature divides the scores first: low values sharpen the distribution, high values flatten it."
     },
     {
       "phase": "how",
@@ -166,7 +167,11 @@
           "label": "append, repeat",
           "kind": "data"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Use low temperature for extraction, classification and code, and moderate values for creative writing; combine with top-p to cut off very unlikely tokens."
+      }
     },
     {
       "phase": "techniques",

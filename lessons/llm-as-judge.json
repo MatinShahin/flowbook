@@ -125,7 +125,8 @@
           "to": "judge",
           "label": "criteria + examples"
         }
-      ]
+      ],
+      "detail": "A judge model needs the same thing a human grader does: a rubric with clear criteria and examples of each score. Vague instructions like \"rate quality\" give noisy, inconsistent grades."
     },
     {
       "phase": "action",
@@ -143,7 +144,11 @@
           "label": "4 · \"correct, no source\"",
           "kind": "data"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Check the judge against human labels before trusting it, randomise answer order in comparisons to avoid position bias, and use a different model from the one being judged when possible."
+      }
     },
     {
       "phase": "how",

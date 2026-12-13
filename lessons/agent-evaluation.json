@@ -120,7 +120,8 @@
           "to": "agent",
           "label": "50 tasks"
         }
-      ]
+      ],
+      "detail": "A fixed suite makes results comparable over time. Each task has a clear goal, the tools allowed, and a way to check success, such as a test passing or a record being correct. Running the same suite on every change turns opinions about the agent into numbers you can track."
     },
     {
       "phase": "how",
@@ -152,7 +153,11 @@
           "label": "pass / fail + reasons",
           "kind": "response"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Grade both the final result and the path: an agent that succeeds after 40 tool calls costs far more and is more fragile than one that succeeds in six."
+      }
     },
     {
       "phase": "action",

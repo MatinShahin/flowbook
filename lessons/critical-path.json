@@ -164,7 +164,8 @@
           "to": "Ed",
           "label": "start day 3"
         }
-      ]
+      ],
+      "detail": "The forward pass computes the earliest start and finish for every task by following dependencies from the start. The backward pass computes the latest times. Tasks where earliest equals latest have zero slack: any delay there delays the whole project."
     },
     {
       "phase": "how",
@@ -246,6 +247,10 @@
       ],
       "metrics": {
         "float": "critical: A, B, D"
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Recalculate the critical path whenever estimates change. It often moves, and the team's attention should move with it."
       }
     },
     {

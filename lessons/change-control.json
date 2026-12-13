@@ -123,7 +123,8 @@
       "keyIdea": "The problem is not change; it is **unmanaged** change.",
       "highlight": [
         "pm"
-      ]
+      ],
+      "detail": "Every change request is logged with who asked, what and why. That record stops changes from arriving through hallway conversations and gives the project a history of what was agreed."
     },
     {
       "phase": "how",
@@ -179,6 +180,10 @@
           "value": "+€3k",
           "tone": "neutral"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Present each change with options and their impact on scope, time and cost, so the sponsor is choosing between trade-offs rather than approving a blank cheque."
       }
     },
     {

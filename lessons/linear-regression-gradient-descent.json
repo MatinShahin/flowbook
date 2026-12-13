@@ -118,7 +118,8 @@
           "value": "980k²",
           "tone": "bad"
         }
-      }
+      },
+      "detail": "A line has two knobs: the slope and the intercept. Training means finding the values that make the line's predictions closest to the real data, usually by minimising the mean squared error."
     },
     {
       "phase": "how",
@@ -171,6 +172,10 @@
           "value": "42k²",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Scale input features and choose the learning rate carefully: too large and the loss bounces or explodes, too small and training crawls."
       }
     },
     {

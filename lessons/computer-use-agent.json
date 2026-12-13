@@ -116,7 +116,8 @@
           "label": "screen state",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "The agent sees the screen through screenshots, decides on an action like a click or keystroke, then takes a new screenshot to check what happened. It works on any application, but each step is slower and less certain than an API call."
     },
     {
       "phase": "how",
@@ -156,7 +157,11 @@
           "to": "app",
           "label": "click"
         }
-      ]
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Use APIs where they exist and screen control only where they do not; run computer-use agents in isolated virtual machines and confirm consequential actions with a person."
+      }
     },
     {
       "phase": "watch-out",

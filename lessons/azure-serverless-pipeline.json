@@ -140,7 +140,8 @@
           "to": "blob",
           "label": "PUT photo.jpg (SAS)"
         }
-      ]
+      ],
+      "detail": "Clients upload straight to Blob Storage with a short-lived SAS token, so large files never pass through your API. A storage event then triggers processing, and each stage scales independently with demand."
     },
     {
       "phase": "how",
@@ -199,7 +200,11 @@
           "label": "{id, tags, thumb}",
           "kind": "data"
         }
-      ]
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Use Event Grid for blob-created events and a queue between stages so bursts are absorbed; make each function idempotent because events can be delivered more than once."
+      }
     },
     {
       "phase": "action",

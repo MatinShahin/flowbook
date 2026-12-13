@@ -117,7 +117,8 @@
           "label": "known resources",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Terraform first locks the state so no one else changes it at the same time, then reads it to learn which real resources it already manages."
     },
     {
       "phase": "how",
@@ -187,6 +188,10 @@
           "value": "0",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Save the plan file and apply exactly that plan from the pipeline, so what reviewers approved is what changes."
       }
     },
     {

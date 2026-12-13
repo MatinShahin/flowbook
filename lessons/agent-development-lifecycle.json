@@ -144,7 +144,8 @@
       ],
       "metrics": {
         "auto": "assist → act < €50"
-      }
+      },
+      "detail": "Framing decides everything that follows. Write down the task, who the agent serves, what a good result looks like and what it must never do. Then choose how much it may do alone: suggest, act with approval, or act and report. Starting with less autonomy is cheaper to fix than an agent that acted wrongly in production."
     },
     {
       "phase": "how",
@@ -187,6 +188,10 @@
           "value": "92%",
           "tone": "bad"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Keep a small set of real tasks with known good outcomes from day one. Every prompt, tool or model change runs against it, so you see trajectory quality move before users do."
       }
     },
     {

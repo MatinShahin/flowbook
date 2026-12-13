@@ -102,7 +102,8 @@
           "to": "pm",
           "label": "14 risks identified"
         }
-      ]
+      ],
+      "detail": "Identify risks with the team, stakeholders and past projects' lessons. Each entry names the cause, the event and the effect, so it is specific enough to act on."
     },
     {
       "phase": "how",
@@ -146,6 +147,10 @@
           "value": "store delay: 8",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Give every top risk an owner and a trigger, and review the list briefly at each status meeting; a register updated only at kickoff is decoration."
       }
     },
     {

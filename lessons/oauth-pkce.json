@@ -114,7 +114,8 @@
       "keyIdea": "PKCE ties the code to the app that started the login, so a stolen code is useless.",
       "highlight": [
         "app"
-      ]
+      ],
+      "detail": "The app creates a random code verifier and sends only its hash, the code challenge, with the authorisation request. Later it proves it started the flow by presenting the verifier itself."
     },
     {
       "phase": "how",
@@ -175,6 +176,10 @@
           "value": "valid 60 min",
           "tone": "good"
         }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Use PKCE for every client, including server-side apps, with the S256 method; it prevents stolen authorisation codes from being exchanged by an attacker."
       }
     },
     {
