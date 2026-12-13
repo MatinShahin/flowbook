@@ -1,0 +1,230 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "distributed-locks",
+  "title": "Distributed Locks & Fencing Tokens",
+  "track": "System Design",
+  "order": 22,
+  "summary": "Make sure only one worker does a job at a time across many servers, and stay safe when a lock holder pauses.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "locks",
+    "leases",
+    "fencing",
+    "coordination"
+  ],
+  "objectives": [
+    "Use **leases** for locks",
+    "Explain the **paused holder** problem",
+    "Apply **fencing tokens**"
+  ],
+  "metrics": [
+    {
+      "id": "dup",
+      "label": "Writes to invoice"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "w1",
+      "label": "Worker A",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "w2",
+      "label": "Worker B",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "lock",
+      "label": "Lock service",
+      "sub": "lease + token",
+      "icon": "🔒",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "store",
+      "label": "Storage",
+      "sub": "checks token",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "gc",
+      "label": "GC pause",
+      "sub": "12 seconds",
+      "icon": "⏸️",
+      "kind": "external",
+      "x": 500,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "w1",
+      "to": "lock"
+    },
+    {
+      "from": "w2",
+      "to": "lock"
+    },
+    {
+      "from": "w1",
+      "to": "gc",
+      "dashed": true
+    },
+    {
+      "from": "gc",
+      "to": "store",
+      "dashed": true
+    },
+    {
+      "from": "lock",
+      "to": "store"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Two workers, one invoice",
+      "narration": "Two workers pick up the same billing job. Both send the invoice and the customer is charged twice.",
+      "highlight": [
+        "w1",
+        "w2"
+      ],
+      "metrics": {
+        "dup": {
+          "value": "2 writes",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Take a lease",
+      "narration": "A worker asks the lock service for the lock with a time limit (a **lease**). If the worker dies, the lease expires and others can proceed.",
+      "flows": [
+        {
+          "from": "w1",
+          "to": "lock",
+          "label": "acquire, ttl 10 s"
+        },
+        {
+          "from": "lock",
+          "to": "w1",
+          "label": "granted, token 33",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "The paused holder",
+      "narration": "Worker A freezes in a long garbage-collection pause. Its lease expires and Worker B gets the lock. Then A wakes up still believing it holds the lock.",
+      "flows": [
+        {
+          "from": "w1",
+          "to": "gc",
+          "label": "frozen 12 s",
+          "kind": "error"
+        },
+        {
+          "from": "w2",
+          "to": "lock",
+          "label": "acquire"
+        },
+        {
+          "from": "lock",
+          "to": "w2",
+          "label": "granted, token 34",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Fencing tokens",
+      "narration": "Each grant comes with a number that always increases. Storage remembers the highest token it has seen and rejects writes with older ones.",
+      "keyIdea": "Locks alone are not enough: the **resource** must check the token.",
+      "flows": [
+        {
+          "from": "lock",
+          "to": "store",
+          "label": "latest token 34"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Stale write rejected",
+      "narration": "A wakes and writes with token 33. Storage has already seen 34, so it refuses. Only B's write lands.",
+      "flows": [
+        {
+          "from": "gc",
+          "to": "store",
+          "label": "write, token 33 ✗",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "dup": {
+          "value": "1 write",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Leases stop dead workers holding locks forever; fencing tokens stop slow workers corrupting data.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "How to do distributed locking",
+      "url": "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html",
+      "publisher": "Martin Kleppmann"
+    },
+    {
+      "title": "The Chubby lock service",
+      "url": "https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/",
+      "publisher": "Google Research"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why use a lease instead of a lock with no expiry?",
+      "options": [
+        "Leases make lock checks faster",
+        "So a crashed holder does not block everyone forever",
+        "Leases are encrypted",
+        "Locks without expiry cannot be released"
+      ],
+      "answer": 1,
+      "explanation": "Expiry frees the lock."
+    },
+    {
+      "question": "What does a fencing token protect against?",
+      "options": [
+        "Network latency",
+        "A paused old holder writing after losing the lock",
+        "DDoS",
+        "Disk full"
+      ],
+      "answer": 1,
+      "explanation": "Storage rejects stale tokens."
+    }
+  ]
+}

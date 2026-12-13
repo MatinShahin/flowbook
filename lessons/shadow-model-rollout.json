@@ -1,0 +1,232 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "shadow-model-rollout",
+  "title": "Shadow & Canary Model Rollouts",
+  "track": "AIOps & MLOps",
+  "order": 5,
+  "summary": "Test a new model on real traffic without risk, then shift users over gradually with automatic rollback.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "mlops",
+    "shadow",
+    "canary",
+    "deployment"
+  ],
+  "objectives": [
+    "Run a **shadow** deployment",
+    "Run a **canary** with guardrails",
+    "Design **automatic rollback**"
+  ],
+  "metrics": [
+    {
+      "id": "split",
+      "label": "Users on v2"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "req",
+      "label": "Live requests",
+      "icon": "📨",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "router",
+      "label": "Router",
+      "sub": "traffic split",
+      "icon": "🔀",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "v1",
+      "label": "Model v1",
+      "sub": "current",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "v2",
+      "label": "Model v2",
+      "sub": "candidate",
+      "icon": "🆕",
+      "kind": "model",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "cmp",
+      "label": "Comparator",
+      "sub": "metrics side by side",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "req",
+      "to": "router"
+    },
+    {
+      "from": "router",
+      "to": "v1"
+    },
+    {
+      "from": "router",
+      "to": "v2"
+    },
+    {
+      "from": "v1",
+      "to": "cmp"
+    },
+    {
+      "from": "v2",
+      "to": "cmp"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Offline wins are not enough",
+      "narration": "Model v2 beats v1 on the test set. Real traffic has new patterns, edge cases and latency limits the test set never saw.",
+      "highlight": [
+        "v2"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Shadow mode",
+      "narration": "Every request goes to v1, which answers the user. A copy also goes to v2, whose answer is recorded but never shown.",
+      "keyIdea": "Shadow traffic gives real-world evidence with **zero user risk**.",
+      "flows": [
+        {
+          "from": "req",
+          "to": "router",
+          "label": "request"
+        },
+        {
+          "from": "router",
+          "to": "v1",
+          "label": "100% served"
+        },
+        {
+          "from": "router",
+          "to": "v2",
+          "label": "mirrored copy"
+        }
+      ],
+      "metrics": {
+        "split": {
+          "value": "0% users on v2",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Compare on real data",
+      "narration": "Agreement, latency and business proxies are compared. v2 is 30 ms slower but catches more fraud.",
+      "flows": [
+        {
+          "from": "v1",
+          "to": "cmp",
+          "label": "decisions"
+        },
+        {
+          "from": "v2",
+          "to": "cmp",
+          "label": "decisions + latency",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Canary",
+      "narration": "Next, 5 percent of users are actually served by v2 while guardrail metrics are watched.",
+      "flows": [
+        {
+          "from": "router",
+          "to": "v2",
+          "label": "5% served",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "split": {
+          "value": "5% on v2",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Automatic rollback",
+      "narration": "If error rate, latency or complaint metrics cross a threshold, traffic snaps back to v1 without waiting for a human.",
+      "flows": [
+        {
+          "from": "v2",
+          "to": "cmp",
+          "label": "error rate 2× ✗",
+          "kind": "error"
+        },
+        {
+          "from": "router",
+          "to": "v1",
+          "label": "rollback to 100%"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Shadow to learn safely, canary to confirm with real users, ramp up gradually, roll back automatically.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "ML Test Score rubric (Google)",
+      "url": "https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/",
+      "publisher": "Google Research"
+    },
+    {
+      "title": "Canary Release",
+      "url": "https://martinfowler.com/bliki/CanaryRelease.html",
+      "publisher": "martinfowler.com"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In shadow mode, who sees v2's answers?",
+      "options": [
+        "All users",
+        "No users; they are only recorded",
+        "5% of users",
+        "Only admins"
+      ],
+      "answer": 1,
+      "explanation": "Shadow traffic is never served."
+    },
+    {
+      "question": "What triggers an automatic rollback?",
+      "options": [
+        "A calendar date",
+        "Guardrail metrics crossing thresholds",
+        "A new commit",
+        "User count"
+      ],
+      "answer": 1,
+      "explanation": "Metrics decide."
+    }
+  ]
+}

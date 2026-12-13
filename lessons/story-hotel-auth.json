@@ -1,0 +1,280 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "story-hotel-auth",
+  "title": "Authentication vs Authorization: A Night at the Hotel",
+  "track": "Stories",
+  "order": 3,
+  "summary": "Proving who you are at the front desk, and what your key card lets you open, including expiry and scopes.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "story",
+    "authentication",
+    "authorization",
+    "tokens",
+    "jwt",
+    "scopes",
+    "401 vs 403"
+  ],
+  "objectives": [
+    "Separate **authentication** from **authorization**",
+    "Explain tokens, **scopes** and **expiry**",
+    "Choose between **401** and **403**"
+  ],
+  "metrics": [
+    {
+      "id": "authn",
+      "label": "Who (authN)"
+    },
+    {
+      "id": "authz",
+      "label": "Access (authZ)"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "guest",
+      "label": "Guest",
+      "sub": "Maya",
+      "icon": "🧳",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "desk",
+      "label": "Front desk",
+      "sub": "identity provider",
+      "icon": "🛎️",
+      "kind": "service",
+      "x": 360,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "card",
+      "label": "Key card",
+      "sub": "the token",
+      "icon": "💳",
+      "kind": "tool",
+      "x": 360,
+      "y": 360,
+      "w": 170
+    },
+    {
+      "id": "room",
+      "label": "Room 512",
+      "sub": "her room",
+      "icon": "🚪",
+      "kind": "store",
+      "x": 670,
+      "y": 90,
+      "w": 170
+    },
+    {
+      "id": "gym",
+      "label": "Staff gym",
+      "sub": "staff scope only",
+      "icon": "🏋️",
+      "kind": "store",
+      "x": 670,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "other",
+      "label": "Room 514",
+      "sub": "someone else's",
+      "icon": "🚪",
+      "kind": "store",
+      "x": 670,
+      "y": 360,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "guest",
+      "to": "desk"
+    },
+    {
+      "from": "desk",
+      "to": "card"
+    },
+    {
+      "from": "card",
+      "to": "room"
+    },
+    {
+      "from": "card",
+      "to": "gym"
+    },
+    {
+      "from": "card",
+      "to": "other"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Checking in",
+      "narration": "Maya arrives at a hotel. Before anything else, the front desk wants to know who she is.",
+      "flows": [
+        {
+          "from": "guest",
+          "to": "desk",
+          "label": "passport + booking"
+        }
+      ],
+      "metrics": {
+        "authn": "?",
+        "authz": "?"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Authentication: who are you?",
+      "narration": "Checking the passport is **authentication**: proving identity. Online, that is a password, a passkey or MFA at an identity provider.",
+      "highlight": [
+        "guest",
+        "desk"
+      ],
+      "metrics": {
+        "authn": {
+          "value": "Maya ✓",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "The card is a token",
+      "narration": "The desk encodes a key card: room 512, valid until Friday 11:00. Doors don't phone the desk; they trust what the card says because only the desk can write it.",
+      "keyIdea": "A **token** carries claims signed by someone the door trusts, like a JWT.",
+      "flows": [
+        {
+          "from": "desk",
+          "to": "card",
+          "label": "room 512 · until Fri 11:00",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Authorization: what may you do?",
+      "narration": "At room 512 the door checks the card's claims, not Maya's face. Allowed.",
+      "flows": [
+        {
+          "from": "card",
+          "to": "room",
+          "label": "tap · valid ✓",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "authz": {
+          "value": "room 512 ✓",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Known guest, wrong door",
+      "narration": "At room 514 the card is genuine but lacks permission. She is authenticated but not authorized. On the web that is **403 Forbidden**, not 401.",
+      "flows": [
+        {
+          "from": "card",
+          "to": "other",
+          "label": "tap · not your room",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "authz": {
+          "value": "514 ✗ (403)",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Scopes",
+      "narration": "The staff gym needs a different scope that guest cards do not have. Roles and scopes decide which doors a valid card opens.",
+      "flows": [
+        {
+          "from": "card",
+          "to": "gym",
+          "label": "tap · staff only ✗",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Expiry",
+      "narration": "On Saturday morning the card stops working everywhere. Short lifetimes limit the damage of a lost card; getting a new one means returning to the desk, just like refreshing a token.",
+      "flows": [
+        {
+          "from": "card",
+          "to": "room",
+          "label": "Sat 09:00 · expired ✗",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "authn": {
+          "value": "expired (401)",
+          "tone": "bad"
+        },
+        "authz": "—"
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Front desk = authentication, key card = token, doors = authorization checks, card types = scopes, check-out time = expiry.",
+      "highlight": []
+    }
+  ],
+  "carrier": "courier",
+  "references": [
+    {
+      "title": "Authentication Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "publisher": "OWASP"
+    },
+    {
+      "title": "RFC 6749: The OAuth 2.0 Authorization Framework",
+      "url": "https://www.rfc-editor.org/rfc/rfc6749",
+      "publisher": "IETF"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "A logged-in user requests a page they lack permission for. Which status fits?",
+      "options": [
+        "401 Unauthorized",
+        "403 Forbidden",
+        "404 Not Found",
+        "500"
+      ],
+      "answer": 1,
+      "explanation": "401 means \"who are you?\"; 403 means \"I know who you are, and no.\""
+    },
+    {
+      "question": "Why do doors trust the card without calling the desk?",
+      "options": [
+        "Cards are expensive",
+        "The desk signs the card, so its claims can be verified locally",
+        "Doors are offline",
+        "They don't check"
+      ],
+      "answer": 1,
+      "explanation": "Signed tokens can be verified without a round trip to the issuer."
+    }
+  ]
+}

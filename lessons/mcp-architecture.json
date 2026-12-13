@@ -1,0 +1,260 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "mcp-architecture",
+  "title": "Model Context Protocol (MCP)",
+  "track": "AI Agents",
+  "order": 2,
+  "summary": "One standard plug between AI apps and tools: hosts, clients, servers, and the handshake that connects them.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "mcp",
+    "model context protocol",
+    "tools",
+    "json-rpc",
+    "integrations"
+  ],
+  "objectives": [
+    "Name the roles of **host**, **client** and **server**",
+    "Describe the initialize and discovery steps",
+    "Distinguish tools, resources and prompts"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 140
+    },
+    {
+      "id": "host",
+      "label": "Host app",
+      "sub": "IDE or chat app",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 360,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "llm",
+      "label": "LLM",
+      "sub": "chooses tools",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 360,
+      "y": 70,
+      "w": 160
+    },
+    {
+      "id": "gh",
+      "label": "MCP server",
+      "sub": "issue tracker",
+      "icon": "🗂️",
+      "kind": "tool",
+      "x": 650,
+      "y": 100,
+      "w": 190
+    },
+    {
+      "id": "pg",
+      "label": "MCP server",
+      "sub": "Postgres, read-only",
+      "icon": "🗄️",
+      "kind": "tool",
+      "x": 650,
+      "y": 350,
+      "w": 200
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "host"
+    },
+    {
+      "from": "host",
+      "to": "llm"
+    },
+    {
+      "from": "host",
+      "to": "gh",
+      "label": "stdio"
+    },
+    {
+      "from": "host",
+      "to": "pg",
+      "label": "HTTP"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Every app, every tool, custom glue",
+      "narration": "Without a standard, each AI app writes its own connector for each tool: N apps times M tools. **MCP** defines one protocol, so a tool written once works in any app that speaks it.",
+      "highlight": [
+        "host",
+        "gh",
+        "pg"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Connect and negotiate",
+      "narration": "The host runs one MCP client per server. Each connection starts with **initialize**: both sides agree on a protocol version and declare capabilities. Messages are JSON-RPC.",
+      "flows": [
+        {
+          "from": "host",
+          "to": "gh",
+          "label": "initialize"
+        },
+        {
+          "from": "gh",
+          "to": "host",
+          "label": "capabilities: tools",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Discover what servers offer",
+      "narration": "The host asks each server what it provides. Servers expose **tools** the model can call, **resources** the app can read, and **prompts** users can pick.",
+      "keyIdea": "Tools are model-controlled, resources are app-controlled, prompts are user-controlled.",
+      "flows": [
+        {
+          "from": "host",
+          "to": "pg",
+          "label": "tools/list"
+        },
+        {
+          "from": "pg",
+          "to": "host",
+          "label": "run_query(sql)",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "The user asks",
+      "narration": "A user asks which customers signed up this week. The host sends the question to the model along with the tools gathered from every connected server.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "host",
+          "label": "Sign-ups this week?"
+        },
+        {
+          "from": "host",
+          "to": "llm",
+          "label": "prompt + all tools"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Model requests, host calls",
+      "narration": "The model asks for run_query. The host can ask the user to approve, then forwards the call. The server enforces its own permissions, here a read-only database role.",
+      "flows": [
+        {
+          "from": "llm",
+          "to": "host",
+          "label": "use run_query",
+          "kind": "response"
+        },
+        {
+          "from": "host",
+          "to": "pg",
+          "label": "tools/call run_query"
+        },
+        {
+          "from": "pg",
+          "to": "host",
+          "label": "42 rows",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Answer",
+      "narration": "The result goes back to the model, which writes the answer.",
+      "flows": [
+        {
+          "from": "host",
+          "to": "llm",
+          "label": "tool result"
+        },
+        {
+          "from": "llm",
+          "to": "host",
+          "label": "answer",
+          "kind": "response"
+        },
+        {
+          "from": "host",
+          "to": "user",
+          "label": "42 sign-ups, mostly...",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Servers are code you run",
+      "narration": "An MCP server can read files or call APIs with your credentials, and its tool descriptions go straight into the prompt. Install servers you trust, scope their permissions, and review tool calls.",
+      "highlight": [
+        "gh",
+        "pg"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Host runs clients; each client talks to one server over stdio or HTTP; servers expose tools, resources and prompts; the host stays in charge of approvals.",
+      "highlight": []
+    }
+  ],
+  "carrier": "robot",
+  "references": [
+    {
+      "title": "Model Context Protocol specification",
+      "url": "https://modelcontextprotocol.io/specification",
+      "publisher": "modelcontextprotocol.io"
+    },
+    {
+      "title": "Introducing the Model Context Protocol",
+      "url": "https://www.anthropic.com/news/model-context-protocol",
+      "publisher": "Anthropic"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How many servers does one MCP client connect to?",
+      "options": [
+        "Any number",
+        "Exactly one",
+        "Only local ones",
+        "One per tool"
+      ],
+      "answer": 1,
+      "explanation": "The host creates a separate client per server connection."
+    },
+    {
+      "question": "Who enforces what an MCP tool is allowed to touch?",
+      "options": [
+        "Only the LLM",
+        "The server, plus approvals in the host",
+        "The user prompt",
+        "Nobody"
+      ],
+      "answer": 1,
+      "explanation": "The server limits its own access (e.g. a read-only role) and the host can require approval."
+    }
+  ]
+}

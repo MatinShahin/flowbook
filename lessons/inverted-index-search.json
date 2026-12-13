@@ -1,0 +1,214 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "inverted-index-search",
+  "title": "How Search Engines Find Words",
+  "track": "System Design",
+  "order": 25,
+  "summary": "Inverted indexes map each word to the documents that contain it, so search touches a few lists instead of every page.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "search",
+    "inverted index",
+    "ranking",
+    "elasticsearch"
+  ],
+  "objectives": [
+    "Explain **posting lists**",
+    "Describe **analysis and stemming**",
+    "Outline **ranking**"
+  ],
+  "metrics": [
+    {
+      "id": "touch",
+      "label": "Data touched"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "docs",
+      "label": "Documents",
+      "sub": "10M product pages",
+      "icon": "📄",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "an",
+      "label": "Analyzer",
+      "sub": "lowercase · stem",
+      "icon": "✂️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "idx",
+      "label": "Inverted index",
+      "sub": "word → doc IDs",
+      "icon": "🗂️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "q",
+      "label": "Query",
+      "sub": "\"red running shoes\"",
+      "icon": "🔎",
+      "kind": "actor",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "rank",
+      "label": "Ranker",
+      "sub": "BM25 + boosts",
+      "icon": "🏆",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "docs",
+      "to": "an"
+    },
+    {
+      "from": "an",
+      "to": "idx"
+    },
+    {
+      "from": "q",
+      "to": "idx"
+    },
+    {
+      "from": "idx",
+      "to": "rank"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Scanning is hopeless",
+      "narration": "Searching 10 million pages by reading each one for \"red running shoes\" would take minutes.",
+      "highlight": [
+        "docs"
+      ],
+      "metrics": {
+        "touch": {
+          "value": "10M docs",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Analyze text",
+      "narration": "Each document is split into terms, lowercased and stemmed: \"Running\" becomes \"run\".",
+      "flows": [
+        {
+          "from": "docs",
+          "to": "an",
+          "label": "\"Red Running Shoes\""
+        },
+        {
+          "from": "an",
+          "to": "idx",
+          "label": "red · run · shoe",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Invert it",
+      "narration": "The index stores, for each term, a sorted list of documents that contain it: run: [4, 19, 230, ...].",
+      "keyIdea": "Like the index at the back of a book, it maps each **word to its pages**.",
+      "highlight": [
+        "idx"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Intersect the lists",
+      "narration": "The query is analysed the same way; the three posting lists are intersected to find documents with all terms.",
+      "flows": [
+        {
+          "from": "q",
+          "to": "idx",
+          "label": "red ∩ run ∩ shoe"
+        }
+      ],
+      "metrics": {
+        "touch": {
+          "value": "3 lists",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Rank the matches",
+      "narration": "Matches are scored by term rarity and frequency, then boosted by business signals like stock and ratings.",
+      "flows": [
+        {
+          "from": "idx",
+          "to": "rank",
+          "label": "8,400 matches"
+        },
+        {
+          "from": "rank",
+          "to": "idx",
+          "label": "top 20 → user",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Analyze, invert, intersect, rank. Use the same analyzer at index and query time.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Introduction to Information Retrieval (Manning et al.)",
+      "url": "https://nlp.stanford.edu/IR-book/",
+      "publisher": "Stanford NLP"
+    },
+    {
+      "title": "Inverted index",
+      "url": "https://en.wikipedia.org/wiki/Inverted_index",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does an inverted index map?",
+      "options": [
+        "Documents to authors",
+        "Terms to the documents containing them",
+        "Users to queries",
+        "Pages to URLs"
+      ],
+      "answer": 1,
+      "explanation": "Term → posting list."
+    },
+    {
+      "question": "Why use the same analyzer for indexing and queries?",
+      "options": [
+        "It makes indexing faster",
+        "So \"Running\" in a query matches \"run\" in the index",
+        "Licensing",
+        "Compression"
+      ],
+      "answer": 1,
+      "explanation": "Terms must match."
+    }
+  ]
+}

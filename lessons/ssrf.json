@@ -1,0 +1,280 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ssrf",
+  "title": "Server-Side Request Forgery (SSRF)",
+  "track": "Identity & Security",
+  "order": 4,
+  "summary": "A \"fetch this URL\" feature becomes a doorway into your private network, and the layered checks that close it.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "ssrf",
+    "owasp",
+    "cloud security",
+    "metadata service",
+    "egress"
+  ],
+  "objectives": [
+    "Recognise **SSRF**-prone features",
+    "Explain the **metadata** risk",
+    "Apply layered **egress** defenses"
+  ],
+  "metrics": [
+    {
+      "id": "risk",
+      "label": "Risk"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "att",
+      "label": "Attacker",
+      "sub": "submits a URL",
+      "icon": "🕵️",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "app",
+      "label": "Link previewer",
+      "sub": "fetches any URL",
+      "icon": "🔗",
+      "kind": "service",
+      "x": 360,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "pub",
+      "label": "Public website",
+      "sub": "normal use",
+      "icon": "🌍",
+      "kind": "external",
+      "x": 650,
+      "y": 70,
+      "w": 180
+    },
+    {
+      "id": "meta",
+      "label": "Metadata service",
+      "sub": "169.254.169.254",
+      "icon": "🔑",
+      "kind": "store",
+      "x": 650,
+      "y": 225,
+      "w": 190
+    },
+    {
+      "id": "admin",
+      "label": "Internal admin API",
+      "sub": "no auth, \"it's internal\"",
+      "icon": "🛠️",
+      "kind": "service",
+      "x": 650,
+      "y": 380,
+      "w": 200
+    }
+  ],
+  "edges": [
+    {
+      "from": "att",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "pub"
+    },
+    {
+      "from": "app",
+      "to": "meta"
+    },
+    {
+      "from": "app",
+      "to": "admin"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A handy feature",
+      "narration": "Paste a link in a chat and the server fetches the page to show a preview. The server sits inside the cloud network, so it can reach places the public cannot.",
+      "flows": [
+        {
+          "from": "att",
+          "to": "app",
+          "label": "preview https://news.example"
+        },
+        {
+          "from": "app",
+          "to": "pub",
+          "label": "GET"
+        },
+        {
+          "from": "pub",
+          "to": "app",
+          "label": "title + image",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "risk": {
+          "value": "low",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Point it inward",
+      "narration": "The attacker submits the address of the cloud metadata service instead. The server dutifully fetches it, from inside the network.",
+      "flows": [
+        {
+          "from": "att",
+          "to": "app",
+          "label": "preview http://169.254.169.254/...",
+          "kind": "error"
+        },
+        {
+          "from": "app",
+          "to": "meta",
+          "label": "GET credentials path",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "risk": {
+          "value": "high",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Secrets come back",
+      "narration": "The metadata service answers with temporary cloud credentials for the server's role, and the preview shows them to the attacker.",
+      "keyIdea": "SSRF turns your server into the attacker's **proxy inside your network**.",
+      "flows": [
+        {
+          "from": "meta",
+          "to": "app",
+          "label": "access key + token",
+          "kind": "error"
+        },
+        {
+          "from": "app",
+          "to": "att",
+          "label": "preview shows secrets",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "risk": {
+          "value": "credentials leaked",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Internal APIs too",
+      "narration": "The same trick reaches admin services that trust anything coming from inside.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "admin",
+          "label": "POST /users/1/promote",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Defenses, in layers",
+      "narration": "Allow only http and https; resolve the hostname and block private, loopback and link-local ranges; re-check after every redirect; route fetches through an egress proxy; require session tokens for metadata (IMDSv2); give the role minimal permissions.",
+      "flows": [
+        {
+          "from": "att",
+          "to": "app",
+          "label": "http://169.254.169.254",
+          "kind": "error"
+        },
+        {
+          "from": "app",
+          "to": "att",
+          "label": "400 · blocked address",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "risk": {
+          "value": "blocked",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Tricky bypasses",
+      "narration": "Attackers use decimal IPs, IPv6 forms, DNS names that resolve to private IPs, and redirects from public URLs. Validate the **resolved address at connection time**, not the text of the URL.",
+      "highlight": [
+        "app"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Any feature that fetches user-supplied URLs can be aimed inward. Block internal destinations at connection time, limit egress, harden metadata and drop \"internal means trusted\".",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Server-Side Request Forgery Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "publisher": "OWASP"
+    },
+    {
+      "title": "OWASP Top 10",
+      "url": "https://owasp.org/Top10/",
+      "publisher": "OWASP"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why is the cloud metadata address a classic SSRF target?",
+      "options": [
+        "It is slow",
+        "It can return credentials for the server's role",
+        "It hosts the website",
+        "It is public"
+      ],
+      "answer": 1,
+      "explanation": "Leaked role credentials give direct cloud access."
+    },
+    {
+      "question": "Best place to check the destination?",
+      "options": [
+        "The URL string before fetching",
+        "The resolved IP at connection time, including after redirects",
+        "The response body",
+        "The client"
+      ],
+      "answer": 1,
+      "explanation": "Strings can be disguised; resolved addresses cannot."
+    },
+    {
+      "question": "Which mindset makes SSRF worse?",
+      "options": [
+        "Least privilege",
+        "\"Internal services don't need auth\"",
+        "Egress filtering",
+        "Allowlists"
+      ],
+      "answer": 1,
+      "explanation": "Zero-trust internal services limit what SSRF can reach."
+    }
+  ]
+}

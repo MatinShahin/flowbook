@@ -1,0 +1,217 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "testing-pyramid",
+  "title": "The Testing Pyramid",
+  "track": "SDLC & ADLC",
+  "order": 7,
+  "summary": "Many fast unit tests, fewer integration tests, a handful of end-to-end tests: confidence without a slow, flaky suite.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "testing",
+    "unit tests",
+    "integration",
+    "e2e"
+  ],
+  "objectives": [
+    "Explain the **pyramid layers**",
+    "Place checks at the **right level**",
+    "Reduce **flaky** suites"
+  ],
+  "metrics": [
+    {
+      "id": "time",
+      "label": "Pipeline time"
+    },
+    {
+      "id": "flaky",
+      "label": "Flaky failures"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "code",
+      "label": "Code change",
+      "icon": "✍️",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "unit",
+      "label": "Unit tests",
+      "sub": "1,200 · 20 s",
+      "icon": "🧩",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "integ",
+      "label": "Integration tests",
+      "sub": "150 · 3 min",
+      "icon": "🔗",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "e2e",
+      "label": "End-to-end",
+      "sub": "20 · 8 min",
+      "icon": "🌐",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "prod",
+      "label": "Release",
+      "icon": "🚀",
+      "kind": "store",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "code",
+      "to": "unit"
+    },
+    {
+      "from": "unit",
+      "to": "integ"
+    },
+    {
+      "from": "integ",
+      "to": "e2e"
+    },
+    {
+      "from": "e2e",
+      "to": "prod"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The ice-cream cone",
+      "narration": "A team relies on 400 browser tests. The suite takes an hour, fails randomly, and nobody trusts it.",
+      "highlight": [
+        "e2e"
+      ],
+      "metrics": {
+        "time": {
+          "value": "60 min",
+          "tone": "bad"
+        },
+        "flaky": {
+          "value": "8%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "A wide base of unit tests",
+      "narration": "Unit tests check small pieces in isolation. They run in milliseconds and point straight at the broken line.",
+      "keyIdea": "Push each check to the **lowest level** that can catch it.",
+      "flows": [
+        {
+          "from": "code",
+          "to": "unit",
+          "label": "run on every save"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Integration in the middle",
+      "narration": "Integration tests check that pieces work together: the real database, a real queue, a contract with another service.",
+      "flows": [
+        {
+          "from": "unit",
+          "to": "integ",
+          "label": "pass → next"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A few end-to-end journeys",
+      "narration": "A small number of browser tests cover the critical paths: sign up, checkout, pay.",
+      "flows": [
+        {
+          "from": "integ",
+          "to": "e2e",
+          "label": "critical journeys"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Fast, trusted pipeline",
+      "narration": "The pipeline finishes in about ten minutes and failures are real.",
+      "flows": [
+        {
+          "from": "e2e",
+          "to": "prod",
+          "label": "all green",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "time": {
+          "value": "11 min",
+          "tone": "good"
+        },
+        "flaky": {
+          "value": "0.5%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Many unit, some integration, few end-to-end. Fast feedback at the bottom, real confidence at the top.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "The Practical Test Pyramid",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "publisher": "martinfowler.com"
+    },
+    {
+      "title": "Test Pyramid",
+      "url": "https://martinfowler.com/bliki/TestPyramid.html",
+      "publisher": "martinfowler.com"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which tests should be most numerous?",
+      "options": [
+        "End-to-end",
+        "Unit",
+        "Manual",
+        "Load"
+      ],
+      "answer": 1,
+      "explanation": "Fast and precise."
+    },
+    {
+      "question": "What is the \"ice-cream cone\" anti-pattern?",
+      "options": [
+        "Too many unit tests",
+        "Mostly slow end-to-end tests with few unit tests",
+        "No tests",
+        "Only integration"
+      ],
+      "answer": 1,
+      "explanation": "Upside-down pyramid."
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "transactional-outbox",
+  "title": "The Transactional Outbox",
+  "track": "System Design",
+  "order": 11,
+  "summary": "Save data and publish an event without losing either: compare a naive dual write with the outbox pattern.",
+  "level": "advanced",
+  "minutes": 4,
+  "tags": [
+    "outbox",
+    "event driven",
+    "dual write",
+    "cdc",
+    "microservices"
+  ],
+  "objectives": [
+    "See why **dual writes** fail",
+    "Apply the **outbox** pattern",
+    "Handle **at-least-once** delivery"
+  ],
+  "metrics": [
+    {
+      "id": "cons",
+      "label": "Data ↔ events"
+    }
+  ],
+  "modes": [
+    {
+      "id": "outbox",
+      "label": "Outbox"
+    },
+    {
+      "id": "dual",
+      "label": "Dual write"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Client",
+      "icon": "🛒",
+      "kind": "actor",
+      "x": 90,
+      "y": 225,
+      "w": 130
+    },
+    {
+      "id": "svc",
+      "label": "Order service",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 300,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "db",
+      "label": "Orders DB",
+      "sub": "orders + outbox table",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 560,
+      "y": 80,
+      "w": 200
+    },
+    {
+      "id": "relay",
+      "label": "Outbox relay",
+      "sub": "polls or tails the log",
+      "icon": "📮",
+      "kind": "tool",
+      "x": 560,
+      "y": 370,
+      "w": 200
+    },
+    {
+      "id": "broker",
+      "label": "Broker",
+      "sub": "events",
+      "icon": "📨",
+      "kind": "queue",
+      "x": 740,
+      "y": 225,
+      "w": 110
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "svc"
+    },
+    {
+      "from": "svc",
+      "to": "db"
+    },
+    {
+      "from": "svc",
+      "to": "broker",
+      "label": "direct publish",
+      "dashed": true
+    },
+    {
+      "from": "db",
+      "to": "relay"
+    },
+    {
+      "from": "relay",
+      "to": "broker"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Save the order, tell everyone",
+      "narration": "When an order is placed, the service must save it and publish OrderPlaced so payment and shipping can start. Use the switch above to compare two designs.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "svc",
+          "label": "place order"
+        }
+      ],
+      "metrics": {
+        "cons": "—"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Write the event to your own database",
+      "narration": "Write the event into an **outbox table** in the same database transaction as the order. Either both rows commit or neither does.",
+      "keyIdea": "One transaction, one database: the **outbox** makes \"save + announce\" atomic.",
+      "highlight": [
+        "svc",
+        "db"
+      ],
+      "variants": {
+        "dual": {
+          "narration": "The naive design: save to the database, then publish to the broker. Two separate systems, with no transaction spanning both.",
+          "keyIdea": "Two writes to two systems are **never atomic** on their own."
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Commit",
+      "narration": "The order and its OrderPlaced row commit together.",
+      "flows": [
+        {
+          "from": "svc",
+          "to": "db",
+          "label": "INSERT order + outbox row"
+        },
+        {
+          "from": "db",
+          "to": "svc",
+          "label": "commit ✓",
+          "kind": "response"
+        }
+      ],
+      "variants": {
+        "dual": {
+          "narration": "The order commits on its own.",
+          "flows": [
+            {
+              "from": "svc",
+              "to": "db",
+              "label": "INSERT order"
+            },
+            {
+              "from": "db",
+              "to": "svc",
+              "label": "commit ✓",
+              "kind": "response"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Publish",
+      "narration": "A relay reads unsent outbox rows and publishes them to the broker, then marks them sent.",
+      "flows": [
+        {
+          "from": "db",
+          "to": "relay",
+          "label": "unsent rows"
+        },
+        {
+          "from": "relay",
+          "to": "broker",
+          "label": "OrderPlaced"
+        },
+        {
+          "from": "relay",
+          "to": "db",
+          "label": "mark sent",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "cons": {
+          "value": "in sync",
+          "tone": "good"
+        }
+      },
+      "variants": {
+        "dual": {
+          "narration": "The service publishes the event directly to the broker.",
+          "flows": [
+            {
+              "from": "svc",
+              "to": "broker",
+              "label": "OrderPlaced"
+            }
+          ],
+          "metrics": {
+            "cons": {
+              "value": "in sync (this time)",
+              "tone": "neutral"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "A crash at the worst moment",
+      "narration": "The service crashes just after committing. With the outbox, nothing is lost: the event row is already in the database, and the relay publishes it whenever it next runs.",
+      "flows": [
+        {
+          "from": "db",
+          "to": "relay",
+          "label": "row still waiting"
+        },
+        {
+          "from": "relay",
+          "to": "broker",
+          "label": "published (late, not lost)",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "cons": {
+          "value": "eventually consistent",
+          "tone": "good"
+        }
+      },
+      "variants": {
+        "dual": {
+          "narration": "The service crashes after the commit but before publishing. The order exists, but no event was ever sent: payment never charges, shipping never ships, and nobody notices.",
+          "flows": [
+            {
+              "from": "svc",
+              "to": "broker",
+              "label": "✗ crashed before publish",
+              "kind": "error"
+            }
+          ],
+          "metrics": {
+            "cons": {
+              "value": "order without event",
+              "tone": "bad"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "At-least-once delivery",
+      "narration": "If the relay crashes after publishing but before marking the row sent, it will publish again. Consumers must be **idempotent**, for example by remembering processed event IDs.",
+      "flows": [
+        {
+          "from": "relay",
+          "to": "broker",
+          "label": "OrderPlaced (again)",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Polling or change data capture",
+      "narration": "The relay can poll the outbox table, or tail the database's change log (CDC) for lower latency and less load.",
+      "highlight": [
+        "relay"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Never write to the database and a broker separately and hope. Commit the event with the data, relay it, and make consumers idempotent.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Pattern: Transactional outbox",
+      "url": "https://microservices.io/patterns/data/transactional-outbox.html",
+      "publisher": "microservices.io"
+    },
+    {
+      "title": "Debezium documentation",
+      "url": "https://debezium.io/documentation/",
+      "publisher": "Debezium"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What problem does the outbox pattern solve?",
+      "options": [
+        "Slow queries",
+        "Losing or inventing events when the DB write and the publish can't be atomic",
+        "Schema changes",
+        "Caching"
+      ],
+      "answer": 1,
+      "explanation": "It turns two writes into one local transaction plus reliable relaying."
+    },
+    {
+      "question": "Why must consumers be idempotent with an outbox?",
+      "options": [
+        "For speed",
+        "The relay can publish the same event more than once",
+        "The broker requires it",
+        "They don't"
+      ],
+      "answer": 1,
+      "explanation": "At-least-once delivery means duplicates are possible."
+    },
+    {
+      "question": "In the dual-write design, the service crashes after commit, before publish. Result?",
+      "options": [
+        "Event without order",
+        "Order without event",
+        "Both rolled back",
+        "Nothing happens"
+      ],
+      "answer": 1,
+      "explanation": "The DB committed, but nothing was announced."
+    }
+  ]
+}

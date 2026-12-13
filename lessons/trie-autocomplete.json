@@ -1,0 +1,276 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "trie-autocomplete",
+  "title": "Tries & Autocomplete",
+  "track": "Algorithms",
+  "order": 11,
+  "summary": "Store words letter by letter in a tree so prefix lookups and suggestions are fast.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "trie",
+    "prefix tree",
+    "autocomplete",
+    "strings"
+  ],
+  "objectives": [
+    "Build a **trie** by hand",
+    "Explain prefix lookup cost",
+    "Use tries for **autocomplete**"
+  ],
+  "metrics": [
+    {
+      "id": "steps",
+      "label": "Steps"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "label": "root",
+      "kind": "store",
+      "x": 400,
+      "y": 50,
+      "w": 90
+    },
+    {
+      "id": "c",
+      "label": "c",
+      "kind": "store",
+      "x": 250,
+      "y": 150,
+      "w": 70
+    },
+    {
+      "id": "d",
+      "label": "d",
+      "kind": "store",
+      "x": 550,
+      "y": 150,
+      "w": 70
+    },
+    {
+      "id": "ca",
+      "label": "a",
+      "kind": "store",
+      "x": 250,
+      "y": 250,
+      "w": 70
+    },
+    {
+      "id": "do",
+      "label": "o",
+      "kind": "store",
+      "x": 550,
+      "y": 250,
+      "w": 70
+    },
+    {
+      "id": "cat",
+      "label": "t",
+      "sub": "word: cat",
+      "kind": "store",
+      "x": 150,
+      "y": 360,
+      "w": 110
+    },
+    {
+      "id": "car",
+      "label": "r",
+      "sub": "word: car",
+      "kind": "store",
+      "x": 350,
+      "y": 360,
+      "w": 110
+    },
+    {
+      "id": "dog",
+      "label": "g",
+      "sub": "word: dog",
+      "kind": "store",
+      "x": 550,
+      "y": 360,
+      "w": 110
+    },
+    {
+      "id": "box",
+      "label": "Search box",
+      "sub": "typed: \"ca\"",
+      "icon": "⌨️",
+      "kind": "actor",
+      "x": 730,
+      "y": 360,
+      "w": 130
+    }
+  ],
+  "edges": [
+    {
+      "from": "root",
+      "to": "c"
+    },
+    {
+      "from": "root",
+      "to": "d"
+    },
+    {
+      "from": "c",
+      "to": "ca"
+    },
+    {
+      "from": "d",
+      "to": "do"
+    },
+    {
+      "from": "ca",
+      "to": "cat"
+    },
+    {
+      "from": "ca",
+      "to": "car"
+    },
+    {
+      "from": "do",
+      "to": "dog"
+    },
+    {
+      "from": "dog",
+      "to": "box",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Suggest as you type",
+      "narration": "A search box should suggest words after every keystroke, from a dictionary of a million entries. Scanning the whole list each time is too slow.",
+      "highlight": [
+        "box"
+      ],
+      "metrics": {
+        "steps": "—"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Share prefixes",
+      "narration": "A **trie** stores words as paths of letters from the root. Words with the same start share the same path: cat and car share c, then a.",
+      "keyIdea": "Lookup cost depends on the **length of the prefix**, not the size of the dictionary.",
+      "highlight": [
+        "root",
+        "c",
+        "ca",
+        "cat",
+        "car"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Walk the prefix \"ca\"",
+      "narration": "Two steps from the root: c, then a.",
+      "flows": [
+        {
+          "from": "root",
+          "to": "c",
+          "label": "\"c\""
+        },
+        {
+          "from": "c",
+          "to": "ca",
+          "label": "\"a\""
+        }
+      ],
+      "metrics": {
+        "steps": "2"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Collect completions",
+      "narration": "Everything below that node is a completion: car and cat. Popularity scores stored on nodes rank them.",
+      "flows": [
+        {
+          "from": "ca",
+          "to": "car",
+          "label": "car"
+        },
+        {
+          "from": "ca",
+          "to": "cat",
+          "label": "cat"
+        }
+      ],
+      "metrics": {
+        "steps": "2 + results"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Insert \"do\", \"dog\"",
+      "narration": "Adding a word walks existing letters and creates only the missing nodes, marking the last one as a word end.",
+      "flows": [
+        {
+          "from": "root",
+          "to": "d",
+          "label": "d"
+        },
+        {
+          "from": "d",
+          "to": "do",
+          "label": "o"
+        },
+        {
+          "from": "do",
+          "to": "dog",
+          "label": "g · word end",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Memory",
+      "narration": "Naive tries use a lot of memory, one node per letter. Compressed (radix) tries merge single-child chains; real systems often keep only top-k suggestions per prefix.",
+      "highlight": [
+        "root"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Paths of letters from a root; lookups in O(prefix length); everything under a node is a completion.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Trie",
+      "url": "https://en.wikipedia.org/wiki/Trie",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a prefix lookup in a trie depend on?",
+      "options": [
+        "Number of words",
+        "Length of the prefix",
+        "Alphabet order",
+        "Hash quality"
+      ],
+      "answer": 1,
+      "explanation": "You walk one node per letter."
+    },
+    {
+      "question": "How do radix tries save memory?",
+      "options": [
+        "Store fewer words",
+        "Merge chains of single-child nodes",
+        "Use hashing",
+        "Delete leaves"
+      ],
+      "answer": 1,
+      "explanation": "Long runs become single edges."
+    }
+  ]
+}

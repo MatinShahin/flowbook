@@ -1,0 +1,264 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "kafka-partitions",
+  "title": "Kafka: Partitions & Consumer Groups",
+  "track": "System Design",
+  "order": 3,
+  "summary": "How keys pick partitions, why ordering is per partition, and how consumer groups split work and rebalance.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "kafka",
+    "event streaming",
+    "partitions",
+    "consumer groups",
+    "offsets"
+  ],
+  "objectives": [
+    "Explain **partitioning by key**",
+    "Describe consumer groups and **offsets**",
+    "Predict what happens on a rebalance"
+  ],
+  "nodes": [
+    {
+      "id": "prod",
+      "label": "Producer",
+      "sub": "order service",
+      "icon": "📤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "p0",
+      "label": "Partition 0",
+      "sub": "append-only log",
+      "icon": "📜",
+      "kind": "queue",
+      "x": 390,
+      "y": 90,
+      "w": 170
+    },
+    {
+      "id": "p1",
+      "label": "Partition 1",
+      "sub": "append-only log",
+      "icon": "📜",
+      "kind": "queue",
+      "x": 390,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "p2",
+      "label": "Partition 2",
+      "sub": "append-only log",
+      "icon": "📜",
+      "kind": "queue",
+      "x": 390,
+      "y": 360,
+      "w": 170
+    },
+    {
+      "id": "ca",
+      "label": "Consumer A",
+      "sub": "group: billing",
+      "icon": "🧾",
+      "kind": "service",
+      "x": 680,
+      "y": 150,
+      "w": 170
+    },
+    {
+      "id": "cb",
+      "label": "Consumer B",
+      "sub": "group: billing",
+      "icon": "🧾",
+      "kind": "service",
+      "x": 680,
+      "y": 330,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "prod",
+      "to": "p0"
+    },
+    {
+      "from": "prod",
+      "to": "p1"
+    },
+    {
+      "from": "prod",
+      "to": "p2"
+    },
+    {
+      "from": "p0",
+      "to": "ca"
+    },
+    {
+      "from": "p1",
+      "to": "ca"
+    },
+    {
+      "from": "p2",
+      "to": "cb"
+    },
+    {
+      "from": "p0",
+      "to": "cb",
+      "dashed": true
+    },
+    {
+      "from": "p1",
+      "to": "cb",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A stream of orders",
+      "narration": "An order service publishes every order event to a topic. Billing must process each one exactly in order per customer, at thousands per second.",
+      "highlight": [
+        "prod"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "The key picks the partition",
+      "narration": "A topic is split into **partitions**. The producer hashes the message key, here the customer ID, so every event for one customer lands in the same partition.",
+      "keyIdea": "Kafka guarantees order **within a partition**, not across the topic.",
+      "flows": [
+        {
+          "from": "prod",
+          "to": "p1",
+          "label": "order#7 · key=cust-42"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "An append-only log",
+      "narration": "Each partition is a log: messages are appended with increasing **offsets** and kept for days, whether or not anyone has read them.",
+      "flows": [
+        {
+          "from": "prod",
+          "to": "p0",
+          "label": "order#8 · key=cust-9"
+        },
+        {
+          "from": "prod",
+          "to": "p1",
+          "label": "order#9 · key=cust-42"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Consumer groups share the work",
+      "narration": "Consumers in one group divide the partitions: each partition belongs to exactly one consumer. Parallelism is capped by the number of partitions.",
+      "flows": [
+        {
+          "from": "p0",
+          "to": "ca",
+          "label": "offset 120"
+        },
+        {
+          "from": "p1",
+          "to": "ca",
+          "label": "offset 88"
+        },
+        {
+          "from": "p2",
+          "to": "cb",
+          "label": "offset 301"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Commit offsets",
+      "narration": "After processing, a consumer commits its offset. If it crashes, processing resumes from the last commit, so some messages may be seen twice: make handlers **idempotent**.",
+      "highlight": [
+        "ca",
+        "cb"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Rebalance",
+      "narration": "Consumer A crashes. The group rebalances and Consumer B takes over partitions 0 and 1, resuming from their committed offsets.",
+      "highlight": [
+        "p0",
+        "p1",
+        "cb"
+      ],
+      "flows": [
+        {
+          "from": "p0",
+          "to": "cb",
+          "label": "reassigned · from 120"
+        },
+        {
+          "from": "p1",
+          "to": "cb",
+          "label": "reassigned · from 88"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Hot partitions",
+      "narration": "If one key is far busier than others, its partition becomes a bottleneck no matter how many consumers you add. Choose keys with even spread.",
+      "highlight": [
+        "p1"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Keys pick partitions, partitions keep order, groups split partitions among consumers, offsets make restarts safe. Another group can read the same data independently.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Apache Kafka documentation",
+      "url": "https://kafka.apache.org/documentation/",
+      "publisher": "Apache"
+    },
+    {
+      "title": "Kafka design: consumers and partitions",
+      "url": "https://kafka.apache.org/documentation/#design",
+      "publisher": "Apache"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How do you keep all events for one customer in order?",
+      "options": [
+        "Use one consumer",
+        "Use the customer ID as the message key",
+        "Disable retention",
+        "Use many topics"
+      ],
+      "answer": 1,
+      "explanation": "Same key → same partition → ordered."
+    },
+    {
+      "question": "A group has 3 partitions and 5 consumers. How many consumers are busy?",
+      "options": [
+        "5",
+        "3",
+        "1",
+        "15"
+      ],
+      "answer": 1,
+      "explanation": "Each partition goes to one consumer in the group; extras sit idle."
+    }
+  ]
+}

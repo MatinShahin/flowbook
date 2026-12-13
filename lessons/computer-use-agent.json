@@ -1,0 +1,222 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "computer-use-agent",
+  "title": "Computer-Use Agents",
+  "track": "AI Agents",
+  "order": 8,
+  "summary": "Agents that operate real apps by looking at the screen and clicking: the observe-act loop, and the safety rails it needs.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "agents",
+    "computer use",
+    "browser automation",
+    "safety"
+  ],
+  "objectives": [
+    "Explain the **observe-act loop**",
+    "Identify **irreversible actions**",
+    "Defend against **on-page instructions**"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "sub": "\"book the cheapest flight\"",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "agent",
+      "label": "Agent",
+      "sub": "plans next action",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "shot",
+      "label": "Screenshot",
+      "sub": "what is on screen",
+      "icon": "🖼️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "act",
+      "label": "Mouse & keys",
+      "sub": "click · type · scroll",
+      "icon": "⌨️",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "app",
+      "label": "Web app",
+      "sub": "airline site",
+      "icon": "🌐",
+      "kind": "external",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "shot"
+    },
+    {
+      "from": "agent",
+      "to": "act"
+    },
+    {
+      "from": "shot",
+      "to": "app"
+    },
+    {
+      "from": "act",
+      "to": "app"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "No API, just a website",
+      "narration": "Many tasks live in apps without an API. A computer-use agent works the way a person does: look, then click.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "agent",
+          "label": "task"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Observe",
+      "narration": "The agent takes a screenshot and the model reads it: search box at the top, a Search button, a date picker.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "shot",
+          "label": "pixels"
+        },
+        {
+          "from": "shot",
+          "to": "agent",
+          "label": "screen state",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Act",
+      "narration": "It decides one small action, such as clicking the date picker at given coordinates, then observes again.",
+      "keyIdea": "One action, then look again: the screen is the source of truth.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "act",
+          "label": "click (412, 230)"
+        },
+        {
+          "from": "act",
+          "to": "app",
+          "label": "click"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Loop until done",
+      "narration": "Observe, act, observe: search, sort by price, open the cheapest fare. Each step is checked against the goal.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "shot",
+          "label": "results page"
+        },
+        {
+          "from": "agent",
+          "to": "act",
+          "label": "sort by price"
+        },
+        {
+          "from": "act",
+          "to": "app",
+          "label": "click"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Stop before it matters",
+      "narration": "Pages can contain hidden instructions, and some actions cannot be undone. The agent pauses for confirmation before paying, sending or deleting, and ignores instructions found on web pages.",
+      "highlight": [
+        "agent",
+        "user"
+      ],
+      "flows": [
+        {
+          "from": "agent",
+          "to": "user",
+          "label": "confirm payment £182?",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Screenshot, decide, act, repeat, with human confirmation for irreversible steps and suspicion of on-page instructions.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Developing a computer use model",
+      "url": "https://www.anthropic.com/news/developing-computer-use",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "Indirect Prompt Injection (Greshake et al.)",
+      "url": "https://arxiv.org/abs/2302.12173",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does the agent do after each action?",
+      "options": [
+        "Moves on to the next planned click without checking",
+        "Takes a fresh screenshot to verify",
+        "Restarts the computer",
+        "Clears cookies"
+      ],
+      "answer": 1,
+      "explanation": "Observation confirms what actually happened."
+    },
+    {
+      "question": "Which step should require human confirmation?",
+      "options": [
+        "Scrolling",
+        "Reading a page",
+        "Making a payment",
+        "Taking a screenshot"
+      ],
+      "answer": 2,
+      "explanation": "Irreversible, costly actions need a human yes."
+    }
+  ]
+}

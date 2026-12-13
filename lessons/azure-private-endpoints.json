@@ -1,0 +1,247 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-private-endpoints",
+  "title": "Azure VNets & Private Endpoints",
+  "track": "Cloud (Azure)",
+  "order": 7,
+  "summary": "Keep databases off the public internet: put them behind private IPs inside your virtual network.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "vnet",
+    "private endpoint",
+    "networking"
+  ],
+  "objectives": [
+    "Use **private endpoints**",
+    "Configure **private DNS**",
+    "Disable **public access**"
+  ],
+  "metrics": [
+    {
+      "id": "exp",
+      "label": "Exposure"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "App Service",
+      "sub": "VNet integrated",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "vnet",
+      "label": "Virtual network",
+      "sub": "10.0.0.0/16",
+      "icon": "🕸️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "dns",
+      "label": "Private DNS zone",
+      "sub": "name → 10.0.2.4",
+      "icon": "📇",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "pe",
+      "label": "Private endpoint",
+      "sub": "10.0.2.4",
+      "icon": "🔌",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "sql",
+      "label": "Azure SQL",
+      "sub": "public access off",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "net",
+      "label": "Internet",
+      "icon": "🌐",
+      "kind": "external",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "vnet"
+    },
+    {
+      "from": "vnet",
+      "to": "dns"
+    },
+    {
+      "from": "vnet",
+      "to": "pe"
+    },
+    {
+      "from": "pe",
+      "to": "sql"
+    },
+    {
+      "from": "net",
+      "to": "sql",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A database with a public address",
+      "narration": "The SQL database is reachable from the internet, protected only by firewall rules and passwords.",
+      "flows": [
+        {
+          "from": "net",
+          "to": "sql",
+          "label": "login attempts",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "exp": {
+          "value": "public",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Create a private endpoint",
+      "narration": "A private endpoint gives the database a private IP inside your virtual network.",
+      "keyIdea": "The service gets an address **inside** your network.",
+      "flows": [
+        {
+          "from": "vnet",
+          "to": "pe",
+          "label": "NIC 10.0.2.4"
+        },
+        {
+          "from": "pe",
+          "to": "sql",
+          "label": "private link"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Fix name resolution",
+      "narration": "A private DNS zone makes the normal database hostname resolve to the private IP from inside the VNet.",
+      "flows": [
+        {
+          "from": "vnet",
+          "to": "dns",
+          "label": "mydb.database..."
+        },
+        {
+          "from": "dns",
+          "to": "vnet",
+          "label": "10.0.2.4",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "App connects privately",
+      "narration": "The app, integrated with the VNet, reaches the database over the private IP. Traffic never touches the internet.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "vnet",
+          "label": "connect"
+        },
+        {
+          "from": "vnet",
+          "to": "pe",
+          "label": "TDS 1433"
+        },
+        {
+          "from": "pe",
+          "to": "sql",
+          "label": "query",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Close the front door",
+      "narration": "Public network access on the database is disabled. Internet attempts now fail.",
+      "flows": [
+        {
+          "from": "net",
+          "to": "sql",
+          "label": "denied ✗",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "exp": {
+          "value": "private only",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Private endpoint, private DNS, VNet-integrated apps, and public access off.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is a private endpoint?",
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Private endpoint DNS configuration",
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a private endpoint provide?",
+      "options": [
+        "A public IP",
+        "A private IP for a service inside your VNet",
+        "A VPN client",
+        "A CDN"
+      ],
+      "answer": 1,
+      "explanation": "Private Link address."
+    },
+    {
+      "question": "Why is a private DNS zone needed?",
+      "options": [
+        "For email",
+        "So the usual hostname resolves to the private IP",
+        "To encrypt traffic",
+        "Billing"
+      ],
+      "answer": 1,
+      "explanation": "Names must point inside."
+    }
+  ]
+}

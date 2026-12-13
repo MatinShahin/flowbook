@@ -1,0 +1,237 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "story-newsroom-agents",
+  "title": "AI Agents, Explained in a Newsroom",
+  "track": "Stories",
+  "order": 2,
+  "summary": "An editor, a reporter, an archive and a fact-checker: the parts of an agent system as newsroom roles.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "story",
+    "agents",
+    "rag",
+    "tools",
+    "guardrails",
+    "orchestrator"
+  ],
+  "objectives": [
+    "Map newsroom roles to **agent components**",
+    "See where **RAG**, **tools** and **guardrails** fit"
+  ],
+  "nodes": [
+    {
+      "id": "reader",
+      "label": "Reader",
+      "sub": "asks a question",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "editor",
+      "label": "Editor",
+      "sub": "the orchestrator",
+      "icon": "🧑‍💼",
+      "kind": "model",
+      "x": 360,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "rep",
+      "label": "Reporter",
+      "sub": "calls & searches",
+      "icon": "🎤",
+      "kind": "tool",
+      "x": 660,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "arch",
+      "label": "Archive",
+      "sub": "past articles · RAG",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 660,
+      "y": 225,
+      "w": 190
+    },
+    {
+      "id": "fact",
+      "label": "Fact-checker",
+      "sub": "the guardrail",
+      "icon": "✅",
+      "kind": "tool",
+      "x": 660,
+      "y": 380,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "reader",
+      "to": "editor"
+    },
+    {
+      "from": "editor",
+      "to": "rep"
+    },
+    {
+      "from": "editor",
+      "to": "arch"
+    },
+    {
+      "from": "editor",
+      "to": "fact"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A brilliant writer with no notes",
+      "narration": "A reader asks what is happening with the harbour strike. A bare language model is like a gifted writer with no notes, no phone and no memory: fluent, but it can only guess.",
+      "flows": [
+        {
+          "from": "reader",
+          "to": "editor",
+          "label": "What's happening at the harbour?"
+        }
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "Give the writer a newsroom",
+      "narration": "Real newsrooms split the work. Each role maps to a part of an agent system.",
+      "highlight": [
+        "editor",
+        "rep",
+        "arch",
+        "fact"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "The archive is retrieval",
+      "narration": "The editor first checks the archive for earlier coverage. That is **RAG**: finding relevant documents and putting them in front of the writer.",
+      "flows": [
+        {
+          "from": "editor",
+          "to": "arch",
+          "label": "earlier strike coverage"
+        },
+        {
+          "from": "arch",
+          "to": "editor",
+          "label": "3 articles from March",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "The reporter is a tool",
+      "narration": "For fresh facts, the editor sends a reporter to call the union and the port authority. Tools reach the live world; the editor decides when to use them.",
+      "keyIdea": "The **model plans**, **tools fetch**, the **archive remembers**.",
+      "flows": [
+        {
+          "from": "editor",
+          "to": "rep",
+          "label": "get both sides"
+        },
+        {
+          "from": "rep",
+          "to": "editor",
+          "label": "2 fresh quotes",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "The editor drafts",
+      "narration": "The editor combines archive and quotes into a draft. Ask, gather, write, check: that is the agent loop.",
+      "highlight": [
+        "editor"
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "The fact-checker",
+      "narration": "Before publishing, a separate fact-checker compares each claim with the sources and catches one the sources do not support. That is a **guardrail**.",
+      "flows": [
+        {
+          "from": "editor",
+          "to": "fact",
+          "label": "draft"
+        },
+        {
+          "from": "fact",
+          "to": "editor",
+          "label": "claim 3 unsupported ✗",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Publish",
+      "narration": "The corrected story goes to the reader, with sources.",
+      "flows": [
+        {
+          "from": "editor",
+          "to": "reader",
+          "label": "checked story + sources",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Editor = orchestrator model, reporter = tools, archive = retrieval and memory, fact-checker = guardrail. Same ideas, real system.",
+      "highlight": []
+    }
+  ],
+  "carrier": "courier",
+  "references": [
+    {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "ReAct: Synergizing Reasoning and Acting",
+      "url": "https://arxiv.org/abs/2210.03629",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In the newsroom story, what does the archive represent?",
+      "options": [
+        "A tool call",
+        "Retrieval (RAG) and memory",
+        "A guardrail",
+        "The user"
+      ],
+      "answer": 1,
+      "explanation": "It finds stored documents to ground the answer."
+    },
+    {
+      "question": "Why is the fact-checker separate from the editor?",
+      "options": [
+        "To save cost",
+        "An independent check catches errors the writer misses",
+        "Editors cannot read",
+        "It is faster"
+      ],
+      "answer": 1,
+      "explanation": "Independent verification is the point of a guardrail."
+    }
+  ]
+}

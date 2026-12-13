@@ -1,0 +1,239 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "attention-mechanism",
+  "title": "Attention: How Words Look at Each Other",
+  "track": "LLM Foundations",
+  "order": 3,
+  "summary": "Queries, keys and values: how each token decides which earlier tokens matter, and why that made transformers win.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "attention",
+    "transformer",
+    "self-attention",
+    "qkv"
+  ],
+  "objectives": [
+    "Explain **queries, keys and values**",
+    "Describe **multi-head** attention",
+    "Explain why long contexts cost more"
+  ],
+  "metrics": [
+    {
+      "id": "w",
+      "label": "Top weight for \"it\""
+    }
+  ],
+  "nodes": [
+    {
+      "id": "tok",
+      "label": "Token \"it\"",
+      "sub": "needs context",
+      "icon": "💬",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "q",
+      "label": "Query",
+      "sub": "what am I looking for?",
+      "icon": "🔎",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "k",
+      "label": "Keys",
+      "sub": "what each token offers",
+      "icon": "🔑",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "scores",
+      "label": "Attention scores",
+      "sub": "Q·K, softmax",
+      "icon": "📊",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "v",
+      "label": "Values",
+      "sub": "content to blend",
+      "icon": "📦",
+      "kind": "store",
+      "x": 700,
+      "y": 380
+    },
+    {
+      "id": "outv",
+      "label": "New \"it\"",
+      "sub": "knows it means \"cat\"",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 700,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "tok",
+      "to": "q"
+    },
+    {
+      "from": "tok",
+      "to": "k"
+    },
+    {
+      "from": "q",
+      "to": "scores"
+    },
+    {
+      "from": "k",
+      "to": "scores"
+    },
+    {
+      "from": "scores",
+      "to": "v"
+    },
+    {
+      "from": "scores",
+      "to": "outv"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "What does \"it\" mean?",
+      "narration": "In \"The cat sat on the mat because it was tired\", the word \"it\" only makes sense if the model connects it to \"cat\".",
+      "highlight": [
+        "tok"
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "Every token asks a question",
+      "narration": "Each token makes three vectors: a **query** (what I need), a **key** (what I offer) and a **value** (what I will share).",
+      "keyIdea": "Attention = soft lookup: compare my query with every key, then mix the values.",
+      "flows": [
+        {
+          "from": "tok",
+          "to": "q",
+          "label": "query"
+        },
+        {
+          "from": "tok",
+          "to": "k",
+          "label": "keys of all tokens",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Score every pair",
+      "narration": "The query of \"it\" is compared with every key by a dot product. A softmax turns those scores into weights: \"cat\" gets 0.71, \"mat\" 0.12.",
+      "flows": [
+        {
+          "from": "q",
+          "to": "scores",
+          "label": "Q · K"
+        },
+        {
+          "from": "k",
+          "to": "scores",
+          "label": "K"
+        }
+      ],
+      "metrics": {
+        "w": {
+          "value": "cat 0.71",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Blend the values",
+      "narration": "The output is the weighted sum of all value vectors, so the new representation of \"it\" now carries information from \"cat\".",
+      "flows": [
+        {
+          "from": "scores",
+          "to": "v",
+          "label": "weights"
+        },
+        {
+          "from": "scores",
+          "to": "outv",
+          "label": "Σ weight × value",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Many heads, many layers",
+      "narration": "Dozens of attention heads run in parallel, each free to learn a different relationship: grammar, coreference, position. Layers stack this dozens of times.",
+      "highlight": [
+        "scores"
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Cost grows with length squared",
+      "narration": "Comparing every token with every other means work grows with the square of the context length. That is why long contexts are expensive and why tricks like caching matter.",
+      "keyIdea": "Double the context, roughly four times the attention work.",
+      "highlight": [
+        "scores"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Queries meet keys to decide weights, weights blend values, and many heads and layers build understanding of the whole context.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Attention Is All You Need",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "The Illustrated Transformer",
+      "url": "https://jalammar.github.io/illustrated-transformer/",
+      "publisher": "Jay Alammar"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What do attention weights decide?",
+      "options": [
+        "Which GPU to use",
+        "How much each token's value contributes",
+        "The vocabulary size",
+        "The learning rate"
+      ],
+      "answer": 1,
+      "explanation": "Weights mix the value vectors."
+    },
+    {
+      "question": "How does attention cost grow with context length n?",
+      "options": [
+        "Linearly",
+        "Roughly with n²",
+        "It is constant",
+        "Logarithmically"
+      ],
+      "answer": 1,
+      "explanation": "Every token attends to every other."
+    }
+  ]
+}

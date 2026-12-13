@@ -1,0 +1,265 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "hash-table",
+  "title": "Hash Tables & Collisions",
+  "track": "Algorithms",
+  "order": 3,
+  "summary": "Hash a key to a bucket for O(1) lookups, handle collisions with chaining, and resize as the load grows.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "hash table",
+    "hash map",
+    "collisions",
+    "load factor",
+    "data structures"
+  ],
+  "objectives": [
+    "Map keys to **buckets**",
+    "Handle **collisions**",
+    "Explain resizing and the **load factor**"
+  ],
+  "metrics": [
+    {
+      "id": "load",
+      "label": "Entries / buckets"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "keys",
+      "label": "Keys",
+      "sub": "alice, bob, carol",
+      "icon": "🔑",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "hash",
+      "label": "hash()",
+      "sub": "key → big number",
+      "icon": "#️⃣",
+      "kind": "tool",
+      "x": 340,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "b0",
+      "label": "bucket 0",
+      "kind": "store",
+      "x": 630,
+      "y": 55,
+      "w": 170
+    },
+    {
+      "id": "b1",
+      "label": "bucket 1",
+      "kind": "store",
+      "x": 630,
+      "y": 170,
+      "w": 170
+    },
+    {
+      "id": "b2",
+      "label": "bucket 2",
+      "kind": "store",
+      "x": 630,
+      "y": 285,
+      "w": 170
+    },
+    {
+      "id": "b3",
+      "label": "bucket 3",
+      "kind": "store",
+      "x": 630,
+      "y": 400,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "keys",
+      "to": "hash"
+    },
+    {
+      "from": "hash",
+      "to": "b0"
+    },
+    {
+      "from": "hash",
+      "to": "b1"
+    },
+    {
+      "from": "hash",
+      "to": "b2"
+    },
+    {
+      "from": "hash",
+      "to": "b3"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "idea",
+      "title": "Turn a key into an array index",
+      "narration": "Arrays find item number five instantly. A hash table turns any key into a number, then into a bucket index, so lookups by key are just as fast.",
+      "highlight": [
+        "hash"
+      ],
+      "metrics": {
+        "load": "0 / 4"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Insert alice",
+      "narration": "The hash function maps \"alice\" to a large number. Taking it modulo the four buckets gives bucket two.",
+      "flows": [
+        {
+          "from": "keys",
+          "to": "hash",
+          "label": "\"alice\""
+        },
+        {
+          "from": "hash",
+          "to": "b2",
+          "label": "h % 4 = 2 → store",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "load": "1 / 4"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Insert bob",
+      "narration": "\"bob\" lands in bucket zero.",
+      "flows": [
+        {
+          "from": "keys",
+          "to": "hash",
+          "label": "\"bob\""
+        },
+        {
+          "from": "hash",
+          "to": "b0",
+          "label": "h % 4 = 0 → store",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "load": "2 / 4"
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "A collision",
+      "narration": "\"carol\" also maps to bucket two. With **chaining**, each bucket holds a short list, so carol joins alice there.",
+      "flows": [
+        {
+          "from": "keys",
+          "to": "hash",
+          "label": "\"carol\""
+        },
+        {
+          "from": "hash",
+          "to": "b2",
+          "label": "h % 4 = 2 · collision!",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "load": {
+          "value": "3 / 4",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Look up carol",
+      "narration": "Hash again to reach bucket two, then compare keys along the short chain: alice is not a match, carol is.",
+      "keyIdea": "A key type needs **hash** and **equality**: hash picks the bucket, equality finds the entry.",
+      "flows": [
+        {
+          "from": "keys",
+          "to": "hash",
+          "label": "get(\"carol\")"
+        },
+        {
+          "from": "hash",
+          "to": "b2",
+          "label": "scan: alice ✗ carol ✓",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Resize to stay fast",
+      "narration": "The **load factor**, entries per bucket, is now 0.75. Past that threshold the table doubles to eight buckets and rehashes every key, keeping chains short. Averaged over inserts, the cost stays O(1).",
+      "highlight": [
+        "b0",
+        "b1",
+        "b2",
+        "b3"
+      ],
+      "metrics": {
+        "load": {
+          "value": "3 / 8 after resize",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Bad hashes",
+      "narration": "If many keys hash alike, everything lands in one bucket and lookups slow to O(n). Attackers can exploit this, which is why many languages randomise their string hashing.",
+      "highlight": [
+        "hash"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Hash, take modulo, store in the bucket; resolve collisions with chains or probing; resize when the load factor rises.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Hash table",
+      "url": "https://en.wikipedia.org/wiki/Hash_table",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a load factor of 0.75 mean?",
+      "options": [
+        "75% CPU usage",
+        "Entries ÷ buckets = 0.75",
+        "75% of keys collided",
+        "The table is 75% sorted"
+      ],
+      "answer": 1,
+      "explanation": "It measures how full the table is on average."
+    },
+    {
+      "question": "What is the worst-case lookup in a hash table?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 2,
+      "explanation": "If all keys collide, you scan one long chain."
+    }
+  ]
+}

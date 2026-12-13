@@ -1,0 +1,245 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "merge-sort",
+  "title": "Merge Sort",
+  "track": "Algorithms",
+  "order": 20,
+  "summary": "Split the list in half until pieces are trivially sorted, then merge pairs back together in order. Always O(n log n).",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "sorting",
+    "divide and conquer",
+    "merge sort",
+    "stable"
+  ],
+  "objectives": [
+    "Apply **divide and conquer**",
+    "Trace a **merge**",
+    "Explain **n log n**"
+  ],
+  "metrics": [
+    {
+      "id": "ops",
+      "label": "Operations for 1M items"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "input",
+      "label": "Unsorted",
+      "sub": "[8, 3, 5, 1]",
+      "icon": "🔀",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "left",
+      "label": "Left half",
+      "sub": "[8, 3]",
+      "icon": "⬅️",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "right",
+      "label": "Right half",
+      "sub": "[5, 1]",
+      "icon": "➡️",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "sl",
+      "label": "Sorted left",
+      "sub": "[3, 8]",
+      "icon": "✅",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "sr",
+      "label": "Sorted right",
+      "sub": "[1, 5]",
+      "icon": "✅",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "merged",
+      "label": "Merged",
+      "sub": "[1, 3, 5, 8]",
+      "icon": "🏁",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "input",
+      "to": "left"
+    },
+    {
+      "from": "input",
+      "to": "right"
+    },
+    {
+      "from": "left",
+      "to": "sl"
+    },
+    {
+      "from": "right",
+      "to": "sr"
+    },
+    {
+      "from": "sl",
+      "to": "merged"
+    },
+    {
+      "from": "sr",
+      "to": "merged"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Sort a big list",
+      "narration": "Sorting by repeatedly swapping neighbours takes about n² steps. For a million items that is far too slow.",
+      "highlight": [
+        "input"
+      ],
+      "metrics": {
+        "ops": {
+          "value": "n² ≈ 10¹²",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Divide",
+      "narration": "Split the list in half, then split each half again, until every piece has one item. A single item is already sorted.",
+      "keyIdea": "Divide until the problem is **trivial**, then combine.",
+      "flows": [
+        {
+          "from": "input",
+          "to": "left",
+          "label": "[8, 3]"
+        },
+        {
+          "from": "input",
+          "to": "right",
+          "label": "[5, 1]"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Sort the small halves",
+      "narration": "Each half is sorted the same way: [8, 3] becomes [3, 8], and [5, 1] becomes [1, 5].",
+      "flows": [
+        {
+          "from": "left",
+          "to": "sl",
+          "label": "[3, 8]"
+        },
+        {
+          "from": "right",
+          "to": "sr",
+          "label": "[1, 5]"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Merge",
+      "narration": "Compare the fronts of both sorted halves and take the smaller each time: 1, then 3, then 5, then 8.",
+      "flows": [
+        {
+          "from": "sr",
+          "to": "merged",
+          "label": "take 1"
+        },
+        {
+          "from": "sl",
+          "to": "merged",
+          "label": "take 3"
+        },
+        {
+          "from": "sr",
+          "to": "merged",
+          "label": "take 5"
+        },
+        {
+          "from": "sl",
+          "to": "merged",
+          "label": "take 8",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Why n log n",
+      "narration": "There are about log₂ n levels of splitting, and merging each level touches all n items once.",
+      "highlight": [
+        "merged"
+      ],
+      "metrics": {
+        "ops": {
+          "value": "n log n ≈ 2×10⁷",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Split, sort halves, merge. Predictable n log n time and stable, at the cost of extra memory for merging.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Merge sort",
+      "url": "https://en.wikipedia.org/wiki/Merge_sort",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Mergesort (Sedgewick & Wayne)",
+      "url": "https://algs4.cs.princeton.edu/22mergesort/",
+      "publisher": "Princeton"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is merge sort's time complexity?",
+      "options": [
+        "O(n)",
+        "O(n log n) in all cases",
+        "O(n²)",
+        "O(log n)"
+      ],
+      "answer": 1,
+      "explanation": "Guaranteed n log n."
+    },
+    {
+      "question": "What is its main cost?",
+      "options": [
+        "Unstable order",
+        "Extra memory for merging",
+        "Worst-case n²",
+        "Only works on numbers"
+      ],
+      "answer": 1,
+      "explanation": "Needs O(n) extra space."
+    }
+  ]
+}

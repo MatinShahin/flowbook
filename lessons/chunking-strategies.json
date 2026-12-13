@@ -1,0 +1,248 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "chunking-strategies",
+  "title": "Chunking Documents for RAG",
+  "track": "LLM Foundations",
+  "order": 7,
+  "summary": "How you cut documents decides what retrieval can find: fixed size, overlap, structure-aware chunks and parent documents.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "rag",
+    "chunking",
+    "retrieval",
+    "embeddings"
+  ],
+  "objectives": [
+    "Compare **chunking strategies**",
+    "Use **overlap** and **structure**",
+    "Measure retrieval **hit rate**"
+  ],
+  "metrics": [
+    {
+      "id": "hit",
+      "label": "Retrieval hit rate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "doc",
+      "label": "Policy PDF",
+      "sub": "40 pages",
+      "icon": "📄",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "splitter",
+      "label": "Splitter",
+      "sub": "by heading",
+      "icon": "✂️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "chunks",
+      "label": "Chunks",
+      "sub": "~400 tokens each",
+      "icon": "🧱",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "emb",
+      "label": "Embedder",
+      "icon": "🔢",
+      "kind": "model",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "index",
+      "label": "Vector index",
+      "icon": "🗂️",
+      "kind": "store",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "q",
+      "label": "Question",
+      "sub": "\"refund window?\"",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "doc",
+      "to": "splitter"
+    },
+    {
+      "from": "splitter",
+      "to": "chunks"
+    },
+    {
+      "from": "chunks",
+      "to": "emb"
+    },
+    {
+      "from": "emb",
+      "to": "index"
+    },
+    {
+      "from": "chunks",
+      "to": "q",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The answer is in there, somewhere",
+      "narration": "The refund rule is in section 7 of a 40-page policy. If retrieval returns the wrong slice, the model will confidently answer from the wrong text.",
+      "highlight": [
+        "doc"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Fixed-size chunks",
+      "narration": "The simplest splitter cuts every 400 tokens. It is fast, but it slices sentences and tables in half.",
+      "flows": [
+        {
+          "from": "doc",
+          "to": "splitter",
+          "label": "every 400 tokens"
+        },
+        {
+          "from": "splitter",
+          "to": "chunks",
+          "label": "96 chunks"
+        }
+      ],
+      "metrics": {
+        "hit": {
+          "value": "58%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Add overlap",
+      "narration": "Overlapping neighbours by 10-15 percent keeps a sentence that straddles a boundary whole in at least one chunk.",
+      "flows": [
+        {
+          "from": "splitter",
+          "to": "chunks",
+          "label": "overlap 50 tokens"
+        }
+      ],
+      "metrics": {
+        "hit": {
+          "value": "71%",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Follow the structure",
+      "narration": "Splitting on headings, paragraphs and table boundaries keeps each idea together. Prefixing each chunk with its section title adds context.",
+      "keyIdea": "Chunks should be **self-contained ideas**, not arbitrary windows.",
+      "flows": [
+        {
+          "from": "splitter",
+          "to": "chunks",
+          "label": "\"§7 Refunds › Window\""
+        }
+      ],
+      "metrics": {
+        "hit": {
+          "value": "86%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Embed and index",
+      "narration": "Each chunk is embedded and stored with metadata: document, section, page, date.",
+      "flows": [
+        {
+          "from": "chunks",
+          "to": "emb",
+          "label": "text"
+        },
+        {
+          "from": "emb",
+          "to": "index",
+          "label": "vectors + metadata",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Small to find, big to read",
+      "narration": "Search small chunks for precision, then hand the model the surrounding **parent** section for context. Measure hit rate on real questions before and after every change.",
+      "flows": [
+        {
+          "from": "q",
+          "to": "chunks",
+          "label": "match §7.2 → expand to §7",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Chunk by meaning, overlap boundaries, keep titles and metadata, and test retrieval with real questions.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP",
+      "url": "https://arxiv.org/abs/2005.11401",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "url": "https://arxiv.org/abs/2307.03172",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why overlap chunks?",
+      "options": [
+        "To save storage",
+        "So sentences on boundaries stay whole somewhere",
+        "It reduces the number of chunks",
+        "Embedding models need repeated text to work"
+      ],
+      "answer": 1,
+      "explanation": "Overlap protects ideas that cross a cut."
+    },
+    {
+      "question": "What is the parent-document technique?",
+      "options": [
+        "Retrieve big chunks only",
+        "Search small chunks, then pass the larger section",
+        "Delete parents",
+        "Embed titles only"
+      ],
+      "answer": 1,
+      "explanation": "Precision from small, context from big."
+    }
+  ]
+}

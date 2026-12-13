@@ -1,0 +1,203 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "risk-register",
+  "title": "Identifying & Responding to Risks",
+  "track": "Project Management",
+  "order": 4,
+  "summary": "Score risks by probability and impact, choose a response (avoid, mitigate, transfer, accept), and track owners.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "risk management",
+    "risk register",
+    "probability impact",
+    "mitigation"
+  ],
+  "objectives": [
+    "Write risks as **cause-event-effect**",
+    "Score with **probability × impact**",
+    "Choose a **response strategy**"
+  ],
+  "metrics": [
+    {
+      "id": "top",
+      "label": "Top risk"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "team",
+      "label": "Project team",
+      "sub": "brainstorm risks",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "pm",
+      "label": "Project manager",
+      "sub": "owns the register",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 380,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "reg",
+      "label": "Risk register",
+      "sub": "P × I scores",
+      "icon": "📒",
+      "kind": "store",
+      "x": 660,
+      "y": 70,
+      "w": 160
+    },
+    {
+      "id": "vendor",
+      "label": "Vendor",
+      "sub": "insurance / contract",
+      "icon": "🏢",
+      "kind": "external",
+      "x": 660,
+      "y": 380,
+      "w": 160
+    }
+  ],
+  "edges": [
+    {
+      "from": "team",
+      "to": "pm"
+    },
+    {
+      "from": "pm",
+      "to": "reg"
+    },
+    {
+      "from": "pm",
+      "to": "vendor"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A launch in eight weeks",
+      "narration": "A team will launch a mobile banking feature in eight weeks. What could go wrong, and what will they do about it before it happens?",
+      "highlight": [
+        "team",
+        "pm"
+      ],
+      "metrics": {
+        "top": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Identify",
+      "narration": "In a workshop, the team lists risks as cause, event and effect: \"Because the app-store review is unpredictable, approval may take two weeks, delaying launch.\"",
+      "flows": [
+        {
+          "from": "team",
+          "to": "pm",
+          "label": "14 risks identified"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Score",
+      "narration": "Each risk gets probability and impact from 1 to 5. Their product ranks the list: store delay scores 4 × 4 = 16, the top risk.",
+      "keyIdea": "Spend effort on the **highest** scores, not the scariest stories.",
+      "flows": [
+        {
+          "from": "pm",
+          "to": "reg",
+          "label": "score P × I",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "top": {
+          "value": "store delay: 16",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Choose responses",
+      "narration": "Mitigate the store delay by submitting two weeks early. Transfer a data-breach cost through the vendor contract. Accept minor UI risks. Avoid a risky new library by using the proven one.",
+      "flows": [
+        {
+          "from": "pm",
+          "to": "vendor",
+          "label": "transfer: liability clause"
+        },
+        {
+          "from": "pm",
+          "to": "reg",
+          "label": "owners + actions",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "top": {
+          "value": "store delay: 8",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Review weekly",
+      "narration": "Risks change. Each week the register is reviewed, scores updated and new risks added; triggered risks become issues.",
+      "highlight": [
+        "reg"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Identify, score by probability and impact, choose avoid, mitigate, transfer or accept, assign owners, review regularly.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Risk register",
+      "url": "https://en.wikipedia.org/wiki/Risk_register",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "PMBOK Guide",
+      "url": "https://www.pmi.org/standards/pmbok",
+      "publisher": "PMI"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Buying insurance against a risk is an example of...",
+      "options": [
+        "Avoid",
+        "Transfer",
+        "Accept",
+        "Exploit"
+      ],
+      "answer": 1,
+      "explanation": "The financial impact moves to another party."
+    },
+    {
+      "question": "Probability 2, impact 5. Score?",
+      "options": [
+        "7",
+        "10",
+        "3",
+        "25"
+      ],
+      "answer": 1,
+      "explanation": "Score = P × I."
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "k8s-services-ingress",
+  "title": "Kubernetes Networking: Services & Ingress",
+  "track": "DevOps",
+  "order": 9,
+  "summary": "How traffic finds pods that come and go: stable Services, label selectors, DNS, and an Ingress at the edge.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "kubernetes",
+    "service",
+    "ingress",
+    "dns",
+    "load balancing"
+  ],
+  "objectives": [
+    "Explain **Services** and label selectors",
+    "Route with **Ingress**",
+    "See how **readiness** protects traffic"
+  ],
+  "metrics": [
+    {
+      "id": "ready",
+      "label": "Ready pods"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ing",
+      "label": "Ingress",
+      "sub": "shop.example routes",
+      "icon": "🚪",
+      "kind": "service",
+      "x": 330,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "svc",
+      "label": "Service \"web\"",
+      "sub": "stable virtual IP",
+      "icon": "⚖️",
+      "kind": "service",
+      "x": 560,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "p1",
+      "label": "Pod web-a",
+      "icon": "📦",
+      "kind": "service",
+      "x": 740,
+      "y": 70,
+      "w": 120
+    },
+    {
+      "id": "p2",
+      "label": "Pod web-b",
+      "icon": "📦",
+      "kind": "service",
+      "x": 740,
+      "y": 380,
+      "w": 120
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "ing"
+    },
+    {
+      "from": "ing",
+      "to": "svc"
+    },
+    {
+      "from": "svc",
+      "to": "p1"
+    },
+    {
+      "from": "svc",
+      "to": "p2"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Pods are cattle",
+      "narration": "Pods get new IP addresses every time they restart or scale. Nothing can safely hard-code where a pod is.",
+      "highlight": [
+        "p1",
+        "p2"
+      ],
+      "metrics": {
+        "ready": "2 pods"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "A Service is a stable name",
+      "narration": "A **Service** selects pods by label (app=web) and gives them one stable virtual IP and DNS name: web.shop.svc. It load-balances across whichever pods match right now.",
+      "keyIdea": "Talk to **Services**, never to pod IPs.",
+      "highlight": [
+        "svc"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "From the outside: Ingress",
+      "narration": "An **Ingress** controller at the edge terminates TLS and routes by host and path: shop.example/ goes to the web Service.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "ing",
+          "label": "GET shop.example/"
+        },
+        {
+          "from": "ing",
+          "to": "svc",
+          "label": "route → web"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Load-balance to pods",
+      "narration": "The Service sends each request to one of the ready pods.",
+      "flows": [
+        {
+          "from": "svc",
+          "to": "p1",
+          "label": "request 1"
+        },
+        {
+          "from": "svc",
+          "to": "p2",
+          "label": "request 2"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "A pod is replaced",
+      "narration": "web-b fails its readiness probe and is removed from the Service's endpoints. Its replacement joins as soon as it is ready. Clients never notice.",
+      "flows": [
+        {
+          "from": "svc",
+          "to": "p1",
+          "label": "all traffic"
+        },
+        {
+          "from": "p2",
+          "to": "svc",
+          "label": "not ready",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "ready": {
+          "value": "1 → 2 pods",
+          "tone": "neutral"
+        }
+      },
+      "nodeText": {
+        "p2": {
+          "label": "Pod web-c",
+          "sub": "new, starting"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Service types",
+      "narration": "ClusterIP is internal only; NodePort and LoadBalancer expose a Service directly. Most HTTP apps use ClusterIP Services behind one Ingress or Gateway.",
+      "highlight": [
+        "svc",
+        "ing"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Labels pick pods, Services give them a stable address, readiness gates traffic, Ingress routes the outside world in.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Service",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "publisher": "Kubernetes"
+    },
+    {
+      "title": "Ingress",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/",
+      "publisher": "Kubernetes"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How does a Service know which pods to send traffic to?",
+      "options": [
+        "A static IP list",
+        "A label selector plus readiness",
+        "DNS round robin only",
+        "Random"
+      ],
+      "answer": 1,
+      "explanation": "Endpoints update automatically as matching pods become ready."
+    },
+    {
+      "question": "What does an Ingress typically do?",
+      "options": [
+        "Store data",
+        "Route external HTTP traffic by host and path to Services",
+        "Schedule pods",
+        "Build images"
+      ],
+      "answer": 1,
+      "explanation": "It is the HTTP entry point."
+    }
+  ]
+}

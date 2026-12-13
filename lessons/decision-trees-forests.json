@@ -1,0 +1,234 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "decision-trees-forests",
+  "title": "Decision Trees & Random Forests",
+  "track": "Machine Learning",
+  "order": 5,
+  "summary": "A tree of yes/no questions that anyone can read, and why a vote of hundreds of slightly different trees is far more reliable than one.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "decision tree",
+    "random forest",
+    "ensemble",
+    "tabular data"
+  ],
+  "objectives": [
+    "Trace a **decision tree**",
+    "Explain why deep trees **overfit**",
+    "Describe **random forest** voting"
+  ],
+  "metrics": [
+    {
+      "id": "acc",
+      "label": "Unseen-data accuracy"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "row",
+      "label": "Loan application",
+      "sub": "income, debt, history",
+      "icon": "📄",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "q1",
+      "label": "Debt > 40% of income?",
+      "icon": "❓",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "q2",
+      "label": "Missed payments?",
+      "icon": "❓",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "leafA",
+      "label": "Approve",
+      "sub": "88% repaid",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "leafB",
+      "label": "Decline",
+      "sub": "64% defaulted",
+      "icon": "❌",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "forest",
+      "label": "Forest vote",
+      "sub": "300 trees",
+      "icon": "🌳",
+      "kind": "model",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "row",
+      "to": "q1"
+    },
+    {
+      "from": "q1",
+      "to": "q2"
+    },
+    {
+      "from": "q1",
+      "to": "leafB"
+    },
+    {
+      "from": "q2",
+      "to": "leafA"
+    },
+    {
+      "from": "leafB",
+      "to": "forest"
+    },
+    {
+      "from": "leafA",
+      "to": "forest",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Explain the decision",
+      "narration": "A bank needs to approve loans automatically, and must be able to say why an application was turned down.",
+      "flows": [
+        {
+          "from": "row",
+          "to": "q1",
+          "label": "applicant 1192"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Ask the best question first",
+      "narration": "Training picks the question that splits past applicants into the purest groups: here, debt above 40 percent of income.",
+      "keyIdea": "Each split is chosen to make the groups below it **as pure as possible**.",
+      "highlight": [
+        "q1"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Follow the branches",
+      "narration": "The applicant's debt is low, so the tree asks about missed payments. None: the leaf says approve, because 88 percent of similar people repaid.",
+      "flows": [
+        {
+          "from": "q1",
+          "to": "q2",
+          "label": "no"
+        },
+        {
+          "from": "q2",
+          "to": "leafA",
+          "label": "no",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "One tree overfits",
+      "narration": "A deep tree can keep splitting until every leaf is one person. It memorises the training data, and small data changes produce a very different tree.",
+      "flows": [
+        {
+          "from": "q1",
+          "to": "leafB",
+          "label": "ultra-specific splits",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "acc": {
+          "value": "test 74%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "A forest of trees",
+      "narration": "A random forest trains hundreds of trees, each on a random sample of rows and features, then lets them vote. Their individual mistakes cancel out.",
+      "flows": [
+        {
+          "from": "leafB",
+          "to": "forest",
+          "label": "votes"
+        },
+        {
+          "from": "leafA",
+          "to": "forest",
+          "label": "votes"
+        }
+      ],
+      "metrics": {
+        "acc": {
+          "value": "test 86%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Trees ask readable yes/no questions; forests average many randomised trees for accuracy. For tables of business data they are often the first thing to try.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Decision trees",
+      "url": "https://scikit-learn.org/stable/modules/tree.html",
+      "publisher": "scikit-learn"
+    },
+    {
+      "title": "Random Forests (Breiman, 2001)",
+      "url": "https://link.springer.com/article/10.1023/A:1010933404324",
+      "publisher": "Machine Learning journal"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How does a tree choose a split?",
+      "options": [
+        "The column with the most distinct values",
+        "The question that makes child groups purest",
+        "At random",
+        "By column order"
+      ],
+      "answer": 1,
+      "explanation": "Impurity reduction (e.g. Gini, entropy)."
+    },
+    {
+      "question": "Why does a random forest beat a single deep tree?",
+      "options": [
+        "It is faster",
+        "Averaging many varied trees reduces overfitting",
+        "It uses neural networks",
+        "It needs no data"
+      ],
+      "answer": 1,
+      "explanation": "Variance drops when votes are combined."
+    }
+  ]
+}

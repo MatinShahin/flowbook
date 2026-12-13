@@ -1,0 +1,235 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "cqrs-event-sourcing",
+  "title": "CQRS & Event Sourcing",
+  "track": "System Design",
+  "order": 23,
+  "summary": "Store every change as an event, rebuild state from the log, and serve reads from views shaped for each screen.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "cqrs",
+    "event sourcing",
+    "projections",
+    "ddd"
+  ],
+  "objectives": [
+    "Separate **commands and queries**",
+    "Store state as **events**",
+    "Build and replay **projections**"
+  ],
+  "metrics": [
+    {
+      "id": "lag",
+      "label": "View lag"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cmd",
+      "label": "Command",
+      "sub": "\"add item to cart\"",
+      "icon": "✍️",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "agg",
+      "label": "Cart aggregate",
+      "sub": "validates rules",
+      "icon": "🧩",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "events",
+      "label": "Event store",
+      "sub": "append-only",
+      "icon": "📜",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "proj",
+      "label": "Projector",
+      "sub": "builds views",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "view",
+      "label": "Read view",
+      "sub": "cart summary",
+      "icon": "📋",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "ui",
+      "label": "App screen",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "cmd",
+      "to": "agg"
+    },
+    {
+      "from": "agg",
+      "to": "events"
+    },
+    {
+      "from": "events",
+      "to": "proj"
+    },
+    {
+      "from": "proj",
+      "to": "view"
+    },
+    {
+      "from": "view",
+      "to": "ui"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One model, two jobs",
+      "narration": "The same tables handle writes with strict rules and dozens of different read screens. Every new screen makes the write model messier.",
+      "highlight": [
+        "agg",
+        "view"
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "Split commands and queries",
+      "narration": "**CQRS**: the write side validates commands; the read side serves pre-shaped views. They can scale and change independently.",
+      "keyIdea": "Write model guards **rules**; read models serve **screens**.",
+      "highlight": [
+        "agg",
+        "view"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Events are the truth",
+      "narration": "Instead of overwriting rows, each accepted change is appended as an event: ItemAdded, ItemRemoved, CheckedOut.",
+      "flows": [
+        {
+          "from": "cmd",
+          "to": "agg",
+          "label": "add sku-12"
+        },
+        {
+          "from": "agg",
+          "to": "events",
+          "label": "ItemAdded{sku-12}",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Project the views",
+      "narration": "A projector reads new events and updates read views, such as a cart summary with totals.",
+      "flows": [
+        {
+          "from": "events",
+          "to": "proj",
+          "label": "ItemAdded"
+        },
+        {
+          "from": "proj",
+          "to": "view",
+          "label": "total £34"
+        },
+        {
+          "from": "view",
+          "to": "ui",
+          "label": "render",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Eventually consistent reads",
+      "narration": "Views update a moment after the write. Screens must tolerate a short lag, for example by showing the user's own change optimistically.",
+      "highlight": [
+        "view"
+      ],
+      "metrics": {
+        "lag": {
+          "value": "~100 ms",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Replay superpowers",
+      "narration": "Need a new report? Build a new projector and replay all events from the start. You also get a full audit trail for free.",
+      "flows": [
+        {
+          "from": "events",
+          "to": "proj",
+          "label": "replay from day 1"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Commands produce events, events are stored forever, projectors build read views. Powerful, but adds complexity and lag.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "CQRS",
+      "url": "https://martinfowler.com/bliki/CQRS.html",
+      "publisher": "martinfowler.com"
+    },
+    {
+      "title": "Event Sourcing",
+      "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+      "publisher": "martinfowler.com"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In event sourcing, what is the source of truth?",
+      "options": [
+        "The read view",
+        "The append-only event log",
+        "The cache",
+        "The UI"
+      ],
+      "answer": 1,
+      "explanation": "State is derived from events."
+    },
+    {
+      "question": "What is a common cost of CQRS?",
+      "options": [
+        "No audit trail",
+        "Read views lag slightly behind writes",
+        "Cannot scale reads",
+        "No validation"
+      ],
+      "answer": 1,
+      "explanation": "Eventual consistency."
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "notification-system",
+  "title": "Designing a Notification System",
+  "track": "System Design",
+  "order": 27,
+  "summary": "Fan out messages to push, email and SMS, respecting preferences, deduplicating and retrying failed channels.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "notifications",
+    "fan-out",
+    "queues",
+    "system design"
+  ],
+  "objectives": [
+    "Apply **user preferences**",
+    "Isolate **channels** with queues",
+    "Handle **retries and duplicates**"
+  ],
+  "metrics": [
+    {
+      "id": "dup",
+      "label": "Duplicates"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "evt",
+      "label": "Event",
+      "sub": "order shipped",
+      "icon": "📦",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "svc",
+      "label": "Notification service",
+      "sub": "templates + rules",
+      "icon": "🔔",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "prefs",
+      "label": "Preferences",
+      "sub": "opt-ins, quiet hours",
+      "icon": "⚙️",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "q",
+      "label": "Channel queues",
+      "sub": "push · email · SMS",
+      "icon": "📥",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "prov",
+      "label": "Providers",
+      "sub": "APNs · SES · Twilio",
+      "icon": "🌐",
+      "kind": "external",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "dlq",
+      "label": "Retry / DLQ",
+      "icon": "🔁",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "evt",
+      "to": "svc"
+    },
+    {
+      "from": "prefs",
+      "to": "svc"
+    },
+    {
+      "from": "svc",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "prov"
+    },
+    {
+      "from": "q",
+      "to": "dlq"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Shipped!",
+      "narration": "An order ships. The customer should get a push now, an email with tracking, and no SMS at 3 a.m.",
+      "flows": [
+        {
+          "from": "evt",
+          "to": "svc",
+          "label": "OrderShipped #8812"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Check preferences",
+      "narration": "The service loads the user's channels, language and quiet hours before building any message.",
+      "keyIdea": "Respect **preferences** and **quiet hours** before sending anything.",
+      "flows": [
+        {
+          "from": "prefs",
+          "to": "svc",
+          "label": "push ✓ email ✓ sms ✗",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "One queue per channel",
+      "narration": "Rendered messages go to separate queues so a slow email provider never delays push notifications.",
+      "flows": [
+        {
+          "from": "svc",
+          "to": "q",
+          "label": "push + email jobs"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Deliver",
+      "narration": "Workers call each provider. An idempotency key per user, event and channel stops duplicates if a job is retried.",
+      "flows": [
+        {
+          "from": "q",
+          "to": "prov",
+          "label": "send, key 8812-push",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "dup": {
+          "value": "0 duplicates",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Providers fail",
+      "narration": "The email provider returns 503. The job retries with backoff; after five tries it moves to a dead-letter queue for inspection.",
+      "flows": [
+        {
+          "from": "q",
+          "to": "dlq",
+          "label": "retry 3/5",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Events in, preferences applied, channel queues out, idempotent delivery, retries and a dead-letter queue.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Amazon SNS common scenarios",
+      "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-common-scenarios.html",
+      "publisher": "AWS"
+    },
+    {
+      "title": "Firebase Cloud Messaging architecture",
+      "url": "https://firebase.google.com/docs/cloud-messaging/fcm-architecture",
+      "publisher": "Firebase"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why separate queues per channel?",
+      "options": [
+        "Cheaper",
+        "A slow provider cannot delay other channels",
+        "So each channel can use a different template",
+        "For encryption"
+      ],
+      "answer": 1,
+      "explanation": "Isolation."
+    },
+    {
+      "question": "What prevents duplicate notifications on retry?",
+      "options": [
+        "Bigger queues",
+        "An idempotency key per message",
+        "Quiet hours",
+        "Templates"
+      ],
+      "answer": 1,
+      "explanation": "Providers or workers dedupe on the key."
+    }
+  ]
+}

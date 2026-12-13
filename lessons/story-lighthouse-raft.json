@@ -1,0 +1,334 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "story-lighthouse-raft",
+  "title": "Consensus: The Three Lighthouse Keepers",
+  "track": "Stories",
+  "order": 5,
+  "summary": "Leader election, heartbeats, majority commits and why a lone keeper cannot decide: Raft, told with lighthouses.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "story",
+    "consensus",
+    "raft",
+    "leader election",
+    "distributed systems"
+  ],
+  "objectives": [
+    "Walk through a **leader election**",
+    "Explain **majority commit**",
+    "See why a minority **cannot** make progress"
+  ],
+  "metrics": [
+    {
+      "id": "term",
+      "label": "Term"
+    },
+    {
+      "id": "commit",
+      "label": "Committed"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ships",
+      "label": "Ships",
+      "sub": "send storm reports",
+      "icon": "🚢",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "k1",
+      "label": "Keeper Ana",
+      "sub": "follower",
+      "icon": "🗼",
+      "kind": "service",
+      "x": 400,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "k2",
+      "label": "Keeper Ben",
+      "sub": "follower",
+      "icon": "🗼",
+      "kind": "service",
+      "x": 690,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "k3",
+      "label": "Keeper Cleo",
+      "sub": "follower",
+      "icon": "🗼",
+      "kind": "service",
+      "x": 400,
+      "y": 380,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "ships",
+      "to": "k1"
+    },
+    {
+      "from": "ships",
+      "to": "k2"
+    },
+    {
+      "from": "k1",
+      "to": "k2"
+    },
+    {
+      "from": "k2",
+      "to": "k3"
+    },
+    {
+      "from": "k1",
+      "to": "k3"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One log, three islands",
+      "narration": "Three lighthouse keepers must keep one agreed logbook of storm warnings. Radios fail, and any keeper might fall asleep. Ships must never be told two different stories.",
+      "highlight": [
+        "k1",
+        "k2",
+        "k3"
+      ],
+      "metrics": {
+        "term": "0",
+        "commit": "#6"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "An election",
+      "narration": "Everyone starts as a follower, listening for a leader. Ana hears nothing for a while, so she starts **term 1**, votes for herself and asks the others for votes.",
+      "flows": [
+        {
+          "from": "k1",
+          "to": "k2",
+          "label": "vote for me? term 1"
+        },
+        {
+          "from": "k1",
+          "to": "k3",
+          "label": "vote for me? term 1"
+        },
+        {
+          "from": "k2",
+          "to": "k1",
+          "label": "yes",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "term": "1"
+      },
+      "nodeText": {
+        "k1": {
+          "sub": "candidate · term 1"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "A leader, by majority",
+      "narration": "Two votes out of three is a majority, so Ana becomes leader for term 1. She sends regular heartbeats so nobody starts a new election.",
+      "keyIdea": "Each term has **at most one leader**, because a keeper votes only once per term.",
+      "flows": [
+        {
+          "from": "k1",
+          "to": "k2",
+          "label": "heartbeat"
+        },
+        {
+          "from": "k1",
+          "to": "k3",
+          "label": "heartbeat"
+        }
+      ],
+      "nodeText": {
+        "k1": {
+          "sub": "leader · term 1"
+        },
+        "k2": {
+          "sub": "follower · term 1"
+        },
+        "k3": {
+          "sub": "follower · term 1"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Writing to the log",
+      "narration": "A ship reports a storm. Ana appends it as entry 7 and sends it to the others. Once a majority has written it down, it is **committed**, and only then does she confirm to the ship.",
+      "flows": [
+        {
+          "from": "ships",
+          "to": "k1",
+          "label": "storm at 18:00"
+        },
+        {
+          "from": "k1",
+          "to": "k2",
+          "label": "append #7"
+        },
+        {
+          "from": "k1",
+          "to": "k3",
+          "label": "append #7"
+        },
+        {
+          "from": "k2",
+          "to": "k1",
+          "label": "written ✓",
+          "kind": "response"
+        },
+        {
+          "from": "k1",
+          "to": "ships",
+          "label": "logged ✓",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "commit": {
+          "value": "#7 (2 of 3)",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "The leader goes dark",
+      "narration": "Ana's lamp fails. With no heartbeats, Ben times out first, starts term 2 and asks Cleo for her vote. Cleo's log is no newer than his, so she agrees.",
+      "flows": [
+        {
+          "from": "k1",
+          "to": "k2",
+          "label": "no heartbeat...",
+          "kind": "error"
+        },
+        {
+          "from": "k2",
+          "to": "k3",
+          "label": "vote for me? term 2"
+        },
+        {
+          "from": "k3",
+          "to": "k2",
+          "label": "yes",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "term": "2"
+      },
+      "nodeText": {
+        "k1": {
+          "sub": "down ✗"
+        },
+        "k2": {
+          "sub": "leader · term 2"
+        },
+        "k3": {
+          "sub": "follower · term 2"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Alone, you can't decide",
+      "narration": "Then Cleo's radio fails too. Ben is still leader, but one keeper out of three is not a majority. New warnings cannot be committed until someone is back. The system **chooses safety over availability**.",
+      "flows": [
+        {
+          "from": "ships",
+          "to": "k2",
+          "label": "new warning"
+        },
+        {
+          "from": "k2",
+          "to": "k3",
+          "label": "append #8",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "commit": {
+          "value": "#8 waiting",
+          "tone": "bad"
+        }
+      },
+      "nodeText": {
+        "k3": {
+          "sub": "unreachable"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Followers elect a leader per term by majority vote; the leader replicates entries and commits them once a majority has them; failures trigger new terms. Majorities prevent two conflicting logs.",
+      "highlight": []
+    }
+  ],
+  "carrier": "courier",
+  "references": [
+    {
+      "title": "The Raft consensus algorithm",
+      "url": "https://raft.github.io/",
+      "publisher": "raft.github.io"
+    },
+    {
+      "title": "In Search of an Understandable Consensus Algorithm",
+      "url": "https://raft.github.io/raft.pdf",
+      "publisher": "Ongaro & Ousterhout"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How many keepers must agree to commit an entry in a 3-node cluster?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "Any"
+      ],
+      "answer": 1,
+      "explanation": "A majority of 3 is 2."
+    },
+    {
+      "question": "What triggers a new election?",
+      "options": [
+        "A full log",
+        "A follower not hearing heartbeats before its timeout",
+        "A new ship",
+        "Every hour"
+      ],
+      "answer": 1,
+      "explanation": "Missing heartbeats suggest the leader is gone."
+    },
+    {
+      "question": "With 5 nodes, how many failures can Raft tolerate and still commit?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explanation": "A majority of 5 is 3, so 2 may fail."
+    }
+  ]
+}

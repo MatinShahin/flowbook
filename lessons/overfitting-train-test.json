@@ -1,0 +1,270 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "overfitting-train-test",
+  "title": "Overfitting & Train/Validation/Test Splits",
+  "track": "Machine Learning",
+  "order": 3,
+  "summary": "A model that memorises its training data looks brilliant and fails in the real world. Held-out data and regularisation keep it honest.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "overfitting",
+    "generalization",
+    "validation",
+    "regularization"
+  ],
+  "objectives": [
+    "Recognise **overfitting**",
+    "Use **train, validation and test** splits correctly",
+    "Name ways to **reduce overfitting**"
+  ],
+  "metrics": [
+    {
+      "id": "tr",
+      "label": "Training score"
+    },
+    {
+      "id": "te",
+      "label": "Unseen-data score"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "all",
+      "label": "All data",
+      "sub": "10,000 rows",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "train",
+      "label": "Training set",
+      "sub": "70%",
+      "icon": "🏋️",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "val",
+      "label": "Validation set",
+      "sub": "15%: tune",
+      "icon": "🔧",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "test",
+      "label": "Test set",
+      "sub": "15%: final exam",
+      "icon": "🔒",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "model",
+      "label": "Model",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "report",
+      "label": "Reported score",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "all",
+      "to": "train"
+    },
+    {
+      "from": "all",
+      "to": "val"
+    },
+    {
+      "from": "all",
+      "to": "test"
+    },
+    {
+      "from": "train",
+      "to": "model"
+    },
+    {
+      "from": "val",
+      "to": "model"
+    },
+    {
+      "from": "test",
+      "to": "model",
+      "dashed": true
+    },
+    {
+      "from": "model",
+      "to": "report"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "100% accurate, then useless",
+      "narration": "A model scores 100 percent on its training data. In production it does barely better than guessing. It memorised the examples instead of learning the pattern.",
+      "highlight": [
+        "model"
+      ],
+      "metrics": {
+        "tr": {
+          "value": "100%",
+          "tone": "neutral"
+        },
+        "te": {
+          "value": "61%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Keep some data hidden",
+      "narration": "Split the data before training. The model only learns from the training set; the rest shows how it does on data it has never seen.",
+      "keyIdea": "Never judge a model on the data it learned from.",
+      "flows": [
+        {
+          "from": "all",
+          "to": "train",
+          "label": "70%"
+        },
+        {
+          "from": "all",
+          "to": "val",
+          "label": "15%"
+        },
+        {
+          "from": "all",
+          "to": "test",
+          "label": "15%"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Tune on validation",
+      "narration": "Try different settings and model sizes, and keep the one that scores best on the validation set.",
+      "flows": [
+        {
+          "from": "train",
+          "to": "model",
+          "label": "fit"
+        },
+        {
+          "from": "val",
+          "to": "model",
+          "label": "compare settings"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Spotting overfitting",
+      "narration": "When training score keeps rising but validation score starts falling, the model is memorising noise. Stop there, simplify the model, or add regularisation.",
+      "flows": [
+        {
+          "from": "val",
+          "to": "model",
+          "label": "val score falling",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "tr": {
+          "value": "99%",
+          "tone": "neutral"
+        },
+        "te": {
+          "value": "falling",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Open the test set once",
+      "narration": "Only at the very end, run the chosen model on the untouched test set. That number is the honest estimate you report.",
+      "flows": [
+        {
+          "from": "test",
+          "to": "model",
+          "label": "final check"
+        },
+        {
+          "from": "model",
+          "to": "report",
+          "label": "test accuracy 89%",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "tr": {
+          "value": "92%",
+          "tone": "good"
+        },
+        "te": {
+          "value": "89%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Train on one set, tune on another, report on a third you touch once. A small gap between training and test scores means the model generalises.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Overfitting (Machine Learning Crash Course)",
+      "url": "https://developers.google.com/machine-learning/crash-course/overfitting",
+      "publisher": "Google"
+    },
+    {
+      "title": "Cross-validation",
+      "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+      "publisher": "scikit-learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is overfitting?",
+      "options": [
+        "The model is too simple",
+        "The model memorises training data and fails on new data",
+        "Training takes too long",
+        "The data is too large"
+      ],
+      "answer": 1,
+      "explanation": "Great on training data, poor on new data."
+    },
+    {
+      "question": "Why use the test set only once?",
+      "options": [
+        "It is slow",
+        "Repeated tuning on it makes the score optimistic",
+        "It is small",
+        "The test set is too small to reuse"
+      ],
+      "answer": 1,
+      "explanation": "Otherwise you indirectly fit the test set."
+    }
+  ]
+}

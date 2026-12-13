@@ -1,0 +1,229 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "service-mesh",
+  "title": "Service Mesh",
+  "track": "DevOps",
+  "order": 14,
+  "summary": "Sidecar proxies handle retries, mTLS and telemetry for every service call, configured centrally instead of in each app.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "service mesh",
+    "sidecar",
+    "istio",
+    "envoy"
+  ],
+  "objectives": [
+    "Explain the **sidecar** pattern",
+    "Describe **control vs data plane**",
+    "Weigh mesh **overhead**"
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "label": "Cart app",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "pa",
+      "label": "Sidecar proxy",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "pb",
+      "label": "Sidecar proxy",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "b",
+      "label": "Inventory app",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "cp",
+      "label": "Control plane",
+      "sub": "policy · certs",
+      "icon": "🎛️",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "tel",
+      "label": "Telemetry",
+      "sub": "metrics · traces",
+      "icon": "📊",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "pa"
+    },
+    {
+      "from": "pa",
+      "to": "pb"
+    },
+    {
+      "from": "pb",
+      "to": "b"
+    },
+    {
+      "from": "cp",
+      "to": "pa"
+    },
+    {
+      "from": "cp",
+      "to": "pb",
+      "dashed": true
+    },
+    {
+      "from": "pb",
+      "to": "tel"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Same code in every service",
+      "narration": "Fifty services each implement retries, timeouts, TLS and metrics slightly differently, in five languages.",
+      "highlight": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A proxy beside every app",
+      "narration": "Each service gets a sidecar proxy. The app talks plain HTTP to localhost; the proxy handles the network.",
+      "keyIdea": "Network behaviour moves out of app code into **sidecars**.",
+      "flows": [
+        {
+          "from": "a",
+          "to": "pa",
+          "label": "GET /stock"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Proxy to proxy",
+      "narration": "Proxies talk mutual TLS to each other, with timeouts and retries applied consistently.",
+      "flows": [
+        {
+          "from": "pa",
+          "to": "pb",
+          "label": "mTLS, timeout 300 ms"
+        },
+        {
+          "from": "pb",
+          "to": "b",
+          "label": "GET /stock"
+        },
+        {
+          "from": "b",
+          "to": "pb",
+          "label": "42 in stock",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Central control",
+      "narration": "A control plane pushes routing rules, retry policies and certificates to every proxy.",
+      "flows": [
+        {
+          "from": "cp",
+          "to": "pa",
+          "label": "retry 2×, 10% to v2"
+        },
+        {
+          "from": "cp",
+          "to": "pb",
+          "label": "certs"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Free telemetry",
+      "narration": "Every proxy reports request rates, errors and latency, and propagates trace headers.",
+      "flows": [
+        {
+          "from": "pb",
+          "to": "tel",
+          "label": "rate · errors · p99",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Not free",
+      "narration": "Sidecars add latency, memory and an extra layer to debug. Adopt a mesh when many services need it, not for three.",
+      "highlight": [
+        "pa",
+        "pb"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Sidecars carry mTLS, retries and telemetry; a control plane configures them all. Powerful at scale, overhead when small.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Istio architecture",
+      "url": "https://istio.io/latest/docs/ops/deployment/architecture/",
+      "publisher": "Istio"
+    },
+    {
+      "title": "What is Envoy",
+      "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy",
+      "publisher": "Envoy"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a sidecar proxy do?",
+      "options": [
+        "Stores data",
+        "Handles the service's network traffic",
+        "Builds containers",
+        "Runs tests"
+      ],
+      "answer": 1,
+      "explanation": "It intercepts calls."
+    },
+    {
+      "question": "When is a service mesh likely overkill?",
+      "options": [
+        "100 services",
+        "A small system with a few services",
+        "Multi-language systems",
+        "Strict security needs"
+      ],
+      "answer": 1,
+      "explanation": "Overhead outweighs benefits."
+    }
+  ]
+}

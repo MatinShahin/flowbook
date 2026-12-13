@@ -1,0 +1,218 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "story-restaurant-queues",
+  "title": "Message Queues, Explained in a Restaurant",
+  "track": "Stories",
+  "order": 7,
+  "summary": "Waiters pin orders on a rail, cooks pull them when ready: queues, consumers, backlogs and dropped tickets as a dinner rush.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "story",
+    "queues",
+    "async",
+    "consumers"
+  ],
+  "objectives": [
+    "Map **producers, queue, consumers** to a story",
+    "Read **backlog** as a scaling signal",
+    "Explain **acknowledgement**"
+  ],
+  "metrics": [
+    {
+      "id": "wait",
+      "label": "Guest wait"
+    }
+  ],
+  "carrier": "courier",
+  "nodes": [
+    {
+      "id": "guest",
+      "label": "Guests",
+      "sub": "the users",
+      "icon": "🧑‍🤝‍🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "waiter",
+      "label": "Waiter",
+      "sub": "the API",
+      "icon": "🧑‍🍳",
+      "kind": "actor",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "rail",
+      "label": "Ticket rail",
+      "sub": "the queue",
+      "icon": "🎫",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "cook1",
+      "label": "Cook 1",
+      "sub": "a worker",
+      "icon": "👩‍🍳",
+      "kind": "service",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "cook2",
+      "label": "Cook 2",
+      "sub": "a worker",
+      "icon": "👨‍🍳",
+      "kind": "service",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "guest",
+      "to": "waiter"
+    },
+    {
+      "from": "waiter",
+      "to": "rail"
+    },
+    {
+      "from": "rail",
+      "to": "cook1"
+    },
+    {
+      "from": "rail",
+      "to": "cook2"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The waiter who cooks",
+      "narration": "In a tiny café the waiter takes an order, walks to the stove and cooks it before serving the next table. A queue forms at the door.",
+      "flows": [
+        {
+          "from": "guest",
+          "to": "waiter",
+          "label": "order"
+        }
+      ],
+      "metrics": {
+        "wait": {
+          "value": "25 min",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Pin the ticket",
+      "narration": "Instead, the waiter writes a ticket, pins it on the rail, and goes back to greet guests. Taking orders never waits for cooking.",
+      "keyIdea": "The **queue** lets the front of house and the kitchen work at their own pace.",
+      "flows": [
+        {
+          "from": "waiter",
+          "to": "rail",
+          "label": "table 4: pasta",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Cooks pull work",
+      "narration": "Each cook takes the oldest ticket when free. Two cooks work through the rail in parallel.",
+      "flows": [
+        {
+          "from": "rail",
+          "to": "cook1",
+          "label": "table 4"
+        },
+        {
+          "from": "rail",
+          "to": "cook2",
+          "label": "table 5"
+        }
+      ],
+      "metrics": {
+        "wait": {
+          "value": "12 min",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "The dinner rush",
+      "narration": "Tickets pile up faster than cooks can finish. The rail getting longer is the signal to add a cook, not to shout at the waiter.",
+      "flows": [
+        {
+          "from": "waiter",
+          "to": "rail",
+          "label": "30 tickets waiting",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "The dropped ticket",
+      "narration": "A cook drops a ticket on the floor and the order is lost. Real queues avoid this: a message is only removed when the worker confirms it is done.",
+      "flows": [
+        {
+          "from": "rail",
+          "to": "cook2",
+          "label": "take, then confirm when plated"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Producers add tickets, the rail buffers, workers pull at their pace; watch backlog length and confirm completion.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is a message queue?",
+      "url": "https://aws.amazon.com/message-queue/",
+      "publisher": "AWS"
+    },
+    {
+      "title": "Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In the story, what is the ticket rail?",
+      "options": [
+        "The database",
+        "The message queue",
+        "The load balancer",
+        "The cache"
+      ],
+      "answer": 1,
+      "explanation": "It buffers work."
+    },
+    {
+      "question": "A growing rail during a rush tells you to...",
+      "options": [
+        "Fire the waiter",
+        "Add more workers (cooks)",
+        "Delete tickets",
+        "Close the door"
+      ],
+      "answer": 1,
+      "explanation": "Scale consumers."
+    }
+  ]
+}

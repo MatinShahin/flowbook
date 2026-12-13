@@ -1,0 +1,256 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "oauth-pkce",
+  "title": "OAuth 2.0 Login with PKCE",
+  "track": "Identity & Security",
+  "order": 1,
+  "summary": "The authorization-code flow with PKCE: redirects, one-time codes, tokens, and how APIs check them.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "oauth",
+    "oidc",
+    "pkce",
+    "jwt",
+    "entra id",
+    "authentication"
+  ],
+  "objectives": [
+    "Trace the **authorization-code** flow",
+    "Explain what **PKCE** adds",
+    "List what an API checks in a token"
+  ],
+  "metrics": [
+    {
+      "id": "token",
+      "label": "Access token"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "sub": "in a browser",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "app",
+      "label": "Web app",
+      "sub": "public client (SPA)",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 360,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "idp",
+      "label": "Identity provider",
+      "sub": "e.g. Entra ID",
+      "icon": "🔐",
+      "kind": "external",
+      "x": 650,
+      "y": 90,
+      "w": 200
+    },
+    {
+      "id": "api",
+      "label": "API",
+      "sub": "resource server",
+      "icon": "🧾",
+      "kind": "service",
+      "x": 650,
+      "y": 360,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "idp"
+    },
+    {
+      "from": "user",
+      "to": "idp",
+      "label": "login page",
+      "dashed": true
+    },
+    {
+      "from": "app",
+      "to": "api"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Sign in without handing over a password",
+      "narration": "A web app needs to call an API for the user. It must never see the user's password, and a browser app cannot keep a client secret.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "app",
+          "label": "Sign in"
+        }
+      ],
+      "metrics": {
+        "token": {
+          "value": "none",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Make a one-time secret",
+      "narration": "The app generates a random **code verifier** and keeps it. It sends only a hash of it, the **code challenge**. This is PKCE.",
+      "keyIdea": "PKCE ties the code to the app that started the login, so a stolen code is useless.",
+      "highlight": [
+        "app"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Redirect to the identity provider",
+      "narration": "The browser is sent to the provider with the requested scopes and the code challenge.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "idp",
+          "label": "/authorize + challenge"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "The user authenticates there",
+      "narration": "The password and MFA go only to the identity provider. The app never touches them.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "idp",
+          "label": "password + MFA"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A short-lived code comes back",
+      "narration": "The provider redirects back with a one-time **authorization code**.",
+      "flows": [
+        {
+          "from": "idp",
+          "to": "app",
+          "label": "authorization code",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Exchange code + verifier for tokens",
+      "narration": "The app sends the code with the original verifier. The provider hashes the verifier and compares it with the challenge, then issues tokens.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "idp",
+          "label": "code + verifier"
+        },
+        {
+          "from": "idp",
+          "to": "app",
+          "label": "access + refresh tokens",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "token": {
+          "value": "valid 60 min",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Call the API",
+      "narration": "The app sends the access token. The API checks the signature, issuer, audience, expiry and **scopes** before answering.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "api",
+          "label": "Bearer eyJ..."
+        },
+        {
+          "from": "api",
+          "to": "app",
+          "label": "200 · orders",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Token hygiene",
+      "narration": "Keep access tokens short-lived, rotate refresh tokens, and never put tokens in URLs. Logging in proves who you are; **scopes** decide what you may do.",
+      "highlight": [
+        "api"
+      ],
+      "metrics": {
+        "token": {
+          "value": "expires 14:05",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Challenge out, login at the provider, code back, code plus verifier for tokens, token checked by the API.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 7636: Proof Key for Code Exchange (PKCE)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7636",
+      "publisher": "IETF"
+    },
+    {
+      "title": "RFC 9700: Best Current Practice for OAuth 2.0 Security",
+      "url": "https://www.rfc-editor.org/rfc/rfc9700",
+      "publisher": "IETF"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does PKCE protect against?",
+      "options": [
+        "Weak passwords",
+        "An intercepted authorization code being redeemed by someone else",
+        "Slow APIs",
+        "Expired certificates"
+      ],
+      "answer": 1,
+      "explanation": "Only the holder of the original verifier can redeem the code."
+    },
+    {
+      "question": "Which party sees the user's password?",
+      "options": [
+        "The web app",
+        "The API",
+        "Only the identity provider",
+        "All three"
+      ],
+      "answer": 2,
+      "explanation": "Delegated login keeps credentials with the identity provider."
+    }
+  ]
+}

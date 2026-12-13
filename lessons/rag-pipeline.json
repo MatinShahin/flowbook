@@ -1,0 +1,264 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "rag-pipeline",
+  "title": "Retrieval-Augmented Generation (RAG)",
+  "track": "LLM Foundations",
+  "order": 2,
+  "summary": "Give a model your own documents: chunk, embed, retrieve the closest passages and ground the answer in them.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "rag",
+    "embeddings",
+    "vector database",
+    "retrieval",
+    "grounding"
+  ],
+  "objectives": [
+    "Describe the **indexing** and **query** paths of RAG",
+    "Explain why embeddings find meaning, not keywords",
+    "Name the first things to check when answers are wrong"
+  ],
+  "nodes": [
+    {
+      "id": "docs",
+      "label": "Documents",
+      "sub": "policies, wiki, tickets",
+      "icon": "📚",
+      "kind": "store",
+      "x": 110,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "embed",
+      "label": "Embedding model",
+      "sub": "text → vector",
+      "icon": "🔢",
+      "kind": "model",
+      "x": 400,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "vdb",
+      "label": "Vector index",
+      "sub": "nearest-neighbour search",
+      "icon": "🗃️",
+      "kind": "store",
+      "x": 680,
+      "y": 90,
+      "w": 200
+    },
+    {
+      "id": "user",
+      "label": "User",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 110,
+      "y": 360,
+      "w": 150
+    },
+    {
+      "id": "app",
+      "label": "RAG app",
+      "sub": "retrieve + build prompt",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 400,
+      "y": 360,
+      "w": 190
+    },
+    {
+      "id": "llm",
+      "label": "LLM",
+      "sub": "writes the answer",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 680,
+      "y": 360,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "docs",
+      "to": "embed"
+    },
+    {
+      "from": "embed",
+      "to": "vdb"
+    },
+    {
+      "from": "user",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "embed"
+    },
+    {
+      "from": "app",
+      "to": "vdb"
+    },
+    {
+      "from": "app",
+      "to": "llm"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A model that doesn't know your rules",
+      "narration": "A bike shop's support bot is asked about refunds. The base model has never seen the shop's policy, so it guesses, confidently. We want answers **grounded** in the shop's own documents.",
+      "highlight": [
+        "user",
+        "llm"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Chunk the documents",
+      "narration": "Offline, every document is cut into chunks of a few hundred tokens, with a little overlap so no sentence loses its context.",
+      "flows": [
+        {
+          "from": "docs",
+          "to": "embed",
+          "label": "~400-token chunks",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Store meaning as vectors",
+      "narration": "An embedding model turns each chunk into a vector, a list of numbers where similar meanings land close together. The vectors go into an index built for fast nearest-neighbour search.",
+      "keyIdea": "Embeddings match **meaning**, not exact words: \"money back\" finds \"refund\".",
+      "flows": [
+        {
+          "from": "embed",
+          "to": "vdb",
+          "label": "[0.12, −0.80, ...] × 12k",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "A question arrives",
+      "narration": "A customer asks: can I return my bike after 45 days? The app embeds the question with the same model used for the documents.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "app",
+          "label": "Return after 45 days?"
+        },
+        {
+          "from": "app",
+          "to": "embed",
+          "label": "query text"
+        },
+        {
+          "from": "embed",
+          "to": "app",
+          "label": "query vector",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Retrieve the closest chunks",
+      "narration": "The index returns the top five chunks closest to the question, including the returns-policy paragraph.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "vdb",
+          "label": "top-k = 5"
+        },
+        {
+          "from": "vdb",
+          "to": "app",
+          "label": "5 chunks + sources",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Augment the prompt and answer",
+      "narration": "The app puts the question and the chunks in one prompt, with an instruction to answer only from them and cite sources. The model now has the facts in front of it.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "llm",
+          "label": "question + chunks + rules"
+        },
+        {
+          "from": "llm",
+          "to": "app",
+          "label": "answer + [returns.pdf]",
+          "kind": "response"
+        },
+        {
+          "from": "app",
+          "to": "user",
+          "label": "No: the window is 30 days [1]",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Garbage in, garbage out",
+      "narration": "If retrieval misses the right chunk, the model cannot fix it. Evaluate retrieval on its own, tune chunk size, and consider hybrid keyword-plus-vector search and a re-ranker.",
+      "highlight": [
+        "vdb",
+        "embed"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Index once: chunk, embed, store. Per question: embed, retrieve, augment, generate. RAG keeps answers current and citable without retraining the model.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP",
+      "url": "https://arxiv.org/abs/2005.11401",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Lost in the Middle",
+      "url": "https://arxiv.org/abs/2307.03172",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why embed the question with the same model as the documents?",
+      "options": [
+        "The same model is faster",
+        "Vectors are only comparable inside the same embedding space",
+        "The LLM requires it",
+        "To encrypt the query"
+      ],
+      "answer": 1,
+      "explanation": "Different embedding models produce incompatible spaces; similarity only makes sense within one."
+    },
+    {
+      "question": "Retrieved chunks are irrelevant. What should you fix first?",
+      "options": [
+        "Use a bigger LLM",
+        "Retrieval: chunking, embeddings, hybrid search or re-ranking",
+        "Raise temperature",
+        "Shorten the prompt"
+      ],
+      "answer": 1,
+      "explanation": "The generator can only be as good as the context it receives."
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "recommender-systems",
+  "title": "How Recommendation Systems Work",
+  "track": "Machine Learning",
+  "order": 10,
+  "summary": "People who liked this also liked that: collaborative filtering, embeddings, and the two-stage retrieve-then-rank design behind every feed.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "recommendations",
+    "collaborative filtering",
+    "embeddings",
+    "ranking"
+  ],
+  "objectives": [
+    "Explain **collaborative filtering**",
+    "Describe **user and item embeddings**",
+    "Design **retrieve-then-rank**"
+  ],
+  "metrics": [
+    {
+      "id": "ms",
+      "label": "Latency"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Viewer",
+      "sub": "watched 40 films",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "hist",
+      "label": "Ratings matrix",
+      "sub": "users × items",
+      "icon": "📊",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "emb",
+      "label": "Embeddings",
+      "sub": "taste vectors",
+      "icon": "🧭",
+      "kind": "model",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "cand",
+      "label": "Candidate retrieval",
+      "sub": "10M → 500",
+      "icon": "🔎",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "rank",
+      "label": "Ranker",
+      "sub": "predict watch time",
+      "icon": "🏆",
+      "kind": "model",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "feed",
+      "label": "Home screen",
+      "sub": "top 20",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "hist"
+    },
+    {
+      "from": "hist",
+      "to": "emb"
+    },
+    {
+      "from": "user",
+      "to": "cand"
+    },
+    {
+      "from": "emb",
+      "to": "cand",
+      "dashed": true
+    },
+    {
+      "from": "cand",
+      "to": "rank"
+    },
+    {
+      "from": "rank",
+      "to": "feed"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Ten million titles",
+      "narration": "A streaming service has ten million titles and two seconds to fill one person's home screen with things they will actually watch.",
+      "highlight": [
+        "user",
+        "feed"
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "Learn from everyone",
+      "narration": "**Collaborative filtering**: if people with tastes like yours loved a film you have not seen, you will probably like it too. No one has to describe the films.",
+      "keyIdea": "Similar people like similar things.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "hist",
+          "label": "your ratings",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Taste as vectors",
+      "narration": "Factorising the ratings matrix gives every user and every item an embedding. A high dot product between them means a likely match.",
+      "flows": [
+        {
+          "from": "hist",
+          "to": "emb",
+          "label": "factorise"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Retrieve, then rank",
+      "narration": "Fast nearest-neighbour search pulls 500 candidates out of ten million. A heavier model then ranks those 500 using recency, context and predicted watch time.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "cand",
+          "label": "your vector"
+        },
+        {
+          "from": "emb",
+          "to": "cand",
+          "label": "nearest items"
+        },
+        {
+          "from": "cand",
+          "to": "rank",
+          "label": "500 candidates"
+        }
+      ],
+      "metrics": {
+        "ms": {
+          "value": "180 ms",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Show and learn",
+      "narration": "The top 20 appear on screen. What the viewer clicks, skips and finishes becomes new training data.",
+      "flows": [
+        {
+          "from": "rank",
+          "to": "feed",
+          "label": "top 20",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Cold start and bubbles",
+      "narration": "New users and new titles have no history, so mix in popularity and content features. Pure engagement optimisation can trap people in a narrow bubble; add diversity on purpose.",
+      "highlight": [
+        "emb",
+        "rank"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Learn taste embeddings from behaviour, retrieve candidates fast, rank them carefully, and handle cold start and diversity deliberately.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Recommendation systems course",
+      "url": "https://developers.google.com/machine-learning/recommendation",
+      "publisher": "Google"
+    },
+    {
+      "title": "Deep Neural Networks for YouTube Recommendations",
+      "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+      "publisher": "Google Research"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does collaborative filtering rely on?",
+      "options": [
+        "Item descriptions only",
+        "Patterns in many users' behaviour",
+        "Random picks",
+        "Manual curation"
+      ],
+      "answer": 1,
+      "explanation": "Similar users, similar tastes."
+    },
+    {
+      "question": "Why split into retrieval and ranking?",
+      "options": [
+        "Ranking models cannot handle new users",
+        "Scoring every item with a heavy model is too slow",
+        "Ranking needs no data",
+        "Retrieval is more accurate"
+      ],
+      "answer": 1,
+      "explanation": "Cheap filter first, expensive model on few."
+    }
+  ]
+}

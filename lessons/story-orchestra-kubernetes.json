@@ -1,0 +1,228 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "story-orchestra-kubernetes",
+  "title": "Kubernetes, Explained by an Orchestra",
+  "track": "Stories",
+  "order": 9,
+  "summary": "A score says what should be played, the conductor keeps the orchestra matching it, and substitutes step in when a player falls ill.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "story",
+    "kubernetes",
+    "desired state",
+    "reconciliation"
+  ],
+  "objectives": [
+    "Map **desired state** to a story",
+    "Explain **reconciliation**",
+    "Scale by **editing the spec**"
+  ],
+  "metrics": [
+    {
+      "id": "play",
+      "label": "Violins playing"
+    }
+  ],
+  "carrier": "courier",
+  "nodes": [
+    {
+      "id": "score",
+      "label": "The score",
+      "sub": "desired state",
+      "icon": "🎼",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "cond",
+      "label": "Conductor",
+      "sub": "control plane",
+      "icon": "🧑‍🎤",
+      "kind": "actor",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "sec1",
+      "label": "Violin section",
+      "sub": "node 1",
+      "icon": "🎻",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "sec2",
+      "label": "Violin section",
+      "sub": "node 2",
+      "icon": "🎻",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "sub",
+      "label": "Substitute player",
+      "sub": "new pod",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "score",
+      "to": "cond"
+    },
+    {
+      "from": "cond",
+      "to": "sec1"
+    },
+    {
+      "from": "cond",
+      "to": "sec2"
+    },
+    {
+      "from": "sec2",
+      "to": "sub"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Six violins, always",
+      "narration": "The score says six violins must play. You do not tell each player when to sit; you just write what the music needs.",
+      "keyIdea": "You declare **what you want**; Kubernetes works out **how**.",
+      "flows": [
+        {
+          "from": "score",
+          "to": "cond",
+          "label": "6 violins"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Conductor places players",
+      "narration": "The conductor seats three violinists in each section, balancing space and sound.",
+      "flows": [
+        {
+          "from": "cond",
+          "to": "sec1",
+          "label": "3 players"
+        },
+        {
+          "from": "cond",
+          "to": "sec2",
+          "label": "3 players"
+        }
+      ],
+      "metrics": {
+        "play": {
+          "value": "6 / 6",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "A player falls ill",
+      "narration": "Mid-concert a violinist in section two leaves. Only five are playing now.",
+      "flows": [
+        {
+          "from": "sec2",
+          "to": "cond",
+          "label": "one missing",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "play": {
+          "value": "5 / 6",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Reconcile",
+      "narration": "The conductor keeps comparing the score with the stage. Five is not six, so a substitute is brought on.",
+      "flows": [
+        {
+          "from": "cond",
+          "to": "sec2",
+          "label": "need 1 more"
+        },
+        {
+          "from": "sec2",
+          "to": "sub",
+          "label": "seat substitute"
+        }
+      ],
+      "metrics": {
+        "play": {
+          "value": "6 / 6",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Change the score",
+      "narration": "For the finale the score asks for ten violins. Change the score and the conductor adds players; nobody edits seats by hand.",
+      "flows": [
+        {
+          "from": "score",
+          "to": "cond",
+          "label": "now 10 violins"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Desired state in a spec, a control loop that keeps reality matching it, and scaling by editing the spec.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Controllers",
+      "url": "https://kubernetes.io/docs/concepts/architecture/controller/",
+      "publisher": "Kubernetes"
+    },
+    {
+      "title": "Deployments",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "publisher": "Kubernetes"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In the story, what is the score?",
+      "options": [
+        "A log file",
+        "The desired state (the spec)",
+        "A node",
+        "A container image"
+      ],
+      "answer": 1,
+      "explanation": "It declares what should run."
+    },
+    {
+      "question": "What does the conductor do when a player leaves?",
+      "options": [
+        "Stops the concert",
+        "Notices the gap and brings in a substitute",
+        "Waits for an admin",
+        "Changes the score"
+      ],
+      "answer": 1,
+      "explanation": "Reconciliation loop."
+    }
+  ]
+}

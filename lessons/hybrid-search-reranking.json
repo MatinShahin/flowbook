@@ -1,0 +1,242 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "hybrid-search-reranking",
+  "title": "Hybrid Search & Re-ranking",
+  "track": "LLM Foundations",
+  "order": 8,
+  "summary": "Combine keyword and vector search, merge the results, then let a re-ranker put the truly relevant passages first.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "rag",
+    "bm25",
+    "hybrid search",
+    "reranking",
+    "retrieval"
+  ],
+  "objectives": [
+    "Combine **BM25** and **vector** search",
+    "Merge with **rank fusion**",
+    "Use a **re-ranker**"
+  ],
+  "metrics": [
+    {
+      "id": "p",
+      "label": "Relevant in top 5"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "q",
+      "label": "Question",
+      "sub": "\"error E-1042 fix\"",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "bm25",
+      "label": "Keyword search",
+      "sub": "BM25",
+      "icon": "🔎",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "vec",
+      "label": "Vector search",
+      "sub": "embeddings",
+      "icon": "🧭",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "fuse",
+      "label": "Fusion",
+      "sub": "reciprocal rank",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "rerank",
+      "label": "Re-ranker",
+      "sub": "cross-encoder",
+      "icon": "🎯",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "llm",
+      "label": "LLM",
+      "sub": "top 5 passages",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "q",
+      "to": "bm25"
+    },
+    {
+      "from": "q",
+      "to": "vec"
+    },
+    {
+      "from": "bm25",
+      "to": "fuse"
+    },
+    {
+      "from": "vec",
+      "to": "fuse"
+    },
+    {
+      "from": "fuse",
+      "to": "rerank"
+    },
+    {
+      "from": "rerank",
+      "to": "llm"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Vectors miss exact codes",
+      "narration": "A user pastes an error code. Pure vector search returns passages about errors in general, not the page that mentions E-1042.",
+      "flows": [
+        {
+          "from": "q",
+          "to": "vec",
+          "label": "embed question"
+        },
+        {
+          "from": "vec",
+          "to": "fuse",
+          "label": "generic error pages",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "p": {
+          "value": "1/5 relevant",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Two kinds of match",
+      "narration": "Keyword search (BM25) excels at exact terms, names and codes. Vector search excels at meaning and paraphrase. Real questions need both.",
+      "keyIdea": "**Hybrid** = keywords for precision on exact terms + vectors for meaning.",
+      "highlight": [
+        "bm25",
+        "vec"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Run both, merge fairly",
+      "narration": "Both searches run in parallel. **Reciprocal rank fusion** merges the lists by rank, so neither scoring scale dominates.",
+      "flows": [
+        {
+          "from": "q",
+          "to": "bm25",
+          "label": "\"E-1042\""
+        },
+        {
+          "from": "bm25",
+          "to": "fuse",
+          "label": "exact matches"
+        },
+        {
+          "from": "vec",
+          "to": "fuse",
+          "label": "similar meaning"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Re-rank the shortlist",
+      "narration": "A cross-encoder reads the question and each of the top 50 candidates together and scores true relevance. It is slower, so it only sees the shortlist.",
+      "flows": [
+        {
+          "from": "fuse",
+          "to": "rerank",
+          "label": "top 50"
+        }
+      ],
+      "metrics": {
+        "p": {
+          "value": "4/5 relevant",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Answer from the best five",
+      "narration": "Only the five best passages go to the model, keeping the prompt short and grounded.",
+      "flows": [
+        {
+          "from": "rerank",
+          "to": "llm",
+          "label": "top 5 passages",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Hybrid retrieval catches both exact terms and meaning; fusion merges fairly; a re-ranker orders the shortlist by true relevance.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Reciprocal Rank Fusion (Cormack et al., 2009)",
+      "url": "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf",
+      "publisher": "University of Waterloo"
+    },
+    {
+      "title": "Okapi BM25",
+      "url": "https://en.wikipedia.org/wiki/Okapi_BM25",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which search is best at exact codes like \"E-1042\"?",
+      "options": [
+        "Vector search",
+        "Keyword (BM25) search",
+        "Random sampling",
+        "Re-ranking alone"
+      ],
+      "answer": 1,
+      "explanation": "Lexical matching handles exact tokens."
+    },
+    {
+      "question": "Why re-rank only a shortlist?",
+      "options": [
+        "Re-rankers are slow per pair",
+        "Shortlists are required by law",
+        "Vectors expire",
+        "BM25 needs it"
+      ],
+      "answer": 0,
+      "explanation": "Cross-encoders score each pair, so they run on few candidates."
+    }
+  ]
+}

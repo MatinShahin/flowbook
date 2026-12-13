@@ -1,0 +1,276 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-serverless-pipeline",
+  "title": "Event-Driven Serverless on Azure",
+  "track": "Cloud (Azure)",
+  "order": 2,
+  "summary": "A blob upload fires Event Grid, which runs an Azure Function that tags the file with AI and saves it to Cosmos DB, scaling with each event.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "azure functions",
+    "event grid",
+    "serverless",
+    "cosmos db",
+    "blob storage"
+  ],
+  "objectives": [
+    "Wire **storage events** to functions",
+    "Explain serverless scaling and pricing",
+    "Handle duplicates and failures"
+  ],
+  "metrics": [
+    {
+      "id": "inst",
+      "label": "Instances"
+    },
+    {
+      "id": "cost",
+      "label": "Cost model"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Mobile app",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "blob",
+      "label": "Blob Storage",
+      "sub": "uploads container",
+      "icon": "🪣",
+      "kind": "store",
+      "x": 330,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "eg",
+      "label": "Event Grid",
+      "sub": "routes events",
+      "icon": "📣",
+      "kind": "queue",
+      "x": 590,
+      "y": 90,
+      "w": 170
+    },
+    {
+      "id": "func",
+      "label": "Azure Function",
+      "sub": "process the photo",
+      "icon": "⚡",
+      "kind": "service",
+      "x": 560,
+      "y": 330,
+      "w": 180
+    },
+    {
+      "id": "ai",
+      "label": "AI Vision",
+      "sub": "tags",
+      "icon": "👁️",
+      "kind": "model",
+      "x": 730,
+      "y": 220,
+      "w": 120
+    },
+    {
+      "id": "cosmos",
+      "label": "Cosmos DB",
+      "sub": "photo metadata",
+      "icon": "🌐",
+      "kind": "store",
+      "x": 300,
+      "y": 360,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "blob"
+    },
+    {
+      "from": "blob",
+      "to": "eg"
+    },
+    {
+      "from": "eg",
+      "to": "func"
+    },
+    {
+      "from": "func",
+      "to": "ai"
+    },
+    {
+      "from": "func",
+      "to": "blob",
+      "dashed": true
+    },
+    {
+      "from": "func",
+      "to": "cosmos"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Photos arrive in bursts",
+      "narration": "A pet-sitting app lets owners upload photos. Uploads come in bursts after walks, then nothing for hours. Paying for idle servers all day is wasteful.",
+      "highlight": [
+        "client"
+      ],
+      "metrics": {
+        "inst": "0",
+        "cost": "$0 idle"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Upload straight to storage",
+      "narration": "The app uploads directly to Blob Storage with a short-lived, write-only SAS token. No web server sits in the middle.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "blob",
+          "label": "PUT photo.jpg (SAS)"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Storage raises an event",
+      "narration": "Blob Storage publishes a BlobCreated event to Event Grid, which pushes it to every subscriber.",
+      "flows": [
+        {
+          "from": "blob",
+          "to": "eg",
+          "label": "BlobCreated",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A function wakes up",
+      "narration": "Event Grid triggers an Azure Function. The platform starts an instance on demand; you pay per execution.",
+      "keyIdea": "Serverless: **no idle servers**, scale per event, pay per execution.",
+      "flows": [
+        {
+          "from": "eg",
+          "to": "func",
+          "label": "invoke"
+        }
+      ],
+      "metrics": {
+        "inst": "1"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Process",
+      "narration": "The function asks a vision model for tags, writes a thumbnail back to storage and saves metadata to Cosmos DB.",
+      "flows": [
+        {
+          "from": "func",
+          "to": "ai",
+          "label": "analyze image"
+        },
+        {
+          "from": "ai",
+          "to": "func",
+          "label": "dog · beach · ball",
+          "kind": "response"
+        },
+        {
+          "from": "func",
+          "to": "blob",
+          "label": "thumb.jpg",
+          "kind": "data"
+        },
+        {
+          "from": "func",
+          "to": "cosmos",
+          "label": "{id, tags, thumb}",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "A burst of 5,000 uploads",
+      "narration": "Many events arrive at once, so the platform runs many function instances in parallel, then scales back to zero.",
+      "highlight": [
+        "eg",
+        "func"
+      ],
+      "metrics": {
+        "inst": {
+          "value": "80 → 0",
+          "tone": "good"
+        },
+        "cost": {
+          "value": "pay per run",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "At-least-once delivery",
+      "narration": "Events can be delivered twice, so handlers must be idempotent. Expect cold-start delays, and send events that keep failing to a dead-letter store for inspection.",
+      "highlight": [
+        "func",
+        "eg"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Direct upload, storage event, function trigger, process and store. Design for duplicates and cold starts.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Azure Functions overview",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "What is Azure Event Grid?",
+      "url": "https://learn.microsoft.com/en-us/azure/event-grid/overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why upload directly to Blob Storage with a SAS token?",
+      "options": [
+        "Blob Storage cannot receive files any other way",
+        "It avoids routing large files through your own servers",
+        "SAS tokens never expire",
+        "For better image quality"
+      ],
+      "answer": 1,
+      "explanation": "Direct upload offloads bandwidth and compute."
+    },
+    {
+      "question": "Events may arrive twice. What must the function be?",
+      "options": [
+        "Single-threaded",
+        "Idempotent",
+        "Synchronous",
+        "Larger"
+      ],
+      "answer": 1,
+      "explanation": "Processing the same event twice must produce the same result."
+    }
+  ]
+}

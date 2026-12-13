@@ -1,0 +1,224 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "story-post-office-dns",
+  "title": "DNS, Explained at the Post Office",
+  "track": "Stories",
+  "order": 8,
+  "summary": "A letter addressed by name finds its way through local, regional and national sorting offices: DNS as postal sorting.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "story",
+    "dns",
+    "resolver",
+    "caching"
+  ],
+  "objectives": [
+    "Map **DNS hierarchy** to a story",
+    "Explain **delegation**",
+    "Explain **caching and TTL**"
+  ],
+  "metrics": [
+    {
+      "id": "look",
+      "label": "Lookup time"
+    }
+  ],
+  "carrier": "courier",
+  "nodes": [
+    {
+      "id": "you",
+      "label": "You",
+      "sub": "the browser",
+      "icon": "✉️",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "local",
+      "label": "Local post office",
+      "sub": "the resolver",
+      "icon": "🏤",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "national",
+      "label": "National hub",
+      "sub": "root server",
+      "icon": "🏛️",
+      "kind": "external",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "regional",
+      "label": "\".shop\" depot",
+      "sub": "TLD server",
+      "icon": "🏢",
+      "kind": "external",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "town",
+      "label": "Town office",
+      "sub": "authoritative server",
+      "icon": "🏠",
+      "kind": "external",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "you",
+      "to": "local"
+    },
+    {
+      "from": "local",
+      "to": "national"
+    },
+    {
+      "from": "local",
+      "to": "regional"
+    },
+    {
+      "from": "local",
+      "to": "town"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A name, not an address",
+      "narration": "You post a letter to \"Maple Bakery, maple.shop\". Lorries need a street address, not a business name.",
+      "flows": [
+        {
+          "from": "you",
+          "to": "local",
+          "label": "\"where is maple.shop?\""
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Ask the national hub",
+      "narration": "Your local office does not know, so it asks the national hub, which knows only who handles each kind of ending: \".shop\" goes to that depot.",
+      "keyIdea": "Each office knows **who to ask next**, not every address.",
+      "flows": [
+        {
+          "from": "local",
+          "to": "national",
+          "label": "maple.shop?"
+        },
+        {
+          "from": "national",
+          "to": "local",
+          "label": "ask the .shop depot",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Ask the depot",
+      "narration": "The \".shop\" depot does not know Maple Bakery's street either, but knows which town office keeps its records.",
+      "flows": [
+        {
+          "from": "local",
+          "to": "regional",
+          "label": "maple.shop?"
+        },
+        {
+          "from": "regional",
+          "to": "local",
+          "label": "ask the town office",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "The town office answers",
+      "narration": "The town office has the official record: 14 Elm Street. In DNS terms, the IP address.",
+      "flows": [
+        {
+          "from": "local",
+          "to": "town",
+          "label": "maple.shop?"
+        },
+        {
+          "from": "town",
+          "to": "local",
+          "label": "14 Elm St (203.0.113.7)",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Remember it",
+      "narration": "Your local office writes the address in its notebook for a day. The next letter to Maple Bakery is routed instantly.",
+      "flows": [
+        {
+          "from": "local",
+          "to": "you",
+          "label": "cached for 1 day",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "look": {
+          "value": "instant on repeat",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Resolver asks root, then TLD, then authoritative server, and caches the answer for its TTL.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 1034: Domain Names: Concepts and Facilities",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034",
+      "publisher": "IETF"
+    },
+    {
+      "title": "What is DNS?",
+      "url": "https://www.cloudflare.com/learning/dns/what-is-dns/",
+      "publisher": "Cloudflare"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Who is the \"town office\" in DNS?",
+      "options": [
+        "The browser",
+        "The authoritative name server",
+        "The root server",
+        "The CDN"
+      ],
+      "answer": 1,
+      "explanation": "It holds the real record."
+    },
+    {
+      "question": "Why does the local office keep a notebook?",
+      "options": [
+        "For audits",
+        "Caching makes repeat lookups instant until the TTL expires",
+        "To charge fees",
+        "To verify the sender's identity"
+      ],
+      "answer": 1,
+      "explanation": "Resolver caching."
+    }
+  ]
+}

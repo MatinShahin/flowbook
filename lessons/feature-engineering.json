@@ -1,0 +1,226 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "feature-engineering",
+  "title": "Features, Scaling & Data Leakage",
+  "track": "Machine Learning",
+  "order": 9,
+  "summary": "Models are only as good as the inputs you give them. Turn raw data into useful features, and avoid the leak that makes results too good to be true.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "feature engineering",
+    "scaling",
+    "one-hot",
+    "data leakage"
+  ],
+  "objectives": [
+    "Create **useful features**",
+    "Apply **scaling and encoding**",
+    "Detect and prevent **data leakage**"
+  ],
+  "metrics": [
+    {
+      "id": "auc",
+      "label": "AUC"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "raw",
+      "label": "Raw orders",
+      "sub": "dates, cities, totals",
+      "icon": "📥",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "fe",
+      "label": "Feature pipeline",
+      "sub": "transform",
+      "icon": "⚙️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "feat",
+      "label": "Features",
+      "sub": "numbers a model can use",
+      "icon": "🔢",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "model",
+      "label": "Churn model",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "leak",
+      "label": "Leaky column",
+      "sub": "\"cancelled_at\"",
+      "icon": "🚱",
+      "kind": "external",
+      "x": 500,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "raw",
+      "to": "fe"
+    },
+    {
+      "from": "fe",
+      "to": "feat"
+    },
+    {
+      "from": "feat",
+      "to": "model"
+    },
+    {
+      "from": "leak",
+      "to": "feat",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Raw data in, nonsense out",
+      "narration": "A churn model fed raw timestamps and city names performs poorly. The signal is there, but not in a form the model can use.",
+      "flows": [
+        {
+          "from": "raw",
+          "to": "fe",
+          "label": "2026-11-03 14:22, \"Leeds\""
+        }
+      ],
+      "metrics": {
+        "auc": {
+          "value": "0.61",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Make meaningful features",
+      "narration": "Turn timestamps into \"days since last order\", count orders in the last 30 days, and encode cities as one-hot columns.",
+      "keyIdea": "Good features express **what a domain expert would look at**.",
+      "flows": [
+        {
+          "from": "fe",
+          "to": "feat",
+          "label": "days_since_last = 41",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Scale numbers",
+      "narration": "Put features on similar scales (for example, standardise to mean 0, spread 1) so distance-based models and gradient descent behave well.",
+      "flows": [
+        {
+          "from": "fe",
+          "to": "feat",
+          "label": "standardised"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Train again",
+      "narration": "With better features, the same simple model does far better.",
+      "flows": [
+        {
+          "from": "feat",
+          "to": "model",
+          "label": "24 features"
+        }
+      ],
+      "metrics": {
+        "auc": {
+          "value": "0.84",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "The leak",
+      "narration": "Someone adds \"cancelled_at\". Accuracy jumps to 99 percent, because that column only exists after a customer has churned. In production it is always empty.",
+      "flows": [
+        {
+          "from": "leak",
+          "to": "feat",
+          "label": "future information",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "auc": {
+          "value": "0.99 (fake)",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Leak-proof habits",
+      "narration": "Only use data available at prediction time, split by time for time-based problems, and fit scalers on training data only.",
+      "highlight": [
+        "fe"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Engineer features that carry meaning, scale them, and ruthlessly remove anything the model could not know when it predicts.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Common pitfalls: data leakage",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+      "publisher": "scikit-learn"
+    },
+    {
+      "title": "Working with numerical data (MLCC)",
+      "url": "https://developers.google.com/machine-learning/crash-course/numerical-data",
+      "publisher": "Google"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is data leakage?",
+      "options": [
+        "Losing data to hackers",
+        "Training with information not available at prediction time",
+        "Too few rows",
+        "Unscaled features"
+      ],
+      "answer": 1,
+      "explanation": "Leaks make offline scores unrealistically high."
+    },
+    {
+      "question": "Why fit a scaler on training data only?",
+      "options": [
+        "Scalers run faster on less data",
+        "Using test data to fit it leaks information",
+        "Scalers cannot see test data",
+        "Test data has no numeric columns"
+      ],
+      "answer": 1,
+      "explanation": "Statistics from test data must not influence training."
+    }
+  ]
+}

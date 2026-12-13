@@ -1,0 +1,291 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-front-door-failover",
+  "title": "Azure Front Door: Global Routing & Failover",
+  "track": "Cloud (Azure)",
+  "order": 1,
+  "summary": "Edge entry, WAF, caching static files, routing to the best region, and automatic failover when one goes down.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "front door",
+    "cdn",
+    "waf",
+    "multi-region",
+    "failover"
+  ],
+  "objectives": [
+    "Describe **edge entry** and WAF",
+    "Explain caching vs routing",
+    "Plan for regional **failover**"
+  ],
+  "metrics": [
+    {
+      "id": "lat",
+      "label": "Latency"
+    },
+    {
+      "id": "avail",
+      "label": "Availability"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User in Berlin",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "afd",
+      "label": "Azure Front Door",
+      "sub": "global edge + WAF",
+      "icon": "🌍",
+      "kind": "service",
+      "x": 370,
+      "y": 225,
+      "w": 200
+    },
+    {
+      "id": "west",
+      "label": "App Service",
+      "sub": "West Europe",
+      "icon": "🏢",
+      "kind": "service",
+      "x": 670,
+      "y": 80,
+      "w": 180
+    },
+    {
+      "id": "east",
+      "label": "App Service",
+      "sub": "East US",
+      "icon": "🏢",
+      "kind": "service",
+      "x": 670,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "blob",
+      "label": "Blob Storage",
+      "sub": "static assets",
+      "icon": "🪣",
+      "kind": "store",
+      "x": 670,
+      "y": 370,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "afd"
+    },
+    {
+      "from": "afd",
+      "to": "west"
+    },
+    {
+      "from": "afd",
+      "to": "east"
+    },
+    {
+      "from": "afd",
+      "to": "blob"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One region, one point of failure",
+      "narration": "A shop runs in a single region. Visitors far away see slow pages, and a regional outage takes the whole shop offline.",
+      "highlight": [
+        "user",
+        "west"
+      ],
+      "metrics": {
+        "lat": "180 ms",
+        "avail": "1 region"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Enter at the nearest edge",
+      "narration": "Front Door is announced from many edge locations. The user connects to the closest one, where TLS ends, so the slow long-haul part runs over Microsoft's backbone.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "afd",
+          "label": "GET shop.example"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "35 ms to edge",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Filter at the edge",
+      "narration": "The web application firewall blocks common attacks and bots before they reach any origin.",
+      "keyIdea": "Stop bad traffic at the **edge**, not at your servers.",
+      "highlight": [
+        "afd"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Cache static files",
+      "narration": "Images and scripts are cached at the edge after the first fetch from Blob Storage.",
+      "flows": [
+        {
+          "from": "afd",
+          "to": "blob",
+          "label": "/img/logo.png (miss)"
+        },
+        {
+          "from": "blob",
+          "to": "afd",
+          "label": "logo.png",
+          "kind": "response"
+        },
+        {
+          "from": "afd",
+          "to": "user",
+          "label": "served from edge",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Route dynamic requests",
+      "narration": "Personal requests go to the healthiest, fastest origin, here West Europe.",
+      "flows": [
+        {
+          "from": "afd",
+          "to": "west",
+          "label": "GET /cart"
+        },
+        {
+          "from": "west",
+          "to": "afd",
+          "label": "200",
+          "kind": "response"
+        },
+        {
+          "from": "afd",
+          "to": "user",
+          "label": "cart",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "avail": "2 regions"
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "A region fails",
+      "narration": "Health probes to West Europe start failing.",
+      "flows": [
+        {
+          "from": "afd",
+          "to": "west",
+          "label": "health probe"
+        },
+        {
+          "from": "west",
+          "to": "afd",
+          "label": "503 × 3",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "avail": {
+          "value": "1 of 2 healthy",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Automatic failover",
+      "narration": "Front Door stops sending traffic to the unhealthy origin and routes to East US. Users notice slightly higher latency, not an outage.",
+      "keyIdea": "Failover is the easy part. The hard part is keeping **data replicated** so the other region can serve it.",
+      "flows": [
+        {
+          "from": "afd",
+          "to": "east",
+          "label": "GET /cart"
+        },
+        {
+          "from": "east",
+          "to": "afd",
+          "label": "200",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "120 ms",
+          "tone": "neutral"
+        },
+        "avail": {
+          "value": "serving",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Nearest edge, WAF, cache static content, route to healthy origins, fail over automatically. Pair it with replicated data across regions.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Azure Front Door?",
+      "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Anycast routing",
+      "url": "https://en.wikipedia.org/wiki/Anycast",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Where does TLS terminate when using Front Door?",
+      "options": [
+        "At the origin only",
+        "At the edge location near the user",
+        "In the browser",
+        "In Blob Storage"
+      ],
+      "answer": 1,
+      "explanation": "Edge termination shortens handshake round trips."
+    },
+    {
+      "question": "What must exist for multi-region failover to really work?",
+      "options": [
+        "A bigger VM",
+        "Data available in the other region",
+        "A second domain name",
+        "Disabled caching"
+      ],
+      "answer": 1,
+      "explanation": "Routing can switch instantly, but the other region needs the data."
+    }
+  ]
+}

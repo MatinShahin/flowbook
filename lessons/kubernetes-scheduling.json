@@ -1,0 +1,284 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "kubernetes-scheduling",
+  "title": "Kubernetes: From kubectl apply to Running Pods",
+  "track": "DevOps",
+  "order": 3,
+  "summary": "API server, etcd, controllers, scheduler and kubelet working together to make desired state real.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "kubernetes",
+    "k8s",
+    "scheduler",
+    "controllers",
+    "etcd",
+    "kubelet"
+  ],
+  "objectives": [
+    "Name each **control-plane** component's job",
+    "Explain the **reconcile loop**",
+    "Know why requests and probes matter"
+  ],
+  "metrics": [
+    {
+      "id": "ready",
+      "label": "Ready pods"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dev",
+      "label": "kubectl",
+      "sub": "you",
+      "icon": "⌨️",
+      "kind": "actor",
+      "x": 100,
+      "y": 90,
+      "w": 140
+    },
+    {
+      "id": "api",
+      "label": "API server",
+      "sub": "the only front door",
+      "icon": "🚪",
+      "kind": "service",
+      "x": 370,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "etcd",
+      "label": "etcd",
+      "sub": "cluster state",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 660,
+      "y": 90,
+      "w": 160
+    },
+    {
+      "id": "kubelet",
+      "label": "kubelet",
+      "sub": "on worker node 3",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 100,
+      "y": 360,
+      "w": 170
+    },
+    {
+      "id": "sched",
+      "label": "Scheduler",
+      "sub": "picks a node",
+      "icon": "🎯",
+      "kind": "service",
+      "x": 370,
+      "y": 360,
+      "w": 170
+    },
+    {
+      "id": "ctrl",
+      "label": "Controllers",
+      "sub": "reconcile loops",
+      "icon": "🔁",
+      "kind": "service",
+      "x": 660,
+      "y": 360,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "dev",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "etcd"
+    },
+    {
+      "from": "api",
+      "to": "ctrl"
+    },
+    {
+      "from": "api",
+      "to": "sched"
+    },
+    {
+      "from": "api",
+      "to": "kubelet"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "You declare, the cluster acts",
+      "narration": "You don't tell Kubernetes how to start containers. You declare the **desired state**: three replicas of this image. Components then work to make it true.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "api",
+          "label": "apply Deployment · replicas=3"
+        }
+      ],
+      "metrics": {
+        "ready": "0 / 3"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Validated and stored",
+      "narration": "The API server authenticates you, validates the object and stores it in etcd. Every component talks only to the API server.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "etcd",
+          "label": "store Deployment",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Controllers reconcile",
+      "narration": "Controllers watch for changes. The deployment controller sees three wanted and zero existing, so it creates three Pod objects.",
+      "keyIdea": "A controller loops forever: **observe**, compare with the desired state, then **act**.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "ctrl",
+          "label": "watch: new Deployment"
+        },
+        {
+          "from": "ctrl",
+          "to": "api",
+          "label": "create 3 Pods"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Schedule",
+      "narration": "The scheduler finds Pods with no node. It filters nodes by resources, taints and affinity, scores the rest and binds each Pod.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "sched",
+          "label": "3 unscheduled Pods"
+        },
+        {
+          "from": "sched",
+          "to": "api",
+          "label": "bind pod-a → node-3",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Run",
+      "narration": "The kubelet on node 3 sees a Pod assigned to it, pulls the image, starts containers and reports status once readiness probes pass.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "kubelet",
+          "label": "pod-a is yours"
+        },
+        {
+          "from": "kubelet",
+          "to": "api",
+          "label": "Running ✓",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "ready": {
+          "value": "3 / 3",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Self-healing",
+      "narration": "A container crashes. Desired and actual state differ again, so the controller creates a replacement. Nobody was paged.",
+      "flows": [
+        {
+          "from": "kubelet",
+          "to": "api",
+          "label": "pod-b failed",
+          "kind": "error"
+        },
+        {
+          "from": "api",
+          "to": "ctrl",
+          "label": "watch: 2/3 ready"
+        },
+        {
+          "from": "ctrl",
+          "to": "api",
+          "label": "create replacement"
+        }
+      ],
+      "metrics": {
+        "ready": {
+          "value": "2 → 3 / 3",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Requests, limits and probes",
+      "narration": "Without resource requests, the scheduler packs nodes blindly. Without readiness probes, traffic reaches Pods before they are ready. Most \"Kubernetes is flaky\" stories start here.",
+      "highlight": [
+        "sched",
+        "kubelet"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Declare in the API server, persist in etcd, controllers create objects, scheduler places them, kubelets run them, and the loop keeps repairing drift.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Kubernetes scheduler",
+      "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/",
+      "publisher": "Kubernetes"
+    },
+    {
+      "title": "Kubernetes components",
+      "url": "https://kubernetes.io/docs/concepts/overview/components/",
+      "publisher": "Kubernetes"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which component decides which node a Pod runs on?",
+      "options": [
+        "kubelet",
+        "etcd",
+        "Scheduler",
+        "kubectl"
+      ],
+      "answer": 2,
+      "explanation": "The scheduler filters and scores nodes, then binds the Pod."
+    },
+    {
+      "question": "A Pod crashes and a new one appears. What caused that?",
+      "options": [
+        "The user",
+        "A controller reconciling desired vs actual state",
+        "etcd",
+        "The registry"
+      ],
+      "answer": 1,
+      "explanation": "Controllers continuously drive actual state toward desired state."
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "grpc-protobuf",
+  "title": "gRPC & Protocol Buffers",
+  "track": "Networking & APIs",
+  "order": 11,
+  "summary": "Strongly typed, compact service calls over HTTP/2, with generated clients and streaming in both directions.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "grpc",
+    "protobuf",
+    "http2",
+    "microservices"
+  ],
+  "objectives": [
+    "Write a **.proto** contract",
+    "Explain **code generation**",
+    "Use **streaming** and **deadlines**"
+  ],
+  "metrics": [
+    {
+      "id": "size",
+      "label": "Payload size"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "proto",
+      "label": ".proto contract",
+      "sub": "service + messages",
+      "icon": "📄",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "client",
+      "label": "Order service",
+      "sub": "generated stub",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "h2",
+      "label": "HTTP/2 channel",
+      "sub": "multiplexed",
+      "icon": "🔀",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "server",
+      "label": "Pricing service",
+      "sub": "implements RPC",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "gen",
+      "label": "Code generator",
+      "sub": "Go · Java · Python",
+      "icon": "🛠️",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "proto",
+      "to": "gen"
+    },
+    {
+      "from": "gen",
+      "to": "client",
+      "dashed": true
+    },
+    {
+      "from": "client",
+      "to": "h2"
+    },
+    {
+      "from": "h2",
+      "to": "server"
+    },
+    {
+      "from": "gen",
+      "to": "server",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Chatty microservices",
+      "narration": "Two internal services exchange thousands of small JSON messages per second. Parsing text and guessing field types costs time and bugs.",
+      "highlight": [
+        "client",
+        "server"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Write the contract",
+      "narration": "A .proto file defines the service methods and message fields with types and numbers.",
+      "keyIdea": "The **contract** comes first; code is generated from it.",
+      "flows": [
+        {
+          "from": "proto",
+          "to": "gen",
+          "label": "rpc GetPrice(Item) returns Price"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Generate clients and servers",
+      "narration": "The generator produces typed client stubs and server interfaces in each language, so mistakes show up at compile time.",
+      "flows": [
+        {
+          "from": "gen",
+          "to": "client",
+          "label": "stub"
+        },
+        {
+          "from": "gen",
+          "to": "server",
+          "label": "interface"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Call over HTTP/2",
+      "narration": "Calls are binary-encoded and sent over one long-lived HTTP/2 connection that carries many calls at once.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "h2",
+          "label": "GetPrice (37 bytes)"
+        },
+        {
+          "from": "h2",
+          "to": "server",
+          "label": "binary frame"
+        },
+        {
+          "from": "server",
+          "to": "h2",
+          "label": "Price £9.99",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "size": {
+          "value": "5× smaller than JSON",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Streams and deadlines",
+      "narration": "gRPC supports server, client and two-way streams, plus per-call deadlines that propagate across services.",
+      "flows": [
+        {
+          "from": "h2",
+          "to": "server",
+          "label": "stream + deadline 200 ms"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "A typed contract, generated code, compact binary messages over HTTP/2. Great inside a system; browsers need a proxy.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "gRPC core concepts",
+      "url": "https://grpc.io/docs/what-is-grpc/core-concepts/",
+      "publisher": "gRPC"
+    },
+    {
+      "title": "Protocol Buffers language guide",
+      "url": "https://protobuf.dev/programming-guides/proto3/",
+      "publisher": "Google"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What defines a gRPC API?",
+      "options": [
+        "An OpenAPI YAML",
+        "A .proto file",
+        "A SQL schema",
+        "A README"
+      ],
+      "answer": 1,
+      "explanation": "Protocol Buffers contract."
+    },
+    {
+      "question": "Why are field numbers in .proto important?",
+      "options": [
+        "Sorting",
+        "They identify fields on the wire, so never reuse them",
+        "Encryption",
+        "Styling"
+      ],
+      "answer": 1,
+      "explanation": "Compatibility depends on stable numbers."
+    }
+  ]
+}

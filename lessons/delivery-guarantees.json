@@ -1,0 +1,295 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "delivery-guarantees",
+  "title": "Message Delivery: At-Most, At-Least, Effectively Once",
+  "track": "System Design",
+  "order": 15,
+  "summary": "Where you acknowledge decides what a crash does: lost messages, duplicates, or idempotent processing.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "message queues",
+    "delivery guarantees",
+    "idempotency",
+    "exactly once"
+  ],
+  "objectives": [
+    "Explain **at-most** vs **at-least-once**",
+    "See how **ack timing** decides outcomes",
+    "Build **idempotent** consumers"
+  ],
+  "metrics": [
+    {
+      "id": "emails",
+      "label": "Emails sent"
+    }
+  ],
+  "modes": [
+    {
+      "id": "atmost",
+      "label": "At-most-once"
+    },
+    {
+      "id": "atleast",
+      "label": "At-least-once"
+    },
+    {
+      "id": "idem",
+      "label": "At-least-once + idempotent"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "prod",
+      "label": "Order service",
+      "sub": "producer",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 100,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "broker",
+      "label": "Broker",
+      "sub": "queue",
+      "icon": "📨",
+      "kind": "queue",
+      "x": 360,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "cons",
+      "label": "Email worker",
+      "sub": "consumer",
+      "icon": "🤖",
+      "kind": "service",
+      "x": 600,
+      "y": 70,
+      "w": 160
+    },
+    {
+      "id": "db",
+      "label": "Sent-emails table",
+      "sub": "processed IDs",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 600,
+      "y": 380,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "prod",
+      "to": "broker"
+    },
+    {
+      "from": "broker",
+      "to": "cons"
+    },
+    {
+      "from": "cons",
+      "to": "db"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One email per order",
+      "narration": "Each order must trigger exactly one confirmation email. Workers can crash at any moment. Compare the three strategies above.",
+      "flows": [
+        {
+          "from": "prod",
+          "to": "broker",
+          "label": "OrderPlaced #88"
+        }
+      ],
+      "metrics": {
+        "emails": "0"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Acknowledge first",
+      "narration": "The worker takes the message and acknowledges it immediately, then sends the email.",
+      "flows": [
+        {
+          "from": "broker",
+          "to": "cons",
+          "label": "OrderPlaced #88"
+        },
+        {
+          "from": "cons",
+          "to": "broker",
+          "label": "ack",
+          "kind": "response"
+        }
+      ],
+      "variants": {
+        "atleast": {
+          "narration": "The worker sends the email first and only acknowledges after it succeeded.",
+          "flows": [
+            {
+              "from": "broker",
+              "to": "cons",
+              "label": "OrderPlaced #88"
+            }
+          ]
+        },
+        "idem": {
+          "narration": "Same as at-least-once: process first, acknowledge after. But the worker also records each processed message ID.",
+          "flows": [
+            {
+              "from": "broker",
+              "to": "cons",
+              "label": "OrderPlaced #88"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "The worker crashes",
+      "narration": "It crashes before sending. The message was already acknowledged, so the broker deleted it. The email is **lost forever**: at-most-once.",
+      "flows": [
+        {
+          "from": "cons",
+          "to": "db",
+          "label": "✗ crashed before sending",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "emails": {
+          "value": "0 (lost)",
+          "tone": "bad"
+        }
+      },
+      "variants": {
+        "atleast": {
+          "narration": "It crashes after sending but before acknowledging. The broker redelivers, a new worker sends again: the customer gets **two** emails. At-least-once.",
+          "flows": [
+            {
+              "from": "broker",
+              "to": "cons",
+              "label": "redeliver #88",
+              "kind": "error"
+            }
+          ],
+          "metrics": {
+            "emails": {
+              "value": "2 (duplicate)",
+              "tone": "bad"
+            }
+          }
+        },
+        "idem": {
+          "narration": "It crashes after sending but before acknowledging, and the message is redelivered.",
+          "flows": [
+            {
+              "from": "broker",
+              "to": "cons",
+              "label": "redeliver #88"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Handle the redelivery",
+      "narration": "Nothing to handle: the message is gone.",
+      "highlight": [
+        "broker"
+      ],
+      "variants": {
+        "atleast": {
+          "narration": "Without a check, the duplicate is processed like a new message.",
+          "flows": [
+            {
+              "from": "cons",
+              "to": "db",
+              "label": "send again",
+              "kind": "error"
+            }
+          ]
+        },
+        "idem": {
+          "narration": "The worker checks the processed-IDs table: #88 was already done, so it acknowledges without sending again.",
+          "keyIdea": "**At-least-once delivery + idempotent processing** = effectively exactly once.",
+          "flows": [
+            {
+              "from": "cons",
+              "to": "db",
+              "label": "seen #88?"
+            },
+            {
+              "from": "db",
+              "to": "cons",
+              "label": "yes, skip",
+              "kind": "response"
+            },
+            {
+              "from": "cons",
+              "to": "broker",
+              "label": "ack",
+              "kind": "response"
+            }
+          ],
+          "metrics": {
+            "emails": {
+              "value": "1 ✓",
+              "tone": "good"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Ack before work loses messages; ack after work duplicates them; ack after work plus deduplication by ID gives effectively-once results.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Kafka message delivery semantics",
+      "url": "https://kafka.apache.org/documentation/#semantics",
+      "publisher": "Apache"
+    },
+    {
+      "title": "Idempotence",
+      "url": "https://en.wikipedia.org/wiki/Idempotence",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Acknowledging before processing gives...",
+      "options": [
+        "At-least-once",
+        "At-most-once",
+        "Exactly-once",
+        "No delivery"
+      ],
+      "answer": 1,
+      "explanation": "A crash after the ack loses the message."
+    },
+    {
+      "question": "How do real systems get \"exactly once\" effects?",
+      "options": [
+        "Faster brokers",
+        "At-least-once delivery plus idempotent consumers",
+        "Bigger queues",
+        "Disabling retries"
+      ],
+      "answer": 1,
+      "explanation": "Duplicates arrive but have no extra effect."
+    }
+  ]
+}

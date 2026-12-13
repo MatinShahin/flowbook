@@ -1,0 +1,228 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "knowledge-distillation",
+  "title": "Knowledge Distillation",
+  "track": "Advanced AI",
+  "order": 9,
+  "summary": "Train a small, fast student model to imitate a big teacher, keeping most of the quality at a fraction of the cost.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "distillation",
+    "compression",
+    "teacher-student",
+    "small models"
+  ],
+  "objectives": [
+    "Explain **teacher-student** training",
+    "Use **soft labels**",
+    "Evaluate the **quality-cost** trade"
+  ],
+  "metrics": [
+    {
+      "id": "cost",
+      "label": "Cost"
+    },
+    {
+      "id": "acc",
+      "label": "Accuracy"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "data",
+      "label": "Prompts",
+      "sub": "50k real inputs",
+      "icon": "📋",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "teacher",
+      "label": "Teacher",
+      "sub": "large, slow",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "soft",
+      "label": "Soft labels",
+      "sub": "full probabilities",
+      "icon": "📊",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "student",
+      "label": "Student",
+      "sub": "small, fast",
+      "icon": "🐣",
+      "kind": "model",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "eval",
+      "label": "Evaluation",
+      "sub": "quality vs cost",
+      "icon": "🧪",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "data",
+      "to": "teacher"
+    },
+    {
+      "from": "teacher",
+      "to": "soft"
+    },
+    {
+      "from": "soft",
+      "to": "student"
+    },
+    {
+      "from": "data",
+      "to": "student"
+    },
+    {
+      "from": "student",
+      "to": "eval"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Great model, painful bill",
+      "narration": "A large model classifies support tickets beautifully, but each call costs too much and takes two seconds.",
+      "highlight": [
+        "teacher"
+      ],
+      "metrics": {
+        "cost": {
+          "value": "$1.00 / 1k",
+          "tone": "bad"
+        },
+        "acc": "94%"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Teacher labels the data",
+      "narration": "Run the teacher over real inputs and keep its **full probability distribution**, not just the top answer.",
+      "keyIdea": "Soft labels carry the teacher's uncertainty: \"mostly billing, a bit account\".",
+      "flows": [
+        {
+          "from": "data",
+          "to": "teacher",
+          "label": "ticket text"
+        },
+        {
+          "from": "teacher",
+          "to": "soft",
+          "label": "billing 0.7 · account 0.25",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Student imitates",
+      "narration": "The small model trains to match those distributions. It learns not only the answers but how the teacher weighs the alternatives.",
+      "flows": [
+        {
+          "from": "soft",
+          "to": "student",
+          "label": "match distributions"
+        },
+        {
+          "from": "data",
+          "to": "student",
+          "label": "same inputs"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Measure the trade",
+      "narration": "On a held-out set the student keeps most of the accuracy for a fraction of the cost and latency.",
+      "flows": [
+        {
+          "from": "student",
+          "to": "eval",
+          "label": "held-out tickets",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "cost": {
+          "value": "$0.05 / 1k",
+          "tone": "good"
+        },
+        "acc": {
+          "value": "92%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Narrow by design",
+      "narration": "A student is strong on the distribution it was trained on and weak elsewhere. Check licence terms too: some providers forbid training on their outputs.",
+      "highlight": [
+        "student",
+        "eval"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Teacher produces soft labels, student learns to match them, and you verify the quality-cost trade on real data.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Distilling the Knowledge in a Neural Network",
+      "url": "https://arxiv.org/abs/1503.02531",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "DistilBERT",
+      "url": "https://arxiv.org/abs/1910.01108",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why use soft labels rather than just the top answer?",
+      "options": [
+        "Smaller files",
+        "They carry how the teacher weighs alternatives",
+        "They are required by GPUs",
+        "They hide data"
+      ],
+      "answer": 1,
+      "explanation": "Distributions hold more information."
+    },
+    {
+      "question": "Main weakness of a distilled student?",
+      "options": [
+        "It is slower",
+        "It can be weak outside its training distribution",
+        "It needs the teacher at run time",
+        "It cannot be evaluated"
+      ],
+      "answer": 1,
+      "explanation": "Students specialise."
+    }
+  ]
+}

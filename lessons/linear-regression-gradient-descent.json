@@ -1,0 +1,233 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "linear-regression-gradient-descent",
+  "title": "Linear Regression & Gradient Descent",
+  "track": "Machine Learning",
+  "order": 2,
+  "summary": "Fit a line to house prices by measuring the error and nudging the line downhill, step by step, until the error stops shrinking.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "regression",
+    "gradient descent",
+    "loss function",
+    "learning rate"
+  ],
+  "objectives": [
+    "Define a **loss function**",
+    "Explain the **gradient descent** loop",
+    "Choose a sensible **learning rate**"
+  ],
+  "metrics": [
+    {
+      "id": "loss",
+      "label": "Loss"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "data",
+      "label": "House data",
+      "sub": "size → price",
+      "icon": "🏠",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "model",
+      "label": "Line",
+      "sub": "price = w·size + b",
+      "icon": "📈",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "loss",
+      "label": "Loss",
+      "sub": "mean squared error",
+      "icon": "📉",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "grad",
+      "label": "Gradient",
+      "sub": "which way is downhill?",
+      "icon": "🧭",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "update",
+      "label": "Update",
+      "sub": "w −= lr × gradient",
+      "icon": "🔧",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "data",
+      "to": "model"
+    },
+    {
+      "from": "model",
+      "to": "loss"
+    },
+    {
+      "from": "loss",
+      "to": "grad"
+    },
+    {
+      "from": "grad",
+      "to": "update"
+    },
+    {
+      "from": "update",
+      "to": "model"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Guess the price",
+      "narration": "You have 500 houses with their sizes and prices. You want a formula that predicts the price of the next house from its size.",
+      "highlight": [
+        "data"
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "A line with two knobs",
+      "narration": "The model is a straight line: price = w × size + b. Learning means finding the w and b that fit the data best.",
+      "flows": [
+        {
+          "from": "data",
+          "to": "model",
+          "label": "size, price"
+        }
+      ],
+      "metrics": {
+        "loss": {
+          "value": "980k²",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Measure the error",
+      "narration": "The loss function averages the squared gap between each predicted and real price. Big mistakes count much more than small ones.",
+      "keyIdea": "The **loss** is a single number that says how wrong the model is.",
+      "flows": [
+        {
+          "from": "model",
+          "to": "loss",
+          "label": "predictions vs real"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Find downhill",
+      "narration": "The gradient tells you, for each knob, which direction makes the loss go up. Step the opposite way.",
+      "flows": [
+        {
+          "from": "loss",
+          "to": "grad",
+          "label": "slope of the loss"
+        },
+        {
+          "from": "grad",
+          "to": "update",
+          "label": "w: increase, b: decrease"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Step and repeat",
+      "narration": "Each step moves w and b a little, scaled by the **learning rate**. After a few hundred steps the loss stops improving.",
+      "flows": [
+        {
+          "from": "update",
+          "to": "model",
+          "label": "new w, b"
+        },
+        {
+          "from": "model",
+          "to": "loss",
+          "label": "recompute"
+        }
+      ],
+      "metrics": {
+        "loss": {
+          "value": "42k²",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Learning rate trouble",
+      "narration": "Too small and training crawls. Too big and each step overshoots the valley, so the loss bounces around or explodes.",
+      "flows": [
+        {
+          "from": "update",
+          "to": "model",
+          "label": "lr too big: overshoot",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Pick a model, measure loss, follow the negative gradient, repeat. The same loop trains everything up to large neural networks.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Linear regression (Machine Learning Crash Course)",
+      "url": "https://developers.google.com/machine-learning/crash-course/linear-regression",
+      "publisher": "Google"
+    },
+    {
+      "title": "Gradient descent",
+      "url": "https://en.wikipedia.org/wiki/Gradient_descent",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does gradient descent do?",
+      "options": [
+        "Adds more data",
+        "Moves parameters in the direction that lowers the loss",
+        "Picks the model type",
+        "Sorts the data"
+      ],
+      "answer": 1,
+      "explanation": "It walks downhill on the loss."
+    },
+    {
+      "question": "What happens if the learning rate is far too large?",
+      "options": [
+        "Training is slow but stable",
+        "Steps overshoot and the loss can diverge",
+        "The model memorises the data",
+        "Training converges faster and more accurately"
+      ],
+      "answer": 1,
+      "explanation": "Big steps jump past the minimum."
+    }
+  ]
+}

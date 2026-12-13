@@ -1,0 +1,211 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "speculative-decoding",
+  "title": "Speculative Decoding",
+  "track": "Advanced AI",
+  "order": 4,
+  "summary": "A small draft model guesses several tokens; the big model checks them all in one pass, giving identical output, faster.",
+  "level": "advanced",
+  "minutes": 4,
+  "tags": [
+    "speculative decoding",
+    "inference",
+    "latency",
+    "draft model"
+  ],
+  "objectives": [
+    "Explain **draft-then-verify**",
+    "Know why output is **unchanged**",
+    "Predict when it **speeds things up**"
+  ],
+  "metrics": [
+    {
+      "id": "tpp",
+      "label": "Tokens per pass"
+    },
+    {
+      "id": "speed",
+      "label": "Speed-up"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "draft",
+      "label": "Draft model",
+      "sub": "small & fast",
+      "icon": "🐇",
+      "kind": "model",
+      "x": 180,
+      "y": 110,
+      "w": 180
+    },
+    {
+      "id": "target",
+      "label": "Target model",
+      "sub": "large & accurate",
+      "icon": "🐘",
+      "kind": "model",
+      "x": 620,
+      "y": 110,
+      "w": 190
+    },
+    {
+      "id": "out",
+      "label": "Output",
+      "sub": "accepted tokens",
+      "icon": "📝",
+      "kind": "store",
+      "x": 400,
+      "y": 360,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "draft",
+      "to": "target"
+    },
+    {
+      "from": "target",
+      "to": "out"
+    },
+    {
+      "from": "draft",
+      "to": "out",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One token per expensive pass",
+      "narration": "A large model generates one token per forward pass, and each pass reads billions of weights from memory. The GPU spends most of its time waiting on memory, not computing.",
+      "highlight": [
+        "target"
+      ],
+      "metrics": {
+        "tpp": "1.0",
+        "speed": "1×"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Guess cheaply, verify in bulk",
+      "narration": "A small **draft model** quickly proposes the next few tokens. The large model can score all of them in a **single pass**, because checking tokens in parallel costs about the same as generating one.",
+      "keyIdea": "Verification is parallel; generation is sequential. Speculation turns the second into the first.",
+      "highlight": [
+        "draft",
+        "target"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Draft four tokens",
+      "narration": "For \"The capital of France is\", the draft proposes: \" Paris\", \",\", \" a\", \" city\".",
+      "flows": [
+        {
+          "from": "draft",
+          "to": "target",
+          "label": "\" Paris\" \",\" \" a\" \" city\""
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Verify in one pass",
+      "narration": "The target model agrees with the first three tokens but would have chosen \" known\" instead of \" city\". It accepts three and supplies its own fourth token, all from the same pass.",
+      "flows": [
+        {
+          "from": "target",
+          "to": "out",
+          "label": "accept 3 + correct 1",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "tpp": {
+          "value": "4.0 this pass",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Same output, guaranteed",
+      "narration": "Accepted tokens are exactly what the target would have produced. With sampling, a rejection rule keeps the output distribution identical. Speed changes; answers don't.",
+      "highlight": [
+        "target",
+        "out"
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "When it doesn't help",
+      "narration": "If the draft often guesses wrong, passes are wasted. It works best when text is predictable, such as code or boilerplate, and when the draft is well matched to the target.",
+      "highlight": [
+        "draft"
+      ],
+      "metrics": {
+        "tpp": "~2.5 average",
+        "speed": {
+          "value": "~2× faster",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Draft several tokens cheaply, verify them in one target pass, keep the agreed prefix plus one corrected token. Faster decoding with unchanged output.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Fast Inference from Transformers via Speculative Decoding",
+      "url": "https://arxiv.org/abs/2211.17192",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Accelerating LLM Decoding with Speculative Sampling",
+      "url": "https://arxiv.org/abs/2302.01318",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why is verifying four tokens about as cheap as generating one?",
+      "options": [
+        "Smaller vocabulary",
+        "The target scores them in parallel in one forward pass",
+        "Caching",
+        "Lower precision"
+      ],
+      "answer": 1,
+      "explanation": "Decoding is memory-bound; a pass costs roughly the same regardless."
+    },
+    {
+      "question": "Does speculative decoding change the target model's output?",
+      "options": [
+        "Yes, slightly",
+        "No, accepted tokens match what the target would produce",
+        "Only with greedy decoding",
+        "It always shortens it"
+      ],
+      "answer": 1,
+      "explanation": "Acceptance rules preserve the output distribution."
+    },
+    {
+      "question": "When does it help least?",
+      "options": [
+        "Code completion",
+        "When the draft model's guesses are usually rejected",
+        "Long answers",
+        "Boilerplate text"
+      ],
+      "answer": 1,
+      "explanation": "Low acceptance wastes passes."
+    }
+  ]
+}

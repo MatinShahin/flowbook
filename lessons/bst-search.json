@@ -1,0 +1,245 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "bst-search",
+  "title": "Binary Search Trees",
+  "track": "Algorithms",
+  "order": 1,
+  "summary": "Search by halving: follow left for smaller and right for larger, and see why balance decides the cost.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "bst",
+    "binary search tree",
+    "trees",
+    "big-o",
+    "data structures"
+  ],
+  "objectives": [
+    "Apply the **BST ordering rule**",
+    "Trace successful and failed searches",
+    "Explain why **balance** matters"
+  ],
+  "metrics": [
+    {
+      "id": "cmp",
+      "label": "Comparisons"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n50",
+      "label": "50",
+      "sub": "root",
+      "kind": "store",
+      "x": 400,
+      "y": 60,
+      "w": 100
+    },
+    {
+      "id": "n30",
+      "label": "30",
+      "kind": "store",
+      "x": 230,
+      "y": 190,
+      "w": 100
+    },
+    {
+      "id": "n70",
+      "label": "70",
+      "kind": "store",
+      "x": 570,
+      "y": 190,
+      "w": 100
+    },
+    {
+      "id": "n20",
+      "label": "20",
+      "kind": "store",
+      "x": 130,
+      "y": 330,
+      "w": 100
+    },
+    {
+      "id": "n40",
+      "label": "40",
+      "kind": "store",
+      "x": 320,
+      "y": 330,
+      "w": 100
+    },
+    {
+      "id": "n60",
+      "label": "60",
+      "kind": "store",
+      "x": 480,
+      "y": 330,
+      "w": 100
+    },
+    {
+      "id": "n80",
+      "label": "80",
+      "kind": "store",
+      "x": 670,
+      "y": 330,
+      "w": 100
+    }
+  ],
+  "edges": [
+    {
+      "from": "n50",
+      "to": "n30"
+    },
+    {
+      "from": "n50",
+      "to": "n70"
+    },
+    {
+      "from": "n30",
+      "to": "n20"
+    },
+    {
+      "from": "n30",
+      "to": "n40"
+    },
+    {
+      "from": "n70",
+      "to": "n60"
+    },
+    {
+      "from": "n70",
+      "to": "n80"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "idea",
+      "title": "One rule at every node",
+      "narration": "Everything in a node's left subtree is smaller; everything in its right subtree is larger. That single rule lets every comparison throw away half of what remains.",
+      "highlight": [],
+      "metrics": {
+        "cmp": "0"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Search for 60: start at the root",
+      "narration": "Sixty is greater than fifty, so the answer can only be on the right.",
+      "flows": [
+        {
+          "from": "n50",
+          "to": "n70",
+          "label": "60 > 50 → right"
+        }
+      ],
+      "metrics": {
+        "cmp": "1"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Then go left",
+      "narration": "Sixty is less than seventy, so go left, and there it is.",
+      "flows": [
+        {
+          "from": "n70",
+          "to": "n60",
+          "label": "60 < 70 → left"
+        }
+      ],
+      "metrics": {
+        "cmp": {
+          "value": "3 · found",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Search for 45: not there",
+      "narration": "Forty-five is less than fifty, so go left; greater than thirty, so go right; greater than forty, but forty has no right child. Not found, and that empty spot is where 45 would be inserted.",
+      "flows": [
+        {
+          "from": "n50",
+          "to": "n30",
+          "label": "45 < 50 → left"
+        },
+        {
+          "from": "n30",
+          "to": "n40",
+          "label": "45 > 30 → right"
+        }
+      ],
+      "metrics": {
+        "cmp": {
+          "value": "3 · missing",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Cost = height",
+      "narration": "Each comparison moves one level down, so search costs the height of the tree. A balanced tree with a million keys is only about twenty levels deep.",
+      "keyIdea": "Balanced BST: **O(log n)**. Worst case: **O(n)**.",
+      "highlight": [
+        "n50",
+        "n30",
+        "n20"
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Sorted inserts break it",
+      "narration": "Insert keys in sorted order and every new node goes to the right. The tree becomes a linked list and search slows to linear time. AVL and red-black trees rebalance automatically.",
+      "highlight": [
+        "n50",
+        "n70",
+        "n80"
+      ],
+      "metrics": {
+        "cmp": {
+          "value": "up to n",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Compare, go left or right, repeat. Height decides cost, so real systems use self-balancing trees or B-trees.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Binary search tree",
+      "url": "https://en.wikipedia.org/wiki/Binary_search_tree",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How many comparisons to search a balanced BST of ~1,000,000 keys?",
+      "options": [
+        "About 20",
+        "About 1,000",
+        "About 500,000",
+        "Exactly 1"
+      ],
+      "answer": 0,
+      "explanation": "log₂(1,000,000) ≈ 20."
+    },
+    {
+      "question": "What happens if you insert 1, 2, 3, 4, 5 into a plain BST?",
+      "options": [
+        "It stays balanced",
+        "It degenerates into a chain",
+        "It throws an error",
+        "It sorts descending"
+      ],
+      "answer": 1,
+      "explanation": "Each key goes right of the previous one, making a linked list."
+    }
+  ]
+}

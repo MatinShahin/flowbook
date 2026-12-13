@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "cors-preflight",
+  "title": "CORS & Preflight Requests",
+  "track": "Identity & Security",
+  "order": 5,
+  "summary": "Why browsers block cross-origin calls, how servers allow them, what preflight checks, and what CORS does not protect.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "cors",
+    "same-origin policy",
+    "preflight",
+    "browser security"
+  ],
+  "objectives": [
+    "Explain the **same-origin policy**",
+    "Walk through a **preflight**",
+    "Avoid unsafe CORS configurations"
+  ],
+  "nodes": [
+    {
+      "id": "browser",
+      "label": "Browser",
+      "sub": "runs app.example JS",
+      "icon": "💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "front",
+      "label": "Frontend",
+      "sub": "app.example",
+      "icon": "🌐",
+      "kind": "service",
+      "x": 400,
+      "y": 70,
+      "w": 160
+    },
+    {
+      "id": "api",
+      "label": "API",
+      "sub": "api.example",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 400,
+      "y": 380,
+      "w": 160
+    },
+    {
+      "id": "evil",
+      "label": "Other site",
+      "sub": "evil.example",
+      "icon": "☠️",
+      "kind": "external",
+      "x": 700,
+      "y": 225,
+      "w": 150
+    }
+  ],
+  "edges": [
+    {
+      "from": "browser",
+      "to": "front"
+    },
+    {
+      "from": "browser",
+      "to": "api"
+    },
+    {
+      "from": "browser",
+      "to": "evil",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Blocked by CORS",
+      "narration": "A frontend at app.example calls an API at api.example and the console says \"blocked by CORS policy\". The request was not the problem; the browser's rules were.",
+      "flows": [
+        {
+          "from": "front",
+          "to": "browser",
+          "label": "page + JS"
+        },
+        {
+          "from": "browser",
+          "to": "api",
+          "label": "fetch /orders",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "The same-origin policy",
+      "narration": "Scripts from one origin (scheme, host, port) cannot read responses from another unless that other server says so. This stops a random site from reading your bank data with your cookies.",
+      "keyIdea": "CORS is the server **opting in** to be read by another origin.",
+      "highlight": [
+        "browser",
+        "evil"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Preflight",
+      "narration": "For non-simple requests, such as JSON with an Authorization header, the browser first sends OPTIONS asking which origin, methods and headers are allowed.",
+      "flows": [
+        {
+          "from": "browser",
+          "to": "api",
+          "label": "OPTIONS · Origin: app.example"
+        },
+        {
+          "from": "api",
+          "to": "browser",
+          "label": "Allow-Origin + Allow-Headers ✓",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "The real request",
+      "narration": "The preflight passed, so the browser sends the request and lets the script read the response.",
+      "flows": [
+        {
+          "from": "browser",
+          "to": "api",
+          "label": "GET /orders + token"
+        },
+        {
+          "from": "api",
+          "to": "browser",
+          "label": "200 · Allow-Origin",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Wildcards and credentials",
+      "narration": "Never reflect any Origin back while allowing credentials: that lets every site read authenticated data. Allow an explicit list of origins.",
+      "flows": [
+        {
+          "from": "evil",
+          "to": "browser",
+          "label": "script calls api.example",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "CORS is not authentication",
+      "narration": "CORS only limits what browsers let scripts read. curl, servers and attackers' tools ignore it, so the API must still authenticate and authorise every request.",
+      "highlight": [
+        "api"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Same-origin policy by default; servers opt in with CORS headers; preflight checks methods and headers; explicit allowlists; real auth still required.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Fetch Standard: CORS protocol",
+      "url": "https://fetch.spec.whatwg.org/#http-cors-protocol",
+      "publisher": "WHATWG"
+    },
+    {
+      "title": "Cross-Origin Resource Sharing (CORS)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS",
+      "publisher": "MDN"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Who enforces CORS?",
+      "options": [
+        "The API server",
+        "The browser",
+        "The firewall",
+        "DNS"
+      ],
+      "answer": 1,
+      "explanation": "Servers send headers; browsers decide whether scripts may read."
+    },
+    {
+      "question": "Does CORS protect an API from curl?",
+      "options": [
+        "Yes",
+        "No: non-browser clients ignore it",
+        "Only for POST",
+        "Only with HTTPS"
+      ],
+      "answer": 1,
+      "explanation": "It is a browser read-permission mechanism, not access control."
+    }
+  ]
+}

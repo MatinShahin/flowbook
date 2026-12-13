@@ -1,0 +1,329 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "load-balancing",
+  "title": "Load Balancing Algorithms",
+  "track": "System Design",
+  "order": 9,
+  "summary": "Round robin vs least connections when requests have very different costs, plus health checks and sticky sessions.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "load balancer",
+    "round robin",
+    "least connections",
+    "health checks"
+  ],
+  "objectives": [
+    "Compare **round robin** and **least connections**",
+    "Explain **health checks**",
+    "Know the cost of **sticky sessions**"
+  ],
+  "metrics": [
+    {
+      "id": "conns",
+      "label": "Active S1/S2/S3"
+    },
+    {
+      "id": "p99",
+      "label": "p99 latency"
+    }
+  ],
+  "modes": [
+    {
+      "id": "rr",
+      "label": "Round robin"
+    },
+    {
+      "id": "lc",
+      "label": "Least connections"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "users",
+      "label": "Users",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 140
+    },
+    {
+      "id": "lb",
+      "label": "Load balancer",
+      "sub": "picks a server",
+      "icon": "⚖️",
+      "kind": "service",
+      "x": 350,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "s1",
+      "label": "Server 1",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 650,
+      "y": 70,
+      "w": 160
+    },
+    {
+      "id": "s2",
+      "label": "Server 2",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 650,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "s3",
+      "label": "Server 3",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 650,
+      "y": 380,
+      "w": 160
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "lb"
+    },
+    {
+      "from": "lb",
+      "to": "s1"
+    },
+    {
+      "from": "lb",
+      "to": "s2"
+    },
+    {
+      "from": "lb",
+      "to": "s3"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Three servers instead of one",
+      "narration": "One server could not keep up, so there are now three behind a load balancer. Most requests are quick, but a few are slow report exports. Switch the algorithm above to compare.",
+      "flows": [
+        {
+          "from": "users",
+          "to": "lb",
+          "label": "requests"
+        }
+      ],
+      "metrics": {
+        "conns": "0 / 0 / 0",
+        "p99": "—"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "The algorithm decides",
+      "narration": "**Round robin** hands out requests in turn: 1, 2, 3, 1, 2, 3. It is simple and fair when requests cost the same.",
+      "highlight": [
+        "lb"
+      ],
+      "variants": {
+        "lc": {
+          "narration": "**Least connections** sends each request to the server with the fewest requests in progress, so it adapts when some requests are much heavier."
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Three requests",
+      "narration": "Each server gets one. Server 2 is unlucky: its request is a slow export that will take ten seconds.",
+      "flows": [
+        {
+          "from": "lb",
+          "to": "s1",
+          "label": "req 1"
+        },
+        {
+          "from": "lb",
+          "to": "s2",
+          "label": "req 2 · slow export",
+          "kind": "error"
+        },
+        {
+          "from": "lb",
+          "to": "s3",
+          "label": "req 3"
+        }
+      ],
+      "metrics": {
+        "conns": "1 / 1 / 1"
+      },
+      "nodeText": {
+        "s2": {
+          "sub": "busy: export"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Three more",
+      "narration": "Round robin ignores load and sends request 5 to Server 2 anyway. It queues behind the export, and that user waits ten seconds for a page that should take fifty milliseconds.",
+      "flows": [
+        {
+          "from": "lb",
+          "to": "s1",
+          "label": "req 4"
+        },
+        {
+          "from": "lb",
+          "to": "s2",
+          "label": "req 5 · waits!",
+          "kind": "error"
+        },
+        {
+          "from": "lb",
+          "to": "s3",
+          "label": "req 6"
+        }
+      ],
+      "metrics": {
+        "conns": {
+          "value": "1 / 2 / 1",
+          "tone": "bad"
+        },
+        "p99": {
+          "value": "10 s",
+          "tone": "bad"
+        }
+      },
+      "variants": {
+        "lc": {
+          "narration": "Least connections sees Server 2 still busy and spreads the new requests across Servers 1 and 3. Nobody waits behind the export.",
+          "flows": [
+            {
+              "from": "lb",
+              "to": "s1",
+              "label": "req 4"
+            },
+            {
+              "from": "lb",
+              "to": "s3",
+              "label": "req 5"
+            },
+            {
+              "from": "lb",
+              "to": "s1",
+              "label": "req 6"
+            }
+          ],
+          "metrics": {
+            "conns": {
+              "value": "2 / 1 / 2",
+              "tone": "good"
+            },
+            "p99": {
+              "value": "60 ms",
+              "tone": "good"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Health checks",
+      "narration": "The balancer probes every server. Server 3 stops answering, so it is taken out of rotation until it recovers.",
+      "flows": [
+        {
+          "from": "lb",
+          "to": "s3",
+          "label": "GET /health"
+        },
+        {
+          "from": "s3",
+          "to": "lb",
+          "label": "timeout ✗",
+          "kind": "error"
+        }
+      ],
+      "nodeText": {
+        "s3": {
+          "sub": "out of rotation"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Layer 4 vs layer 7",
+      "narration": "A layer-4 balancer routes TCP connections without reading them: very fast. A layer-7 balancer reads HTTP, so it can route by path, terminate TLS and retry. Weighted variants send more to bigger machines.",
+      "highlight": [
+        "lb"
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Sticky sessions",
+      "narration": "Pinning a user to one server, because sessions live in its memory, breaks even balancing and loses sessions when that server dies. Prefer stateless servers with shared session storage.",
+      "highlight": [
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Round robin suits uniform requests; least connections adapts to uneven ones; health checks remove bad servers; keep servers stateless.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Load balancing (computing)",
+      "url": "https://en.wikipedia.org/wiki/Load_balancing_(computing)",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "HTTP load balancing",
+      "url": "https://nginx.org/en/docs/http/load_balancing.html",
+      "publisher": "NGINX"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Requests vary from 10 ms to 10 s. Which algorithm copes better?",
+      "options": [
+        "Round robin",
+        "Least connections",
+        "Random",
+        "Alphabetical"
+      ],
+      "answer": 1,
+      "explanation": "It avoids servers that are already busy."
+    },
+    {
+      "question": "What does a health check do?",
+      "options": [
+        "Speeds up servers",
+        "Removes unresponsive servers from rotation",
+        "Encrypts traffic",
+        "Caches responses"
+      ],
+      "answer": 1,
+      "explanation": "Failed probes take a server out until it recovers."
+    },
+    {
+      "question": "Why avoid sticky sessions?",
+      "options": [
+        "They are illegal",
+        "They unbalance load and lose sessions when a server dies",
+        "They need TLS",
+        "They are slower to code"
+      ],
+      "answer": 1,
+      "explanation": "Stateless servers with shared session storage are more resilient."
+    }
+  ]
+}

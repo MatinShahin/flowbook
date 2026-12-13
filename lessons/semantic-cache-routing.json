@@ -1,0 +1,295 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "semantic-cache-routing",
+  "title": "Semantic Caching, Model Routing & Fallbacks",
+  "track": "Advanced AI",
+  "order": 3,
+  "summary": "Cut cost and latency: answer repeats from a meaning-based cache, send easy questions to small models, and survive outages.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "ai gateway",
+    "semantic cache",
+    "model routing",
+    "fallback",
+    "cost"
+  ],
+  "objectives": [
+    "Explain **semantic caching**",
+    "Design **model routing**",
+    "Add deterministic **fallbacks**"
+  ],
+  "metrics": [
+    {
+      "id": "cost",
+      "label": "Daily cost"
+    },
+    {
+      "id": "lat",
+      "label": "Latency"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Users",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 140
+    },
+    {
+      "id": "gw",
+      "label": "AI gateway",
+      "sub": "cache · route · fallback",
+      "icon": "🚦",
+      "kind": "service",
+      "x": 340,
+      "y": 225,
+      "w": 190
+    },
+    {
+      "id": "cache",
+      "label": "Semantic cache",
+      "sub": "embeddings → answers",
+      "icon": "🧠",
+      "kind": "store",
+      "x": 340,
+      "y": 70,
+      "w": 190
+    },
+    {
+      "id": "small",
+      "label": "Small model",
+      "sub": "fast, cheap",
+      "icon": "🐇",
+      "kind": "model",
+      "x": 650,
+      "y": 120,
+      "w": 170
+    },
+    {
+      "id": "large",
+      "label": "Large model",
+      "sub": "slow, strong",
+      "icon": "🐘",
+      "kind": "model",
+      "x": 650,
+      "y": 330,
+      "w": 170
+    },
+    {
+      "id": "rules",
+      "label": "Rule-based fallback",
+      "sub": "deterministic",
+      "icon": "📏",
+      "kind": "tool",
+      "x": 340,
+      "y": 390,
+      "w": 200
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "gw"
+    },
+    {
+      "from": "gw",
+      "to": "cache"
+    },
+    {
+      "from": "gw",
+      "to": "small"
+    },
+    {
+      "from": "gw",
+      "to": "large"
+    },
+    {
+      "from": "gw",
+      "to": "rules"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Every question goes to the biggest model",
+      "narration": "A support assistant sends everything, from \"what are your opening hours\" to complex billing disputes, to the largest model. It is slow and expensive.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "gw",
+          "label": "50k questions/day"
+        },
+        {
+          "from": "gw",
+          "to": "large",
+          "label": "everything"
+        }
+      ],
+      "metrics": {
+        "cost": {
+          "value": "$900/day",
+          "tone": "bad"
+        },
+        "lat": {
+          "value": "3.1 s",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Not every call needs the strongest model",
+      "narration": "An **AI gateway** in front of the models can answer repeats from cache, route by difficulty, and fall back when something fails.",
+      "keyIdea": "The cheapest, fastest model call is the one you **don't make**.",
+      "highlight": [
+        "gw"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Semantic cache hit",
+      "narration": "\"When do you open on Sunday?\" is not word-for-word what was asked before, but its embedding is very close to a cached question, so the stored answer is returned in milliseconds.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "gw",
+          "label": "open on Sunday?"
+        },
+        {
+          "from": "gw",
+          "to": "cache",
+          "label": "similar? (0.96)"
+        },
+        {
+          "from": "cache",
+          "to": "gw",
+          "label": "hit: \"10:00-16:00\"",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "40 ms (hit)",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Route by difficulty",
+      "narration": "A cheap classifier labels the request. Simple FAQs go to the small model; multi-step disputes go to the large one.",
+      "flows": [
+        {
+          "from": "gw",
+          "to": "small",
+          "label": "easy: reset password"
+        },
+        {
+          "from": "gw",
+          "to": "large",
+          "label": "hard: billing dispute"
+        }
+      ],
+      "metrics": {
+        "cost": {
+          "value": "$310/day",
+          "tone": "good"
+        },
+        "lat": {
+          "value": "1.2 s avg",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "The provider goes down",
+      "narration": "The large model times out. Instead of an error page, the gateway retries on another provider or returns a safe deterministic answer with a handoff to a person.",
+      "flows": [
+        {
+          "from": "gw",
+          "to": "large",
+          "label": "timeout ✗",
+          "kind": "error"
+        },
+        {
+          "from": "gw",
+          "to": "rules",
+          "label": "fallback"
+        },
+        {
+          "from": "rules",
+          "to": "gw",
+          "label": "ticket created + human handoff",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Cache pitfalls",
+      "narration": "Never share personalised answers across users, set the similarity threshold carefully, expire entries when facts change, and log hits so quality can be audited.",
+      "highlight": [
+        "cache"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Cache by meaning, route by difficulty, fall back deterministically, and measure quality per route so savings don't silently cost accuracy.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RouteLLM: Learning to Route LLMs with Preference Data",
+      "url": "https://arxiv.org/abs/2406.18665",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "FrugalGPT: Using LLMs While Reducing Cost",
+      "url": "https://arxiv.org/abs/2305.05176",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What makes a cache \"semantic\"?",
+      "options": [
+        "It stores HTML",
+        "It matches questions by embedding similarity, not exact text",
+        "It never expires",
+        "It uses SQL"
+      ],
+      "answer": 1,
+      "explanation": "Paraphrases can still hit."
+    },
+    {
+      "question": "Which answers must never be served from a shared cache?",
+      "options": [
+        "Opening hours",
+        "Personalised answers containing one user's data",
+        "Public FAQs",
+        "Product specs"
+      ],
+      "answer": 1,
+      "explanation": "Sharing them leaks data between users."
+    },
+    {
+      "question": "Why route simple questions to a small model?",
+      "options": [
+        "Small models are more accurate",
+        "Lower cost and latency where quality is sufficient",
+        "Large models refuse them",
+        "Small models give more accurate answers"
+      ],
+      "answer": 1,
+      "explanation": "Match model strength to task difficulty."
+    }
+  ]
+}

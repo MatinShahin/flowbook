@@ -1,0 +1,223 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "temperature-sampling",
+  "title": "Temperature, Top-k & Top-p",
+  "track": "LLM Foundations",
+  "order": 4,
+  "summary": "The model gives a probability for every next token; sampling settings decide how adventurous the pick is.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "sampling",
+    "temperature",
+    "top-p",
+    "top-k",
+    "decoding"
+  ],
+  "objectives": [
+    "Explain **softmax** probabilities",
+    "Use **temperature** deliberately",
+    "Compare **top-k** and **top-p**"
+  ],
+  "metrics": [
+    {
+      "id": "temp",
+      "label": "Temperature"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ctx",
+      "label": "Context",
+      "sub": "\"The sky is\"",
+      "icon": "📝",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "model",
+      "label": "Model",
+      "sub": "scores every token",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "probs",
+      "label": "Probabilities",
+      "sub": "blue 62% · clear 18%",
+      "icon": "📊",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "sampler",
+      "label": "Sampler",
+      "sub": "temperature · top-p",
+      "icon": "🎲",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "out",
+      "label": "Next token",
+      "icon": "💬",
+      "kind": "actor",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "ctx",
+      "to": "model"
+    },
+    {
+      "from": "model",
+      "to": "probs"
+    },
+    {
+      "from": "probs",
+      "to": "sampler"
+    },
+    {
+      "from": "sampler",
+      "to": "out"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Same prompt, different answers",
+      "narration": "Ask twice and you can get two different sentences. That is not a bug: the next word is **sampled** from a probability distribution.",
+      "flows": [
+        {
+          "from": "ctx",
+          "to": "model",
+          "label": "\"The sky is\""
+        }
+      ],
+      "metrics": {
+        "temp": "1.0"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Scores become probabilities",
+      "narration": "The model outputs a score for every token in its vocabulary. A softmax turns the scores into probabilities that add up to 100 percent.",
+      "flows": [
+        {
+          "from": "model",
+          "to": "probs",
+          "label": "blue 62% · clear 18% · ...",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Temperature reshapes the odds",
+      "narration": "Scores are divided by the temperature before the softmax. Below 1 the favourite gets even more likely; above 1 the long tail gets a bigger share.",
+      "keyIdea": "Low temperature: focused and repeatable. High: varied and riskier.",
+      "flows": [
+        {
+          "from": "probs",
+          "to": "sampler",
+          "label": "T = 0.2: blue 97%"
+        }
+      ],
+      "metrics": {
+        "temp": {
+          "value": "0.2",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Top-k and top-p trim the tail",
+      "narration": "**Top-k** keeps only the k likeliest tokens. **Top-p** keeps the smallest set whose probabilities reach p, say 90 percent. Then one token is drawn at random.",
+      "flows": [
+        {
+          "from": "probs",
+          "to": "sampler",
+          "label": "top-p 0.9 → 4 candidates"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Pick and repeat",
+      "narration": "The sampler draws \"blue\", appends it to the context, and the loop runs again for the next token.",
+      "flows": [
+        {
+          "from": "sampler",
+          "to": "out",
+          "label": "\"blue\"",
+          "kind": "response"
+        },
+        {
+          "from": "sampler",
+          "to": "probs",
+          "label": "append, repeat",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Choosing settings",
+      "narration": "Use temperature near 0 for extraction, code and classification; 0.7 to 1 for brainstorming and writing. Change one setting at a time and evaluate.",
+      "highlight": [
+        "sampler"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "The model scores, softmax normalises, temperature sharpens or flattens, top-k/top-p trim, and one token is drawn.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "The Curious Case of Neural Text Degeneration (nucleus sampling)",
+      "url": "https://arxiv.org/abs/1904.09751",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Text generation strategies",
+      "url": "https://huggingface.co/docs/transformers/generation_strategies",
+      "publisher": "Hugging Face"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a temperature of 0.1 do?",
+      "options": [
+        "Makes output more random",
+        "Makes the likeliest token dominate",
+        "Removes the vocabulary",
+        "Speeds up the GPU"
+      ],
+      "answer": 1,
+      "explanation": "Dividing by a small temperature sharpens the distribution."
+    },
+    {
+      "question": "Top-p = 0.9 keeps...",
+      "options": [
+        "The 9 likeliest tokens",
+        "Tokens until their total probability reaches 90%",
+        "Tokens with p > 0.9",
+        "Every token"
+      ],
+      "answer": 1,
+      "explanation": "Nucleus sampling keeps the smallest set reaching p."
+    }
+  ]
+}

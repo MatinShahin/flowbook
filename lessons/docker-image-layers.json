@@ -1,0 +1,267 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "docker-image-layers",
+  "title": "Docker Images & Layer Caching",
+  "track": "DevOps",
+  "order": 5,
+  "summary": "Each Dockerfile instruction makes a layer: order them for fast rebuilds, ship only what changed, and keep images small and safe.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "docker",
+    "containers",
+    "layers",
+    "build cache",
+    "multi-stage"
+  ],
+  "objectives": [
+    "Explain **layers** and the build cache",
+    "Order a Dockerfile for **fast rebuilds**",
+    "Use **multi-stage** builds and keep secrets out"
+  ],
+  "metrics": [
+    {
+      "id": "time",
+      "label": "Rebuild time"
+    },
+    {
+      "id": "size",
+      "label": "Image size"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "df",
+      "label": "Dockerfile",
+      "sub": "build recipe",
+      "icon": "📄",
+      "kind": "actor",
+      "x": 110,
+      "y": 90,
+      "w": 170
+    },
+    {
+      "id": "build",
+      "label": "Build engine",
+      "sub": "one layer per step",
+      "icon": "🏗️",
+      "kind": "service",
+      "x": 400,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "cache",
+      "label": "Layer cache",
+      "sub": "keyed by content",
+      "icon": "🧊",
+      "kind": "store",
+      "x": 680,
+      "y": 90,
+      "w": 170
+    },
+    {
+      "id": "host",
+      "label": "Server",
+      "sub": "docker run",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 400,
+      "y": 360,
+      "w": 170
+    },
+    {
+      "id": "reg",
+      "label": "Registry",
+      "sub": "layers by digest",
+      "icon": "📦",
+      "kind": "store",
+      "x": 680,
+      "y": 360,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "df",
+      "to": "build"
+    },
+    {
+      "from": "build",
+      "to": "cache"
+    },
+    {
+      "from": "build",
+      "to": "reg"
+    },
+    {
+      "from": "reg",
+      "to": "host"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Every build takes ten minutes",
+      "narration": "A one-line code change triggers a full reinstall of every dependency. Builds are slow, and images are 1.2 gigabytes.",
+      "flows": [
+        {
+          "from": "df",
+          "to": "build",
+          "label": "COPY . then npm install"
+        }
+      ],
+      "metrics": {
+        "time": {
+          "value": "10 min",
+          "tone": "bad"
+        },
+        "size": {
+          "value": "1.2 GB",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Images are stacks of layers",
+      "narration": "Each instruction produces a read-only **layer**, identified by a hash of its inputs. If the inputs have not changed, the layer is reused from cache.",
+      "keyIdea": "A changed layer invalidates **every layer after it**, so order matters.",
+      "flows": [
+        {
+          "from": "build",
+          "to": "cache",
+          "label": "layer exists? reuse"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Copy dependencies first",
+      "narration": "Copy only the dependency manifest, install, and only then copy the source. Code changes now rebuild just the last layers.",
+      "flows": [
+        {
+          "from": "df",
+          "to": "build",
+          "label": "COPY package*.json → install → COPY src"
+        },
+        {
+          "from": "cache",
+          "to": "build",
+          "label": "deps layer: cache hit ✓",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "time": {
+          "value": "25 s",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Multi-stage builds",
+      "narration": "Build in a stage with compilers and dev tools, then copy only the finished output into a small runtime image. Tools never ship to production.",
+      "highlight": [
+        "build"
+      ],
+      "metrics": {
+        "size": {
+          "value": "140 MB",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Push only what changed",
+      "narration": "The registry stores layers by digest. A push uploads just the new layers; servers pull just what they lack.",
+      "flows": [
+        {
+          "from": "build",
+          "to": "reg",
+          "label": "push 1 new layer (2 MB)",
+          "kind": "data"
+        },
+        {
+          "from": "reg",
+          "to": "host",
+          "label": "pull diff",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Running it",
+      "narration": "At run time the read-only layers are stacked, and a thin writable layer is added on top for the container. Data written there disappears with the container, so use volumes for state.",
+      "highlight": [
+        "host"
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Secrets live forever in layers",
+      "narration": "Deleting a secret in a later step does not remove it from the earlier layer. Use build secrets instead of copying keys in, run as a non-root user, pin base images and scan them.",
+      "highlight": [
+        "df",
+        "reg"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Layers are cached by content; put rarely changing steps first; use multi-stage builds; push diffs; never bake secrets in.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Docker build cache",
+      "url": "https://docs.docker.com/build/cache/",
+      "publisher": "Docker"
+    },
+    {
+      "title": "Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/",
+      "publisher": "Docker"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why copy package.json before the source code?",
+      "options": [
+        "Alphabetical order",
+        "So code changes don't invalidate the dependency-install layer",
+        "Docker requires it",
+        "To save disk"
+      ],
+      "answer": 1,
+      "explanation": "Unchanged inputs keep the expensive layer cached."
+    },
+    {
+      "question": "A secret was copied in step 3 and deleted in step 5. Is it in the image?",
+      "options": [
+        "No",
+        "Yes, it remains in the step 3 layer",
+        "Only in debug builds",
+        "Only if pushed"
+      ],
+      "answer": 1,
+      "explanation": "Layers are immutable; later deletes only hide files."
+    },
+    {
+      "question": "What does a multi-stage build mainly reduce?",
+      "options": [
+        "Build correctness",
+        "Final image size and attack surface",
+        "Network speed",
+        "Number of Dockerfiles"
+      ],
+      "answer": 1,
+      "explanation": "Build tools stay in the discarded stage."
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "realtime-polling-websockets",
+  "title": "Real-Time Updates: Polling vs WebSockets",
+  "track": "Networking & APIs",
+  "order": 6,
+  "summary": "Short polling, long polling and WebSockets compared on latency, server load and complexity, with a live score app.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "websockets",
+    "polling",
+    "long polling",
+    "server-sent events",
+    "real-time"
+  ],
+  "objectives": [
+    "Compare **short polling**, **long polling** and **WebSockets**",
+    "Weigh latency against server load",
+    "Know when **SSE** is enough"
+  ],
+  "metrics": [
+    {
+      "id": "lat",
+      "label": "Update delay"
+    },
+    {
+      "id": "load",
+      "label": "Server load"
+    }
+  ],
+  "modes": [
+    {
+      "id": "short",
+      "label": "Short polling"
+    },
+    {
+      "id": "long",
+      "label": "Long polling"
+    },
+    {
+      "id": "ws",
+      "label": "WebSocket"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "fan",
+      "label": "Football fan",
+      "sub": "watching the score",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "api",
+      "label": "Score server",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 420,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "feed",
+      "label": "Match feed",
+      "sub": "goal events",
+      "icon": "📣",
+      "kind": "queue",
+      "x": 700,
+      "y": 225,
+      "w": 150
+    }
+  ],
+  "edges": [
+    {
+      "from": "fan",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "feed"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A goal is scored",
+      "narration": "Thousands of fans watch a live score page. When a goal happens, they want to see it immediately. Compare three ways to deliver it.",
+      "highlight": [
+        "fan",
+        "api"
+      ],
+      "metrics": {
+        "lat": "—",
+        "load": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Short polling",
+      "narration": "Every 10 seconds the page asks \"anything new?\". Almost every answer is \"no\".",
+      "flows": [
+        {
+          "from": "fan",
+          "to": "api",
+          "label": "any news?"
+        },
+        {
+          "from": "api",
+          "to": "fan",
+          "label": "no",
+          "kind": "response"
+        },
+        {
+          "from": "fan",
+          "to": "api",
+          "label": "any news?"
+        },
+        {
+          "from": "api",
+          "to": "fan",
+          "label": "no",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "load": {
+          "value": "6 req/min per fan",
+          "tone": "bad"
+        }
+      },
+      "variants": {
+        "long": {
+          "narration": "**Long polling**: the request stays open until there is news or a timeout, then the client immediately asks again.",
+          "flows": [
+            {
+              "from": "fan",
+              "to": "api",
+              "label": "any news? (wait)"
+            }
+          ],
+          "metrics": {
+            "load": {
+              "value": "~1 req/min per fan",
+              "tone": "neutral"
+            }
+          }
+        },
+        "ws": {
+          "narration": "A **WebSocket** upgrades one HTTP connection into a two-way channel that stays open. No more asking.",
+          "flows": [
+            {
+              "from": "fan",
+              "to": "api",
+              "label": "Upgrade: websocket"
+            },
+            {
+              "from": "api",
+              "to": "fan",
+              "label": "101 Switching",
+              "kind": "response"
+            }
+          ],
+          "metrics": {
+            "load": {
+              "value": "1 open connection",
+              "tone": "good"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "GOAL!",
+      "narration": "The goal happens just after a poll. The fan sees it on the next poll, up to 10 seconds later.",
+      "flows": [
+        {
+          "from": "feed",
+          "to": "api",
+          "label": "GOAL 1-0",
+          "kind": "data"
+        },
+        {
+          "from": "fan",
+          "to": "api",
+          "label": "any news? (10 s later)"
+        },
+        {
+          "from": "api",
+          "to": "fan",
+          "label": "1-0",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "up to 10 s",
+          "tone": "bad"
+        }
+      },
+      "variants": {
+        "long": {
+          "narration": "The waiting request is answered the moment the goal arrives.",
+          "flows": [
+            {
+              "from": "feed",
+              "to": "api",
+              "label": "GOAL 1-0",
+              "kind": "data"
+            },
+            {
+              "from": "api",
+              "to": "fan",
+              "label": "1-0",
+              "kind": "response"
+            }
+          ],
+          "metrics": {
+            "lat": {
+              "value": "< 1 s",
+              "tone": "good"
+            }
+          }
+        },
+        "ws": {
+          "narration": "The server pushes the event down the open socket instantly.",
+          "flows": [
+            {
+              "from": "feed",
+              "to": "api",
+              "label": "GOAL 1-0",
+              "kind": "data"
+            },
+            {
+              "from": "api",
+              "to": "fan",
+              "label": "push: 1-0",
+              "kind": "response"
+            }
+          ],
+          "metrics": {
+            "lat": {
+              "value": "~100 ms",
+              "tone": "good"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Costs and caveats",
+      "narration": "Polling is simple and works everywhere, but wastes requests and adds delay.",
+      "highlight": [
+        "api"
+      ],
+      "variants": {
+        "long": {
+          "narration": "Long polling holds many open requests and needs careful timeouts behind proxies.",
+          "highlight": [
+            "api"
+          ]
+        },
+        "ws": {
+          "narration": "WebSockets need stateful servers, reconnection logic, and load balancers that support long-lived connections. For one-way updates, server-sent events are simpler.",
+          "highlight": [
+            "api"
+          ]
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Short polling: simple, slow, wasteful. Long polling: near-instant, holds requests. WebSockets: instant, two-way, more moving parts. SSE: simple one-way push.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 6455: The WebSocket Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc6455",
+      "publisher": "IETF"
+    },
+    {
+      "title": "Server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events",
+      "publisher": "MDN"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Main drawback of short polling?",
+      "options": [
+        "Needs WebSockets",
+        "Wasted requests and delayed updates",
+        "No browser support",
+        "Encryption"
+      ],
+      "answer": 1,
+      "explanation": "Most polls return nothing new."
+    },
+    {
+      "question": "For one-way server-to-browser updates, a simpler option than WebSockets is...",
+      "options": [
+        "FTP",
+        "Server-sent events",
+        "SMTP",
+        "gRPC streaming only"
+      ],
+      "answer": 1,
+      "explanation": "SSE is plain HTTP streaming."
+    }
+  ]
+}

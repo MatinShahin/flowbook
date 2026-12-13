@@ -1,0 +1,232 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "hallucination-grounding",
+  "title": "Hallucinations & Grounding Checks",
+  "track": "AI Quality & Safety",
+  "order": 5,
+  "summary": "Why fluent models state false things, and the layers that catch it: sources, citations, verification and abstention.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "hallucination",
+    "grounding",
+    "citations",
+    "factuality"
+  ],
+  "objectives": [
+    "Explain why **hallucinations** happen",
+    "Apply **grounding** and **claim checks**",
+    "Design for **abstention**"
+  ],
+  "metrics": [
+    {
+      "id": "fact",
+      "label": "Last answer"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Patient",
+      "sub": "asks about a drug",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "bot",
+      "label": "Health assistant",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 380,
+      "y": 225,
+      "w": 190
+    },
+    {
+      "id": "docs",
+      "label": "Approved leaflets",
+      "sub": "trusted sources",
+      "icon": "📚",
+      "kind": "store",
+      "x": 660,
+      "y": 70,
+      "w": 180
+    },
+    {
+      "id": "check",
+      "label": "Claim checker",
+      "sub": "verifies each claim",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 660,
+      "y": 380,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "bot"
+    },
+    {
+      "from": "bot",
+      "to": "docs"
+    },
+    {
+      "from": "bot",
+      "to": "check"
+    },
+    {
+      "from": "docs",
+      "to": "check",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A confident wrong dose",
+      "narration": "Asked about a medicine, an assistant replies fluently with a dosage that appears in no leaflet. The tone is confident; the fact is invented.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "bot",
+          "label": "Max daily dose?"
+        },
+        {
+          "from": "bot",
+          "to": "user",
+          "label": "\"Up to 6 tablets\" (invented)",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "fact": {
+          "value": "unsupported",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Why it happens",
+      "narration": "A language model predicts plausible text. When it lacks the fact, the most plausible continuation can still look like an answer. Fluency is not evidence.",
+      "keyIdea": "Models are optimised for **plausible**, not **true**.",
+      "highlight": [
+        "bot"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Ground in sources",
+      "narration": "The assistant now retrieves approved leaflets first and must answer only from them, citing the passage.",
+      "flows": [
+        {
+          "from": "bot",
+          "to": "docs",
+          "label": "search leaflets"
+        },
+        {
+          "from": "docs",
+          "to": "bot",
+          "label": "passage §4.2",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Verify claims",
+      "narration": "Before replying, a checker splits the answer into claims and confirms each against the cited passage.",
+      "flows": [
+        {
+          "from": "bot",
+          "to": "check",
+          "label": "3 claims + citations"
+        },
+        {
+          "from": "check",
+          "to": "bot",
+          "label": "3 / 3 supported ✓",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "fact": {
+          "value": "supported",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Abstain when unsure",
+      "narration": "For a question the leaflets do not cover, the assistant says it does not know and points to a pharmacist, instead of guessing.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "bot",
+          "label": "With grapefruit juice?"
+        },
+        {
+          "from": "bot",
+          "to": "user",
+          "label": "Not covered: ask a pharmacist",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Measure it",
+      "narration": "Track a factuality score on a test set of questions with known answers, including ones that should be refused.",
+      "highlight": [
+        "check"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Fluent is not factual. Ground answers in trusted sources, cite them, verify claims, and allow \"I don't know\".",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "A Survey on Hallucination in Large Language Models",
+      "url": "https://arxiv.org/abs/2311.05232",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision",
+      "url": "https://arxiv.org/abs/2305.14251",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why do models hallucinate?",
+      "options": [
+        "Bugs in tokenizers",
+        "They generate plausible text even when they lack the fact",
+        "Low temperature",
+        "Short prompts"
+      ],
+      "answer": 1,
+      "explanation": "Training rewards plausibility."
+    },
+    {
+      "question": "Best behaviour when sources don't cover a question?",
+      "options": [
+        "Guess politely",
+        "Say so and point to a human or source",
+        "Refuse all questions",
+        "Make up a citation"
+      ],
+      "answer": 1,
+      "explanation": "Abstention is safer than invention in high-stakes domains."
+    }
+  ]
+}

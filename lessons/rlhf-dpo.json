@@ -1,0 +1,240 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "rlhf-dpo",
+  "title": "Aligning Models: RLHF & DPO",
+  "track": "Advanced AI",
+  "order": 6,
+  "summary": "Teach a model which answers people prefer: preference data, reward models, PPO, and the simpler DPO.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "rlhf",
+    "dpo",
+    "alignment",
+    "reward model",
+    "preference data"
+  ],
+  "objectives": [
+    "Describe **preference data**",
+    "Contrast **RLHF** and **DPO**",
+    "Recognise **reward hacking**"
+  ],
+  "metrics": [
+    {
+      "id": "win",
+      "label": "Win rate vs base"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "model",
+      "label": "Base model",
+      "sub": "after fine-tuning",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 110,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "raters",
+      "label": "Human raters",
+      "sub": "pick the better answer",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 400,
+      "y": 70,
+      "w": 180
+    },
+    {
+      "id": "pairs",
+      "label": "Preference pairs",
+      "sub": "chosen vs rejected",
+      "icon": "📒",
+      "kind": "store",
+      "x": 400,
+      "y": 380,
+      "w": 180
+    },
+    {
+      "id": "rm",
+      "label": "Reward model",
+      "sub": "scores answers",
+      "icon": "⚖️",
+      "kind": "tool",
+      "x": 690,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "aligned",
+      "label": "Aligned model",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 690,
+      "y": 380,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "model",
+      "to": "raters"
+    },
+    {
+      "from": "raters",
+      "to": "pairs"
+    },
+    {
+      "from": "pairs",
+      "to": "rm"
+    },
+    {
+      "from": "rm",
+      "to": "aligned"
+    },
+    {
+      "from": "pairs",
+      "to": "aligned"
+    },
+    {
+      "from": "model",
+      "to": "pairs",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Correct but unhelpful",
+      "narration": "A fine-tuned model answers accurately but is sometimes rude, rambling or unsafe. \"Good\" is hard to write as rules.",
+      "highlight": [
+        "model"
+      ],
+      "metrics": {
+        "win": "50%"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Collect preferences",
+      "narration": "For many prompts, the model produces two answers and people choose the better one. Comparisons are easier and more consistent than absolute scores.",
+      "keyIdea": "People are better at **comparing** than at **scoring**.",
+      "flows": [
+        {
+          "from": "model",
+          "to": "raters",
+          "label": "2 answers per prompt"
+        },
+        {
+          "from": "raters",
+          "to": "pairs",
+          "label": "A ≻ B",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "RLHF: train a reward model",
+      "narration": "A reward model learns to predict which answer people would prefer, turning taste into a number.",
+      "flows": [
+        {
+          "from": "pairs",
+          "to": "rm",
+          "label": "train on 50k pairs",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Optimise against the reward",
+      "narration": "The policy model generates answers, the reward model scores them, and reinforcement learning (often PPO) nudges the policy toward higher scores, with a penalty for drifting too far.",
+      "flows": [
+        {
+          "from": "rm",
+          "to": "aligned",
+          "label": "reward signal"
+        }
+      ],
+      "metrics": {
+        "win": {
+          "value": "68%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "DPO: skip the reward model",
+      "narration": "Direct Preference Optimization trains straight on the pairs: raise the probability of chosen answers relative to rejected ones. Simpler and more stable.",
+      "flows": [
+        {
+          "from": "pairs",
+          "to": "aligned",
+          "label": "DPO loss on pairs",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "win": {
+          "value": "70%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Reward hacking",
+      "narration": "Optimised too hard, models learn what the reward model likes rather than what people want: longer answers, flattery, confident tone. Keep evaluating with fresh human judgements.",
+      "highlight": [
+        "rm",
+        "aligned"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Collect comparisons; RLHF learns a reward then optimises against it; DPO optimises directly on pairs. Watch for reward hacking.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Training language models to follow instructions with human feedback",
+      "url": "https://arxiv.org/abs/2203.02155",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Direct Preference Optimization",
+      "url": "https://arxiv.org/abs/2305.18290",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why collect pairwise preferences instead of scores?",
+      "options": [
+        "Cheaper storage",
+        "Comparisons are more consistent between raters",
+        "Pairs need fewer labellers",
+        "They are not used"
+      ],
+      "answer": 1,
+      "explanation": "Relative judgements are easier to make reliably."
+    },
+    {
+      "question": "What does DPO remove from the RLHF pipeline?",
+      "options": [
+        "The data",
+        "The separate reward model and RL loop",
+        "The base model",
+        "Evaluation"
+      ],
+      "answer": 1,
+      "explanation": "It optimises the policy directly on preference pairs."
+    }
+  ]
+}

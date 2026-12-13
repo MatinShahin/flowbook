@@ -1,0 +1,287 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "saga-orchestration",
+  "title": "The Saga Pattern",
+  "track": "System Design",
+  "order": 6,
+  "summary": "Keep data consistent across microservices without distributed locks: local steps plus compensating actions.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "saga",
+    "microservices",
+    "distributed transactions",
+    "compensation"
+  ],
+  "objectives": [
+    "Explain why distributed ACID is avoided",
+    "Design **compensating actions**",
+    "Compare orchestration and choreography"
+  ],
+  "metrics": [
+    {
+      "id": "order",
+      "label": "Order state"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "orch",
+      "label": "Order saga",
+      "sub": "orchestrator",
+      "icon": "🎼",
+      "kind": "service",
+      "x": 400,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "orders",
+      "label": "Orders",
+      "sub": "own database",
+      "icon": "🧾",
+      "kind": "service",
+      "x": 130,
+      "y": 90,
+      "w": 160
+    },
+    {
+      "id": "pay",
+      "label": "Payments",
+      "sub": "own database",
+      "icon": "💳",
+      "kind": "service",
+      "x": 670,
+      "y": 90,
+      "w": 160
+    },
+    {
+      "id": "inv",
+      "label": "Inventory",
+      "sub": "own database",
+      "icon": "📦",
+      "kind": "service",
+      "x": 670,
+      "y": 360,
+      "w": 160
+    },
+    {
+      "id": "ship",
+      "label": "Shipping",
+      "sub": "own database",
+      "icon": "🚚",
+      "kind": "service",
+      "x": 130,
+      "y": 360,
+      "w": 160
+    }
+  ],
+  "edges": [
+    {
+      "from": "orch",
+      "to": "orders"
+    },
+    {
+      "from": "orch",
+      "to": "pay"
+    },
+    {
+      "from": "orch",
+      "to": "inv"
+    },
+    {
+      "from": "orch",
+      "to": "ship"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Four services, four databases",
+      "narration": "Placing an order touches orders, payments, inventory and shipping, and each owns its own database. A single ACID transaction across them is not available.",
+      "highlight": [
+        "orders",
+        "pay",
+        "inv",
+        "ship"
+      ],
+      "metrics": {
+        "order": "NEW"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Local steps, with undo",
+      "narration": "A **saga** is a sequence of local transactions. Each step has a **compensating action** that semantically undoes it if a later step fails.",
+      "keyIdea": "Sagas trade isolation for availability: partial states are briefly visible.",
+      "highlight": [
+        "orch"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Create the order",
+      "narration": "The orchestrator creates the order in a pending state.",
+      "flows": [
+        {
+          "from": "orch",
+          "to": "orders",
+          "label": "create · PENDING"
+        },
+        {
+          "from": "orders",
+          "to": "orch",
+          "label": "ok",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "order": "PENDING"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Charge and reserve",
+      "narration": "Payment is charged, then stock is reserved. Each succeeds in its own database.",
+      "flows": [
+        {
+          "from": "orch",
+          "to": "pay",
+          "label": "charge €80"
+        },
+        {
+          "from": "pay",
+          "to": "orch",
+          "label": "charged ✓",
+          "kind": "response"
+        },
+        {
+          "from": "orch",
+          "to": "inv",
+          "label": "reserve 2 items"
+        },
+        {
+          "from": "inv",
+          "to": "orch",
+          "label": "reserved ✓",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "A step fails",
+      "narration": "Shipping cannot book a courier for the address.",
+      "flows": [
+        {
+          "from": "orch",
+          "to": "ship",
+          "label": "book courier"
+        },
+        {
+          "from": "ship",
+          "to": "orch",
+          "label": "no courier ✗",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "order": {
+          "value": "FAILING",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Compensate in reverse",
+      "narration": "The orchestrator undoes completed steps in reverse order: release stock, refund payment, cancel the order.",
+      "flows": [
+        {
+          "from": "orch",
+          "to": "inv",
+          "label": "release 2 items",
+          "kind": "data"
+        },
+        {
+          "from": "orch",
+          "to": "pay",
+          "label": "refund €80",
+          "kind": "data"
+        },
+        {
+          "from": "orch",
+          "to": "orders",
+          "label": "mark CANCELLED",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "order": {
+          "value": "CANCELLED",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Orchestration or choreography",
+      "narration": "An orchestrator gives one place to see and change the flow. **Choreography** lets services react to each other's events with no central brain: more decoupled, harder to follow.",
+      "highlight": [
+        "orch"
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Compensations must be safe to repeat",
+      "narration": "Messages can be retried, so every step and every compensation must be idempotent. Some actions, like sending an email, cannot be undone; put them last.",
+      "highlight": [
+        "pay",
+        "inv"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Sequence local transactions, record progress, and on failure run compensations backwards. Design for retries and visible intermediate states.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Pattern: Saga",
+      "url": "https://microservices.io/patterns/data/saga.html",
+      "publisher": "microservices.io"
+    },
+    {
+      "title": "Saga distributed transactions pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/saga",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is a compensating action?",
+      "options": [
+        "A database rollback",
+        "A new operation that semantically undoes an earlier committed step",
+        "A retry",
+        "A lock"
+      ],
+      "answer": 1,
+      "explanation": "Committed local transactions cannot be rolled back; they are reversed by new operations."
+    },
+    {
+      "question": "Where should an irreversible step like emailing a customer go?",
+      "options": [
+        "First",
+        "Last, after the steps that can fail",
+        "In parallel",
+        "Inside compensation"
+      ],
+      "answer": 1,
+      "explanation": "Put irreversible actions where no later failure would need to undo them."
+    }
+  ]
+}

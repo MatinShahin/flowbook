@@ -1,0 +1,219 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "agent-sandboxing",
+  "title": "Sandboxing & Permissions for Agents",
+  "track": "AI Agents",
+  "order": 10,
+  "summary": "Least privilege for AI: scoped credentials, sandboxes, allow-lists and approvals that limit the damage of a mistake.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "agents",
+    "security",
+    "least privilege",
+    "sandbox"
+  ],
+  "objectives": [
+    "Apply **least privilege**",
+    "Use **sandboxes** and **network allow-lists**",
+    "Gate **high-impact actions**"
+  ],
+  "metrics": [
+    {
+      "id": "blast",
+      "label": "Blast radius"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "agent",
+      "label": "Coding agent",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "policy",
+      "label": "Policy check",
+      "sub": "allow-list",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "box",
+      "label": "Sandbox",
+      "sub": "container, no secrets",
+      "icon": "📦",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "net",
+      "label": "Network",
+      "sub": "allow-listed hosts",
+      "icon": "🌐",
+      "kind": "external",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "prod",
+      "label": "Production DB",
+      "sub": "never directly",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "agent",
+      "to": "policy"
+    },
+    {
+      "from": "policy",
+      "to": "box"
+    },
+    {
+      "from": "policy",
+      "to": "net"
+    },
+    {
+      "from": "box",
+      "to": "prod",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A helpful agent with root",
+      "narration": "An agent given your laptop's full permissions could delete files, leak keys or run a malicious package it was tricked into installing.",
+      "highlight": [
+        "agent"
+      ],
+      "metrics": {
+        "blast": {
+          "value": "everything",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Least privilege",
+      "narration": "Give the agent the smallest set of permissions that still lets it do the task, for the shortest time.",
+      "keyIdea": "Ask: if this agent were fooled, what is the worst it could do?",
+      "highlight": [
+        "policy"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Run in a sandbox",
+      "narration": "Commands run inside a disposable container with only the project folder mounted and no credentials.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "policy",
+          "label": "npm test"
+        },
+        {
+          "from": "policy",
+          "to": "box",
+          "label": "allowed: run in sandbox"
+        }
+      ],
+      "metrics": {
+        "blast": {
+          "value": "one folder",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Allow-list the network",
+      "narration": "Outbound traffic can reach the package registry and nothing else, so stolen data has nowhere to go.",
+      "flows": [
+        {
+          "from": "policy",
+          "to": "net",
+          "label": "registry.npmjs.org ✓"
+        },
+        {
+          "from": "net",
+          "to": "policy",
+          "label": "evil.example ✗",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Approve the dangerous bits",
+      "narration": "Anything touching production, money or other people needs an explicit human approval, with the exact command shown.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "policy",
+          "label": "DROP TABLE users"
+        },
+        {
+          "from": "policy",
+          "to": "agent",
+          "label": "blocked: needs approval",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Sandbox execution, scope credentials, allow-list the network and require approval for high-impact actions.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "OWASP Top 10 for LLM Applications",
+      "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
+      "publisher": "OWASP"
+    },
+    {
+      "title": "Principle of least privilege",
+      "url": "https://en.wikipedia.org/wiki/Principle_of_least_privilege",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does least privilege mean for agents?",
+      "options": [
+        "Give admin to be safe",
+        "Only the permissions the task needs, for as short as possible",
+        "No permissions ever",
+        "Share the owner's password"
+      ],
+      "answer": 1,
+      "explanation": "Minimise what a mistake can affect."
+    },
+    {
+      "question": "Why allow-list outbound network traffic?",
+      "options": [
+        "Faster downloads",
+        "So data cannot be sent to attacker hosts",
+        "To save money",
+        "It makes package installs faster"
+      ],
+      "answer": 1,
+      "explanation": "Exfiltration needs a destination."
+    }
+  ]
+}

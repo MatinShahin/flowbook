@@ -1,0 +1,214 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "chaos-engineering",
+  "title": "Chaos Engineering",
+  "track": "DevOps",
+  "order": 15,
+  "summary": "Break things on purpose, carefully, to find weaknesses before real outages do.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "chaos engineering",
+    "resilience",
+    "game days",
+    "sre"
+  ],
+  "objectives": [
+    "Define **steady state**",
+    "Run **controlled** experiments",
+    "Use **abort** conditions"
+  ],
+  "metrics": [
+    {
+      "id": "imp",
+      "label": "Customer impact"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "hyp",
+      "label": "Hypothesis",
+      "sub": "survive a zone loss?",
+      "icon": "💡",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "exp",
+      "label": "Experiment",
+      "sub": "kill zone B",
+      "icon": "🧪",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "sys",
+      "label": "Production system",
+      "sub": "3 zones",
+      "icon": "🏗️",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "mon",
+      "label": "Steady-state metrics",
+      "sub": "orders/min",
+      "icon": "📈",
+      "kind": "tool",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "stop",
+      "label": "Abort switch",
+      "icon": "🛑",
+      "kind": "tool",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "hyp",
+      "to": "exp"
+    },
+    {
+      "from": "exp",
+      "to": "sys"
+    },
+    {
+      "from": "sys",
+      "to": "mon"
+    },
+    {
+      "from": "sys",
+      "to": "stop"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Untested failover",
+      "narration": "The architecture diagram says checkout survives losing a zone. Nobody has ever actually tried it.",
+      "highlight": [
+        "sys"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Define steady state",
+      "narration": "Pick a business metric that shows health, such as orders per minute, and state the hypothesis that it stays normal.",
+      "keyIdea": "Measure **customer impact**, not just CPU.",
+      "flows": [
+        {
+          "from": "hyp",
+          "to": "exp",
+          "label": "orders/min stays ±5%"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Inject the failure",
+      "narration": "Start small: one service in staging, then a fraction of production. Block traffic to zone B.",
+      "flows": [
+        {
+          "from": "exp",
+          "to": "sys",
+          "label": "blackhole zone B",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Watch and abort",
+      "narration": "Orders dip 30 percent: the load balancer is still sending traffic to zone B. The experiment is stopped immediately.",
+      "flows": [
+        {
+          "from": "sys",
+          "to": "mon",
+          "label": "orders/min ↓30%",
+          "kind": "error"
+        },
+        {
+          "from": "sys",
+          "to": "stop",
+          "label": "abort",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "imp": {
+          "value": "-30% orders",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Fix and repeat",
+      "narration": "Health checks are tightened. On rerun, traffic shifts in 10 seconds and orders stay steady.",
+      "flows": [
+        {
+          "from": "sys",
+          "to": "mon",
+          "label": "orders/min steady",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "imp": {
+          "value": "-1%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Hypothesis, steady-state metric, small blast radius, abort switch, fix, repeat.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Principles of Chaos Engineering",
+      "url": "https://principlesofchaos.org/",
+      "publisher": "principlesofchaos.org"
+    },
+    {
+      "title": "Chaos Engineering (Basiri et al., IEEE Software)",
+      "url": "https://arxiv.org/abs/1702.05843",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is the first step of a chaos experiment?",
+      "options": [
+        "Delete a database",
+        "Define steady state and a hypothesis",
+        "Turn off monitoring",
+        "Tell no one"
+      ],
+      "answer": 1,
+      "explanation": "Know what normal looks like."
+    },
+    {
+      "question": "Why keep the blast radius small?",
+      "options": [
+        "Saves money",
+        "Limits customer harm if the hypothesis is wrong",
+        "Small experiments give more accurate metrics",
+        "Large experiments cannot be monitored"
+      ],
+      "answer": 1,
+      "explanation": "Safety first."
+    }
+  ]
+}

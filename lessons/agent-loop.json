@@ -1,0 +1,279 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "agent-loop",
+  "title": "The Agent Loop",
+  "track": "AI Agents",
+  "order": 1,
+  "summary": "How a tool-using AI agent turns one goal into a loop of thinking, acting and observing until it can answer.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "llm",
+    "tool calling",
+    "agents",
+    "function calling"
+  ],
+  "objectives": [
+    "Trace one **think, act, observe** cycle",
+    "Explain who decides and who executes",
+    "Name two guards against runaway loops"
+  ],
+  "metrics": [
+    {
+      "id": "turns",
+      "label": "Model calls"
+    },
+    {
+      "id": "tokens",
+      "label": "Tokens used"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "sub": "has a goal",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "agent",
+      "label": "Agent runtime",
+      "sub": "orchestrator",
+      "icon": "🧭",
+      "kind": "service",
+      "x": 340,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "llm",
+      "label": "LLM",
+      "sub": "decides next action",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 620,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "tools",
+      "label": "Tools",
+      "sub": "APIs & functions",
+      "icon": "🛠️",
+      "kind": "tool",
+      "x": 620,
+      "y": 360,
+      "w": 180
+    },
+    {
+      "id": "memory",
+      "label": "Memory",
+      "sub": "history & state",
+      "icon": "🗂️",
+      "kind": "store",
+      "x": 340,
+      "y": 385,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "llm"
+    },
+    {
+      "from": "agent",
+      "to": "tools"
+    },
+    {
+      "from": "agent",
+      "to": "memory",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A goal arrives",
+      "narration": "A user sends a goal rather than a single command: find a flight to Lisbon under 200 euros. The **agent runtime** is ordinary code that coordinates everything that happens next.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "agent",
+          "label": "Flights to Lisbon < €200"
+        }
+      ],
+      "metrics": {
+        "turns": "0",
+        "tokens": "0"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Gather context",
+      "narration": "Before calling the model, the runtime loads what it needs: earlier messages, user preferences, and the list of tools the model may use.",
+      "flows": [
+        {
+          "from": "memory",
+          "to": "agent",
+          "label": "history + prefs",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Ask the model",
+      "narration": "The runtime sends one prompt: system instructions, the conversation so far, and a JSON schema describing each tool.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "llm",
+          "label": "prompt + tool schemas"
+        }
+      ],
+      "metrics": {
+        "turns": "1",
+        "tokens": "1.9k"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "The model picks an action",
+      "narration": "The model never runs anything itself. It replies with a structured **tool call**, a function name plus arguments, asking the runtime to do the work.",
+      "keyIdea": "The LLM **decides**; your code **acts**. That split is where safety lives.",
+      "flows": [
+        {
+          "from": "llm",
+          "to": "agent",
+          "label": "tool_call: search_flights",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Execute the tool",
+      "narration": "The runtime validates the arguments, calls the real function and captures the result. Permissions, timeouts and retries all live here, in code you control.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "tools",
+          "label": "search_flights(to=LIS)"
+        },
+        {
+          "from": "tools",
+          "to": "agent",
+          "label": "3 flights found",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Feed back the observation",
+      "narration": "The tool result is appended to the conversation and sent back. Now the model reasons about real data instead of guessing.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "llm",
+          "label": "observation: 3 flights"
+        }
+      ],
+      "metrics": {
+        "turns": "2",
+        "tokens": "2.6k"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Loop or finish",
+      "narration": "The model decides whether it needs another tool or can answer. Here it answers, so the loop ends and the turn is saved to memory.",
+      "flows": [
+        {
+          "from": "llm",
+          "to": "agent",
+          "label": "final answer",
+          "kind": "response"
+        },
+        {
+          "from": "agent",
+          "to": "user",
+          "label": "Best: €164, direct",
+          "kind": "response"
+        },
+        {
+          "from": "agent",
+          "to": "memory",
+          "label": "save turn",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Loops can run away",
+      "narration": "A confused model can call tools forever. Production agents cap iterations and spend, log every step, and ask a human before risky actions.",
+      "highlight": [
+        "agent"
+      ],
+      "metrics": {
+        "turns": {
+          "value": "max 10",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Think, act, observe, repeat. The model chooses actions; the runtime executes them and feeds results back until the model gives a final answer.",
+      "highlight": []
+    }
+  ],
+  "carrier": "robot",
+  "references": [
+    {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "url": "https://arxiv.org/abs/2210.03629",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In a tool-calling agent, what actually executes the tool?",
+      "options": [
+        "The LLM",
+        "The agent runtime",
+        "The user's browser",
+        "The tool's JSON schema"
+      ],
+      "answer": 1,
+      "explanation": "The model only emits a structured request. The runtime runs it, which is where you enforce permissions."
+    },
+    {
+      "question": "What normally ends the agent loop?",
+      "options": [
+        "A tool error",
+        "The model answers instead of calling a tool, or an iteration cap is hit",
+        "Memory fills up",
+        "The user types again"
+      ],
+      "answer": 1,
+      "explanation": "Each turn the model chooses between another action and a final answer; a hard cap is the safety net."
+    }
+  ]
+}

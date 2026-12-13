@@ -1,0 +1,232 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "webauthn-passkeys",
+  "title": "Passkeys & WebAuthn",
+  "track": "Identity & Security",
+  "order": 13,
+  "summary": "Phishing-resistant sign-in with public-key cryptography: the device keeps the secret, the server keeps only a public key.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "passkeys",
+    "webauthn",
+    "mfa",
+    "fido2"
+  ],
+  "objectives": [
+    "Explain **public-key** sign-in",
+    "Describe **origin binding**",
+    "Plan **recovery**"
+  ],
+  "metrics": [
+    {
+      "id": "phish",
+      "label": "Phishing"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "sub": "Face ID / PIN",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "device",
+      "label": "Authenticator",
+      "sub": "private key stays here",
+      "icon": "📱",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "browser",
+      "label": "Browser",
+      "sub": "checks the origin",
+      "icon": "🌐",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "site",
+      "label": "shop.example",
+      "sub": "stores public key",
+      "icon": "🏪",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "phish",
+      "label": "Fake site",
+      "sub": "sh0p.example",
+      "icon": "🎣",
+      "kind": "external",
+      "x": 500,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "device"
+    },
+    {
+      "from": "device",
+      "to": "browser"
+    },
+    {
+      "from": "browser",
+      "to": "site"
+    },
+    {
+      "from": "phish",
+      "to": "browser",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Passwords get phished",
+      "narration": "Users type passwords and one-time codes into convincing fake sites. The attacker simply replays them.",
+      "flows": [
+        {
+          "from": "phish",
+          "to": "browser",
+          "label": "please enter your code",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "phish": {
+          "value": "possible",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Register a key pair",
+      "narration": "At sign-up the device creates a key pair for this exact site. Only the public key is sent to the server.",
+      "keyIdea": "The server never holds a secret that can be stolen and replayed.",
+      "flows": [
+        {
+          "from": "device",
+          "to": "browser",
+          "label": "public key"
+        },
+        {
+          "from": "browser",
+          "to": "site",
+          "label": "store for user 7",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Sign in",
+      "narration": "The site sends a random challenge. After a local Face ID or PIN check, the device signs it with the private key.",
+      "flows": [
+        {
+          "from": "site",
+          "to": "browser",
+          "label": "challenge"
+        },
+        {
+          "from": "user",
+          "to": "device",
+          "label": "Face ID ✓"
+        },
+        {
+          "from": "device",
+          "to": "browser",
+          "label": "signed challenge",
+          "kind": "response"
+        },
+        {
+          "from": "browser",
+          "to": "site",
+          "label": "verify ✓",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Origin binding",
+      "narration": "The browser includes the real site origin in what gets signed. A key made for shop.example will not sign for sh0p.example.",
+      "flows": [
+        {
+          "from": "phish",
+          "to": "browser",
+          "label": "no key for this origin ✗",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "phish": {
+          "value": "blocked",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Synced passkeys",
+      "narration": "Passkeys can sync across a user's devices through their platform account, solving the lost-phone problem for most people. Keep a recovery path.",
+      "highlight": [
+        "device"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Per-site key pairs, local user verification, origin-bound signatures: no shared secret to phish.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Web Authentication Level 3 (W3C)",
+      "url": "https://www.w3.org/TR/webauthn-3/",
+      "publisher": "W3C"
+    },
+    {
+      "title": "Passkeys",
+      "url": "https://fidoalliance.org/passkeys/",
+      "publisher": "FIDO Alliance"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does the server store for a passkey?",
+      "options": [
+        "The private key",
+        "The public key",
+        "The user's fingerprint",
+        "A password hash"
+      ],
+      "answer": 1,
+      "explanation": "Only the public half."
+    },
+    {
+      "question": "Why can't a phishing site use a passkey?",
+      "options": [
+        "It is too slow",
+        "Signatures are bound to the real site's origin",
+        "Passkeys expire",
+        "Browsers block all sites"
+      ],
+      "answer": 1,
+      "explanation": "Origin binding."
+    }
+  ]
+}

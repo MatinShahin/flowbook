@@ -1,0 +1,272 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "circuit-breaker",
+  "title": "Circuit Breakers & Bulkheads",
+  "track": "System Design",
+  "order": 5,
+  "summary": "Stop one slow dependency from taking the whole system down: fail fast, fall back, and probe for recovery.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "resilience",
+    "circuit breaker",
+    "bulkhead",
+    "fallback",
+    "timeouts"
+  ],
+  "objectives": [
+    "Walk through the **closed, open and half-open** states",
+    "Choose a sensible **fallback**",
+    "Use bulkheads and retries safely"
+  ],
+  "metrics": [
+    {
+      "id": "state",
+      "label": "Breaker"
+    },
+    {
+      "id": "p99",
+      "label": "p99 latency"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Checkout",
+      "sub": "needs recommendations",
+      "icon": "🛒",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "cb",
+      "label": "Circuit breaker",
+      "sub": "closed · open · half-open",
+      "icon": "🔌",
+      "kind": "tool",
+      "x": 390,
+      "y": 225,
+      "w": 210
+    },
+    {
+      "id": "dep",
+      "label": "Recommendations",
+      "sub": "slow dependency",
+      "icon": "🐢",
+      "kind": "service",
+      "x": 680,
+      "y": 110,
+      "w": 190
+    },
+    {
+      "id": "fb",
+      "label": "Fallback",
+      "sub": "cached bestsellers",
+      "icon": "📦",
+      "kind": "store",
+      "x": 680,
+      "y": 345,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "cb"
+    },
+    {
+      "from": "cb",
+      "to": "dep"
+    },
+    {
+      "from": "cb",
+      "to": "fb"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A slow neighbour",
+      "narration": "Checkout calls a recommendations service. Normally fast; today it hangs. Every checkout thread now waits on it, and soon checkout itself stops responding.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "cb",
+          "label": "get recs"
+        },
+        {
+          "from": "cb",
+          "to": "dep",
+          "label": "call · timeout 300 ms"
+        },
+        {
+          "from": "dep",
+          "to": "cb",
+          "label": "timeout ✗",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "state": "CLOSED",
+        "p99": {
+          "value": "3.2 s",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Fail fast instead of waiting",
+      "narration": "A **circuit breaker** wraps the call and counts failures. Once failures cross a threshold, it stops calling the dependency for a while and answers immediately.",
+      "keyIdea": "A fast \"no\" protects you more than a slow \"maybe\".",
+      "highlight": [
+        "cb"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Trip open",
+      "narration": "Half of the last twenty calls failed, so the breaker opens. Calls now skip the dependency entirely and use a fallback: cached bestsellers.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "cb",
+          "label": "get recs"
+        },
+        {
+          "from": "cb",
+          "to": "fb",
+          "label": "use fallback"
+        },
+        {
+          "from": "fb",
+          "to": "cb",
+          "label": "bestsellers",
+          "kind": "response"
+        },
+        {
+          "from": "cb",
+          "to": "client",
+          "label": "degraded but fast",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "state": {
+          "value": "OPEN",
+          "tone": "bad"
+        },
+        "p99": {
+          "value": "40 ms",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Half-open: one trial call",
+      "narration": "After a cool-down, the breaker lets one trial request through to see whether the dependency has recovered.",
+      "flows": [
+        {
+          "from": "cb",
+          "to": "dep",
+          "label": "trial call"
+        },
+        {
+          "from": "dep",
+          "to": "cb",
+          "label": "ok ✓",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "state": "HALF-OPEN"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Closed again",
+      "narration": "The trial succeeded, so normal traffic resumes. A failed trial would have reopened the breaker for another cool-down.",
+      "flows": [
+        {
+          "from": "cb",
+          "to": "dep",
+          "label": "normal traffic"
+        }
+      ],
+      "metrics": {
+        "state": {
+          "value": "CLOSED",
+          "tone": "good"
+        },
+        "p99": {
+          "value": "120 ms",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Bulkheads",
+      "narration": "Like watertight compartments in a ship, give each dependency its own connection pool and thread limit. A flood in one cannot drain capacity from the others.",
+      "highlight": [
+        "cb",
+        "dep",
+        "fb"
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Retries can make it worse",
+      "narration": "Retrying a struggling service multiplies its load. Retry only idempotent calls, with exponential backoff and jitter, and only while the breaker is closed.",
+      "highlight": [
+        "dep"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Timeouts bound waiting, breakers stop hammering a failing service, fallbacks keep the experience usable, bulkheads isolate damage.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Circuit Breaker",
+      "url": "https://martinfowler.com/bliki/CircuitBreaker.html",
+      "publisher": "martinfowler.com"
+    },
+    {
+      "title": "Bulkhead pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a half-open breaker do?",
+      "options": [
+        "Blocks all calls",
+        "Lets a few trial calls through to test recovery",
+        "Retries every call twice",
+        "Calls the fallback forever"
+      ],
+      "answer": 1,
+      "explanation": "Trial calls decide whether to close or reopen."
+    },
+    {
+      "question": "What problem do bulkheads solve?",
+      "options": [
+        "Slow databases",
+        "One dependency exhausting shared threads or connections",
+        "Cache misses",
+        "DNS failures"
+      ],
+      "answer": 1,
+      "explanation": "Separate pools isolate failures."
+    }
+  ]
+}

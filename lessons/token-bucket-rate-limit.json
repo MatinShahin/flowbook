@@ -1,0 +1,244 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "token-bucket-rate-limit",
+  "title": "Rate Limiting with a Token Bucket",
+  "track": "System Design",
+  "order": 4,
+  "summary": "Allow short bursts, cap the sustained rate, share limits across gateway replicas, and reject politely.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "rate limiting",
+    "token bucket",
+    "redis",
+    "api gateway",
+    "429"
+  ],
+  "objectives": [
+    "Explain **burst vs sustained** limits",
+    "Implement limits across many replicas",
+    "Compare token bucket with window algorithms"
+  ],
+  "metrics": [
+    {
+      "id": "tokens",
+      "label": "Tokens left"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Client",
+      "sub": "API key k_123",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "gw",
+      "label": "API gateway",
+      "sub": "rate limiter",
+      "icon": "🚦",
+      "kind": "service",
+      "x": 370,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "redis",
+      "label": "Redis",
+      "sub": "one bucket per key",
+      "icon": "⚡",
+      "kind": "store",
+      "x": 660,
+      "y": 90,
+      "w": 170
+    },
+    {
+      "id": "svc",
+      "label": "Backend",
+      "sub": "orders API",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 660,
+      "y": 360,
+      "w": 160
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "gw"
+    },
+    {
+      "from": "gw",
+      "to": "redis"
+    },
+    {
+      "from": "gw",
+      "to": "svc"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One client floods the API",
+      "narration": "A buggy script sends hundreds of requests a second, slowing the API for everyone.",
+      "highlight": [
+        "client",
+        "svc"
+      ],
+      "metrics": {
+        "tokens": "10 / 10"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "A bucket of tokens",
+      "narration": "Each API key gets a bucket holding up to ten tokens, refilled at five per second. Every request spends one. Short **bursts** up to ten pass; the **sustained** rate is capped at five per second.",
+      "keyIdea": "Capacity sets the burst; refill rate sets the long-run limit.",
+      "highlight": [
+        "redis"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "A normal request",
+      "narration": "The gateway atomically takes a token from the key's bucket and forwards the request.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "gw",
+          "label": "GET /orders"
+        },
+        {
+          "from": "gw",
+          "to": "redis",
+          "label": "take 1 (atomic)"
+        },
+        {
+          "from": "redis",
+          "to": "gw",
+          "label": "ok · 9 left",
+          "kind": "response"
+        },
+        {
+          "from": "gw",
+          "to": "svc",
+          "label": "forward"
+        }
+      ],
+      "metrics": {
+        "tokens": "9 / 10"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "A burst",
+      "narration": "Twelve requests arrive in the same second. Ten get tokens; two do not.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "gw",
+          "label": "12 requests"
+        },
+        {
+          "from": "gw",
+          "to": "redis",
+          "label": "take 12"
+        },
+        {
+          "from": "redis",
+          "to": "gw",
+          "label": "10 ok · 2 denied",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "tokens": {
+          "value": "0 / 10",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Reject politely",
+      "narration": "Denied requests get HTTP 429 with a Retry-After header, so well-behaved clients back off instead of retrying instantly.",
+      "flows": [
+        {
+          "from": "gw",
+          "to": "client",
+          "label": "429 · Retry-After: 1",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Refill lazily, share globally",
+      "narration": "No timer runs per bucket. Redis stores the token count and last refill time and computes refills on each request, in one atomic script, so all gateway replicas share one limit.",
+      "highlight": [
+        "redis",
+        "gw"
+      ],
+      "metrics": {
+        "tokens": {
+          "value": "5 / 10",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Other algorithms",
+      "narration": "Fixed windows are simple but allow double bursts at window edges. Sliding windows smooth that out. A leaky bucket outputs at a perfectly steady rate.",
+      "highlight": []
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Token bucket: burst up to capacity, sustain at the refill rate, enforce atomically in a shared store, answer with 429 and Retry-After.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Token bucket",
+      "url": "https://en.wikipedia.org/wiki/Token_bucket",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Rate Limiting pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/rate-limiting-pattern",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In a token bucket, what limits the sustained rate?",
+      "options": [
+        "Bucket capacity",
+        "Refill rate",
+        "Number of servers",
+        "Request size"
+      ],
+      "answer": 1,
+      "explanation": "Capacity controls bursts; refill rate controls the long-run average."
+    },
+    {
+      "question": "Why keep buckets in Redis rather than gateway memory?",
+      "options": [
+        "Redis is free",
+        "All gateway replicas share one consistent limit",
+        "Memory is slow",
+        "For encryption"
+      ],
+      "answer": 1,
+      "explanation": "Per-replica limits multiply with replica count."
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "how-llm-generates",
+  "title": "How an LLM Writes, One Token at a Time",
+  "track": "LLM Foundations",
+  "order": 1,
+  "summary": "Follow a prompt through the tokenizer, the transformer and the sampler, and see why answers stream word by word.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "llm",
+    "tokens",
+    "transformer",
+    "sampling",
+    "temperature"
+  ],
+  "objectives": [
+    "Explain what a **token** is and why it matters for cost",
+    "Describe one **forward pass** at a high level",
+    "Say what **temperature** changes"
+  ],
+  "nodes": [
+    {
+      "id": "prompt",
+      "label": "Your prompt",
+      "sub": "plain text",
+      "icon": "💬",
+      "kind": "actor",
+      "x": 110,
+      "y": 100,
+      "w": 170
+    },
+    {
+      "id": "tok",
+      "label": "Tokenizer",
+      "sub": "text → token IDs",
+      "icon": "✂️",
+      "kind": "service",
+      "x": 360,
+      "y": 100,
+      "w": 170
+    },
+    {
+      "id": "model",
+      "label": "Transformer",
+      "sub": "billions of weights",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 630,
+      "y": 100,
+      "w": 190
+    },
+    {
+      "id": "sampler",
+      "label": "Sampler",
+      "sub": "temperature, top-p",
+      "icon": "🎲",
+      "kind": "tool",
+      "x": 630,
+      "y": 350,
+      "w": 180
+    },
+    {
+      "id": "out",
+      "label": "Response",
+      "sub": "streamed to you",
+      "icon": "📝",
+      "kind": "actor",
+      "x": 360,
+      "y": 350,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "prompt",
+      "to": "tok"
+    },
+    {
+      "from": "tok",
+      "to": "model"
+    },
+    {
+      "from": "model",
+      "to": "sampler"
+    },
+    {
+      "from": "sampler",
+      "to": "out"
+    },
+    {
+      "from": "out",
+      "to": "model",
+      "label": "appended to context",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "You type a question",
+      "narration": "You ask a chatbot to finish the sentence \"The capital of France is\". Under the hood, a large language model does one surprisingly simple thing, over and over: **predict the next token**.",
+      "flows": [
+        {
+          "from": "prompt",
+          "to": "tok",
+          "label": "The capital of France is"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Text becomes numbers",
+      "narration": "The model never sees letters. A **tokenizer** splits the text into tokens, each roughly three quarters of a word, and swaps each token for an ID from a fixed vocabulary.",
+      "keyIdea": "Prices, context limits and speed are all measured in **tokens**, not words.",
+      "flows": [
+        {
+          "from": "tok",
+          "to": "model",
+          "label": "[791, 6864, 315, 9822, 374]",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "One pass through the network",
+      "narration": "Each ID becomes a vector. The vectors flow through dozens of transformer layers, where **attention** lets every token look back at every earlier token to work out what it means here.",
+      "highlight": [
+        "model"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A score for every possible token",
+      "narration": "The final layer produces a score for each of roughly a hundred thousand tokens in the vocabulary. Turned into probabilities, \"Paris\" gets almost all the weight.",
+      "flows": [
+        {
+          "from": "model",
+          "to": "sampler",
+          "label": "Paris 0.91 · Lyon 0.02 · ...",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Pick one token",
+      "narration": "The sampler chooses. At **temperature zero** it always takes the top token, which suits facts and code. Higher temperature samples more widely, which suits brainstorming.",
+      "flows": [
+        {
+          "from": "sampler",
+          "to": "out",
+          "label": "\" Paris\"",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Append and repeat",
+      "narration": "The chosen token is added to the context and the whole loop runs again for the next token. That is why answers **stream** in word by word, and why long answers cost more.",
+      "keyIdea": "Generation is **autoregressive**: every new token depends on all the tokens before it.",
+      "flows": [
+        {
+          "from": "out",
+          "to": "model",
+          "label": "context + \" Paris\"",
+          "kind": "data"
+        },
+        {
+          "from": "model",
+          "to": "sampler",
+          "label": "\".\" 0.88",
+          "kind": "data"
+        },
+        {
+          "from": "sampler",
+          "to": "out",
+          "label": "\".\"",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Knowing when to stop",
+      "narration": "Generation ends when the model emits a special end-of-turn token or hits the max-tokens limit. Nothing in this loop checks facts, so a fluent answer can still be wrong.",
+      "flows": [
+        {
+          "from": "model",
+          "to": "sampler",
+          "label": "<end_of_turn>",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Tokenize the text, run one forward pass, score every token, sample one, append it, repeat. Everything else, from chat to agents, is built on top of this loop.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Attention Is All You Need (Vaswani et al., 2017)",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "The Illustrated Transformer",
+      "url": "https://jalammar.github.io/illustrated-transformer/",
+      "publisher": "Jay Alammar"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why does a model stream its answer token by token?",
+      "options": [
+        "To save bandwidth",
+        "Each token is predicted from all previous ones, so they are produced in order",
+        "The tokenizer is slow",
+        "It is a UI effect only"
+      ],
+      "answer": 1,
+      "explanation": "Generation is autoregressive. Token N cannot be computed until tokens 1 to N−1 exist."
+    },
+    {
+      "question": "Which setting makes output more predictable?",
+      "options": [
+        "Higher temperature",
+        "Lower temperature",
+        "More tokens",
+        "A bigger vocabulary"
+      ],
+      "answer": 1,
+      "explanation": "Low temperature concentrates probability on the top choices; zero is greedy decoding."
+    }
+  ]
+}

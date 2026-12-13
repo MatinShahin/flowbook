@@ -1,0 +1,257 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "terraform-plan-apply",
+  "title": "Terraform: Plan, Apply & State",
+  "track": "DevOps",
+  "order": 4,
+  "summary": "Infrastructure as code: locking remote state, detecting drift, reviewing a plan and applying it safely.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "terraform",
+    "infrastructure as code",
+    "iac",
+    "state",
+    "drift"
+  ],
+  "objectives": [
+    "Explain what **state** is for",
+    "Read a **plan** and spot drift",
+    "Run applies safely as a team"
+  ],
+  "metrics": [
+    {
+      "id": "drift",
+      "label": "Drift"
+    },
+    {
+      "id": "plan",
+      "label": "Plan"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "eng",
+      "label": "Engineer",
+      "icon": "👷",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "tf",
+      "label": "Terraform",
+      "sub": "plan / apply",
+      "icon": "🧱",
+      "kind": "service",
+      "x": 360,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "state",
+      "label": "Remote state",
+      "sub": "bucket + lock",
+      "icon": "🔒",
+      "kind": "store",
+      "x": 650,
+      "y": 90,
+      "w": 170
+    },
+    {
+      "id": "cloud",
+      "label": "Cloud API",
+      "sub": "AWS · Azure · GCP",
+      "icon": "☁️",
+      "kind": "external",
+      "x": 650,
+      "y": 360,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "eng",
+      "to": "tf"
+    },
+    {
+      "from": "tf",
+      "to": "state"
+    },
+    {
+      "from": "tf",
+      "to": "cloud"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Click-ops doesn't scale",
+      "narration": "Servers created by hand in a console are hard to reproduce, review or audit. With Terraform, infrastructure is described in code and changed through pull requests.",
+      "flows": [
+        {
+          "from": "eng",
+          "to": "tf",
+          "label": "main.tf: 2 VMs + 1 DB"
+        }
+      ],
+      "metrics": {
+        "drift": "?",
+        "plan": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Lock and read state",
+      "narration": "Terraform keeps a **state** file mapping code to real resources. It lives remotely with a lock, so two applies can never run at once.",
+      "flows": [
+        {
+          "from": "tf",
+          "to": "state",
+          "label": "acquire lock"
+        },
+        {
+          "from": "state",
+          "to": "tf",
+          "label": "known resources",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Refresh: compare with reality",
+      "narration": "Terraform asks the cloud what actually exists. Someone resized a VM by hand last week: that is **drift**.",
+      "flows": [
+        {
+          "from": "tf",
+          "to": "cloud",
+          "label": "read resources"
+        },
+        {
+          "from": "cloud",
+          "to": "tf",
+          "label": "vm-1 size changed!",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "drift": {
+          "value": "1 resource",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Plan",
+      "narration": "Terraform computes the difference between code, state and reality and prints a plan: create the database, put vm-1 back to its declared size. The plan is reviewed like code.",
+      "keyIdea": "Always read the plan. A surprise **destroy** line is how outages start.",
+      "flows": [
+        {
+          "from": "tf",
+          "to": "eng",
+          "label": "plan: +1 create, ~1 update",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "plan": "+1 ~1 −0"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Apply",
+      "narration": "After approval, Terraform calls the cloud APIs in dependency order.",
+      "flows": [
+        {
+          "from": "eng",
+          "to": "tf",
+          "label": "apply"
+        },
+        {
+          "from": "tf",
+          "to": "cloud",
+          "label": "create db · resize vm-1"
+        },
+        {
+          "from": "cloud",
+          "to": "tf",
+          "label": "done",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "drift": {
+          "value": "0",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Save state, release lock",
+      "narration": "The new state is written back and the lock released.",
+      "flows": [
+        {
+          "from": "tf",
+          "to": "state",
+          "label": "new state + unlock",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "State is sensitive",
+      "narration": "State can contain secrets and is the source of truth for what Terraform manages. Encrypt it, restrict access, never edit it by hand, and run applies from CI rather than laptops.",
+      "highlight": [
+        "state"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Code describes desired infrastructure; state maps it to reality; plan shows the diff; apply makes it so, under a lock.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "terraform plan command",
+      "url": "https://developer.hashicorp.com/terraform/cli/commands/plan",
+      "publisher": "HashiCorp"
+    },
+    {
+      "title": "Terraform state",
+      "url": "https://developer.hashicorp.com/terraform/language/state",
+      "publisher": "HashiCorp"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is drift?",
+      "options": [
+        "A Terraform bug",
+        "Real infrastructure differing from what code and state describe",
+        "A slow apply",
+        "A new provider version"
+      ],
+      "answer": 1,
+      "explanation": "Manual changes outside Terraform cause drift; plan reveals it."
+    },
+    {
+      "question": "Why lock remote state?",
+      "options": [
+        "For speed",
+        "To stop two applies changing the same resources at once",
+        "For encryption",
+        "It is optional decoration"
+      ],
+      "answer": 1,
+      "explanation": "Concurrent applies can corrupt state and infrastructure."
+    }
+  ]
+}

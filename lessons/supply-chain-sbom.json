@@ -1,0 +1,234 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "supply-chain-sbom",
+  "title": "Software Supply Chain Security",
+  "track": "DevOps",
+  "order": 16,
+  "summary": "Know what is in your software, where it came from, and that nobody tampered with it on the way to production.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "supply chain",
+    "sbom",
+    "slsa",
+    "signing"
+  ],
+  "objectives": [
+    "Pin and review **dependencies**",
+    "Produce and use **SBOMs**",
+    "Verify **signed provenance**"
+  ],
+  "metrics": [
+    {
+      "id": "ans",
+      "label": "Time to answer \"affected?\""
+    }
+  ],
+  "nodes": [
+    {
+      "id": "deps",
+      "label": "Dependencies",
+      "sub": "1,200 packages",
+      "icon": "📦",
+      "kind": "external",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ci",
+      "label": "CI build",
+      "sub": "isolated, scripted",
+      "icon": "🏗️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "sbom",
+      "label": "SBOM",
+      "sub": "ingredients list",
+      "icon": "📋",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "sign",
+      "label": "Signature + provenance",
+      "sub": "who built what",
+      "icon": "✍️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "admit",
+      "label": "Deploy gate",
+      "sub": "verify before run",
+      "icon": "🚦",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "vuln",
+      "label": "Vulnerability feed",
+      "sub": "new CVEs",
+      "icon": "🚨",
+      "kind": "external",
+      "x": 500,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "deps",
+      "to": "ci"
+    },
+    {
+      "from": "ci",
+      "to": "sbom"
+    },
+    {
+      "from": "ci",
+      "to": "sign"
+    },
+    {
+      "from": "sign",
+      "to": "admit"
+    },
+    {
+      "from": "sbom",
+      "to": "vuln"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Are we affected?",
+      "narration": "A critical flaw is announced in a logging library. Nobody can say which of 300 services include it, even indirectly.",
+      "highlight": [
+        "deps"
+      ],
+      "metrics": {
+        "ans": {
+          "value": "days",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Pin and review dependencies",
+      "narration": "Lock files pin exact versions and hashes. New dependencies are reviewed like code.",
+      "flows": [
+        {
+          "from": "deps",
+          "to": "ci",
+          "label": "locked versions + hashes"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Generate an SBOM",
+      "narration": "Every build produces a software bill of materials listing every package and version, including transitive ones.",
+      "keyIdea": "An **SBOM** turns \"are we affected?\" into a query.",
+      "flows": [
+        {
+          "from": "ci",
+          "to": "sbom",
+          "label": "CycloneDX / SPDX",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Answer in minutes",
+      "narration": "The new CVE is matched against all stored SBOMs and lists the 14 affected services.",
+      "flows": [
+        {
+          "from": "vuln",
+          "to": "sbom",
+          "label": "CVE match",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "ans": {
+          "value": "minutes",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Sign and record provenance",
+      "narration": "CI signs the image and records how it was built: source commit, builder and steps.",
+      "flows": [
+        {
+          "from": "ci",
+          "to": "sign",
+          "label": "sign image + provenance"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Verify before deploy",
+      "narration": "The cluster only runs images with a valid signature from your CI. A tampered image is refused.",
+      "flows": [
+        {
+          "from": "sign",
+          "to": "admit",
+          "label": "verify ✓",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Pin dependencies, emit SBOMs, sign builds with provenance, verify at deploy, and watch vulnerability feeds.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "SLSA specification",
+      "url": "https://slsa.dev/spec/v1.0/",
+      "publisher": "OpenSSF"
+    },
+    {
+      "title": "Software Bill of Materials",
+      "url": "https://www.cisa.gov/sbom",
+      "publisher": "CISA"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is an SBOM?",
+      "options": [
+        "A firewall",
+        "A list of all components in a piece of software",
+        "A test report",
+        "A cloud bill"
+      ],
+      "answer": 1,
+      "explanation": "Software bill of materials."
+    },
+    {
+      "question": "Why verify signatures at deploy time?",
+      "options": [
+        "Faster startup",
+        "To refuse images not built by your trusted pipeline",
+        "Compression",
+        "Logging"
+      ],
+      "answer": 1,
+      "explanation": "Blocks tampering."
+    }
+  ]
+}

@@ -1,0 +1,387 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "news-feed",
+  "title": "Design a News Feed: Push vs Pull",
+  "track": "System Design",
+  "order": 12,
+  "summary": "Fan-out on write or on read? Build a social feed, then handle the celebrity problem with a hybrid.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "system design interview",
+    "news feed",
+    "fan-out",
+    "timeline",
+    "caching"
+  ],
+  "objectives": [
+    "Compare **fan-out on write** and **on read**",
+    "Explain the **celebrity problem**",
+    "Design a **hybrid** feed"
+  ],
+  "metrics": [
+    {
+      "id": "write",
+      "label": "Cost per post"
+    },
+    {
+      "id": "read",
+      "label": "Feed load"
+    }
+  ],
+  "modes": [
+    {
+      "id": "push",
+      "label": "Push (fan-out on write)"
+    },
+    {
+      "id": "pull",
+      "label": "Pull (fan-out on read)"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "alice",
+      "label": "Alice",
+      "sub": "posts a photo",
+      "icon": "👩",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "post",
+      "label": "Post service",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 380,
+      "y": 70,
+      "w": 160
+    },
+    {
+      "id": "db",
+      "label": "Posts DB",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 680,
+      "y": 70,
+      "w": 150
+    },
+    {
+      "id": "fan",
+      "label": "Fan-out workers",
+      "sub": "queue consumers",
+      "icon": "📨",
+      "kind": "queue",
+      "x": 380,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "cache",
+      "label": "Timeline cache",
+      "sub": "one list per user",
+      "icon": "⚡",
+      "kind": "store",
+      "x": 680,
+      "y": 380,
+      "w": 180
+    },
+    {
+      "id": "bob",
+      "label": "Bob",
+      "sub": "opens the app",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "alice",
+      "to": "post"
+    },
+    {
+      "from": "post",
+      "to": "db"
+    },
+    {
+      "from": "post",
+      "to": "fan"
+    },
+    {
+      "from": "fan",
+      "to": "cache"
+    },
+    {
+      "from": "bob",
+      "to": "fan",
+      "dashed": true
+    },
+    {
+      "from": "bob",
+      "to": "cache"
+    },
+    {
+      "from": "cache",
+      "to": "db",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Millions of feeds, refreshed constantly",
+      "narration": "Every user opens the app many times a day and expects a fresh feed in under 200 ms. Reads vastly outnumber posts. Compare the two classic designs above.",
+      "highlight": [
+        "alice",
+        "bob"
+      ],
+      "metrics": {
+        "write": "—",
+        "read": "—"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Push: do the work when posting",
+      "narration": "**Fan-out on write**: when Alice posts, copy the post ID into every follower's precomputed timeline. Reading becomes a single cache lookup.",
+      "highlight": [
+        "fan",
+        "cache"
+      ],
+      "variants": {
+        "pull": {
+          "narration": "**Fan-out on read**: store the post once. When Bob opens the app, fetch recent posts from everyone he follows and merge them on the spot.",
+          "highlight": [
+            "db",
+            "bob"
+          ]
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Alice posts",
+      "narration": "The post is saved, then fan-out workers push its ID into the timelines of her 400 followers.",
+      "flows": [
+        {
+          "from": "alice",
+          "to": "post",
+          "label": "new photo"
+        },
+        {
+          "from": "post",
+          "to": "db",
+          "label": "save post",
+          "kind": "data"
+        },
+        {
+          "from": "post",
+          "to": "fan",
+          "label": "fan-out job"
+        },
+        {
+          "from": "fan",
+          "to": "cache",
+          "label": "400 timeline inserts",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "write": {
+          "value": "400 writes",
+          "tone": "neutral"
+        }
+      },
+      "variants": {
+        "pull": {
+          "narration": "The post is saved once. Nothing else happens until someone reads.",
+          "flows": [
+            {
+              "from": "alice",
+              "to": "post",
+              "label": "new photo"
+            },
+            {
+              "from": "post",
+              "to": "db",
+              "label": "save post",
+              "kind": "data"
+            }
+          ],
+          "metrics": {
+            "write": {
+              "value": "1 write",
+              "tone": "good"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Bob opens the app",
+      "narration": "Bob's timeline is already built: one cache read returns the newest 50 post IDs.",
+      "flows": [
+        {
+          "from": "bob",
+          "to": "cache",
+          "label": "GET timeline:bob"
+        },
+        {
+          "from": "cache",
+          "to": "bob",
+          "label": "50 posts · 8 ms",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "read": {
+          "value": "8 ms",
+          "tone": "good"
+        }
+      },
+      "variants": {
+        "pull": {
+          "narration": "Bob follows 300 people. The service queries recent posts from all of them, merges and sorts. It works, but slowly, on every single open.",
+          "flows": [
+            {
+              "from": "bob",
+              "to": "cache",
+              "label": "build feed"
+            },
+            {
+              "from": "cache",
+              "to": "db",
+              "label": "300 lookups + merge"
+            },
+            {
+              "from": "cache",
+              "to": "bob",
+              "label": "50 posts · 420 ms",
+              "kind": "response"
+            }
+          ],
+          "metrics": {
+            "read": {
+              "value": "420 ms",
+              "tone": "bad"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "The celebrity problem",
+      "narration": "A singer with 50 million followers posts. Pushing to every timeline means 50 million writes for one post, and a queue backlog for hours.",
+      "flows": [
+        {
+          "from": "post",
+          "to": "fan",
+          "label": "celebrity post"
+        },
+        {
+          "from": "fan",
+          "to": "cache",
+          "label": "50M inserts...",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "write": {
+          "value": "50M writes",
+          "tone": "bad"
+        }
+      },
+      "variants": {
+        "pull": {
+          "narration": "Pull handles celebrities easily, since nothing is copied. Its weakness is every read, for every user, all day.",
+          "highlight": [
+            "bob",
+            "db"
+          ],
+          "metrics": {
+            "read": {
+              "value": "420 ms always",
+              "tone": "bad"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "The hybrid",
+      "narration": "Real feeds mix both: push posts from normal accounts, but pull posts from the few huge accounts at read time and merge them into the cached timeline.",
+      "keyIdea": "Push for the many, pull for the few with huge followings.",
+      "flows": [
+        {
+          "from": "bob",
+          "to": "cache",
+          "label": "cached timeline"
+        },
+        {
+          "from": "cache",
+          "to": "db",
+          "label": "+ 3 celebrity pulls"
+        }
+      ],
+      "metrics": {
+        "write": {
+          "value": "bounded",
+          "tone": "good"
+        },
+        "read": {
+          "value": "25 ms",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Push makes reads cheap and writes expensive; pull is the reverse. Most systems push by default and pull for celebrities.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "TAO: Facebook's Distributed Data Store for the Social Graph",
+      "url": "https://www.usenix.org/conference/atc13/technical-sessions/presentation/bronson",
+      "publisher": "USENIX"
+    },
+    {
+      "title": "Designing Data-Intensive Applications",
+      "url": "https://dataintensive.net/",
+      "publisher": "Martin Kleppmann"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Fan-out on write optimises for...",
+      "options": [
+        "Cheap writes",
+        "Fast reads",
+        "Less storage",
+        "Simpler code"
+      ],
+      "answer": 1,
+      "explanation": "Timelines are precomputed at posting time."
+    },
+    {
+      "question": "How do hybrids handle celebrities?",
+      "options": [
+        "Ban them",
+        "Pull their posts at read time instead of pushing to millions",
+        "Push twice",
+        "Cache nothing"
+      ],
+      "answer": 1,
+      "explanation": "It caps write amplification."
+    }
+  ]
+}

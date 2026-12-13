@@ -1,0 +1,232 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "feature-store",
+  "title": "Feature Stores",
+  "track": "AIOps & MLOps",
+  "order": 4,
+  "summary": "One definition of each feature for training and serving, so the model sees the same numbers in production as in the lab.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "mlops",
+    "feature store",
+    "training-serving skew"
+  ],
+  "objectives": [
+    "Explain **training-serving skew**",
+    "Compare **offline and online** stores",
+    "Use **point-in-time** joins"
+  ],
+  "metrics": [
+    {
+      "id": "skew",
+      "label": "Training-serving skew"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "events",
+      "label": "Event data",
+      "sub": "orders, clicks",
+      "icon": "📥",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "pipe",
+      "label": "Feature pipeline",
+      "sub": "one definition",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "offline",
+      "label": "Offline store",
+      "sub": "history for training",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "online",
+      "label": "Online store",
+      "sub": "latest, low latency",
+      "icon": "⚡",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "train",
+      "label": "Training",
+      "icon": "🏋️",
+      "kind": "model",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "serve",
+      "label": "Live model",
+      "sub": "fraud check",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "events",
+      "to": "pipe"
+    },
+    {
+      "from": "pipe",
+      "to": "offline"
+    },
+    {
+      "from": "pipe",
+      "to": "online"
+    },
+    {
+      "from": "offline",
+      "to": "train"
+    },
+    {
+      "from": "online",
+      "to": "serve"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Great offline, bad online",
+      "narration": "A fraud model scores 0.95 AUC in the notebook and much worse in production. The live service computes \"orders in last 7 days\" slightly differently.",
+      "highlight": [
+        "train",
+        "serve"
+      ],
+      "metrics": {
+        "skew": {
+          "value": "high",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Define features once",
+      "narration": "A feature store holds one definition of each feature and computes it for both training and serving.",
+      "keyIdea": "Same code, same numbers: that removes **training-serving skew**.",
+      "highlight": [
+        "pipe"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Offline for history",
+      "narration": "Historic feature values land in the offline store, with timestamps so training only uses what was known at the time.",
+      "flows": [
+        {
+          "from": "events",
+          "to": "pipe",
+          "label": "raw events"
+        },
+        {
+          "from": "pipe",
+          "to": "offline",
+          "label": "orders_7d by date",
+          "kind": "data"
+        },
+        {
+          "from": "offline",
+          "to": "train",
+          "label": "point-in-time join"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Online for speed",
+      "narration": "The latest values are pushed to a low-latency store the live model reads in milliseconds.",
+      "flows": [
+        {
+          "from": "pipe",
+          "to": "online",
+          "label": "orders_7d = 3"
+        },
+        {
+          "from": "online",
+          "to": "serve",
+          "label": "< 10 ms",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "skew": {
+          "value": "none",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "No peeking at the future",
+      "narration": "Joining today's value onto last month's labels leaks future information and inflates offline scores. Point-in-time joins prevent it.",
+      "flows": [
+        {
+          "from": "offline",
+          "to": "train",
+          "label": "future leak ✗",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "One feature definition feeds an offline store for training and an online store for serving, with point-in-time correctness.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Feast documentation",
+      "url": "https://docs.feast.dev/",
+      "publisher": "Feast"
+    },
+    {
+      "title": "Hidden Technical Debt in ML Systems",
+      "url": "https://papers.nips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html",
+      "publisher": "NeurIPS"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What problem does a feature store mainly solve?",
+      "options": [
+        "GPU shortage",
+        "Training-serving skew",
+        "Slow tokenization",
+        "Prompt injection"
+      ],
+      "answer": 1,
+      "explanation": "Shared definitions keep numbers identical."
+    },
+    {
+      "question": "Why use point-in-time joins?",
+      "options": [
+        "They make joins faster",
+        "To avoid leaking future data into training",
+        "Compression",
+        "Encryption"
+      ],
+      "answer": 1,
+      "explanation": "Only use what was known at the time."
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "agile-sprint",
+  "title": "An Agile Sprint, End to End",
+  "track": "SDLC & ADLC",
+  "order": 8,
+  "summary": "Planning, daily check-ins, a review with real users and a retrospective: a two-week loop for learning fast.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "agile",
+    "scrum",
+    "sprint",
+    "retrospective"
+  ],
+  "objectives": [
+    "Run **sprint planning**",
+    "Use **reviews** for feedback",
+    "Hold useful **retrospectives**"
+  ],
+  "metrics": [
+    {
+      "id": "fb",
+      "label": "Feedback loop"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "backlog",
+      "label": "Product backlog",
+      "sub": "ranked by value",
+      "icon": "📋",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "plan",
+      "label": "Sprint planning",
+      "sub": "pick a goal",
+      "icon": "🎯",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "work",
+      "label": "Two weeks of work",
+      "sub": "daily stand-up",
+      "icon": "🛠️",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "review",
+      "label": "Sprint review",
+      "sub": "demo to users",
+      "icon": "👀",
+      "kind": "actor",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "retro",
+      "label": "Retrospective",
+      "sub": "improve the process",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "backlog",
+      "to": "plan"
+    },
+    {
+      "from": "plan",
+      "to": "work"
+    },
+    {
+      "from": "work",
+      "to": "review"
+    },
+    {
+      "from": "work",
+      "to": "retro"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Six months, wrong product",
+      "narration": "A team builds for six months from a fixed spec. At launch, users want something different.",
+      "highlight": [
+        "backlog"
+      ],
+      "metrics": {
+        "fb": {
+          "value": "6 months",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Plan a sprint goal",
+      "narration": "The team picks the most valuable items it can finish in two weeks and agrees one clear goal.",
+      "keyIdea": "A sprint delivers a **working increment**, not a status report.",
+      "flows": [
+        {
+          "from": "backlog",
+          "to": "plan",
+          "label": "top items"
+        },
+        {
+          "from": "plan",
+          "to": "work",
+          "label": "goal: guest checkout"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Daily stand-up",
+      "narration": "Each day, a 15-minute check-in surfaces blockers early. It is for the team, not a report to managers.",
+      "highlight": [
+        "work"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Review with real users",
+      "narration": "At the end, the team demos working software. Users ask for Apple Pay, which goes into the backlog.",
+      "flows": [
+        {
+          "from": "work",
+          "to": "review",
+          "label": "demo"
+        },
+        {
+          "from": "review",
+          "to": "work",
+          "label": "Apple Pay idea → backlog",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "fb": {
+          "value": "2 weeks",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Retrospective",
+      "narration": "The team discusses what helped and what hurt, and commits to one concrete improvement for next sprint.",
+      "flows": [
+        {
+          "from": "work",
+          "to": "retro",
+          "label": "reviews were slow → pair on PRs"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Plan a goal, work in small steps, show real users, reflect and adjust. Repeat every two weeks.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "The Scrum Guide",
+      "url": "https://scrumguides.org/scrum-guide.html",
+      "publisher": "Scrum.org"
+    },
+    {
+      "title": "Manifesto for Agile Software Development",
+      "url": "https://agilemanifesto.org/",
+      "publisher": "agilemanifesto.org"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What should a sprint produce?",
+      "options": [
+        "A long report",
+        "A working, potentially shippable increment",
+        "Only designs",
+        "A Gantt chart"
+      ],
+      "answer": 1,
+      "explanation": "Working software."
+    },
+    {
+      "question": "What is a retrospective for?",
+      "options": [
+        "Assigning blame",
+        "Improving how the team works",
+        "Demoing to users",
+        "Estimating"
+      ],
+      "answer": 1,
+      "explanation": "Process improvement."
+    }
+  ]
+}

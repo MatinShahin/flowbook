@@ -1,0 +1,203 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "cnn-image-classification",
+  "title": "Convolutional Neural Networks",
+  "track": "Machine Learning",
+  "order": 8,
+  "summary": "Small filters slide across an image to detect edges, then shapes, then objects: the idea behind photo tagging and medical scans.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "cnn",
+    "convolution",
+    "computer vision",
+    "pooling"
+  ],
+  "objectives": [
+    "Explain **convolution** and **weight sharing**",
+    "Describe **pooling**",
+    "Use **transfer learning**"
+  ],
+  "metrics": [
+    {
+      "id": "acc",
+      "label": "Prediction"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "img",
+      "label": "Photo",
+      "sub": "224 × 224 px",
+      "icon": "🖼️",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "conv1",
+      "label": "Conv layer",
+      "sub": "3×3 filters: edges",
+      "icon": "🔍",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "pool",
+      "label": "Pooling",
+      "sub": "shrink, keep strongest",
+      "icon": "🗜️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "conv2",
+      "label": "Deeper convs",
+      "sub": "eyes, ears, wheels",
+      "icon": "🧩",
+      "kind": "model",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "cls",
+      "label": "Classifier",
+      "sub": "cat 94%",
+      "icon": "🏷️",
+      "kind": "model",
+      "x": 700,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "img",
+      "to": "conv1"
+    },
+    {
+      "from": "conv1",
+      "to": "pool"
+    },
+    {
+      "from": "pool",
+      "to": "conv2"
+    },
+    {
+      "from": "conv2",
+      "to": "cls"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Too many pixels",
+      "narration": "Connecting every pixel of a photo to every unit would need millions of weights per layer, and a cat moved two pixels left would look brand new.",
+      "highlight": [
+        "img"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Slide a small filter",
+      "narration": "A convolution slides a tiny 3×3 grid of weights across the whole image. The same filter is reused everywhere, so an edge is found wherever it appears.",
+      "keyIdea": "**Shared filters** mean far fewer weights and patterns recognised anywhere in the image.",
+      "flows": [
+        {
+          "from": "img",
+          "to": "conv1",
+          "label": "slide 3×3 filters"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Pool to shrink",
+      "narration": "Pooling keeps the strongest response in each small area, halving the size while keeping what matters.",
+      "flows": [
+        {
+          "from": "conv1",
+          "to": "pool",
+          "label": "64 edge maps"
+        },
+        {
+          "from": "pool",
+          "to": "conv2",
+          "label": "half size"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Build up features",
+      "narration": "Deeper layers combine edges into textures, parts and whole objects. The final layer turns those into class probabilities.",
+      "flows": [
+        {
+          "from": "conv2",
+          "to": "cls",
+          "label": "ears + whiskers",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "acc": {
+          "value": "94% cat",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Start from a trained model",
+      "narration": "Few teams train from scratch. Take a network trained on millions of images and fine-tune its last layers on your few thousand X-rays: this is **transfer learning**.",
+      "highlight": [
+        "conv2",
+        "cls"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Convolutions find local patterns with shared filters, pooling shrinks, deeper layers combine parts into objects, and transfer learning saves data.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "CS231n: Convolutional Neural Networks",
+      "url": "https://cs231n.github.io/convolutional-networks/",
+      "publisher": "Stanford"
+    },
+    {
+      "title": "ImageNet Classification with Deep CNNs (AlexNet)",
+      "url": "https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html",
+      "publisher": "NeurIPS"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why reuse the same filter across the image?",
+      "options": [
+        "It makes the image sharper",
+        "Fewer weights and patterns detected anywhere",
+        "Each pixel needs its own filter anyway",
+        "To blur the image"
+      ],
+      "answer": 1,
+      "explanation": "Weight sharing gives translation tolerance."
+    },
+    {
+      "question": "What is transfer learning?",
+      "options": [
+        "Copying data between disks",
+        "Fine-tuning a model pre-trained on a large dataset",
+        "Moving models between clouds",
+        "Training without labels"
+      ],
+      "answer": 1,
+      "explanation": "Reuse learned features."
+    }
+  ]
+}

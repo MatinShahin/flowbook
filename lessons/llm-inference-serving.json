@@ -1,0 +1,279 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "llm-inference-serving",
+  "title": "Serving LLMs: KV Cache & Continuous Batching",
+  "track": "Advanced AI",
+  "order": 2,
+  "summary": "Why prefill and decode behave differently, what the KV cache stores, and how batching and paging keep GPUs busy.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "inference",
+    "kv cache",
+    "paged attention",
+    "vllm",
+    "batching",
+    "gpu"
+  ],
+  "objectives": [
+    "Contrast **prefill** and **decode**",
+    "Explain what the **KV cache** stores",
+    "Describe continuous batching and paged attention"
+  ],
+  "metrics": [
+    {
+      "id": "tps",
+      "label": "Tokens / s"
+    },
+    {
+      "id": "util",
+      "label": "GPU busy"
+    },
+    {
+      "id": "seqs",
+      "label": "Sequences"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "clients",
+      "label": "Requests",
+      "sub": "many users",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "sched",
+      "label": "Scheduler",
+      "sub": "continuous batching",
+      "icon": "🗓️",
+      "kind": "service",
+      "x": 340,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "gpu",
+      "label": "GPU",
+      "sub": "model weights",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 620,
+      "y": 160,
+      "w": 170
+    },
+    {
+      "id": "kv",
+      "label": "KV cache",
+      "sub": "paged memory blocks",
+      "icon": "🧱",
+      "kind": "store",
+      "x": 620,
+      "y": 370,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "clients",
+      "to": "sched"
+    },
+    {
+      "from": "sched",
+      "to": "gpu"
+    },
+    {
+      "from": "gpu",
+      "to": "kv"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "An expensive GPU, mostly idle",
+      "narration": "A team serves a model one request at a time. Users wait, and the GPU sits mostly idle between tiny steps.",
+      "flows": [
+        {
+          "from": "clients",
+          "to": "sched",
+          "label": "3 prompts arrive"
+        }
+      ],
+      "metrics": {
+        "tps": {
+          "value": "400",
+          "tone": "bad"
+        },
+        "util": {
+          "value": "18%",
+          "tone": "bad"
+        },
+        "seqs": "1"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Prefill: read the whole prompt at once",
+      "narration": "The first phase processes every prompt token in parallel. It is **compute-bound** and determines time to first token.",
+      "flows": [
+        {
+          "from": "sched",
+          "to": "gpu",
+          "label": "prefill: 1,200 tokens"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Remember keys and values",
+      "narration": "Attention needs a key and a value vector for every earlier token. Instead of recomputing them for each new token, the server stores them in the **KV cache**.",
+      "keyIdea": "Without a KV cache, every new token would redo the work for the whole history.",
+      "flows": [
+        {
+          "from": "gpu",
+          "to": "kv",
+          "label": "K, V for 1,200 tokens",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Decode: one token per step",
+      "narration": "Each decode step reads all the weights and the cache to produce just one token per sequence. It is **memory-bandwidth-bound**, so serving one sequence at a time wastes most of the GPU.",
+      "flows": [
+        {
+          "from": "kv",
+          "to": "gpu",
+          "label": "reuse cached K, V",
+          "kind": "data"
+        },
+        {
+          "from": "gpu",
+          "to": "sched",
+          "label": "next token",
+          "kind": "response"
+        },
+        {
+          "from": "sched",
+          "to": "clients",
+          "label": "stream token",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Continuous batching",
+      "narration": "Instead of waiting for a whole batch to finish, the scheduler adds and removes sequences at every step. New requests join as soon as there is room, so the GPU stays busy.",
+      "flows": [
+        {
+          "from": "clients",
+          "to": "sched",
+          "label": "new request joins"
+        },
+        {
+          "from": "sched",
+          "to": "gpu",
+          "label": "batch: 31 decode + 1 prefill"
+        }
+      ],
+      "metrics": {
+        "tps": {
+          "value": "5,200",
+          "tone": "good"
+        },
+        "util": {
+          "value": "71%",
+          "tone": "good"
+        },
+        "seqs": "32"
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Paged attention",
+      "narration": "Reserving one big slab of memory per sequence wastes space. **Paged attention** splits the cache into small fixed blocks, like virtual-memory pages, allocated as sequences grow.",
+      "keyIdea": "Less wasted cache memory means **more sequences fit**, and more sequences means more throughput.",
+      "flows": [
+        {
+          "from": "gpu",
+          "to": "kv",
+          "label": "allocate block #417",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "tps": {
+          "value": "8,900",
+          "tone": "good"
+        },
+        "util": {
+          "value": "88%",
+          "tone": "good"
+        },
+        "seqs": "64"
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Throughput vs latency",
+      "narration": "Bigger batches raise throughput but can slow each user's tokens. Long prompts can stall decoding; servers split prefill into chunks and set limits per tenant.",
+      "highlight": [
+        "sched"
+      ],
+      "metrics": {
+        "seqs": {
+          "value": "64 (cap)",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Prefill is compute-bound, decode is bandwidth-bound. The KV cache avoids recomputation, continuous batching fills the GPU, and paging fits more sequences.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Efficient Memory Management for LLM Serving with PagedAttention",
+      "url": "https://arxiv.org/abs/2309.06180",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "vLLM documentation",
+      "url": "https://docs.vllm.ai/",
+      "publisher": "vLLM"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Decoding is usually limited by...",
+      "options": [
+        "Compute",
+        "Memory bandwidth",
+        "Disk",
+        "Network"
+      ],
+      "answer": 1,
+      "explanation": "Each step reads all weights and cache to produce a single token per sequence."
+    },
+    {
+      "question": "What does paged attention improve most directly?",
+      "options": [
+        "Model accuracy",
+        "How many sequences fit in GPU memory",
+        "Tokenizer speed",
+        "Prompt quality"
+      ],
+      "answer": 1,
+      "explanation": "Small blocks reduce fragmentation and waste in the KV cache."
+    }
+  ]
+}

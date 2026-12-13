@@ -1,0 +1,242 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "llm-as-judge",
+  "title": "LLM-as-a-Judge",
+  "track": "AI Quality & Safety",
+  "order": 6,
+  "summary": "Use a model with a clear rubric to grade thousands of outputs, and calibrate it against human judgement so you can trust the scores.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "evaluation",
+    "llm judge",
+    "rubric",
+    "calibration"
+  ],
+  "objectives": [
+    "Write a scoring **rubric**",
+    "Calibrate a judge with **human labels**",
+    "Mitigate **judge biases**"
+  ],
+  "metrics": [
+    {
+      "id": "agree",
+      "label": "Judge-human agreement"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "outs",
+      "label": "Outputs",
+      "sub": "2,000 answers",
+      "icon": "📄",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "rubric",
+      "label": "Rubric",
+      "sub": "1-5, with examples",
+      "icon": "📋",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "judge",
+      "label": "Judge model",
+      "sub": "scores + reason",
+      "icon": "🧐",
+      "kind": "model",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "human",
+      "label": "Human sample",
+      "sub": "100 graded by people",
+      "icon": "🧑‍⚖️",
+      "kind": "actor",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "agree",
+      "label": "Agreement",
+      "sub": "judge vs humans",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "dash",
+      "label": "Quality dashboard",
+      "icon": "📈",
+      "kind": "tool",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "outs",
+      "to": "judge"
+    },
+    {
+      "from": "rubric",
+      "to": "judge"
+    },
+    {
+      "from": "rubric",
+      "to": "human"
+    },
+    {
+      "from": "judge",
+      "to": "agree"
+    },
+    {
+      "from": "human",
+      "to": "agree"
+    },
+    {
+      "from": "agree",
+      "to": "dash"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Too many answers to read",
+      "narration": "Every prompt change produces 2,000 answers to check. People cannot read them all, and exact-match metrics miss good paraphrases.",
+      "highlight": [
+        "outs"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Write a rubric",
+      "narration": "Define what each score means with concrete examples: 5 = correct, cites the source, under 100 words; 1 = wrong or unsafe.",
+      "keyIdea": "A judge is only as good as its **rubric**.",
+      "flows": [
+        {
+          "from": "rubric",
+          "to": "judge",
+          "label": "criteria + examples"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Judge at scale",
+      "narration": "The judge model reads each answer with the rubric and returns a score plus a one-line reason.",
+      "flows": [
+        {
+          "from": "outs",
+          "to": "judge",
+          "label": "question + answer"
+        },
+        {
+          "from": "judge",
+          "to": "agree",
+          "label": "4 · \"correct, no source\"",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Calibrate against people",
+      "narration": "People grade a random sample of 100. If the judge agrees with them most of the time, its scores on the rest can be trusted.",
+      "flows": [
+        {
+          "from": "rubric",
+          "to": "human",
+          "label": "same rubric"
+        },
+        {
+          "from": "human",
+          "to": "agree",
+          "label": "human scores"
+        }
+      ],
+      "metrics": {
+        "agree": {
+          "value": "87%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Known judge biases",
+      "narration": "Judges favour longer answers, the first option shown, and their own model family. Swap answer order, cap length and re-check agreement regularly.",
+      "highlight": [
+        "judge"
+      ],
+      "metrics": {
+        "agree": {
+          "value": "drifted to 71%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Track it over time",
+      "narration": "Scores feed a dashboard so every release can be compared on the same yardstick.",
+      "flows": [
+        {
+          "from": "agree",
+          "to": "dash",
+          "label": "avg 4.3 · ↑0.2",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "A rubric-driven judge scales evaluation; human calibration and bias checks keep it honest.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "url": "https://arxiv.org/abs/2306.05685",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "G-Eval: NLG Evaluation using GPT-4",
+      "url": "https://arxiv.org/abs/2303.16634",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How do you know an LLM judge can be trusted?",
+      "options": [
+        "It says so",
+        "Measure its agreement with human grades on a sample",
+        "Use a bigger model",
+        "Use temperature 0"
+      ],
+      "answer": 1,
+      "explanation": "Calibration against people."
+    },
+    {
+      "question": "Which is a known judge bias?",
+      "options": [
+        "Preferring shorter answers always",
+        "Favouring longer or first-listed answers",
+        "Ignoring rubrics",
+        "Refusing to score"
+      ],
+      "answer": 1,
+      "explanation": "Position and length bias are common."
+    }
+  ]
+}

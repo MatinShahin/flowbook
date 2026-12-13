@@ -1,0 +1,309 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "binary-search",
+  "title": "Binary Search",
+  "track": "Algorithms",
+  "order": 5,
+  "summary": "Find a value in a sorted array by repeatedly halving the search range, and avoid the classic off-by-one traps.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "binary search",
+    "arrays",
+    "divide and conquer",
+    "log n"
+  ],
+  "objectives": [
+    "Run binary search **by hand**",
+    "Explain **O(log n)**",
+    "Avoid off-by-one and overflow bugs"
+  ],
+  "metrics": [
+    {
+      "id": "cmp",
+      "label": "Comparisons"
+    },
+    {
+      "id": "range",
+      "label": "Range size"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "i0",
+      "label": "3",
+      "sub": "[0]",
+      "kind": "store",
+      "x": 70,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i1",
+      "label": "8",
+      "sub": "[1]",
+      "kind": "store",
+      "x": 165,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i2",
+      "label": "12",
+      "sub": "[2]",
+      "kind": "store",
+      "x": 260,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i3",
+      "label": "17",
+      "sub": "[3]",
+      "kind": "store",
+      "x": 355,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i4",
+      "label": "21",
+      "sub": "[4]",
+      "kind": "store",
+      "x": 450,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i5",
+      "label": "30",
+      "sub": "[5]",
+      "kind": "store",
+      "x": 545,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i6",
+      "label": "42",
+      "sub": "[6]",
+      "kind": "store",
+      "x": 640,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i7",
+      "label": "50",
+      "sub": "[7]",
+      "kind": "store",
+      "x": 735,
+      "y": 225,
+      "w": 80
+    }
+  ],
+  "edges": [
+    {
+      "from": "i0",
+      "to": "i1"
+    },
+    {
+      "from": "i1",
+      "to": "i2"
+    },
+    {
+      "from": "i2",
+      "to": "i3"
+    },
+    {
+      "from": "i3",
+      "to": "i4"
+    },
+    {
+      "from": "i4",
+      "to": "i5"
+    },
+    {
+      "from": "i5",
+      "to": "i6"
+    },
+    {
+      "from": "i6",
+      "to": "i7"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Find 42 in a sorted list",
+      "narration": "Eight sorted numbers. Checking them one by one could take eight steps; with a billion numbers, a billion steps. Sorted order lets us do far better.",
+      "highlight": [
+        "i0",
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5",
+        "i6",
+        "i7"
+      ],
+      "metrics": {
+        "cmp": "0",
+        "range": "8"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Look in the middle",
+      "narration": "Compare the target with the middle element. If the target is bigger, it can only be on the right, so the left half is discarded in one step.",
+      "keyIdea": "Each comparison **halves** what is left: 8, then 4, then 2, then 1.",
+      "highlight": []
+    },
+    {
+      "phase": "action",
+      "title": "Middle of 0..7 is index 3",
+      "narration": "lo is 0 and hi is 7, so mid is 3, holding 17. Forty-two is larger, so the answer must be to the right: lo becomes 4.",
+      "highlight": [
+        "i3"
+      ],
+      "metrics": {
+        "cmp": "1",
+        "range": "8 → 4"
+      },
+      "nodeText": {
+        "i0": {
+          "sub": "[0] lo"
+        },
+        "i3": {
+          "sub": "[3] mid"
+        },
+        "i7": {
+          "sub": "[7] hi"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Middle of 4..7 is index 5",
+      "narration": "Now the range is indexes 4 to 7. mid is 5, holding 30. Still smaller than 42, so lo becomes 6.",
+      "highlight": [
+        "i4",
+        "i5",
+        "i6",
+        "i7"
+      ],
+      "metrics": {
+        "cmp": "2",
+        "range": "4 → 2"
+      },
+      "nodeText": {
+        "i0": {
+          "sub": "[0]"
+        },
+        "i3": {
+          "sub": "[3]"
+        },
+        "i4": {
+          "sub": "[4] lo"
+        },
+        "i5": {
+          "sub": "[5] mid"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Middle of 6..7 is index 6",
+      "narration": "mid is 6, holding 42. Found in three comparisons instead of up to eight.",
+      "highlight": [
+        "i6"
+      ],
+      "metrics": {
+        "cmp": {
+          "value": "3 · found",
+          "tone": "good"
+        },
+        "range": "1"
+      },
+      "nodeText": {
+        "i4": {
+          "sub": "[4]"
+        },
+        "i5": {
+          "sub": "[5]"
+        },
+        "i6": {
+          "label": "42 ✓",
+          "sub": "[6] lo · mid"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Search the answer, not just arrays",
+      "narration": "The same halving works on any yes/no question that flips once: the smallest server count that meets a deadline, or the first bad commit in a history (git bisect).",
+      "highlight": []
+    },
+    {
+      "phase": "watch-out",
+      "title": "Off-by-one and overflow",
+      "narration": "Most bugs are in the boundaries: hi inclusive or exclusive, lo = mid or mid + 1. Compute mid as lo + (hi − lo) / 2 to avoid integer overflow, and remember the array **must be sorted**.",
+      "highlight": [
+        "i0",
+        "i7"
+      ],
+      "metrics": {
+        "cmp": "log₂ n"
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Compare with the middle, keep the half that can contain the target, repeat. O(log n): about 30 comparisons for a billion items.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Binary search",
+      "url": "https://en.wikipedia.org/wiki/Binary_search",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How many comparisons does binary search need for about 1,000,000 sorted items?",
+      "options": [
+        "About 20",
+        "About 1,000",
+        "About 500,000",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "log₂ of a million is about 20."
+    },
+    {
+      "question": "What must be true of the data?",
+      "options": [
+        "It must be unique",
+        "It must be sorted",
+        "It must fit in cache",
+        "It must be numeric"
+      ],
+      "answer": 1,
+      "explanation": "Halving only works if order tells you which side the target is on."
+    },
+    {
+      "question": "Why write mid = lo + (hi − lo) / 2?",
+      "options": [
+        "It is faster",
+        "It avoids integer overflow when lo + hi is large",
+        "It rounds up",
+        "Style only"
+      ],
+      "answer": 1,
+      "explanation": "lo + hi can exceed the integer range on large arrays."
+    }
+  ]
+}

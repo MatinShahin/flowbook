@@ -1,0 +1,283 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "consistent-hashing",
+  "title": "Sharding with Consistent Hashing",
+  "track": "System Design",
+  "order": 7,
+  "summary": "Place servers and keys on a ring so adding or losing a server moves only a small slice of the data.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "sharding",
+    "consistent hashing",
+    "partitioning",
+    "caching",
+    "virtual nodes"
+  ],
+  "objectives": [
+    "Explain why **modulo sharding** breaks",
+    "Route keys on a **hash ring**",
+    "Use **virtual nodes** for balance"
+  ],
+  "metrics": [
+    {
+      "id": "moved",
+      "label": "Keys moved"
+    },
+    {
+      "id": "servers",
+      "label": "Servers"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "s1",
+      "label": "Server A",
+      "sub": "ring position 12°",
+      "icon": "🖥️",
+      "kind": "store",
+      "x": 400,
+      "y": 60,
+      "w": 170
+    },
+    {
+      "id": "s2",
+      "label": "Server B",
+      "sub": "ring position 130°",
+      "icon": "🖥️",
+      "kind": "store",
+      "x": 680,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "s3",
+      "label": "Server C",
+      "sub": "ring position 250°",
+      "icon": "🖥️",
+      "kind": "store",
+      "x": 400,
+      "y": 390,
+      "w": 170
+    },
+    {
+      "id": "s4",
+      "label": "Server D",
+      "sub": "not added yet",
+      "icon": "🆕",
+      "kind": "store",
+      "x": 120,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "ring",
+      "label": "Hash ring",
+      "sub": "0°-360°, clockwise",
+      "icon": "⭕",
+      "kind": "tool",
+      "x": 400,
+      "y": 225,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "ring",
+      "to": "s1"
+    },
+    {
+      "from": "ring",
+      "to": "s2"
+    },
+    {
+      "from": "ring",
+      "to": "s3"
+    },
+    {
+      "from": "ring",
+      "to": "s4",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Too much data for one machine",
+      "narration": "A cache holds a billion keys across three servers. The obvious rule, hash the key and take it modulo the server count, works until the count changes.",
+      "highlight": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "metrics": {
+        "moved": "—",
+        "servers": "3"
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Why modulo breaks",
+      "narration": "With hash mod 3, adding a fourth server changes the result for about three quarters of all keys. Nearly the whole cache misses at once and the database is flooded.",
+      "highlight": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "metrics": {
+        "moved": {
+          "value": "~75%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Put everything on a ring",
+      "narration": "Hash servers and keys onto the same circle. Each key belongs to the **first server clockwise** from its position.",
+      "keyIdea": "A key's owner depends only on its **neighbours** on the ring, not on how many servers exist.",
+      "highlight": [
+        "ring"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Route a few keys",
+      "narration": "user:17 hashes to 70 degrees, so it goes clockwise to Server B at 130. cart:9 at 200 degrees goes to Server C.",
+      "flows": [
+        {
+          "from": "ring",
+          "to": "s2",
+          "label": "user:17 @70° → B"
+        },
+        {
+          "from": "ring",
+          "to": "s3",
+          "label": "cart:9 @200° → C"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Add a server",
+      "narration": "Server D joins at 320 degrees. Only keys between C at 250 and D at 320 move, from A to D. Everything else stays put.",
+      "flows": [
+        {
+          "from": "ring",
+          "to": "s4",
+          "label": "keys 250°-320° move here",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "moved": {
+          "value": "~20%",
+          "tone": "good"
+        },
+        "servers": "4"
+      },
+      "nodeText": {
+        "s4": {
+          "sub": "ring position 320°"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Lose a server",
+      "narration": "Server B crashes. Its keys fall through to the next server clockwise, C. The other servers are untouched.",
+      "highlight": [
+        "s2",
+        "s3",
+        "ring"
+      ],
+      "flows": [
+        {
+          "from": "ring",
+          "to": "s3",
+          "label": "B's keys → C",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "servers": {
+          "value": "3 (B down)",
+          "tone": "bad"
+        }
+      },
+      "nodeText": {
+        "s2": {
+          "sub": "down ✗"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Virtual nodes",
+      "narration": "With few servers, arcs can be uneven and C now holds double. Giving each server many virtual positions spreads load evenly and lets stronger machines take more.",
+      "highlight": [
+        "s1",
+        "s3",
+        "s4"
+      ],
+      "metrics": {
+        "moved": "~1/N per change"
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Hash keys and servers onto one ring; each key goes clockwise to its owner; membership changes move only about 1/N of keys. Used by Dynamo-style stores, Cassandra and many caches.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Consistent hashing",
+      "url": "https://en.wikipedia.org/wiki/Consistent_hashing",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Dynamo: Amazon's Highly Available Key-value Store",
+      "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+      "publisher": "Amazon"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "With hash mod N, adding one server to 3 moves roughly...",
+      "options": [
+        "1/4 of keys",
+        "3/4 of keys",
+        "No keys",
+        "All keys"
+      ],
+      "answer": 1,
+      "explanation": "Most keys get a different remainder when N changes."
+    },
+    {
+      "question": "In consistent hashing, which server owns a key?",
+      "options": [
+        "The least loaded",
+        "The first one clockwise on the ring",
+        "A random one",
+        "The newest"
+      ],
+      "answer": 1,
+      "explanation": "Ownership is the next server position after the key."
+    },
+    {
+      "question": "What are virtual nodes for?",
+      "options": [
+        "Encryption",
+        "Evening out load across servers",
+        "Backups",
+        "Faster hashing"
+      ],
+      "answer": 1,
+      "explanation": "Many small arcs per server average out uneven gaps."
+    }
+  ]
+}

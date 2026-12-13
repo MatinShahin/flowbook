@@ -1,0 +1,243 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "neural-network-backprop",
+  "title": "Neural Networks & Backpropagation",
+  "track": "Machine Learning",
+  "order": 7,
+  "summary": "Layers of simple units learn complex patterns. A forward pass makes a guess; backpropagation sends the blame back to every weight.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "neural networks",
+    "backpropagation",
+    "activation",
+    "deep learning"
+  ],
+  "objectives": [
+    "Describe **units, weights and layers**",
+    "Trace a **forward pass**",
+    "Explain **backpropagation**"
+  ],
+  "metrics": [
+    {
+      "id": "loss",
+      "label": "Loss"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "in",
+      "label": "Input",
+      "sub": "pixels of a digit",
+      "icon": "🔢",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "h1",
+      "label": "Hidden layer 1",
+      "sub": "edges, strokes",
+      "icon": "🧩",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "h2",
+      "label": "Hidden layer 2",
+      "sub": "loops, lines",
+      "icon": "🧩",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "out",
+      "label": "Output",
+      "sub": "10 probabilities",
+      "icon": "🎯",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "loss",
+      "label": "Loss",
+      "sub": "vs true label \"7\"",
+      "icon": "📉",
+      "kind": "tool",
+      "x": 700,
+      "y": 380
+    },
+    {
+      "id": "opt",
+      "label": "Optimizer",
+      "sub": "update weights",
+      "icon": "🔧",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "in",
+      "to": "h1"
+    },
+    {
+      "from": "h1",
+      "to": "h2"
+    },
+    {
+      "from": "h2",
+      "to": "out"
+    },
+    {
+      "from": "out",
+      "to": "loss"
+    },
+    {
+      "from": "loss",
+      "to": "opt"
+    },
+    {
+      "from": "opt",
+      "to": "h2",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Read handwriting",
+      "narration": "Rules cannot describe every way people write a 7. A neural network learns it from tens of thousands of labelled examples.",
+      "highlight": [
+        "in"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Units and layers",
+      "narration": "Each unit multiplies its inputs by weights, adds them up and passes the result through a simple non-linear function. Stacking layers lets the network build complex features from simple ones.",
+      "keyIdea": "Without the **non-linear activation**, many layers would collapse into one straight line.",
+      "flows": [
+        {
+          "from": "in",
+          "to": "h1",
+          "label": "784 pixels"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Forward pass",
+      "narration": "The image flows through the layers and comes out as ten probabilities. At first the weights are random, so the guess is poor.",
+      "flows": [
+        {
+          "from": "h1",
+          "to": "h2",
+          "label": "features"
+        },
+        {
+          "from": "h2",
+          "to": "out",
+          "label": "features"
+        },
+        {
+          "from": "out",
+          "to": "loss",
+          "label": "\"7\": 12%"
+        }
+      ],
+      "metrics": {
+        "loss": {
+          "value": "2.1",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Backpropagation",
+      "narration": "The loss says how wrong the guess was. Using the chain rule, backpropagation works out how much each weight, in every layer, contributed to that error.",
+      "flows": [
+        {
+          "from": "loss",
+          "to": "opt",
+          "label": "gradients for every weight"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Update and repeat",
+      "narration": "The optimizer nudges every weight a little against its gradient. Over many batches and passes through the data, the guesses improve.",
+      "flows": [
+        {
+          "from": "opt",
+          "to": "h2",
+          "label": "adjust weights"
+        }
+      ],
+      "metrics": {
+        "loss": {
+          "value": "0.08",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Needs data and care",
+      "narration": "Networks have huge numbers of weights, so they need lots of data, compute and tricks such as dropout and early stopping to avoid overfitting.",
+      "highlight": [
+        "h1",
+        "h2"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Forward pass to predict, loss to score, backpropagation to assign blame, optimizer to update. Repeat millions of times: that is deep learning.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Neural networks (3Blue1Brown)",
+      "url": "https://www.3blue1brown.com/topics/neural-networks",
+      "publisher": "3Blue1Brown"
+    },
+    {
+      "title": "Learning representations by back-propagating errors (Nature, 1986)",
+      "url": "https://www.nature.com/articles/323533a0",
+      "publisher": "Nature"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does backpropagation compute?",
+      "options": [
+        "The next input",
+        "How much each weight contributed to the error",
+        "The dataset size",
+        "The activation function"
+      ],
+      "answer": 1,
+      "explanation": "Gradients via the chain rule."
+    },
+    {
+      "question": "Why are non-linear activations needed?",
+      "options": [
+        "They make training faster",
+        "Without them stacked layers act like one linear layer",
+        "To reduce memory",
+        "They turn outputs into probabilities"
+      ],
+      "answer": 1,
+      "explanation": "Non-linearity adds expressive power."
+    }
+  ]
+}

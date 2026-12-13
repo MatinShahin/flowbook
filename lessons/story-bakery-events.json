@@ -1,0 +1,368 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "story-bakery-events",
+  "title": "Event-Driven Systems: The Bakery Morning Rush",
+  "track": "Stories",
+  "order": 4,
+  "summary": "A bakery counter that waits for each pastry vs one that pins tickets to a rail: queues, competing consumers and pub/sub.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "story",
+    "event driven",
+    "message queue",
+    "pub/sub",
+    "async"
+  ],
+  "objectives": [
+    "Contrast **sync** and **async** work",
+    "Map **queues**, **consumers** and **pub/sub** to a story",
+    "Know why **acks** and **idempotency** matter"
+  ],
+  "metrics": [
+    {
+      "id": "line",
+      "label": "Customer line"
+    },
+    {
+      "id": "wait",
+      "label": "Time to order"
+    }
+  ],
+  "modes": [
+    {
+      "id": "async",
+      "label": "Ticket rail (async)"
+    },
+    {
+      "id": "sync",
+      "label": "Wait at the oven (sync)"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cust",
+      "label": "Customers",
+      "sub": "morning rush",
+      "icon": "🧑‍🤝‍🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "counter",
+      "label": "Counter",
+      "sub": "takes orders",
+      "icon": "🧾",
+      "kind": "service",
+      "x": 330,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "rail",
+      "label": "Ticket rail",
+      "sub": "the queue",
+      "icon": "📌",
+      "kind": "queue",
+      "x": 520,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "b1",
+      "label": "Baker 1",
+      "icon": "👩‍🍳",
+      "kind": "service",
+      "x": 700,
+      "y": 80,
+      "w": 150
+    },
+    {
+      "id": "b2",
+      "label": "Baker 2",
+      "icon": "👨‍🍳",
+      "kind": "service",
+      "x": 700,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "b3",
+      "label": "Baker 3",
+      "icon": "👩‍🍳",
+      "kind": "service",
+      "x": 700,
+      "y": 370,
+      "w": 150
+    },
+    {
+      "id": "screen",
+      "label": "Pickup screen",
+      "sub": "listens for \"ready\"",
+      "icon": "📺",
+      "kind": "tool",
+      "x": 330,
+      "y": 388,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "cust",
+      "to": "counter"
+    },
+    {
+      "from": "counter",
+      "to": "rail"
+    },
+    {
+      "from": "rail",
+      "to": "b1"
+    },
+    {
+      "from": "rail",
+      "to": "b2"
+    },
+    {
+      "from": "rail",
+      "to": "b3"
+    },
+    {
+      "from": "b3",
+      "to": "screen"
+    },
+    {
+      "from": "screen",
+      "to": "cust"
+    },
+    {
+      "from": "counter",
+      "to": "b1",
+      "label": "walk to the oven",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Seven o'clock, forty customers",
+      "narration": "A bakery's morning rush. How the counter talks to the bakers decides whether the line moves. Compare the two bakeries using the switch above.",
+      "flows": [
+        {
+          "from": "cust",
+          "to": "counter",
+          "label": "40 orders in 10 min"
+        }
+      ],
+      "metrics": {
+        "line": "40 waiting",
+        "wait": "—"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Pin a ticket, move on",
+      "narration": "The cashier writes each order on a ticket, pins it to the rail and immediately serves the next customer. The counter **doesn't wait** for baking.",
+      "keyIdea": "A queue **decouples** the fast part (taking orders) from the slow part (baking).",
+      "flows": [
+        {
+          "from": "counter",
+          "to": "rail",
+          "label": "ticket #1, #2, #3...",
+          "kind": "data"
+        }
+      ],
+      "variants": {
+        "sync": {
+          "narration": "The cashier takes an order, walks to the oven, waits until it is baked, hands it over, and only then serves the next customer. Every customer waits for every pastry before theirs.",
+          "keyIdea": "Synchronous calls make the caller **as slow as the slowest step**.",
+          "flows": [
+            {
+              "from": "counter",
+              "to": "b1",
+              "label": "wait for this croissant...",
+              "kind": "error"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Bakers pull tickets",
+      "narration": "Each free baker takes the next ticket. Three bakers work in parallel, and adding a fourth baker increases throughput without changing the counter at all. These are **competing consumers**.",
+      "flows": [
+        {
+          "from": "rail",
+          "to": "b1",
+          "label": "#1"
+        },
+        {
+          "from": "rail",
+          "to": "b2",
+          "label": "#2"
+        },
+        {
+          "from": "rail",
+          "to": "b3",
+          "label": "#3"
+        }
+      ],
+      "metrics": {
+        "line": {
+          "value": "moving",
+          "tone": "good"
+        },
+        "wait": {
+          "value": "2 min to order",
+          "tone": "good"
+        }
+      },
+      "variants": {
+        "sync": {
+          "narration": "Only one order is in progress at a time, so two of the three bakers stand idle while the line grows out of the door.",
+          "flows": [
+            {
+              "from": "counter",
+              "to": "b1",
+              "label": "one order at a time",
+              "kind": "error"
+            }
+          ],
+          "metrics": {
+            "line": {
+              "value": "out the door",
+              "tone": "bad"
+            },
+            "wait": {
+              "value": "25 min to order",
+              "tone": "bad"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "The rail absorbs the burst",
+      "narration": "Tickets pile up during the peak and are worked off afterwards. The queue is a **buffer**: bursts don't overwhelm the bakers, and nothing is forgotten.",
+      "highlight": [
+        "rail"
+      ],
+      "flows": [
+        {
+          "from": "counter",
+          "to": "rail",
+          "label": "+15 tickets",
+          "kind": "data"
+        }
+      ],
+      "nodeText": {
+        "rail": {
+          "sub": "15 tickets waiting"
+        }
+      },
+      "variants": {
+        "sync": {
+          "narration": "There is no buffer, so the burst sits in the customer line instead, and some customers give up and leave.",
+          "highlight": [
+            "cust"
+          ],
+          "metrics": {
+            "line": {
+              "value": "people leaving",
+              "tone": "bad"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "\"Ready!\" is broadcast",
+      "narration": "When a pastry is done, the baker publishes a \"ready\" event. The pickup screen listens and shows the number; the baker doesn't need to know who is listening. That is **pub/sub**.",
+      "flows": [
+        {
+          "from": "b3",
+          "to": "screen",
+          "label": "event: #3 ready",
+          "kind": "data"
+        },
+        {
+          "from": "screen",
+          "to": "cust",
+          "label": "#3 ready ✓",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Dropped tickets and double bakes",
+      "narration": "A ticket is only removed when the pastry is handed over, the **acknowledgement**, so a baker's accident doesn't lose the order. A ticket accidentally taken twice must not mean two charges: handlers must be **idempotent**.",
+      "highlight": [
+        "rail",
+        "b1",
+        "b2",
+        "b3"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Counter = producer, rail = queue, bakers = competing consumers, \"ready\" = an event, screen = subscriber. Async keeps the fast path fast and absorbs bursts.",
+      "highlight": []
+    }
+  ],
+  "carrier": "courier",
+  "references": [
+    {
+      "title": "What do you mean by \"Event-Driven\"?",
+      "url": "https://martinfowler.com/articles/201701-event-driven.html",
+      "publisher": "martinfowler.com"
+    },
+    {
+      "title": "Pattern: Transactional outbox",
+      "url": "https://microservices.io/patterns/data/transactional-outbox.html",
+      "publisher": "microservices.io"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In the story, what is the ticket rail?",
+      "options": [
+        "A database",
+        "A message queue buffering work",
+        "A load balancer",
+        "A cache"
+      ],
+      "answer": 1,
+      "explanation": "It decouples the counter from the bakers."
+    },
+    {
+      "question": "Adding a fourth baker is an example of...",
+      "options": [
+        "Vertical scaling",
+        "Adding competing consumers",
+        "Sharding",
+        "Caching"
+      ],
+      "answer": 1,
+      "explanation": "More consumers pull from the same queue."
+    },
+    {
+      "question": "The screen showing \"ready\" numbers is like...",
+      "options": [
+        "A synchronous call",
+        "A subscriber to published events",
+        "A retry",
+        "A transaction"
+      ],
+      "answer": 1,
+      "explanation": "Publishers don't need to know their subscribers."
+    }
+  ]
+}

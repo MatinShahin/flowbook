@@ -1,0 +1,228 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "multimodal-vision",
+  "title": "How Models See Images",
+  "track": "Advanced AI",
+  "order": 11,
+  "summary": "Images are cut into patches, turned into vectors and fed to the language model alongside words.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "multimodal",
+    "vision",
+    "vit",
+    "image tokens"
+  ],
+  "objectives": [
+    "Explain **patch embeddings**",
+    "Describe how images join the **token sequence**",
+    "Manage **resolution and cost**"
+  ],
+  "metrics": [
+    {
+      "id": "toks",
+      "label": "Image tokens"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "img",
+      "label": "Photo",
+      "sub": "receipt.jpg",
+      "icon": "🖼️",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "txt",
+      "label": "Question",
+      "sub": "\"total amount?\"",
+      "icon": "💬",
+      "kind": "actor",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "patch",
+      "label": "Patches",
+      "sub": "16×16 squares",
+      "icon": "🧩",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "enc",
+      "label": "Vision encoder",
+      "sub": "patch → vector",
+      "icon": "👁️",
+      "kind": "model",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "llm",
+      "label": "Language model",
+      "sub": "reads both",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "ans",
+      "label": "Answer",
+      "sub": "\"£42.80\"",
+      "icon": "✅",
+      "kind": "actor",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "img",
+      "to": "patch"
+    },
+    {
+      "from": "patch",
+      "to": "enc"
+    },
+    {
+      "from": "enc",
+      "to": "llm"
+    },
+    {
+      "from": "txt",
+      "to": "llm"
+    },
+    {
+      "from": "llm",
+      "to": "ans"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Read this receipt",
+      "narration": "You upload a photo and ask for the total. The language model only understands vectors, so the picture has to become something like tokens.",
+      "highlight": [
+        "img",
+        "txt"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Cut into patches",
+      "narration": "The image is resized and cut into a grid of small squares, like 16 × 16 pixels. A 1024 px image becomes about a thousand patches.",
+      "flows": [
+        {
+          "from": "img",
+          "to": "patch",
+          "label": "resize + grid"
+        }
+      ],
+      "metrics": {
+        "toks": {
+          "value": "~1,000 image tokens",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Encode each patch",
+      "narration": "A vision transformer turns every patch into a vector that captures shapes, text and context from nearby patches.",
+      "keyIdea": "To the language model, an image is just a long run of extra tokens.",
+      "flows": [
+        {
+          "from": "patch",
+          "to": "enc",
+          "label": "patches"
+        },
+        {
+          "from": "enc",
+          "to": "llm",
+          "label": "image vectors",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Read words and pixels together",
+      "narration": "Image vectors and question tokens sit in one sequence; attention connects \"total\" to the patch that shows £42.80.",
+      "flows": [
+        {
+          "from": "txt",
+          "to": "llm",
+          "label": "\"total amount?\""
+        },
+        {
+          "from": "llm",
+          "to": "ans",
+          "label": "£42.80",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Resolution and cost",
+      "narration": "Tiny print may vanish when the image is downscaled, and big images use many tokens. Crop to the region that matters.",
+      "highlight": [
+        "patch"
+      ],
+      "metrics": {
+        "toks": {
+          "value": "crop → 300 tokens",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Patches become vectors, vectors join the text sequence, and attention links words to image regions.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "An Image is Worth 16x16 Words (ViT)",
+      "url": "https://arxiv.org/abs/2010.11929",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Learning Transferable Visual Models (CLIP)",
+      "url": "https://arxiv.org/abs/2103.00020",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How does a vision model first break up an image?",
+      "options": [
+        "Into pixels one by one",
+        "Into a grid of patches",
+        "Into colours",
+        "Into sentences"
+      ],
+      "answer": 1,
+      "explanation": "Patch grids keep sequence length manageable."
+    },
+    {
+      "question": "Why crop an image before sending it?",
+      "options": [
+        "Models hate wide images",
+        "Fewer tokens and finer detail where it matters",
+        "Models only accept square images",
+        "To remove colour"
+      ],
+      "answer": 1,
+      "explanation": "Cost and legibility improve."
+    }
+  ]
+}

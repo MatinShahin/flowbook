@@ -1,0 +1,275 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "aiops-alert-to-fix",
+  "title": "AIOps: From Alert Storm to Auto-Fix",
+  "track": "AIOps & MLOps",
+  "order": 2,
+  "summary": "Ingest, correlate hundreds of alerts into one incident, find the likely root cause, remediate, and learn.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "aiops",
+    "incident management",
+    "event correlation",
+    "root cause analysis",
+    "self-healing"
+  ],
+  "objectives": [
+    "Explain **normalisation and correlation**",
+    "Describe automated **root-cause** hints",
+    "Choose what to auto-remediate"
+  ],
+  "metrics": [
+    {
+      "id": "alerts",
+      "label": "Pages"
+    },
+    {
+      "id": "mttr",
+      "label": "Time to repair"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "src",
+      "label": "Telemetry",
+      "sub": "metrics · logs · traces",
+      "icon": "📡",
+      "kind": "external",
+      "x": 110,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "ing",
+      "label": "Ingestion",
+      "sub": "normalise + enrich",
+      "icon": "🧹",
+      "kind": "service",
+      "x": 390,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "cor",
+      "label": "Correlation",
+      "sub": "group related alerts",
+      "icon": "🔗",
+      "kind": "model",
+      "x": 670,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "oncall",
+      "label": "On-call engineer",
+      "icon": "🧑‍🚒",
+      "kind": "actor",
+      "x": 110,
+      "y": 360,
+      "w": 190
+    },
+    {
+      "id": "fix",
+      "label": "Auto-remediation",
+      "sub": "runbooks",
+      "icon": "🛠️",
+      "kind": "tool",
+      "x": 390,
+      "y": 360,
+      "w": 190
+    },
+    {
+      "id": "rca",
+      "label": "Root-cause analysis",
+      "sub": "topology + changes",
+      "icon": "🔍",
+      "kind": "model",
+      "x": 670,
+      "y": 360,
+      "w": 200
+    }
+  ],
+  "edges": [
+    {
+      "from": "src",
+      "to": "ing"
+    },
+    {
+      "from": "ing",
+      "to": "cor"
+    },
+    {
+      "from": "cor",
+      "to": "rca"
+    },
+    {
+      "from": "rca",
+      "to": "fix"
+    },
+    {
+      "from": "fix",
+      "to": "oncall"
+    },
+    {
+      "from": "oncall",
+      "to": "cor",
+      "label": "feedback",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "312 alerts in four minutes",
+      "narration": "A checkout slowdown sets off alarms across databases, queues and pods. The on-call engineer's phone will not stop buzzing.",
+      "flows": [
+        {
+          "from": "src",
+          "to": "ing",
+          "label": "312 alerts",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "alerts": {
+          "value": "312",
+          "tone": "bad"
+        },
+        "mttr": {
+          "value": "~90 min",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Normalise and enrich",
+      "narration": "Every source has its own format. Ingestion maps them to one schema and attaches context: which service, which team, what depends on what.",
+      "flows": [
+        {
+          "from": "ing",
+          "to": "cor",
+          "label": "common schema + topology",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Correlate into one incident",
+      "narration": "Alerts close in time, linked in the dependency graph, and with similar text are grouped. Three hundred symptoms become one incident.",
+      "keyIdea": "Most alerts are **symptoms**. Grouping them reveals the one thing that is actually wrong.",
+      "flows": [
+        {
+          "from": "cor",
+          "to": "rca",
+          "label": "1 incident · 312 symptoms"
+        }
+      ],
+      "metrics": {
+        "alerts": {
+          "value": "1 incident",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Find the likely cause",
+      "narration": "Root-cause analysis compares the incident with recent changes and baselines. A deployment of checkout v2.3 at 14:02 lines up exactly with the first anomaly.",
+      "flows": [
+        {
+          "from": "rca",
+          "to": "fix",
+          "label": "likely: deploy v2.3",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Remediate",
+      "narration": "A pre-approved, reversible runbook rolls back the deployment. Error rates return to normal, and the engineer gets a summary rather than 312 pages.",
+      "flows": [
+        {
+          "from": "fix",
+          "to": "oncall",
+          "label": "rolled back · errors normal",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "mttr": {
+          "value": "11 min",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Learn",
+      "narration": "The engineer confirms the root cause. That feedback improves future correlation and suggestions.",
+      "flows": [
+        {
+          "from": "oncall",
+          "to": "cor",
+          "label": "root cause confirmed ✓",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Automate the reversible",
+      "narration": "Automated actions should be safe and reversible, such as rollbacks, restarts or scaling out. Destructive or uncertain actions still need a person.",
+      "highlight": [
+        "fix",
+        "oncall"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Ingest, normalise, correlate, diagnose, remediate, learn. AIOps cuts noise and time to repair; people stay in charge of risky calls.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "publisher": "Google SRE"
+    },
+    {
+      "title": "OpenTelemetry documentation",
+      "url": "https://opentelemetry.io/docs/",
+      "publisher": "OpenTelemetry"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is the main benefit of event correlation?",
+      "options": [
+        "More alerts",
+        "Grouping many symptoms into one actionable incident",
+        "Cheaper storage",
+        "Faster deploys"
+      ],
+      "answer": 1,
+      "explanation": "It reduces noise so responders focus on the real problem."
+    },
+    {
+      "question": "Which action is safest to automate?",
+      "options": [
+        "Deleting a database",
+        "Rolling back the last deployment",
+        "Changing firewall rules globally",
+        "Rotating all keys"
+      ],
+      "answer": 1,
+      "explanation": "Rollbacks are well understood and reversible."
+    }
+  ]
+}

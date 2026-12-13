@@ -1,0 +1,214 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "tokenization-bpe",
+  "title": "Tokenization: How Text Becomes Numbers",
+  "track": "LLM Foundations",
+  "order": 2,
+  "summary": "Why \"unbelievable\" is three tokens, how byte-pair encoding builds a vocabulary, and why tokens drive cost and context limits.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "tokens",
+    "bpe",
+    "tokenizer",
+    "vocabulary",
+    "cost"
+  ],
+  "objectives": [
+    "Explain what a **token** is",
+    "Describe how **BPE** builds a vocabulary",
+    "Estimate **cost** in tokens"
+  ],
+  "metrics": [
+    {
+      "id": "tok",
+      "label": "Tokens"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "text",
+      "label": "Your text",
+      "sub": "\"unbelievable!\"",
+      "icon": "📝",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "split",
+      "label": "Pre-tokenizer",
+      "sub": "words and spaces",
+      "icon": "✂️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "bpe",
+      "label": "BPE merges",
+      "sub": "learned pairs",
+      "icon": "🧩",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "vocab",
+      "label": "Vocabulary",
+      "sub": "~100k pieces",
+      "icon": "📚",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "ids",
+      "label": "Token IDs",
+      "sub": "[403, 6370, 0]",
+      "icon": "🔢",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "text",
+      "to": "split"
+    },
+    {
+      "from": "split",
+      "to": "bpe"
+    },
+    {
+      "from": "vocab",
+      "to": "bpe"
+    },
+    {
+      "from": "bpe",
+      "to": "ids"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Models never see letters",
+      "narration": "A model only works with numbers. Before anything else, your sentence has to be chopped into pieces the model knows, and each piece swapped for its ID.",
+      "flows": [
+        {
+          "from": "text",
+          "to": "split",
+          "label": "\"unbelievable!\""
+        }
+      ],
+      "metrics": {
+        "tok": "—"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Pieces, not words or letters",
+      "narration": "Whole words would need a vocabulary of millions; single letters make sequences far too long. **Subword** pieces sit in between: common words stay whole, rare words split into familiar parts.",
+      "keyIdea": "A **token** is a common chunk of text, often a word or part of one.",
+      "highlight": [
+        "bpe",
+        "vocab"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "How BPE learns its pieces",
+      "narration": "Byte-pair encoding starts from bytes, counts which neighbouring pair appears most in a huge corpus, merges it into a new piece, and repeats tens of thousands of times.",
+      "flows": [
+        {
+          "from": "vocab",
+          "to": "bpe",
+          "label": "merge list: \"un\", \"believ\", \"able\"",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Splitting one word",
+      "narration": "At run time the tokenizer applies the merges in order. \"unbelievable!\" becomes \"un\" + \"believ\" + \"able\" + \"!\".",
+      "flows": [
+        {
+          "from": "split",
+          "to": "bpe",
+          "label": "unbelievable !"
+        },
+        {
+          "from": "bpe",
+          "to": "ids",
+          "label": "un | believ | able | !"
+        }
+      ],
+      "metrics": {
+        "tok": {
+          "value": "4 tokens",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Tokens are the meter",
+      "narration": "Prices, rate limits and context windows all count tokens, not words. Code, numbers and non-English text often need far more tokens per word.",
+      "keyIdea": "Count tokens with the model's own tokenizer before you estimate cost.",
+      "highlight": [
+        "ids"
+      ],
+      "metrics": {
+        "tok": {
+          "value": "≈1.3 per English word",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Text is split into learned subword pieces and mapped to IDs. The model, its price and its limits all work in tokens.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Neural Machine Translation of Rare Words with Subword Units",
+      "url": "https://arxiv.org/abs/1508.07909",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "tiktoken",
+      "url": "https://github.com/openai/tiktoken",
+      "publisher": "GitHub"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why use subword tokens instead of whole words?",
+      "options": [
+        "They are encrypted",
+        "They balance vocabulary size and sequence length",
+        "They are always one letter",
+        "Models cannot read words"
+      ],
+      "answer": 1,
+      "explanation": "Subwords keep the vocabulary manageable while handling any word."
+    },
+    {
+      "question": "What do context limits and API prices count?",
+      "options": [
+        "Characters",
+        "Words",
+        "Tokens",
+        "Sentences"
+      ],
+      "answer": 2,
+      "explanation": "Everything is measured in tokens."
+    }
+  ]
+}

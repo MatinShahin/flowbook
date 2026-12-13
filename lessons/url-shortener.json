@@ -1,0 +1,289 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "url-shortener",
+  "title": "Design a URL Shortener",
+  "track": "System Design",
+  "order": 2,
+  "summary": "Unique IDs, base-62 codes, a read-heavy cache path, redirects, and click analytics off the critical path.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "system design interview",
+    "url shortener",
+    "id generation",
+    "caching"
+  ],
+  "objectives": [
+    "Estimate **read/write ratio** from requirements",
+    "Generate short codes with **IDs + base-62**",
+    "Keep analytics off the critical path"
+  ],
+  "metrics": [
+    {
+      "id": "writes",
+      "label": "Writes"
+    },
+    {
+      "id": "reads",
+      "label": "Reads"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 140
+    },
+    {
+      "id": "api",
+      "label": "API service",
+      "sub": "stateless replicas",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 350,
+      "y": 225,
+      "w": 190
+    },
+    {
+      "id": "idgen",
+      "label": "ID generator",
+      "sub": "unique 64-bit IDs",
+      "icon": "🔢",
+      "kind": "tool",
+      "x": 650,
+      "y": 33,
+      "w": 190
+    },
+    {
+      "id": "cache",
+      "label": "Cache",
+      "sub": "hot short codes",
+      "icon": "⚡",
+      "kind": "store",
+      "x": 650,
+      "y": 156,
+      "w": 190
+    },
+    {
+      "id": "db",
+      "label": "Database",
+      "sub": "code → long URL",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 650,
+      "y": 278,
+      "w": 190
+    },
+    {
+      "id": "queue",
+      "label": "Click stream",
+      "sub": "async analytics",
+      "icon": "📨",
+      "kind": "queue",
+      "x": 650,
+      "y": 400,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "idgen"
+    },
+    {
+      "from": "api",
+      "to": "cache"
+    },
+    {
+      "from": "api",
+      "to": "db"
+    },
+    {
+      "from": "api",
+      "to": "queue"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Requirements first",
+      "narration": "Shorten links and redirect fast. Assume 100 million new links a month and a hundred reads for every write: this system is **read-heavy**.",
+      "highlight": [
+        "user",
+        "api"
+      ],
+      "metrics": {
+        "writes": "~40 /s",
+        "reads": "~4,000 /s"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Create: get a unique ID",
+      "narration": "Hashing the long URL risks collisions. Instead, take a unique number from an ID generator, for example a counter handed out in ranges to each server.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "api",
+          "label": "POST long URL"
+        },
+        {
+          "from": "api",
+          "to": "idgen",
+          "label": "next id"
+        },
+        {
+          "from": "idgen",
+          "to": "api",
+          "label": "1,234,567,890",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Encode in base 62",
+      "narration": "Encoding the number with digits and upper- and lower-case letters gives a short code. Seven characters cover about 3.5 trillion links.",
+      "keyIdea": "Short codes come from **unique numbers + base-62**, not from hashing.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "db",
+          "label": "1ly8vR → https://...",
+          "kind": "data"
+        },
+        {
+          "from": "api",
+          "to": "user",
+          "label": "sho.rt/1ly8vR",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Redirect: cache first",
+      "narration": "A click hits the API, which checks the cache.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "api",
+          "label": "GET /1ly8vR"
+        },
+        {
+          "from": "api",
+          "to": "cache",
+          "label": "GET 1ly8vR"
+        },
+        {
+          "from": "cache",
+          "to": "api",
+          "label": "miss",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Fall back and warm the cache",
+      "narration": "On a miss the API reads the database and caches the code. Popular links soon live entirely in memory.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "db",
+          "label": "lookup 1ly8vR"
+        },
+        {
+          "from": "db",
+          "to": "api",
+          "label": "long URL",
+          "kind": "response"
+        },
+        {
+          "from": "api",
+          "to": "cache",
+          "label": "SET 1ly8vR",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Redirect and log, asynchronously",
+      "narration": "The user gets a redirect immediately; the click event goes to a queue so analytics never slow the redirect.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "user",
+          "label": "302 → long URL",
+          "kind": "response"
+        },
+        {
+          "from": "api",
+          "to": "queue",
+          "label": "click event",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "301 or 302?",
+      "narration": "A 301 is cached by browsers, which cuts load but hides repeat clicks from analytics. A 302 keeps every click visible. Also guard against abuse: rate limits and malware-URL scanning.",
+      "highlight": [
+        "api"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Unique ID plus base-62 for writes; cache-first lookups and redirects for reads; analytics off the critical path.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Redirections in HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Redirections",
+      "publisher": "MDN"
+    },
+    {
+      "title": "URL shortening",
+      "url": "https://en.wikipedia.org/wiki/URL_shortening",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why prefer a unique counter over hashing the long URL?",
+      "options": [
+        "Hashes are slow",
+        "Truncated hashes collide; counters are unique by construction",
+        "Counters are secret",
+        "Databases forbid hashes"
+      ],
+      "answer": 1,
+      "explanation": "Short truncated hashes collide, requiring checks and retries."
+    },
+    {
+      "question": "Which change most reduces redirect latency at scale?",
+      "options": [
+        "Bigger database",
+        "Caching hot codes in memory",
+        "Sync analytics writes",
+        "Longer codes"
+      ],
+      "answer": 1,
+      "explanation": "Reads dominate; serving hot codes from memory avoids the database."
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "cache-aside",
+  "title": "Cache-Aside (Lazy Loading)",
+  "track": "System Design",
+  "order": 1,
+  "summary": "The most common caching pattern: check the cache, fall back to the database, and invalidate on write.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "caching",
+    "redis",
+    "database",
+    "ttl",
+    "invalidation"
+  ],
+  "objectives": [
+    "Trace the **read** and **write** paths",
+    "Explain why TTLs matter",
+    "Recognise a **cache stampede**"
+  ],
+  "metrics": [
+    {
+      "id": "lat",
+      "label": "p50 latency"
+    },
+    {
+      "id": "db",
+      "label": "DB load"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Client",
+      "sub": "mobile app",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "app",
+      "label": "App server",
+      "sub": "owns cache logic",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 350,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "cache",
+      "label": "Cache",
+      "sub": "Redis, in memory",
+      "icon": "⚡",
+      "kind": "store",
+      "x": 630,
+      "y": 90,
+      "w": 170
+    },
+    {
+      "id": "db",
+      "label": "Database",
+      "sub": "source of truth",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 630,
+      "y": 360,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "cache"
+    },
+    {
+      "from": "app",
+      "to": "db"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A database under strain",
+      "narration": "A shop's product page reads the same rows thousands of times a minute. The database is busy answering questions it already answered.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "app",
+          "label": "GET /products/42"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "48 ms",
+          "tone": "bad"
+        },
+        "db": {
+          "value": "100%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Check the cache first",
+      "narration": "The app owns all the caching logic: it looks up the key product:42 in an in-memory cache. That is what **cache-aside** means; the cache never talks to the database itself.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "cache",
+          "label": "GET product:42"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Miss",
+      "narration": "The key is not there, because it expired or was never loaded.",
+      "flows": [
+        {
+          "from": "cache",
+          "to": "app",
+          "label": "nil (miss)",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Read from the database",
+      "narration": "The app falls back to the source of truth. This slower query is exactly the load the cache is meant to absorb.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "db",
+          "label": "SELECT ... WHERE id=42"
+        },
+        {
+          "from": "db",
+          "to": "app",
+          "label": "row",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Populate with a TTL",
+      "narration": "Before replying, the app stores the row in the cache with a time to live. The TTL limits how stale the copy can ever get.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "cache",
+          "label": "SET product:42 EX 300",
+          "kind": "data"
+        },
+        {
+          "from": "app",
+          "to": "client",
+          "label": "200 OK",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "The next read is a hit",
+      "narration": "The next request for the same product is served from memory, and the database is never touched.",
+      "keyIdea": "Hot keys get cheap; the database only sees misses.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "app",
+          "label": "GET /products/42"
+        },
+        {
+          "from": "app",
+          "to": "cache",
+          "label": "GET product:42"
+        },
+        {
+          "from": "cache",
+          "to": "app",
+          "label": "hit ✓",
+          "kind": "response"
+        },
+        {
+          "from": "app",
+          "to": "client",
+          "label": "200 OK (fast)",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "3 ms",
+          "tone": "good"
+        },
+        "db": {
+          "value": "8%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Writes invalidate",
+      "narration": "On an update, the app writes to the database first, then **deletes** the key. The next read reloads fresh data. Deleting rather than overwriting avoids races between concurrent writers.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "app",
+          "label": "PUT /products/42"
+        },
+        {
+          "from": "app",
+          "to": "db",
+          "label": "UPDATE ..."
+        },
+        {
+          "from": "app",
+          "to": "cache",
+          "label": "DEL product:42",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Stampedes and stale reads",
+      "narration": "When a hot key expires, hundreds of requests can miss at once and hammer the database. Use request coalescing or locks, add jitter to TTLs, and accept brief staleness.",
+      "highlight": [
+        "cache",
+        "db"
+      ],
+      "metrics": {
+        "db": {
+          "value": "spike risk",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Read: cache, then database, then populate. Write: database, then delete the key. TTLs bound staleness.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "RFC 9111: HTTP Caching",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111",
+      "publisher": "IETF"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In cache-aside, what loads data into the cache?",
+      "options": [
+        "Database triggers",
+        "The application, after a miss",
+        "The cache itself",
+        "The client"
+      ],
+      "answer": 1,
+      "explanation": "The application reads from the database on a miss and writes the value into the cache."
+    },
+    {
+      "question": "Why delete the key on write rather than overwrite it?",
+      "options": [
+        "Deletes are faster",
+        "It avoids concurrent writers leaving a stale value behind",
+        "Caches cannot update",
+        "To save memory"
+      ],
+      "answer": 1,
+      "explanation": "Two writers can set the cache out of order; deleting forces a fresh read."
+    }
+  ]
+}

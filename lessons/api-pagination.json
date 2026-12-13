@@ -1,0 +1,218 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "api-pagination",
+  "title": "API Pagination: Offset vs Cursor",
+  "track": "Networking & APIs",
+  "order": 13,
+  "summary": "Return big lists in pages without skipping or repeating items, and keep deep pages fast.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "pagination",
+    "cursor",
+    "api design",
+    "databases"
+  ],
+  "objectives": [
+    "Compare **offset** and **cursor** paging",
+    "Explain deep-page **performance**",
+    "Design stable **next cursors**"
+  ],
+  "metrics": [
+    {
+      "id": "deep",
+      "label": "Deep page latency"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Client",
+      "sub": "infinite scroll",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "api",
+      "label": "API",
+      "sub": "/orders?limit=50",
+      "icon": "🔗",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "db",
+      "label": "Database",
+      "sub": "index on (created, id)",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "newrow",
+      "label": "New order",
+      "sub": "arrives mid-scroll",
+      "icon": "🆕",
+      "kind": "external",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "cursor",
+      "label": "Cursor",
+      "sub": "opaque token",
+      "icon": "🔖",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "db"
+    },
+    {
+      "from": "newrow",
+      "to": "db"
+    },
+    {
+      "from": "db",
+      "to": "cursor"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "2 million orders",
+      "narration": "Returning every order in one response would be huge and slow. The client needs pages.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "api",
+          "label": "GET /orders"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Offset paging",
+      "narration": "page=3 becomes OFFSET 100 LIMIT 50. Simple, and you can jump to any page.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "db",
+          "label": "OFFSET 100 LIMIT 50"
+        }
+      ],
+      "metrics": {
+        "deep": {
+          "value": "page 40,000: 3.2 s",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Shifting rows",
+      "narration": "A new order arrives while you scroll. Every row shifts down by one, so the next page repeats an item, and deep offsets still scan every skipped row.",
+      "flows": [
+        {
+          "from": "newrow",
+          "to": "db",
+          "label": "insert at top",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Cursor paging",
+      "narration": "Instead, return a cursor that encodes the last item seen. The next query asks for items after it, using the index.",
+      "keyIdea": "Cursors say \"**after this item**\", not \"skip N rows\".",
+      "flows": [
+        {
+          "from": "db",
+          "to": "cursor",
+          "label": "after (2026-12-09, 8812)",
+          "kind": "data"
+        },
+        {
+          "from": "api",
+          "to": "db",
+          "label": "WHERE (created,id) < cursor LIMIT 50"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Stable and fast",
+      "narration": "Pages stay consistent as data changes, and page 40,000 is as fast as page 1.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "client",
+          "label": "items + next_cursor",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "deep": {
+          "value": "any page: 8 ms",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Offset is simple but slow and shifty at depth; cursors are stable and fast but cannot jump to page N.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Paginating requests in APIs (Slack engineering)",
+      "url": "https://slack.engineering/evolving-api-pagination-at-slack/",
+      "publisher": "Slack Engineering"
+    },
+    {
+      "title": "Use the index, Luke: paging through results",
+      "url": "https://use-the-index-luke.com/sql/partial-results/fetch-next-page",
+      "publisher": "use-the-index-luke.com"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why can offset paging repeat items?",
+      "options": [
+        "Bugs in SQL",
+        "New rows shift positions between requests",
+        "Caching",
+        "Compression"
+      ],
+      "answer": 1,
+      "explanation": "Positions move."
+    },
+    {
+      "question": "What does a cursor usually encode?",
+      "options": [
+        "A page number",
+        "The sort key of the last item returned",
+        "The user ID",
+        "The total count"
+      ],
+      "answer": 1,
+      "explanation": "Continue after that key."
+    }
+  ]
+}

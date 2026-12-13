@@ -1,0 +1,209 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "what-is-ml",
+  "title": "What Machine Learning Really Is",
+  "track": "Machine Learning",
+  "order": 1,
+  "summary": "Instead of writing rules, show a program examples and let it learn the rules. Supervised, unsupervised and reinforcement learning in one picture.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "machine learning",
+    "supervised",
+    "unsupervised",
+    "reinforcement learning"
+  ],
+  "objectives": [
+    "Explain how ML differs from **hand-written rules**",
+    "Describe **training vs prediction**",
+    "Compare **supervised, unsupervised and reinforcement** learning"
+  ],
+  "metrics": [
+    {
+      "id": "acc",
+      "label": "Accuracy"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "data",
+      "label": "Labelled emails",
+      "sub": "10,000 spam / not spam",
+      "icon": "📥",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "train",
+      "label": "Training",
+      "sub": "find the pattern",
+      "icon": "🏋️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "model",
+      "label": "Model",
+      "sub": "learned rules",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "new",
+      "label": "New email",
+      "sub": "never seen before",
+      "icon": "✉️",
+      "kind": "actor",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "pred",
+      "label": "Prediction",
+      "sub": "spam 97%",
+      "icon": "🎯",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "data",
+      "to": "train"
+    },
+    {
+      "from": "train",
+      "to": "model"
+    },
+    {
+      "from": "new",
+      "to": "model"
+    },
+    {
+      "from": "model",
+      "to": "pred"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Writing rules by hand",
+      "narration": "A spam filter built from rules like \"contains FREE!!!\" breaks every week, because spammers change their wording faster than you can write rules.",
+      "highlight": [
+        "new"
+      ],
+      "metrics": {
+        "acc": {
+          "value": "71%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Learn from examples",
+      "narration": "Machine learning flips it around: give the computer thousands of examples with the right answers, and let it work out the rules itself.",
+      "keyIdea": "Normal code turns rules and data into answers. **ML turns data and answers into rules.**",
+      "flows": [
+        {
+          "from": "data",
+          "to": "train",
+          "label": "emails + labels",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Training",
+      "narration": "During training, the algorithm adjusts the model again and again until its guesses on the examples match the labels as closely as possible.",
+      "flows": [
+        {
+          "from": "train",
+          "to": "model",
+          "label": "adjusted weights"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Predicting",
+      "narration": "The trained model now scores emails it has never seen. The real test is how well it does on new data, not on the examples it studied.",
+      "flows": [
+        {
+          "from": "new",
+          "to": "model",
+          "label": "new email"
+        },
+        {
+          "from": "model",
+          "to": "pred",
+          "label": "spam 97%",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "acc": {
+          "value": "98%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Three ways to learn",
+      "narration": "**Supervised**: examples come with answers (spam or not). **Unsupervised**: no answers, find structure (group similar customers). **Reinforcement**: learn by trial and reward (a game-playing agent).",
+      "highlight": [
+        "train"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "ML learns rules from examples. Train on labelled data, predict on new data, and judge it by how it does on data it has not seen.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Machine learning",
+      "url": "https://en.wikipedia.org/wiki/Machine_learning",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course",
+      "publisher": "Google"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a supervised learning algorithm need?",
+      "options": [
+        "Only raw data",
+        "Examples with the correct answers",
+        "A reward signal",
+        "Hand-written rules"
+      ],
+      "answer": 1,
+      "explanation": "Labels are what make it supervised."
+    },
+    {
+      "question": "Grouping customers with no labels is...",
+      "options": [
+        "Supervised learning",
+        "Unsupervised learning",
+        "Reinforcement learning",
+        "Not ML"
+      ],
+      "answer": 1,
+      "explanation": "No answers given, so it finds structure."
+    }
+  ]
+}

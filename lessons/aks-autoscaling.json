@@ -1,0 +1,259 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "aks-autoscaling",
+  "title": "AKS Autoscaling: Pods and Nodes",
+  "track": "Cloud (Azure)",
+  "order": 5,
+  "summary": "Horizontal Pod Autoscaler adds pods, Cluster Autoscaler adds nodes, and scale-down returns the money.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "aks",
+    "autoscaling",
+    "hpa",
+    "kubernetes"
+  ],
+  "objectives": [
+    "Explain **HPA** and **Cluster Autoscaler**",
+    "Diagnose **Pending** pods",
+    "Scale down safely"
+  ],
+  "metrics": [
+    {
+      "id": "pods",
+      "label": "Pods"
+    },
+    {
+      "id": "nodes",
+      "label": "Nodes"
+    },
+    {
+      "id": "cpu",
+      "label": "CPU"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "users",
+      "label": "Traffic",
+      "sub": "Black Friday",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "hpa",
+      "label": "Pod autoscaler",
+      "sub": "targets 60% CPU",
+      "icon": "📈",
+      "kind": "tool",
+      "x": 380,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "pods",
+      "label": "API pods",
+      "icon": "📦",
+      "kind": "service",
+      "x": 380,
+      "y": 380,
+      "w": 150
+    },
+    {
+      "id": "ca",
+      "label": "Cluster autoscaler",
+      "icon": "⚙️",
+      "kind": "tool",
+      "x": 680,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "nodes",
+      "label": "Node pool",
+      "sub": "VMs",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 680,
+      "y": 380,
+      "w": 150
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "pods"
+    },
+    {
+      "from": "hpa",
+      "to": "pods"
+    },
+    {
+      "from": "pods",
+      "to": "nodes"
+    },
+    {
+      "from": "ca",
+      "to": "nodes"
+    },
+    {
+      "from": "hpa",
+      "to": "ca",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Traffic triples",
+      "narration": "At 9 a.m. on Black Friday, requests triple. Four API pods run at 95 percent CPU and latency climbs.",
+      "flows": [
+        {
+          "from": "users",
+          "to": "pods",
+          "label": "3× requests",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "pods": "4",
+        "nodes": "2",
+        "cpu": {
+          "value": "95%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Add pods",
+      "narration": "The Horizontal Pod Autoscaler sees CPU far above its 60 percent target and asks for more replicas.",
+      "flows": [
+        {
+          "from": "hpa",
+          "to": "pods",
+          "label": "scale 4 → 10"
+        }
+      ],
+      "metrics": {
+        "pods": "10 (6 pending)"
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "No room for them",
+      "narration": "Six new pods stay **Pending**: the two nodes have no spare CPU. Pod autoscaling alone is not enough.",
+      "flows": [
+        {
+          "from": "pods",
+          "to": "nodes",
+          "label": "no capacity",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Add nodes",
+      "narration": "The Cluster Autoscaler notices pending pods and adds VMs to the node pool. A few minutes later the pods are scheduled.",
+      "keyIdea": "Pods scale in **seconds**; nodes take **minutes**. Keep a little headroom.",
+      "flows": [
+        {
+          "from": "ca",
+          "to": "nodes",
+          "label": "add 3 nodes"
+        },
+        {
+          "from": "nodes",
+          "to": "pods",
+          "label": "scheduled ✓",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "pods": "10",
+        "nodes": "5",
+        "cpu": {
+          "value": "58%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Scale down later",
+      "narration": "In the evening, load falls. Pods scale in, then underused nodes are drained and removed, so you stop paying for them.",
+      "flows": [
+        {
+          "from": "hpa",
+          "to": "pods",
+          "label": "scale 10 → 4"
+        },
+        {
+          "from": "ca",
+          "to": "nodes",
+          "label": "remove 3 nodes"
+        }
+      ],
+      "metrics": {
+        "pods": "4",
+        "nodes": "2"
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Make autoscaling work",
+      "narration": "Set realistic CPU and memory requests, use pod disruption budgets so scale-down is safe, and consider event-driven scaling (KEDA) on queue length.",
+      "highlight": [
+        "hpa",
+        "ca"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "HPA scales pods on metrics, Cluster Autoscaler scales nodes for pending pods, and both scale down to save cost.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Cluster autoscaler in AKS",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/cluster-autoscaler",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Horizontal Pod Autoscaling",
+      "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/",
+      "publisher": "Kubernetes"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "New pods are stuck in Pending. Which component helps?",
+      "options": [
+        "HPA",
+        "Cluster autoscaler",
+        "Ingress",
+        "kubectl"
+      ],
+      "answer": 1,
+      "explanation": "It adds nodes when pods cannot be scheduled."
+    },
+    {
+      "question": "Why must pods declare resource requests?",
+      "options": [
+        "For billing",
+        "Autoscalers and the scheduler rely on them",
+        "For security",
+        "They don't"
+      ],
+      "answer": 1,
+      "explanation": "Without requests, utilisation and placement are guesses."
+    }
+  ]
+}

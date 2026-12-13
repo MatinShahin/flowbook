@@ -1,0 +1,223 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "agent-evaluation",
+  "title": "Evaluating Agents with Traces",
+  "track": "AI Agents",
+  "order": 11,
+  "summary": "Agents take many steps, so grade the journey as well as the answer: task success, tool use, cost and safety.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "agents",
+    "evaluation",
+    "traces",
+    "benchmarks"
+  ],
+  "objectives": [
+    "Build a **task suite**",
+    "Use **traces** to debug",
+    "Compare versions on **success, cost and safety**"
+  ],
+  "metrics": [
+    {
+      "id": "succ",
+      "label": "Task success"
+    },
+    {
+      "id": "cost",
+      "label": "Tokens per task"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "suite",
+      "label": "Task suite",
+      "sub": "50 real tasks",
+      "icon": "📋",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "agent",
+      "label": "Agent",
+      "sub": "version B",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "trace",
+      "label": "Traces",
+      "sub": "every step logged",
+      "icon": "🧾",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "grader",
+      "label": "Graders",
+      "sub": "checks + LLM judge",
+      "icon": "🧐",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "report",
+      "label": "Scorecard",
+      "sub": "A vs B",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "suite",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "trace"
+    },
+    {
+      "from": "agent",
+      "to": "grader"
+    },
+    {
+      "from": "trace",
+      "to": "report"
+    },
+    {
+      "from": "grader",
+      "to": "report"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"It feels better\"",
+      "narration": "A new prompt seems smarter in a few demos. Without measurement you cannot tell if it is actually better, or just different.",
+      "highlight": [
+        "agent"
+      ],
+      "metrics": {
+        "succ": "—",
+        "cost": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "A fixed task suite",
+      "narration": "Collect real tasks with clear success conditions: the right file changed, the tests pass, the refund issued once.",
+      "flows": [
+        {
+          "from": "suite",
+          "to": "agent",
+          "label": "50 tasks"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Record the whole trace",
+      "narration": "Each run logs every thought, tool call, argument and result, so failures can be replayed and understood.",
+      "keyIdea": "Grade the **outcome** and inspect the **path**.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "trace",
+          "label": "steps · tools · tokens",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Grade automatically",
+      "narration": "Deterministic checks verify outcomes; an LLM judge with a rubric scores softer qualities. Safety checks flag any forbidden action.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "grader",
+          "label": "final state"
+        },
+        {
+          "from": "grader",
+          "to": "report",
+          "label": "pass / fail + reasons",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Compare versions",
+      "narration": "Version B solves more tasks but uses 40 percent more tokens and once called a tool it should not. The scorecard makes the trade-off visible.",
+      "flows": [
+        {
+          "from": "trace",
+          "to": "report",
+          "label": "cost per task"
+        }
+      ],
+      "metrics": {
+        "succ": {
+          "value": "78% → 86%",
+          "tone": "good"
+        },
+        "cost": {
+          "value": "+40%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Fixed tasks, full traces, automatic graders and side-by-side scorecards turn agent changes into decisions backed by data.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+      "url": "https://arxiv.org/abs/2310.06770",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "AgentBench: Evaluating LLMs as Agents",
+      "url": "https://arxiv.org/abs/2308.03688",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why record full traces?",
+      "options": [
+        "They make the agent run faster",
+        "To diagnose how and why a run failed",
+        "To slow the agent",
+        "Traces replace tests"
+      ],
+      "answer": 1,
+      "explanation": "The path explains the outcome."
+    },
+    {
+      "question": "Which belongs on an agent scorecard?",
+      "options": [
+        "Only accuracy",
+        "Success, cost, latency and safety",
+        "Model size",
+        "Prompt length"
+      ],
+      "answer": 1,
+      "explanation": "Agents trade off several dimensions."
+    }
+  ]
+}

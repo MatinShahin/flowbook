@@ -1,0 +1,246 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "llm-observability",
+  "title": "Observability for LLM Apps",
+  "track": "AI Quality & Safety",
+  "order": 8,
+  "summary": "Trace every prompt, tool call, token count and user rating so you can debug quality, cost and latency in production.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "observability",
+    "tracing",
+    "llmops",
+    "cost"
+  ],
+  "objectives": [
+    "Instrument **traces and spans**",
+    "Link **feedback** to traces",
+    "Monitor **cost, latency, quality**"
+  ],
+  "metrics": [
+    {
+      "id": "p95",
+      "label": "p95 latency"
+    },
+    {
+      "id": "cost",
+      "label": "Token cost"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "Chat app",
+      "icon": "💬",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "sdk",
+      "label": "Tracing SDK",
+      "sub": "spans per step",
+      "icon": "🧵",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "store",
+      "label": "Trace store",
+      "sub": "prompts · tokens · ms",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "fb",
+      "label": "User feedback",
+      "sub": "👍 / 👎",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "dash",
+      "label": "Dashboards",
+      "sub": "cost · latency · quality",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "alert",
+      "label": "Alerts",
+      "icon": "🚨",
+      "kind": "tool",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "sdk"
+    },
+    {
+      "from": "sdk",
+      "to": "store"
+    },
+    {
+      "from": "fb",
+      "to": "store",
+      "dashed": true
+    },
+    {
+      "from": "store",
+      "to": "dash"
+    },
+    {
+      "from": "store",
+      "to": "alert"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"The bot got worse\"",
+      "narration": "Users complain, but logs only show HTTP 200s. You cannot see which prompt, retrieval or tool call went wrong.",
+      "highlight": [
+        "app"
+      ],
+      "metrics": {
+        "p95": "?",
+        "cost": "?"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "One trace per request",
+      "narration": "Each request becomes a trace: retrieval, model call, tool call and post-processing are child spans with inputs, outputs, tokens and timing.",
+      "keyIdea": "Trace the **whole chain**, not just the model call.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "sdk",
+          "label": "request"
+        },
+        {
+          "from": "sdk",
+          "to": "store",
+          "label": "spans",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Attach feedback",
+      "narration": "Thumbs-down ratings are linked to the exact trace, so a bad answer can be replayed with its real context.",
+      "flows": [
+        {
+          "from": "fb",
+          "to": "store",
+          "label": "👎 on trace 8f2c"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Watch the numbers",
+      "narration": "Dashboards slice latency, token cost and ratings by prompt version, model and feature.",
+      "flows": [
+        {
+          "from": "store",
+          "to": "dash",
+          "label": "p95 · $/day · 👍 rate",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "p95": {
+          "value": "3.1 s",
+          "tone": "neutral"
+        },
+        "cost": {
+          "value": "$212/day",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Catch regressions",
+      "narration": "After a release, retrieval spans show empty results for 12 percent of requests. An alert fires within minutes.",
+      "flows": [
+        {
+          "from": "store",
+          "to": "alert",
+          "label": "empty retrieval 12%",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "p95": {
+          "value": "3.1 s",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Traces hold sensitive data",
+      "narration": "Prompts can contain personal data. Redact before storing, restrict access and set retention.",
+      "highlight": [
+        "store"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Trace every step, link feedback, watch cost, latency and quality by version, and alert on regressions.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+      "publisher": "OpenTelemetry"
+    },
+    {
+      "title": "OpenTelemetry traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+      "publisher": "OpenTelemetry"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why trace child spans rather than only the model call?",
+      "options": [
+        "Spans are free",
+        "Failures often come from retrieval or tools",
+        "Models require it",
+        "To slow attackers"
+      ],
+      "answer": 1,
+      "explanation": "The whole chain shapes quality."
+    },
+    {
+      "question": "Why link user feedback to traces?",
+      "options": [
+        "To count daily active users",
+        "To replay bad answers with their real context",
+        "To count users",
+        "To train immediately"
+      ],
+      "answer": 1,
+      "explanation": "Context makes feedback actionable."
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "react-planning",
+  "title": "ReAct & Plan-and-Execute",
+  "track": "AI Agents",
+  "order": 7,
+  "summary": "Interleave reasoning with actions step by step, or plan first and execute: when each pattern wins.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "react",
+    "planning",
+    "agents",
+    "reasoning"
+  ],
+  "objectives": [
+    "Explain **ReAct**",
+    "Explain **plan-and-execute**",
+    "Know when to **re-plan**"
+  ],
+  "carrier": "robot",
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Analyst",
+      "icon": "👩‍💼",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "planner",
+      "label": "Planner agent",
+      "sub": "writes the plan",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 380,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "exec",
+      "label": "Executor agent",
+      "sub": "does each step",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 380,
+      "y": 380,
+      "w": 170
+    },
+    {
+      "id": "search",
+      "label": "Web search",
+      "icon": "🌐",
+      "kind": "external",
+      "x": 680,
+      "y": 70,
+      "w": 160
+    },
+    {
+      "id": "py",
+      "label": "Python sandbox",
+      "sub": "runs code",
+      "icon": "💻",
+      "kind": "tool",
+      "x": 680,
+      "y": 380,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "planner"
+    },
+    {
+      "from": "planner",
+      "to": "exec"
+    },
+    {
+      "from": "exec",
+      "to": "search"
+    },
+    {
+      "from": "exec",
+      "to": "py"
+    },
+    {
+      "from": "user",
+      "to": "exec",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A multi-step question",
+      "narration": "An analyst asks: which of our three competitors grew fastest last quarter, and by how much? That needs searching, extracting numbers and computing.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "planner",
+          "label": "Who grew fastest last quarter?"
+        }
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "ReAct: think, act, observe",
+      "narration": "In **ReAct**, the model writes a short thought, takes one action, reads the result, and repeats. Each step adapts to what it just learned.",
+      "highlight": [
+        "exec",
+        "search"
+      ],
+      "flows": [
+        {
+          "from": "exec",
+          "to": "search",
+          "label": "Thought → search revenue A"
+        },
+        {
+          "from": "search",
+          "to": "exec",
+          "label": "A: +12%",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Plan-and-execute",
+      "narration": "For longer tasks, a planner first writes a numbered plan, and an executor carries it out step by step, which keeps the big picture stable.",
+      "keyIdea": "ReAct adapts quickly; planning keeps **long tasks** on track.",
+      "flows": [
+        {
+          "from": "planner",
+          "to": "exec",
+          "label": "plan: find A,B,C → compute → compare"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Gather",
+      "narration": "The executor runs the search steps.",
+      "flows": [
+        {
+          "from": "exec",
+          "to": "search",
+          "label": "B revenue"
+        },
+        {
+          "from": "search",
+          "to": "exec",
+          "label": "B: +7%",
+          "kind": "response"
+        },
+        {
+          "from": "exec",
+          "to": "search",
+          "label": "C revenue"
+        },
+        {
+          "from": "search",
+          "to": "exec",
+          "label": "C: +19%",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Compute",
+      "narration": "Numbers go to code, not to mental arithmetic in the model.",
+      "flows": [
+        {
+          "from": "exec",
+          "to": "py",
+          "label": "compare growth"
+        },
+        {
+          "from": "py",
+          "to": "exec",
+          "label": "C fastest (+19%)",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Re-plan when reality differs",
+      "narration": "If a step fails, say C has not published results, the executor reports back and the planner revises the plan instead of pushing on blindly.",
+      "flows": [
+        {
+          "from": "exec",
+          "to": "planner",
+          "label": "step 1 blocked: no C data",
+          "kind": "error"
+        },
+        {
+          "from": "planner",
+          "to": "exec",
+          "label": "revised plan",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Answer with sources",
+      "narration": "The answer cites where each number came from.",
+      "flows": [
+        {
+          "from": "exec",
+          "to": "user",
+          "label": "C grew fastest, +19% [3 sources]",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "ReAct for short adaptive tasks; plan-and-execute for long ones; compute with tools; re-plan when the world disagrees.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "ReAct: Synergizing Reasoning and Acting",
+      "url": "https://arxiv.org/abs/2210.03629",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Plan-and-Solve Prompting",
+      "url": "https://arxiv.org/abs/2305.04091",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What distinguishes ReAct?",
+      "options": [
+        "No tools",
+        "Alternating short reasoning with one action at a time",
+        "Fine-tuning",
+        "A fixed plan"
+      ],
+      "answer": 1,
+      "explanation": "Thought, action, observation, repeat."
+    },
+    {
+      "question": "Why send arithmetic to a Python tool?",
+      "options": [
+        "Models cannot read numbers",
+        "Code computes exactly; models can slip",
+        "Tools respond faster than the model",
+        "The model cannot read numbers"
+      ],
+      "answer": 1,
+      "explanation": "Use tools for exact work."
+    }
+  ]
+}

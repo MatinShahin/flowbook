@@ -1,0 +1,264 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "cdn-edge-caching",
+  "title": "CDNs & Edge Caching",
+  "track": "System Design",
+  "order": 13,
+  "summary": "Serve content from a city near the user: cache keys, TTLs, origin shields, invalidation and private content.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "cdn",
+    "caching",
+    "edge",
+    "cache-control",
+    "latency"
+  ],
+  "objectives": [
+    "Explain **hits, misses** and **origin shields**",
+    "Use **Cache-Control** correctly",
+    "Version or purge content safely"
+  ],
+  "metrics": [
+    {
+      "id": "lat",
+      "label": "Latency"
+    },
+    {
+      "id": "hit",
+      "label": "Cache hit rate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Viewer in Tokyo",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "edge",
+      "label": "Edge · Tokyo",
+      "sub": "CDN cache",
+      "icon": "🌐",
+      "kind": "service",
+      "x": 360,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "shield",
+      "label": "Origin shield",
+      "sub": "regional cache",
+      "icon": "🌍",
+      "kind": "service",
+      "x": 600,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "origin",
+      "label": "Origin",
+      "sub": "Frankfurt",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 600,
+      "y": 380,
+      "w": 150
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "edge"
+    },
+    {
+      "from": "edge",
+      "to": "shield"
+    },
+    {
+      "from": "shield",
+      "to": "origin"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Far away is slow",
+      "narration": "A video site's servers are in Frankfurt. Each request from Tokyo crosses the world, so pages load slowly and the origin carries every request.",
+      "highlight": [
+        "user",
+        "origin"
+      ],
+      "metrics": {
+        "lat": {
+          "value": "280 ms",
+          "tone": "bad"
+        },
+        "hit": "0%"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Copies near the user",
+      "narration": "A **CDN** keeps copies of content in hundreds of cities. Users connect to the nearest edge; the origin is only asked when the edge does not have it.",
+      "keyIdea": "The fastest request is the one that never leaves the user's city.",
+      "highlight": [
+        "edge"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "First request: miss",
+      "narration": "The Tokyo edge has never seen this thumbnail. It asks the regional shield, which asks the origin once.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "edge",
+          "label": "GET /thumb/42.jpg"
+        },
+        {
+          "from": "edge",
+          "to": "shield",
+          "label": "miss"
+        },
+        {
+          "from": "shield",
+          "to": "origin",
+          "label": "miss"
+        },
+        {
+          "from": "origin",
+          "to": "shield",
+          "label": "jpg · max-age=86400",
+          "kind": "response"
+        },
+        {
+          "from": "shield",
+          "to": "edge",
+          "label": "jpg",
+          "kind": "response"
+        },
+        {
+          "from": "edge",
+          "to": "user",
+          "label": "jpg",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Next requests: hits",
+      "narration": "Everyone else in Japan now gets the copy from Tokyo for a day.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "edge",
+          "label": "GET /thumb/42.jpg"
+        },
+        {
+          "from": "edge",
+          "to": "user",
+          "label": "HIT · 12 ms",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "12 ms",
+          "tone": "good"
+        },
+        "hit": {
+          "value": "96%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Headers decide",
+      "narration": "The origin controls caching with Cache-Control: how long, and whether shared caches may store it. The cache key is usually the URL, plus any headers you choose to vary on.",
+      "highlight": [
+        "origin",
+        "edge"
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Changing cached content",
+      "narration": "Give files a version in their name (app.3f9c.js) so new versions are new URLs, or purge a path from every edge when you must.",
+      "flows": [
+        {
+          "from": "origin",
+          "to": "shield",
+          "label": "purge /thumb/42.jpg",
+          "kind": "data"
+        },
+        {
+          "from": "shield",
+          "to": "edge",
+          "label": "purge",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Never cache private responses",
+      "narration": "A personal page cached by mistake is served to other users. Mark it private or no-store, and use signed URLs for paid content.",
+      "highlight": [
+        "edge"
+      ],
+      "metrics": {
+        "hit": "private: never cached"
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Edges near users, shields in front of the origin, headers that control caching, versioned URLs for change, nothing private in shared caches.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 9111: HTTP Caching",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111",
+      "publisher": "IETF"
+    },
+    {
+      "title": "HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching",
+      "publisher": "MDN"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does an origin shield reduce?",
+      "options": [
+        "User latency only",
+        "The number of requests reaching the origin from many edges",
+        "TLS cost",
+        "DNS lookups"
+      ],
+      "answer": 1,
+      "explanation": "Edges miss into one regional cache instead of all hitting the origin."
+    },
+    {
+      "question": "Best way to ship a new version of app.js through a CDN?",
+      "options": [
+        "Wait for the TTL",
+        "Change its URL, e.g. a content hash in the name",
+        "Disable caching",
+        "Email users"
+      ],
+      "answer": 1,
+      "explanation": "New URL, new cache entry: instant and safe."
+    }
+  ]
+}

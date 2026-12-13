@@ -1,0 +1,289 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "coding-agent",
+  "title": "How Coding Agents Work",
+  "track": "AI Agents",
+  "order": 8,
+  "summary": "Read the repo, plan, edit files, run tests, read failures, fix, and open a pull request for human review.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "coding agent",
+    "software engineering",
+    "tests",
+    "sandbox"
+  ],
+  "objectives": [
+    "Walk through the **coding-agent loop**",
+    "Explain **test-first** repair",
+    "Set **guardrails** for code execution"
+  ],
+  "metrics": [
+    {
+      "id": "tests",
+      "label": "Test suite"
+    }
+  ],
+  "carrier": "robot",
+  "nodes": [
+    {
+      "id": "dev",
+      "label": "Developer",
+      "sub": "files an issue",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "agent",
+      "label": "Coding agent",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 380,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "repo",
+      "label": "Repository",
+      "sub": "code + tests",
+      "icon": "📂",
+      "kind": "store",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "sandbox",
+      "label": "Sandbox",
+      "sub": "isolated container",
+      "icon": "🖥️",
+      "kind": "tool",
+      "x": 660,
+      "y": 380,
+      "w": 170
+    },
+    {
+      "id": "pr",
+      "label": "Pull request",
+      "sub": "needs review",
+      "icon": "📝",
+      "kind": "tool",
+      "x": 660,
+      "y": 70,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "dev",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "repo"
+    },
+    {
+      "from": "agent",
+      "to": "sandbox"
+    },
+    {
+      "from": "agent",
+      "to": "pr"
+    },
+    {
+      "from": "dev",
+      "to": "pr",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A bug report",
+      "narration": "Issue #412: dates show in the wrong time zone on invoices. The developer assigns it to a coding agent.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "agent",
+          "label": "Fix issue #412"
+        }
+      ],
+      "metrics": {
+        "tests": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Explore before editing",
+      "narration": "The agent searches the repository, reads the relevant files and existing tests to understand how dates flow through the code.",
+      "keyIdea": "Good agents **read** a lot before they **write**.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "repo",
+          "label": "search \"formatDate\""
+        },
+        {
+          "from": "repo",
+          "to": "agent",
+          "label": "3 files + tests",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Reproduce first",
+      "narration": "It writes a failing test that captures the bug, so \"fixed\" has a precise meaning.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "sandbox",
+          "label": "add test · run"
+        },
+        {
+          "from": "sandbox",
+          "to": "agent",
+          "label": "1 failing ✗",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "tests": {
+          "value": "1 failing",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Edit and run",
+      "narration": "The agent edits the formatting function and runs the whole test suite in an isolated sandbox.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "repo",
+          "label": "edit invoice/format.ts",
+          "kind": "data"
+        },
+        {
+          "from": "agent",
+          "to": "sandbox",
+          "label": "run all tests"
+        },
+        {
+          "from": "sandbox",
+          "to": "agent",
+          "label": "2 failing ✗",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "tests": {
+          "value": "2 failing",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Read failures, iterate",
+      "narration": "A different test broke. The agent reads the error, adjusts, and runs again until everything passes.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "repo",
+          "label": "adjust edit",
+          "kind": "data"
+        },
+        {
+          "from": "agent",
+          "to": "sandbox",
+          "label": "run all tests"
+        },
+        {
+          "from": "sandbox",
+          "to": "agent",
+          "label": "all passing ✓",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "tests": {
+          "value": "412 passing",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Open a pull request",
+      "narration": "It opens a PR describing the cause, the fix and the new test. A human reviews and merges.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "pr",
+          "label": "PR: fix tz on invoices"
+        },
+        {
+          "from": "dev",
+          "to": "pr",
+          "label": "review ✓"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Guardrails",
+      "narration": "Run in a sandbox without production credentials, limit network access, cap iterations, and never let the agent merge its own changes.",
+      "highlight": [
+        "sandbox",
+        "pr"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Explore, reproduce with a test, edit, run, read failures, iterate, open a PR, human review.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+      "url": "https://arxiv.org/abs/2310.06770",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "SWE-agent: Agent-Computer Interfaces",
+      "url": "https://arxiv.org/abs/2405.15793",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why write a failing test first?",
+      "options": [
+        "It is faster",
+        "It defines precisely what \"fixed\" means",
+        "To slow the agent",
+        "Tests are optional"
+      ],
+      "answer": 1,
+      "explanation": "A reproduction turns a vague bug into a checkable goal."
+    },
+    {
+      "question": "Where should a coding agent run code?",
+      "options": [
+        "Production servers",
+        "An isolated sandbox",
+        "The developer laptop with all keys",
+        "Anywhere"
+      ],
+      "answer": 1,
+      "explanation": "Isolation limits damage from mistakes."
+    }
+  ]
+}

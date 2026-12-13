@@ -1,0 +1,292 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "gitops-reconcile",
+  "title": "GitOps: Git as the Source of Truth",
+  "track": "DevOps",
+  "order": 6,
+  "summary": "A controller in the cluster pulls desired state from Git, applies it, reverts drift, and makes rollback a git revert.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "gitops",
+    "argo cd",
+    "flux",
+    "kubernetes",
+    "drift"
+  ],
+  "objectives": [
+    "Explain **pull-based** deployment",
+    "Detect and fix **drift**",
+    "Roll back with **git revert**"
+  ],
+  "metrics": [
+    {
+      "id": "sync",
+      "label": "Sync status"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dev",
+      "label": "Developer",
+      "icon": "👩‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 90,
+      "w": 150
+    },
+    {
+      "id": "git",
+      "label": "Config repo",
+      "sub": "desired state",
+      "icon": "🌿",
+      "kind": "store",
+      "x": 400,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "ops",
+      "label": "Someone with kubectl",
+      "sub": "manual change",
+      "icon": "🧑‍🔧",
+      "kind": "actor",
+      "x": 690,
+      "y": 90,
+      "w": 200
+    },
+    {
+      "id": "ctrl",
+      "label": "GitOps controller",
+      "sub": "Argo CD / Flux",
+      "icon": "🔄",
+      "kind": "service",
+      "x": 400,
+      "y": 360,
+      "w": 190
+    },
+    {
+      "id": "k8s",
+      "label": "Cluster",
+      "sub": "actual state",
+      "icon": "☸️",
+      "kind": "service",
+      "x": 690,
+      "y": 360,
+      "w": 160
+    }
+  ],
+  "edges": [
+    {
+      "from": "dev",
+      "to": "git"
+    },
+    {
+      "from": "git",
+      "to": "ctrl"
+    },
+    {
+      "from": "ctrl",
+      "to": "k8s"
+    },
+    {
+      "from": "ops",
+      "to": "k8s"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Who changed production?",
+      "narration": "Deploys come from CI jobs, laptops and late-night kubectl commands. Nobody is sure what is actually running or why.",
+      "highlight": [
+        "ops",
+        "k8s"
+      ],
+      "metrics": {
+        "sync": {
+          "value": "unknown",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Desired state lives in Git",
+      "narration": "Every change to the cluster is a commit to a config repository: reviewed, versioned and auditable. A controller inside the cluster makes reality match it.",
+      "keyIdea": "**Pull, not push**: the cluster fetches its config, so CI never needs cluster credentials.",
+      "highlight": [
+        "git",
+        "ctrl"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Merge a change",
+      "narration": "A pull request bumps the image to version 2.4 and raises replicas to five. It is reviewed and merged like code.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "git",
+          "label": "PR: image 2.4, replicas 5"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "The controller syncs",
+      "narration": "The controller notices the new commit, compares it with the cluster and applies the difference.",
+      "flows": [
+        {
+          "from": "git",
+          "to": "ctrl",
+          "label": "new commit a41f"
+        },
+        {
+          "from": "ctrl",
+          "to": "k8s",
+          "label": "apply diff"
+        },
+        {
+          "from": "k8s",
+          "to": "ctrl",
+          "label": "synced ✓",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "sync": {
+          "value": "synced · a41f",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Drift",
+      "narration": "Someone scales the deployment to two replicas by hand during an incident. The controller detects that the cluster no longer matches Git.",
+      "flows": [
+        {
+          "from": "ops",
+          "to": "k8s",
+          "label": "kubectl scale --replicas=2",
+          "kind": "error"
+        },
+        {
+          "from": "k8s",
+          "to": "ctrl",
+          "label": "out of sync",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "sync": {
+          "value": "drifted",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Self-heal",
+      "narration": "With self-heal on, the controller puts it back to five. Lasting changes must go through Git, so the record stays true.",
+      "flows": [
+        {
+          "from": "ctrl",
+          "to": "k8s",
+          "label": "reapply replicas=5"
+        }
+      ],
+      "metrics": {
+        "sync": {
+          "value": "synced",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Rollback is git revert",
+      "narration": "Version 2.4 misbehaves. Reverting the commit is the rollback, and the controller does the rest, with a full audit trail.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "git",
+          "label": "git revert a41f"
+        },
+        {
+          "from": "git",
+          "to": "ctrl",
+          "label": "commit c07b"
+        },
+        {
+          "from": "ctrl",
+          "to": "k8s",
+          "label": "apply 2.3"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Secrets don't belong in Git",
+      "narration": "Store encrypted secrets (sealed secrets, SOPS) or references to an external secret store, never plain values.",
+      "highlight": [
+        "git"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Git holds desired state; a pull-based controller reconciles continuously; drift is detected and fixed; rollback is a revert.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "OpenGitOps principles",
+      "url": "https://opengitops.dev/",
+      "publisher": "OpenGitOps"
+    },
+    {
+      "title": "Argo CD documentation",
+      "url": "https://argo-cd.readthedocs.io/",
+      "publisher": "Argo"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In GitOps, how does a change reach production?",
+      "options": [
+        "SSH into nodes",
+        "A commit to the config repo, applied by a controller",
+        "A CI job with admin credentials",
+        "Email to ops"
+      ],
+      "answer": 1,
+      "explanation": "Git is the single source of truth."
+    },
+    {
+      "question": "What happens to a manual kubectl change with self-heal on?",
+      "options": [
+        "It becomes permanent",
+        "The controller reverts it to match Git",
+        "Git is updated automatically",
+        "The cluster crashes"
+      ],
+      "answer": 1,
+      "explanation": "Reconciliation removes drift."
+    },
+    {
+      "question": "How do you roll back?",
+      "options": [
+        "Delete the cluster",
+        "git revert the change",
+        "Edit pods by hand",
+        "Restore etcd"
+      ],
+      "answer": 1,
+      "explanation": "Reverting the commit changes desired state back."
+    }
+  ]
+}

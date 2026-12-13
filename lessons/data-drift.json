@@ -1,0 +1,258 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "data-drift",
+  "title": "Detecting Data & Concept Drift",
+  "track": "AIOps & MLOps",
+  "order": 6,
+  "summary": "The world changes after you ship. Monitor input distributions and outcomes so you know when a model needs retraining.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "mlops",
+    "drift",
+    "monitoring",
+    "retraining"
+  ],
+  "objectives": [
+    "Distinguish **data** and **concept** drift",
+    "Use **distribution tests**",
+    "Gate **retraining**"
+  ],
+  "metrics": [
+    {
+      "id": "psi",
+      "label": "PSI"
+    },
+    {
+      "id": "err",
+      "label": "Forecast error"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "live",
+      "label": "Live inputs",
+      "sub": "this week",
+      "icon": "📥",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "base",
+      "label": "Training baseline",
+      "sub": "last year",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "mon",
+      "label": "Drift monitor",
+      "sub": "PSI · KS test",
+      "icon": "📉",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "labels",
+      "label": "Delayed labels",
+      "sub": "real outcomes",
+      "icon": "🏷️",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "alert",
+      "label": "Alert",
+      "icon": "🚨",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "retrain",
+      "label": "Retrain pipeline",
+      "icon": "🔁",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "live",
+      "to": "mon"
+    },
+    {
+      "from": "base",
+      "to": "mon"
+    },
+    {
+      "from": "mon",
+      "to": "alert"
+    },
+    {
+      "from": "mon",
+      "to": "labels"
+    },
+    {
+      "from": "alert",
+      "to": "retrain"
+    },
+    {
+      "from": "labels",
+      "to": "retrain"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Silent decay",
+      "narration": "A demand-forecast model was accurate at launch. Six months later a new product line and a price change have quietly made it wrong.",
+      "highlight": [
+        "live"
+      ],
+      "metrics": {
+        "psi": "—",
+        "err": {
+          "value": "+38%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Two kinds of drift",
+      "narration": "**Data drift**: inputs look different (more mobile users, new product types). **Concept drift**: the same inputs now lead to different outcomes.",
+      "keyIdea": "Watch the **inputs** early and the **outcomes** when labels arrive.",
+      "highlight": [
+        "live",
+        "labels"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Compare distributions",
+      "narration": "The monitor compares this week's feature distributions with the training baseline using tests like the population stability index.",
+      "flows": [
+        {
+          "from": "live",
+          "to": "mon",
+          "label": "this week"
+        },
+        {
+          "from": "base",
+          "to": "mon",
+          "label": "baseline"
+        }
+      ],
+      "metrics": {
+        "psi": {
+          "value": "0.31",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Alert with context",
+      "narration": "PSI above 0.25 on \"basket size\" raises an alert showing which features moved and by how much.",
+      "flows": [
+        {
+          "from": "mon",
+          "to": "alert",
+          "label": "basket_size PSI 0.31",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Confirm with outcomes",
+      "narration": "When real sales arrive, error is measured directly. Rising error confirms the model, not just the data, has drifted.",
+      "flows": [
+        {
+          "from": "mon",
+          "to": "labels",
+          "label": "join outcomes"
+        },
+        {
+          "from": "labels",
+          "to": "retrain",
+          "label": "MAE +38%"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Retrain and validate",
+      "narration": "Retraining on recent data runs automatically, but the new model still passes evaluation gates before release.",
+      "flows": [
+        {
+          "from": "alert",
+          "to": "retrain",
+          "label": "trigger"
+        },
+        {
+          "from": "labels",
+          "to": "retrain",
+          "label": "fresh data",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "err": {
+          "value": "back to baseline",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Monitor input distributions, confirm with outcomes, alert with context, retrain through the same quality gates.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Learning under Concept Drift: A Review",
+      "url": "https://arxiv.org/abs/2004.03045",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Concept drift",
+      "url": "https://en.wikipedia.org/wiki/Concept_drift",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is concept drift?",
+      "options": [
+        "Inputs change format",
+        "The relationship between inputs and outcomes changes",
+        "The model file is corrupted",
+        "GPU drivers update"
+      ],
+      "answer": 1,
+      "explanation": "Same inputs, different right answers."
+    },
+    {
+      "question": "Why monitor inputs if labels are what matter?",
+      "options": [
+        "Inputs are prettier",
+        "Labels often arrive late; inputs give early warning",
+        "Labels are illegal",
+        "It is cheaper to retrain"
+      ],
+      "answer": 1,
+      "explanation": "Early signal."
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "topological-sort",
+  "title": "Topological Sort: Ordering with Dependencies",
+  "track": "Algorithms",
+  "order": 7,
+  "summary": "Kahn's algorithm orders tasks so every prerequisite comes first, and detects impossible cycles.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "topological sort",
+    "dag",
+    "kahn",
+    "dependencies",
+    "build systems"
+  ],
+  "objectives": [
+    "Compute **in-degrees**",
+    "Run **Kahn's algorithm**",
+    "Detect **cycles**"
+  ],
+  "metrics": [
+    {
+      "id": "order",
+      "label": "Order so far"
+    },
+    {
+      "id": "ready",
+      "label": "Ready"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "A",
+      "label": "Programming 101",
+      "sub": "in-degree 0",
+      "icon": "📘",
+      "kind": "service",
+      "x": 120,
+      "y": 90,
+      "w": 200
+    },
+    {
+      "id": "B",
+      "label": "Data Structures",
+      "sub": "in-degree 1",
+      "icon": "📗",
+      "kind": "service",
+      "x": 400,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "D",
+      "label": "Algorithms",
+      "sub": "in-degree 2",
+      "icon": "📙",
+      "kind": "service",
+      "x": 670,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "C",
+      "label": "Discrete Math",
+      "sub": "in-degree 0",
+      "icon": "📐",
+      "kind": "service",
+      "x": 120,
+      "y": 360,
+      "w": 200
+    },
+    {
+      "id": "E",
+      "label": "Databases",
+      "sub": "in-degree 1",
+      "icon": "🗄️",
+      "kind": "service",
+      "x": 400,
+      "y": 360,
+      "w": 190
+    },
+    {
+      "id": "F",
+      "label": "Capstone",
+      "sub": "in-degree 2",
+      "icon": "🎓",
+      "kind": "service",
+      "x": 670,
+      "y": 360,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "A",
+      "to": "E"
+    },
+    {
+      "from": "E",
+      "to": "F"
+    },
+    {
+      "from": "D",
+      "to": "F"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Plan a course schedule",
+      "narration": "Six courses, some with prerequisites. We need an order where no course comes before the ones it depends on. Build tools, spreadsheets and package managers solve the same problem.",
+      "highlight": [],
+      "metrics": {
+        "order": "—",
+        "ready": "?"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Count incoming arrows",
+      "narration": "Each course's **in-degree** is how many prerequisites it still waits for. Anything at zero can be taken now.",
+      "keyIdea": "Kahn's algorithm: repeatedly take something with **no remaining prerequisites**.",
+      "highlight": [
+        "A",
+        "C"
+      ],
+      "metrics": {
+        "ready": "A, C"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Take Programming 101",
+      "narration": "Output A. Every course that depended on it loses one prerequisite: Data Structures and Databases drop to zero.",
+      "flows": [
+        {
+          "from": "A",
+          "to": "B",
+          "label": "−1"
+        },
+        {
+          "from": "A",
+          "to": "E",
+          "label": "−1"
+        }
+      ],
+      "metrics": {
+        "order": "A",
+        "ready": "C, B, E"
+      },
+      "nodeText": {
+        "A": {
+          "sub": "done #1"
+        },
+        "B": {
+          "sub": "in-degree 0"
+        },
+        "E": {
+          "sub": "in-degree 0"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Take Discrete Math, then Data Structures",
+      "narration": "Output C: Algorithms drops to one. Output B: Algorithms drops to zero and becomes ready.",
+      "flows": [
+        {
+          "from": "C",
+          "to": "D",
+          "label": "−1"
+        },
+        {
+          "from": "B",
+          "to": "D",
+          "label": "−1"
+        }
+      ],
+      "metrics": {
+        "order": "A, C, B",
+        "ready": "E, D"
+      },
+      "nodeText": {
+        "C": {
+          "sub": "done #2"
+        },
+        "B": {
+          "sub": "done #3"
+        },
+        "D": {
+          "sub": "in-degree 0"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Databases, Algorithms, Capstone",
+      "narration": "Output E, then D. The capstone loses its last prerequisite and comes last.",
+      "flows": [
+        {
+          "from": "E",
+          "to": "F",
+          "label": "−1"
+        },
+        {
+          "from": "D",
+          "to": "F",
+          "label": "−1"
+        }
+      ],
+      "metrics": {
+        "order": {
+          "value": "A, C, B, E, D, F",
+          "tone": "good"
+        },
+        "ready": "F"
+      },
+      "nodeText": {
+        "E": {
+          "sub": "done #4"
+        },
+        "D": {
+          "sub": "done #5"
+        },
+        "F": {
+          "sub": "done #6"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Cycles have no order",
+      "narration": "If Algorithms also required Capstone, neither could ever reach zero. When the queue empties before every node is output, there is a **cycle**, and that is the error to report.",
+      "highlight": [
+        "D",
+        "F"
+      ],
+      "metrics": {
+        "order": "cycle → stuck"
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "More than one right answer",
+      "narration": "C, A, B, E, D, F is also valid. A DFS-based method, ordering nodes by when they finish, gives another. Both run in O(V + E).",
+      "highlight": []
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Count in-degrees, queue the zeros, output one, decrement its dependants, repeat. Leftover nodes mean a cycle.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Topological sorting",
+      "url": "https://en.wikipedia.org/wiki/Topological_sorting",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which tasks can start immediately?",
+      "options": [
+        "Those with the most dependants",
+        "Those with in-degree 0",
+        "The alphabetically first",
+        "Leaves of the graph"
+      ],
+      "answer": 1,
+      "explanation": "In-degree 0 means no remaining prerequisites."
+    },
+    {
+      "question": "Kahn's algorithm finishes with unprocessed nodes. What does that mean?",
+      "options": [
+        "It is still running",
+        "The graph has a cycle",
+        "The graph is a tree",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Nodes in a cycle never reach in-degree 0."
+    },
+    {
+      "question": "Is a topological order unique?",
+      "options": [
+        "Always",
+        "Not necessarily",
+        "Only for trees",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "Any order that respects dependencies is valid; often several exist."
+    }
+  ]
+}

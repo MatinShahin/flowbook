@@ -1,0 +1,274 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "multi-agent-orchestration",
+  "title": "Multi-Agent Orchestration",
+  "track": "AI Agents",
+  "order": 3,
+  "summary": "An orchestrator splits a big task across specialist agents, merges their work and checks it against the goal.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "multi-agent",
+    "orchestrator",
+    "delegation",
+    "reflection"
+  ],
+  "objectives": [
+    "Describe the **orchestrator-worker** pattern",
+    "Spot where reflection fits",
+    "Weigh quality gains against cost"
+  ],
+  "metrics": [
+    {
+      "id": "agents",
+      "label": "Agents used"
+    },
+    {
+      "id": "cost",
+      "label": "Token cost"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 140
+    },
+    {
+      "id": "orch",
+      "label": "Orchestrator",
+      "sub": "plans & delegates",
+      "icon": "🧭",
+      "kind": "model",
+      "x": 360,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "res",
+      "label": "Research agent",
+      "sub": "web search",
+      "icon": "🔎",
+      "kind": "model",
+      "x": 650,
+      "y": 70,
+      "w": 190
+    },
+    {
+      "id": "ana",
+      "label": "Analyst agent",
+      "sub": "runs code",
+      "icon": "📊",
+      "kind": "model",
+      "x": 650,
+      "y": 225,
+      "w": 190
+    },
+    {
+      "id": "wri",
+      "label": "Writer agent",
+      "sub": "drafts the report",
+      "icon": "✍️",
+      "kind": "model",
+      "x": 650,
+      "y": 380,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "orch"
+    },
+    {
+      "from": "orch",
+      "to": "res"
+    },
+    {
+      "from": "orch",
+      "to": "ana"
+    },
+    {
+      "from": "orch",
+      "to": "wri"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Too much for one context",
+      "narration": "A user wants a report comparing electric-car sales in three markets. One agent juggling search, analysis and writing in a single context gets slow and muddled.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "orch",
+          "label": "Compare EV sales: NO, CN, US"
+        }
+      ],
+      "metrics": {
+        "agents": "1",
+        "cost": "1×"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Split by specialty",
+      "narration": "An **orchestrator** breaks the goal into subtasks with clear inputs and outputs. Each worker gets a small, focused context and only the tools it needs.",
+      "highlight": [
+        "orch"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Research",
+      "narration": "The research agent searches and returns figures with sources.",
+      "flows": [
+        {
+          "from": "orch",
+          "to": "res",
+          "label": "find 2025 sales + sources"
+        },
+        {
+          "from": "res",
+          "to": "orch",
+          "label": "figures + 6 sources",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "agents": "2",
+        "cost": "2.1×"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Analysis",
+      "narration": "The analyst agent runs code over the figures to compute growth and market share. It depends on the research, so it runs second.",
+      "flows": [
+        {
+          "from": "orch",
+          "to": "ana",
+          "label": "growth + share table"
+        },
+        {
+          "from": "ana",
+          "to": "orch",
+          "label": "table + chart",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "agents": "3",
+        "cost": "3.4×"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Write, then review",
+      "narration": "The writer drafts. The orchestrator checks the draft against the goal, finds an uncited claim and sends it back. This review step is **reflection**.",
+      "flows": [
+        {
+          "from": "orch",
+          "to": "wri",
+          "label": "draft with table"
+        },
+        {
+          "from": "wri",
+          "to": "orch",
+          "label": "draft v1",
+          "kind": "response"
+        },
+        {
+          "from": "orch",
+          "to": "wri",
+          "label": "revise: cite CN figure",
+          "kind": "error"
+        },
+        {
+          "from": "wri",
+          "to": "orch",
+          "label": "draft v2",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "cost": "4.8×"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Deliver",
+      "narration": "The checked report goes back to the user.",
+      "flows": [
+        {
+          "from": "orch",
+          "to": "user",
+          "label": "report + sources",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "More agents, more cost",
+      "narration": "Every hand-off costs tokens and adds a point of failure, and agents can pass errors along confidently. Use several agents only when the work splits cleanly; run independent subtasks in parallel.",
+      "highlight": [
+        "orch"
+      ],
+      "metrics": {
+        "cost": {
+          "value": "4.8×",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Plan, delegate, merge, review. Focused contexts improve quality; the price is cost and coordination.",
+      "highlight": []
+    }
+  ],
+  "carrier": "robot",
+  "references": [
+    {
+      "title": "How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/engineering/built-multi-agent-research-system",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "AutoGen: Multi-Agent Conversation Framework",
+      "url": "https://arxiv.org/abs/2308.08155",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "When is a multi-agent design most worth it?",
+      "options": [
+        "Always",
+        "When the task splits cleanly into independent specialties",
+        "For one-line answers",
+        "When cost must be minimal"
+      ],
+      "answer": 1,
+      "explanation": "Clean splits give focused contexts; otherwise coordination overhead dominates."
+    },
+    {
+      "question": "The orchestrator sending a draft back for fixes is an example of...",
+      "options": [
+        "Routing",
+        "Reflection",
+        "Retrieval",
+        "Fine-tuning"
+      ],
+      "answer": 1,
+      "explanation": "Checking output against the goal and iterating is reflection."
+    }
+  ]
+}

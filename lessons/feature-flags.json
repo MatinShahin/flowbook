@@ -1,0 +1,214 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "feature-flags",
+  "title": "Feature Flags",
+  "track": "DevOps",
+  "order": 12,
+  "summary": "Separate deploy from release: ship code dark, turn it on for some users, and turn it off in seconds.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "feature flags",
+    "release",
+    "experiments",
+    "trunk-based"
+  ],
+  "objectives": [
+    "Separate **deploy** and **release**",
+    "Run **gradual rollouts**",
+    "Manage **flag debt**"
+  ],
+  "metrics": [
+    {
+      "id": "rb",
+      "label": "Rollback time"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dev",
+      "label": "Developer",
+      "sub": "merges to main",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "deploy",
+      "label": "Deploy",
+      "sub": "code ships dark",
+      "icon": "🚀",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "flags",
+      "label": "Flag service",
+      "sub": "rules per user",
+      "icon": "🎚️",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "app",
+      "label": "App",
+      "sub": "if flag on...",
+      "icon": "📱",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "users",
+      "label": "Users",
+      "sub": "5% see new checkout",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "dev",
+      "to": "deploy"
+    },
+    {
+      "from": "deploy",
+      "to": "app"
+    },
+    {
+      "from": "flags",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "users"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Big-bang releases",
+      "narration": "A new checkout is finished. Releasing it means a risky deploy, and rolling back means another deploy.",
+      "highlight": [
+        "deploy"
+      ],
+      "metrics": {
+        "rb": {
+          "value": "30 min rollback",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Ship it dark",
+      "narration": "The new code is merged and deployed behind a flag that is off. Nobody sees it yet.",
+      "keyIdea": "**Deploy** puts code on servers; **release** shows it to users.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "deploy",
+          "label": "merge"
+        },
+        {
+          "from": "deploy",
+          "to": "app",
+          "label": "new checkout (off)"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Roll out gradually",
+      "narration": "The flag is turned on for staff, then 5 percent of users, while error rates and conversion are watched.",
+      "flows": [
+        {
+          "from": "flags",
+          "to": "app",
+          "label": "on for 5%"
+        },
+        {
+          "from": "app",
+          "to": "users",
+          "label": "new checkout",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Kill switch",
+      "narration": "Errors rise for one card type. Flipping the flag off restores the old checkout for everyone in seconds, with no deploy.",
+      "flows": [
+        {
+          "from": "flags",
+          "to": "app",
+          "label": "off ✗",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "rb": {
+          "value": "5 s rollback",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Flag debt",
+      "narration": "Old flags pile up and make code hard to reason about. Give each flag an owner and an expiry date, and delete it after full rollout.",
+      "highlight": [
+        "flags"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Deploy dark, release by rule, watch metrics, kill fast, and clean up flags.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Feature Toggles (Pete Hodgson)",
+      "url": "https://martinfowler.com/articles/feature-toggles.html",
+      "publisher": "martinfowler.com"
+    },
+    {
+      "title": "OpenFeature specification",
+      "url": "https://openfeature.dev/specification/",
+      "publisher": "OpenFeature"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a feature flag separate?",
+      "options": [
+        "Frontend and backend",
+        "Deploying code from releasing it to users",
+        "Testing and coding",
+        "Dev and ops teams"
+      ],
+      "answer": 1,
+      "explanation": "Deploy ≠ release."
+    },
+    {
+      "question": "What is flag debt?",
+      "options": [
+        "Cost of the flag service",
+        "Stale flags cluttering code",
+        "Slow flags",
+        "Unpaid licences"
+      ],
+      "answer": 1,
+      "explanation": "Remove flags after rollout."
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "lora-fine-tuning",
+  "title": "Fine-Tuning with LoRA",
+  "track": "Advanced AI",
+  "order": 1,
+  "summary": "Teach a base model a narrow job by training a tiny adapter instead of billions of weights.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "fine-tuning",
+    "lora",
+    "qlora",
+    "peft",
+    "training"
+  ],
+  "objectives": [
+    "Decide when **fine-tuning** beats prompting",
+    "Explain how **LoRA** and **QLoRA** save memory",
+    "Evaluate honestly on held-out data"
+  ],
+  "metrics": [
+    {
+      "id": "acc",
+      "label": "Accuracy"
+    },
+    {
+      "id": "cost",
+      "label": "Cost / 1k calls"
+    },
+    {
+      "id": "lat",
+      "label": "Latency"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "data",
+      "label": "Training data",
+      "sub": "4k labelled chats",
+      "icon": "📂",
+      "kind": "store",
+      "x": 110,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "base",
+      "label": "Base model",
+      "sub": "7B · weights frozen",
+      "icon": "🧊",
+      "kind": "model",
+      "x": 400,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "evals",
+      "label": "Eval set",
+      "sub": "held-out 400 chats",
+      "icon": "🧪",
+      "kind": "service",
+      "x": 690,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "trainer",
+      "label": "Trainer",
+      "sub": "one GPU",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 110,
+      "y": 360,
+      "w": 160
+    },
+    {
+      "id": "adapter",
+      "label": "LoRA adapter",
+      "sub": "~0.2% of the params",
+      "icon": "🧩",
+      "kind": "tool",
+      "x": 400,
+      "y": 360,
+      "w": 200
+    },
+    {
+      "id": "reg",
+      "label": "Model registry",
+      "sub": "versioned adapters",
+      "icon": "📦",
+      "kind": "store",
+      "x": 690,
+      "y": 360,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "data",
+      "to": "trainer"
+    },
+    {
+      "from": "trainer",
+      "to": "base"
+    },
+    {
+      "from": "trainer",
+      "to": "adapter"
+    },
+    {
+      "from": "base",
+      "to": "adapter",
+      "label": "combined",
+      "dashed": true
+    },
+    {
+      "from": "adapter",
+      "to": "evals"
+    },
+    {
+      "from": "adapter",
+      "to": "reg"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Good model, wrong job",
+      "narration": "A bike-rental company uses a general 7B model to tag support chats by reason. It is fluent but inconsistent, and the prompt has grown to two pages of rules to compensate.",
+      "highlight": [
+        "base"
+      ],
+      "metrics": {
+        "acc": {
+          "value": "71%",
+          "tone": "bad"
+        },
+        "cost": "$0.90",
+        "lat": "2.1 s"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Teach it once instead of telling it every time",
+      "narration": "Prompting repeats the instructions on every call. **Fine-tuning** bakes the behaviour into the model, so the prompt can shrink.",
+      "keyIdea": "When the same long instructions repeat on every call, training can be cheaper than prompting.",
+      "highlight": [
+        "base",
+        "data"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Prepare the data",
+      "narration": "Four thousand real chats, each labelled with the correct reason. Duplicates and personal data are removed and the set is split into training, validation and a held-out test set.",
+      "flows": [
+        {
+          "from": "data",
+          "to": "trainer",
+          "label": "prompt → label pairs",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Freeze the base, train an adapter",
+      "narration": "Full fine-tuning updates all seven billion weights. **LoRA** freezes them and learns two small matrices per layer whose product is added to the original weights, so only a tiny fraction trains.",
+      "keyIdea": "**QLoRA** goes further: the frozen base is loaded in 4-bit, so a 7B model trains on one consumer GPU.",
+      "flows": [
+        {
+          "from": "trainer",
+          "to": "base",
+          "label": "forward pass"
+        },
+        {
+          "from": "trainer",
+          "to": "adapter",
+          "label": "update A·B (rank 16)",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Evaluate on unseen chats",
+      "narration": "The adapted model labels the held-out set. Accuracy jumps, and the two-page prompt shrinks to two lines, so each call gets cheaper and faster.",
+      "flows": [
+        {
+          "from": "adapter",
+          "to": "evals",
+          "label": "label 400 chats"
+        },
+        {
+          "from": "evals",
+          "to": "adapter",
+          "label": "accuracy 93%",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "acc": {
+          "value": "93%",
+          "tone": "good"
+        },
+        "cost": {
+          "value": "$0.30",
+          "tone": "good"
+        },
+        "lat": {
+          "value": "0.8 s",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Ship a small file",
+      "narration": "The adapter is only tens of megabytes. One base model can serve many adapters, swapping in the right one per task.",
+      "flows": [
+        {
+          "from": "adapter",
+          "to": "reg",
+          "label": "adapter v3 · 38 MB",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Forgetting and overfitting",
+      "narration": "Train too long and the model memorises the training chats or loses general skills. Watch validation loss, keep a general benchmark in the eval set, and compare against a well-prompted baseline.",
+      "highlight": [
+        "evals"
+      ],
+      "metrics": {
+        "acc": {
+          "value": "93% (test)",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Clean data, frozen base, small trainable adapter, honest evaluation on held-out data. Fine-tune for behaviour and format; use RAG for facts that change.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+      "url": "https://arxiv.org/abs/2106.09685",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+      "url": "https://arxiv.org/abs/2305.14314",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does LoRA train?",
+      "options": [
+        "All model weights",
+        "Small low-rank matrices added to frozen weights",
+        "Only the tokenizer",
+        "The embedding index"
+      ],
+      "answer": 1,
+      "explanation": "The base stays frozen; low-rank matrices A and B learn the update."
+    },
+    {
+      "question": "Your facts change weekly. Fine-tune or RAG?",
+      "options": [
+        "Fine-tune weekly",
+        "RAG",
+        "Neither",
+        "Raise temperature"
+      ],
+      "answer": 1,
+      "explanation": "Fine-tuning teaches behaviour; retrieval keeps changing facts current."
+    }
+  ]
+}

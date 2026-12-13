@@ -1,0 +1,326 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "union-find",
+  "title": "Union-Find (Disjoint Sets)",
+  "track": "Algorithms",
+  "order": 10,
+  "summary": "Track which items are connected as links are added, with near-constant-time union and find.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "union find",
+    "disjoint set",
+    "graphs",
+    "kruskal"
+  ],
+  "objectives": [
+    "Explain **find** and **union**",
+    "Apply **rank** and **path compression**",
+    "Use it for connectivity problems"
+  ],
+  "metrics": [
+    {
+      "id": "groups",
+      "label": "Groups"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "label": "A",
+      "sub": "root",
+      "kind": "store",
+      "x": 120,
+      "y": 90,
+      "w": 100
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "sub": "root",
+      "kind": "store",
+      "x": 320,
+      "y": 90,
+      "w": 100
+    },
+    {
+      "id": "c",
+      "label": "C",
+      "sub": "root",
+      "kind": "store",
+      "x": 520,
+      "y": 90,
+      "w": 100
+    },
+    {
+      "id": "d",
+      "label": "D",
+      "sub": "root",
+      "kind": "store",
+      "x": 120,
+      "y": 330,
+      "w": 100
+    },
+    {
+      "id": "e",
+      "label": "E",
+      "sub": "root",
+      "kind": "store",
+      "x": 320,
+      "y": 330,
+      "w": 100
+    },
+    {
+      "id": "f",
+      "label": "F",
+      "sub": "root",
+      "kind": "store",
+      "x": 520,
+      "y": 330,
+      "w": 100
+    },
+    {
+      "id": "q",
+      "label": "Query",
+      "sub": "same group?",
+      "icon": "❓",
+      "kind": "tool",
+      "x": 720,
+      "y": 210,
+      "w": 120
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "a",
+      "to": "d"
+    },
+    {
+      "from": "d",
+      "to": "e"
+    },
+    {
+      "from": "e",
+      "to": "f"
+    },
+    {
+      "from": "c",
+      "to": "q"
+    },
+    {
+      "from": "f",
+      "to": "q",
+      "dashed": true
+    },
+    {
+      "from": "b",
+      "to": "e",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Who is connected?",
+      "narration": "Six computers; cables are added one at a time. After any addition we want to know instantly whether two machines can reach each other.",
+      "highlight": [],
+      "metrics": {
+        "groups": "6"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Each group has a leader",
+      "narration": "Every item points to a parent; following parents reaches the group's root. Two items are connected if they share a root.",
+      "keyIdea": "**find** = follow parents to the root; **union** = point one root at the other.",
+      "highlight": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "union(A, B), union(B, C)",
+      "narration": "B's root becomes A; then C joins too. One group {A, B, C}.",
+      "flows": [
+        {
+          "from": "b",
+          "to": "a",
+          "label": "parent = A",
+          "kind": "data"
+        },
+        {
+          "from": "c",
+          "to": "b",
+          "label": "join",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "groups": "4"
+      },
+      "nodeText": {
+        "b": {
+          "sub": "→ A"
+        },
+        "c": {
+          "sub": "→ A"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "union(D, E), union(E, F)",
+      "narration": "A second group forms with root D.",
+      "flows": [
+        {
+          "from": "e",
+          "to": "d",
+          "label": "parent = D",
+          "kind": "data"
+        },
+        {
+          "from": "f",
+          "to": "e",
+          "label": "join",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "groups": "2"
+      },
+      "nodeText": {
+        "e": {
+          "sub": "→ D"
+        },
+        "f": {
+          "sub": "→ D"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "find(C) vs find(F)",
+      "narration": "C's root is A; F's root is D. Different roots: not connected.",
+      "highlight": [
+        "c",
+        "f",
+        "q",
+        "a",
+        "d"
+      ],
+      "flows": [
+        {
+          "from": "c",
+          "to": "q",
+          "label": "root A"
+        },
+        {
+          "from": "f",
+          "to": "q",
+          "label": "root D"
+        }
+      ],
+      "nodeText": {
+        "q": {
+          "sub": "no ✗"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "union(B, E) merges the groups",
+      "narration": "Now D's root points to A. A query again finds the same root: connected.",
+      "flows": [
+        {
+          "from": "e",
+          "to": "b",
+          "label": "root D → A",
+          "kind": "data"
+        },
+        {
+          "from": "c",
+          "to": "q",
+          "label": "root A"
+        },
+        {
+          "from": "f",
+          "to": "q",
+          "label": "root A"
+        }
+      ],
+      "metrics": {
+        "groups": {
+          "value": "1",
+          "tone": "good"
+        }
+      },
+      "nodeText": {
+        "d": {
+          "sub": "→ A"
+        },
+        "q": {
+          "sub": "yes ✓"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Keep trees flat",
+      "narration": "**Union by rank** attaches the smaller tree under the larger; **path compression** points nodes straight at the root during find. Together they make operations effectively constant time.",
+      "highlight": [
+        "a"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Parents point to roots; find follows them, union links roots. With rank and path compression it is near O(1). Used in Kruskal's MST and network connectivity.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Disjoint-set data structure",
+      "url": "https://en.wikipedia.org/wiki/Disjoint-set_data_structure",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How do you test whether X and Y are connected?",
+      "options": [
+        "BFS each time",
+        "Compare find(X) and find(Y)",
+        "Count edges",
+        "Sort them"
+      ],
+      "answer": 1,
+      "explanation": "Same root means same set."
+    },
+    {
+      "question": "What does path compression do?",
+      "options": [
+        "Deletes nodes",
+        "Points visited nodes directly at the root",
+        "Merges groups",
+        "Sorts parents"
+      ],
+      "answer": 1,
+      "explanation": "It flattens trees for faster future finds."
+    }
+  ]
+}

@@ -1,0 +1,403 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "story-api-journey",
+  "title": "The Journey of an API Request",
+  "track": "Stories",
+  "order": 1,
+  "summary": "Follow one tap from phone to database and back, then replay it over plain HTTP to see what an eavesdropper sees.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "story",
+    "http",
+    "https",
+    "dns",
+    "cdn",
+    "load balancer",
+    "api gateway"
+  ],
+  "objectives": [
+    "Name each **hop** of a request",
+    "See what **TLS** protects",
+    "Explain the gateway's checks"
+  ],
+  "metrics": [
+    {
+      "id": "time",
+      "label": "Elapsed"
+    },
+    {
+      "id": "eve",
+      "label": "Eavesdropper"
+    }
+  ],
+  "modes": [
+    {
+      "id": "https",
+      "label": "HTTPS"
+    },
+    {
+      "id": "http",
+      "label": "HTTP"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "phone",
+      "label": "Maya's phone",
+      "sub": "taps \"Track order\"",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "wifi",
+      "label": "Café Wi-Fi",
+      "sub": "shared network",
+      "icon": "📶",
+      "kind": "external",
+      "x": 100,
+      "y": 390,
+      "w": 170
+    },
+    {
+      "id": "dns",
+      "label": "DNS",
+      "sub": "name → IP",
+      "icon": "📇",
+      "kind": "external",
+      "x": 100,
+      "y": 60,
+      "w": 140
+    },
+    {
+      "id": "edge",
+      "label": "CDN edge",
+      "sub": "nearby city",
+      "icon": "🌍",
+      "kind": "service",
+      "x": 340,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "gw",
+      "label": "API gateway",
+      "sub": "auth · rate limit",
+      "icon": "🚪",
+      "kind": "service",
+      "x": 560,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "svc",
+      "label": "Orders service",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 560,
+      "y": 390,
+      "w": 170
+    },
+    {
+      "id": "db",
+      "label": "Database",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 740,
+      "y": 300,
+      "w": 120
+    }
+  ],
+  "edges": [
+    {
+      "from": "phone",
+      "to": "dns"
+    },
+    {
+      "from": "phone",
+      "to": "edge"
+    },
+    {
+      "from": "phone",
+      "to": "wifi",
+      "label": "Eve is listening",
+      "dashed": true
+    },
+    {
+      "from": "edge",
+      "to": "gw"
+    },
+    {
+      "from": "gw",
+      "to": "svc"
+    },
+    {
+      "from": "svc",
+      "to": "db"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One tap",
+      "narration": "Maya taps \"Track order\" while sitting in a café. In about a tenth of a second, that tap crosses half a dozen systems. Let's follow it.",
+      "highlight": [
+        "phone"
+      ],
+      "metrics": {
+        "time": "0 ms",
+        "eve": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Find the address",
+      "narration": "The phone asks DNS for the API's IP address.",
+      "flows": [
+        {
+          "from": "phone",
+          "to": "dns",
+          "label": "api.shop.example?"
+        },
+        {
+          "from": "dns",
+          "to": "phone",
+          "label": "203.0.113.10",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "time": "12 ms"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Connect to the nearest edge",
+      "narration": "The phone connects to a CDN edge in a nearby city and sets up an encrypted TLS session.",
+      "flows": [
+        {
+          "from": "phone",
+          "to": "edge",
+          "label": "TLS handshake + GET /orders/77"
+        }
+      ],
+      "metrics": {
+        "time": "38 ms",
+        "eve": {
+          "value": "sees gibberish",
+          "tone": "good"
+        }
+      },
+      "variants": {
+        "http": {
+          "narration": "Over plain HTTP there is no handshake. The request, including Maya's login token, travels as readable text across the café Wi-Fi.",
+          "flows": [
+            {
+              "from": "phone",
+              "to": "edge",
+              "label": "GET /orders/77 · token=abc123",
+              "kind": "error"
+            }
+          ],
+          "metrics": {
+            "time": "25 ms",
+            "eve": {
+              "value": "sees everything",
+              "tone": "bad"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Eve on the café Wi-Fi",
+      "narration": "Anyone on the same network can capture packets. With HTTPS, Eve sees only which site Maya contacted and some encrypted bytes.",
+      "highlight": [
+        "phone",
+        "wifi"
+      ],
+      "flows": [
+        {
+          "from": "phone",
+          "to": "wifi",
+          "label": "encrypted bytes",
+          "kind": "data"
+        }
+      ],
+      "variants": {
+        "http": {
+          "narration": "Over HTTP, Eve copies the token straight from the request and can now act as Maya: read her orders, change her address.",
+          "keyIdea": "Without TLS, **anyone on the path** can read and change traffic.",
+          "flows": [
+            {
+              "from": "phone",
+              "to": "wifi",
+              "label": "token=abc123 (copied!)",
+              "kind": "error"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Edge to gateway",
+      "narration": "Order status is personal, so the edge forwards it to the API gateway instead of caching it.",
+      "flows": [
+        {
+          "from": "edge",
+          "to": "gw",
+          "label": "GET /orders/77"
+        }
+      ],
+      "metrics": {
+        "time": "52 ms"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "The gateway checks",
+      "narration": "The gateway validates Maya's token, applies her rate limit, attaches a trace ID and routes to the orders service.",
+      "keyIdea": "One **trace ID** follows the request through every hop, so logs can be stitched together.",
+      "flows": [
+        {
+          "from": "gw",
+          "to": "svc",
+          "label": "authorised · trace=9f2c"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "The work",
+      "narration": "The orders service reads the order from the database.",
+      "flows": [
+        {
+          "from": "svc",
+          "to": "db",
+          "label": "SELECT ... id=77"
+        },
+        {
+          "from": "db",
+          "to": "svc",
+          "label": "status: shipped",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "time": "88 ms"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "And back",
+      "narration": "The answer retraces the path, and Maya sees \"Shipped\".",
+      "flows": [
+        {
+          "from": "svc",
+          "to": "gw",
+          "label": "200 {shipped}",
+          "kind": "response"
+        },
+        {
+          "from": "gw",
+          "to": "edge",
+          "label": "200",
+          "kind": "response"
+        },
+        {
+          "from": "edge",
+          "to": "phone",
+          "label": "Shipped 🎉",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "time": {
+          "value": "104 ms",
+          "tone": "good"
+        }
+      },
+      "variants": {
+        "http": {
+          "narration": "The answer comes back in plain text too, and Eve now holds a working token. Same journey, one missing layer.",
+          "flows": [
+            {
+              "from": "svc",
+              "to": "gw",
+              "label": "200 {shipped}",
+              "kind": "response"
+            },
+            {
+              "from": "gw",
+              "to": "edge",
+              "label": "200",
+              "kind": "response"
+            },
+            {
+              "from": "edge",
+              "to": "phone",
+              "label": "Shipped (and leaked)",
+              "kind": "error"
+            }
+          ],
+          "metrics": {
+            "time": "91 ms",
+            "eve": {
+              "value": "has the token",
+              "tone": "bad"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "DNS, TLS to the edge, gateway checks, service work, database, and back, in about 100 milliseconds. Switch to the HTTP version to compare.",
+      "highlight": []
+    }
+  ],
+  "carrier": "courier",
+  "references": [
+    {
+      "title": "An overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+      "publisher": "MDN"
+    },
+    {
+      "title": "RFC 9110: HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110",
+      "publisher": "IETF"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What can an eavesdropper on café Wi-Fi read from an HTTPS request?",
+      "options": [
+        "The full URL and token",
+        "Roughly which site is contacted, not the content",
+        "Everything",
+        "Nothing at all"
+      ],
+      "answer": 1,
+      "explanation": "TLS hides content and headers; the destination is still visible."
+    },
+    {
+      "question": "What is the trace ID added by the gateway for?",
+      "options": [
+        "Billing",
+        "Linking logs from every hop of one request",
+        "Encryption",
+        "Caching"
+      ],
+      "answer": 1,
+      "explanation": "Distributed tracing stitches the journey together."
+    }
+  ]
+}

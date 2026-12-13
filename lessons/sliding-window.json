@@ -1,0 +1,358 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "sliding-window",
+  "title": "Two Pointers & Sliding Windows",
+  "track": "Algorithms",
+  "order": 9,
+  "summary": "Find the longest substring without repeating characters in one pass by growing and shrinking a window.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "sliding window",
+    "two pointers",
+    "strings",
+    "hash set"
+  ],
+  "objectives": [
+    "Run a **sliding window** by hand",
+    "Explain why it is **O(n)**",
+    "Recognise problems it fits"
+  ],
+  "metrics": [
+    {
+      "id": "win",
+      "label": "Window"
+    },
+    {
+      "id": "best",
+      "label": "Best length"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "i0",
+      "label": "a",
+      "sub": "[0]",
+      "kind": "store",
+      "x": 70,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i1",
+      "label": "b",
+      "sub": "[1]",
+      "kind": "store",
+      "x": 165,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i2",
+      "label": "c",
+      "sub": "[2]",
+      "kind": "store",
+      "x": 260,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i3",
+      "label": "a",
+      "sub": "[3]",
+      "kind": "store",
+      "x": 355,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i4",
+      "label": "b",
+      "sub": "[4]",
+      "kind": "store",
+      "x": 450,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i5",
+      "label": "c",
+      "sub": "[5]",
+      "kind": "store",
+      "x": 545,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i6",
+      "label": "b",
+      "sub": "[6]",
+      "kind": "store",
+      "x": 640,
+      "y": 225,
+      "w": 80
+    },
+    {
+      "id": "i7",
+      "label": "b",
+      "sub": "[7]",
+      "kind": "store",
+      "x": 735,
+      "y": 225,
+      "w": 80
+    }
+  ],
+  "edges": [
+    {
+      "from": "i0",
+      "to": "i1"
+    },
+    {
+      "from": "i1",
+      "to": "i2"
+    },
+    {
+      "from": "i2",
+      "to": "i3"
+    },
+    {
+      "from": "i3",
+      "to": "i4"
+    },
+    {
+      "from": "i4",
+      "to": "i5"
+    },
+    {
+      "from": "i5",
+      "to": "i6"
+    },
+    {
+      "from": "i6",
+      "to": "i7"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Longest run of unique letters",
+      "narration": "In \"abcabcbb\", what is the longest stretch with no repeated letter? Checking every substring takes O(n²) or worse.",
+      "highlight": [
+        "i0",
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5",
+        "i6",
+        "i7"
+      ],
+      "metrics": {
+        "win": "—",
+        "best": "0"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "A window with two edges",
+      "narration": "Keep a window between a left and a right pointer, and a set of letters inside it. Move right to grow; when a repeat appears, move left to shrink until it is gone.",
+      "keyIdea": "Each pointer only moves **forward**, so the whole scan is **O(n)**.",
+      "highlight": [
+        "i0"
+      ],
+      "nodeText": {
+        "i0": {
+          "sub": "[0] L R"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Grow to \"abc\"",
+      "narration": "Right moves over a, b, c: all new. Window length 3.",
+      "highlight": [
+        "i0",
+        "i1",
+        "i2"
+      ],
+      "flows": [
+        {
+          "from": "i0",
+          "to": "i1",
+          "label": "add b"
+        },
+        {
+          "from": "i1",
+          "to": "i2",
+          "label": "add c"
+        }
+      ],
+      "metrics": {
+        "win": "\"abc\"",
+        "best": "3"
+      },
+      "nodeText": {
+        "i0": {
+          "sub": "[0] L"
+        },
+        "i2": {
+          "sub": "[2] R"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "A repeat: \"a\" again",
+      "narration": "Right reaches the second a. It is already in the window, so left moves past the first a.",
+      "highlight": [
+        "i1",
+        "i2",
+        "i3"
+      ],
+      "flows": [
+        {
+          "from": "i2",
+          "to": "i3",
+          "label": "add a?"
+        }
+      ],
+      "metrics": {
+        "win": "\"bca\"",
+        "best": "3"
+      },
+      "nodeText": {
+        "i0": {
+          "sub": "[0]"
+        },
+        "i1": {
+          "sub": "[1] L"
+        },
+        "i2": {
+          "sub": "[2]"
+        },
+        "i3": {
+          "sub": "[3] R"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Slide on",
+      "narration": "The same happens for b and c: the window slides, keeping length 3.",
+      "highlight": [
+        "i3",
+        "i4",
+        "i5"
+      ],
+      "flows": [
+        {
+          "from": "i3",
+          "to": "i4",
+          "label": "add b"
+        },
+        {
+          "from": "i4",
+          "to": "i5",
+          "label": "add c"
+        }
+      ],
+      "metrics": {
+        "win": "\"abc\"",
+        "best": "3"
+      },
+      "nodeText": {
+        "i1": {
+          "sub": "[1]"
+        },
+        "i3": {
+          "sub": "[3] L"
+        },
+        "i5": {
+          "sub": "[5] R"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Double b",
+      "narration": "At index 7 the window shrinks all the way to the last b. Best stays 3.",
+      "highlight": [
+        "i7"
+      ],
+      "flows": [
+        {
+          "from": "i5",
+          "to": "i6",
+          "label": "add b"
+        },
+        {
+          "from": "i6",
+          "to": "i7",
+          "label": "add b"
+        }
+      ],
+      "metrics": {
+        "win": "\"b\"",
+        "best": {
+          "value": "3",
+          "tone": "good"
+        }
+      },
+      "nodeText": {
+        "i3": {
+          "sub": "[3]"
+        },
+        "i5": {
+          "sub": "[5]"
+        },
+        "i7": {
+          "sub": "[7] L R"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "The pattern",
+      "narration": "Sliding windows solve \"longest or shortest contiguous range with a property\": max sum of k items, smallest subarray with sum ≥ target, anagram search.",
+      "highlight": []
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Grow with right, shrink with left until the window is valid again, track the best. One pass, O(n).",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Minimum stack and minimum queue (sliding windows)",
+      "url": "https://cp-algorithms.com/data_structures/stack_queue_modification.html",
+      "publisher": "cp-algorithms"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why is the sliding window O(n)?",
+      "options": [
+        "It uses recursion",
+        "Each pointer moves forward at most n times",
+        "It sorts first",
+        "It skips letters"
+      ],
+      "answer": 1,
+      "explanation": "Total pointer moves are bounded by 2n."
+    },
+    {
+      "question": "What does the window's set store?",
+      "options": [
+        "All letters seen",
+        "Letters currently inside the window",
+        "The answer",
+        "Indexes of repeats"
+      ],
+      "answer": 1,
+      "explanation": "It lets you detect a repeat in O(1)."
+    }
+  ]
+}

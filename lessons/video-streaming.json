@@ -1,0 +1,234 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "video-streaming",
+  "title": "Designing Video Upload & Streaming",
+  "track": "System Design",
+  "order": 26,
+  "summary": "From one big upload to smooth playback on any connection: chunked uploads, transcoding ladders, segments and CDNs.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "video",
+    "hls",
+    "transcoding",
+    "cdn",
+    "system design"
+  ],
+  "objectives": [
+    "Design **resumable uploads**",
+    "Explain **transcoding ladders**",
+    "Describe **adaptive bitrate** streaming"
+  ],
+  "metrics": [
+    {
+      "id": "buf",
+      "label": "Playback"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "creator",
+      "label": "Creator",
+      "sub": "uploads 2 GB",
+      "icon": "🎥",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "upload",
+      "label": "Upload service",
+      "sub": "resumable chunks",
+      "icon": "⬆️",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "raw",
+      "label": "Raw storage",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "trans",
+      "label": "Transcoders",
+      "sub": "1080p · 720p · 360p",
+      "icon": "🎞️",
+      "kind": "service",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "cdn",
+      "label": "CDN",
+      "sub": "4 s segments",
+      "icon": "🌍",
+      "kind": "external",
+      "x": 700,
+      "y": 380
+    },
+    {
+      "id": "viewer",
+      "label": "Viewer",
+      "sub": "adaptive player",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "creator",
+      "to": "upload"
+    },
+    {
+      "from": "upload",
+      "to": "raw"
+    },
+    {
+      "from": "raw",
+      "to": "trans"
+    },
+    {
+      "from": "trans",
+      "to": "cdn"
+    },
+    {
+      "from": "cdn",
+      "to": "viewer"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Big files, shaky networks",
+      "narration": "A creator uploads a 2 GB video over hotel Wi-Fi. Viewers watch on everything from fibre to a train.",
+      "highlight": [
+        "creator",
+        "viewer"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Resumable chunked upload",
+      "narration": "The file is sent in 8 MB chunks straight to object storage via signed URLs. A dropped connection resumes from the last chunk.",
+      "flows": [
+        {
+          "from": "creator",
+          "to": "upload",
+          "label": "chunk 117 of 256"
+        },
+        {
+          "from": "upload",
+          "to": "raw",
+          "label": "store chunks",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Transcode a ladder",
+      "narration": "Workers convert the video into several resolutions and bitrates in parallel, each cut into short segments.",
+      "keyIdea": "One upload becomes **many renditions** split into **segments**.",
+      "flows": [
+        {
+          "from": "raw",
+          "to": "trans",
+          "label": "job"
+        },
+        {
+          "from": "trans",
+          "to": "cdn",
+          "label": "segments + playlist",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Adaptive playback",
+      "narration": "The player downloads a playlist, then picks segment quality each few seconds based on measured bandwidth.",
+      "flows": [
+        {
+          "from": "cdn",
+          "to": "viewer",
+          "label": "720p segment 14",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "buf": {
+          "value": "0 stalls",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Network drops",
+      "narration": "In a tunnel, bandwidth falls. The player switches to 360p for the next segment instead of stalling.",
+      "flows": [
+        {
+          "from": "cdn",
+          "to": "viewer",
+          "label": "360p segment 15",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "buf": {
+          "value": "quality ↓, no stall",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Resumable uploads, parallel transcoding into a bitrate ladder, small segments on a CDN, and an adaptive player.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 8216: HTTP Live Streaming",
+      "url": "https://www.rfc-editor.org/rfc/rfc8216",
+      "publisher": "IETF"
+    },
+    {
+      "title": "Live streaming web audio and video",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery/Live_streaming_web_audio_and_video",
+      "publisher": "MDN"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why split video into short segments?",
+      "options": [
+        "To save disk",
+        "So players can switch quality every few seconds",
+        "For DRM only",
+        "To hide metadata"
+      ],
+      "answer": 1,
+      "explanation": "Segments enable adaptive bitrate."
+    },
+    {
+      "question": "What makes uploads resumable?",
+      "options": [
+        "Bigger files",
+        "Uploading in numbered chunks",
+        "Compression",
+        "HTTP/1.0"
+      ],
+      "answer": 1,
+      "explanation": "Restart from the last chunk."
+    }
+  ]
+}

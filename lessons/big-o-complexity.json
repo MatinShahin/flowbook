@@ -1,0 +1,233 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "big-o-complexity",
+  "title": "Big-O: How Code Scales",
+  "track": "Algorithms",
+  "order": 1,
+  "summary": "Describe how running time grows as input grows, so you can predict which code survives a million users.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "big-o",
+    "complexity",
+    "performance",
+    "algorithms"
+  ],
+  "objectives": [
+    "Read **Big-O** notation",
+    "Rank common **growth rates**",
+    "Replace **quadratic** code"
+  ],
+  "metrics": [
+    {
+      "id": "t",
+      "label": "Time at 1M"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n",
+      "label": "Input size n",
+      "sub": "10 → 1,000,000",
+      "icon": "📏",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "o1",
+      "label": "O(1)",
+      "sub": "hash lookup",
+      "icon": "⚡",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "ologn",
+      "label": "O(log n)",
+      "sub": "binary search",
+      "icon": "🔎",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "on",
+      "label": "O(n)",
+      "sub": "scan a list",
+      "icon": "📜",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "on2",
+      "label": "O(n²)",
+      "sub": "compare all pairs",
+      "icon": "🐢",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "pick",
+      "label": "Your choice",
+      "icon": "🎯",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "n",
+      "to": "o1"
+    },
+    {
+      "from": "n",
+      "to": "on"
+    },
+    {
+      "from": "o1",
+      "to": "ologn"
+    },
+    {
+      "from": "on",
+      "to": "on2"
+    },
+    {
+      "from": "ologn",
+      "to": "pick"
+    },
+    {
+      "from": "on2",
+      "to": "pick"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Fast on my laptop",
+      "narration": "A duplicate check runs instantly on 100 test records, then takes hours on a million in production.",
+      "highlight": [
+        "n"
+      ],
+      "metrics": {
+        "t": "—"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Growth, not seconds",
+      "narration": "Big-O ignores constants and hardware and asks: when n grows ten times, how much more work?",
+      "keyIdea": "Big-O describes **growth rate**, usually in the worst case.",
+      "highlight": [
+        "n"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Constant and logarithmic",
+      "narration": "O(1): a hash lookup takes the same time at any size. O(log n): binary search on a million items needs about 20 steps.",
+      "flows": [
+        {
+          "from": "n",
+          "to": "o1",
+          "label": "n = 1M → 1 step"
+        },
+        {
+          "from": "o1",
+          "to": "ologn",
+          "label": "log₂ 1M ≈ 20"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Linear and quadratic",
+      "narration": "O(n): scanning touches each item once. O(n²): comparing every pair of a million items is half a trillion comparisons.",
+      "flows": [
+        {
+          "from": "n",
+          "to": "on",
+          "label": "1M steps"
+        },
+        {
+          "from": "on",
+          "to": "on2",
+          "label": "5×10¹¹ steps",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "t": {
+          "value": "hours",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Fix the algorithm",
+      "narration": "Using a hash set for \"seen before\" turns the O(n²) duplicate check into O(n).",
+      "flows": [
+        {
+          "from": "ologn",
+          "to": "pick",
+          "label": "hash set: O(n) total",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "t": {
+          "value": "0.2 s",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "O(1) < O(log n) < O(n) < O(n log n) < O(n²). Pick data structures that keep growth low.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Big O notation",
+      "url": "https://en.wikipedia.org/wiki/Big_O_notation",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Big-O Cheat Sheet",
+      "url": "https://www.bigocheatsheet.com/",
+      "publisher": "bigocheatsheet.com"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Binary search on 1 million items takes roughly how many steps?",
+      "options": [
+        "1",
+        "20",
+        "1,000",
+        "1,000,000"
+      ],
+      "answer": 1,
+      "explanation": "log₂(1,000,000) ≈ 20."
+    },
+    {
+      "question": "What does Big-O ignore?",
+      "options": [
+        "Growth rate",
+        "Constant factors and hardware speed",
+        "Input size",
+        "Loops"
+      ],
+      "answer": 1,
+      "explanation": "Only growth matters."
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "embeddings-vector-search",
+  "title": "Embeddings & Vector Search",
+  "track": "LLM Foundations",
+  "order": 4,
+  "summary": "How text becomes vectors, why similar meanings land close together, and how an index finds neighbours in milliseconds.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "embeddings",
+    "vector search",
+    "cosine similarity",
+    "ann",
+    "hnsw"
+  ],
+  "objectives": [
+    "Explain what an **embedding** represents",
+    "Describe **cosine similarity** and ANN search",
+    "Know when to add keyword search and re-ranking"
+  ],
+  "metrics": [
+    {
+      "id": "hits",
+      "label": "Relevant hits"
+    },
+    {
+      "id": "lat",
+      "label": "Search time"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dev",
+      "label": "Developer",
+      "sub": "indexes FAQs",
+      "icon": "👩‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "emb",
+      "label": "Embedding model",
+      "sub": "text → 1,536 numbers",
+      "icon": "🔢",
+      "kind": "model",
+      "x": 380,
+      "y": 70,
+      "w": 190
+    },
+    {
+      "id": "idx",
+      "label": "Vector index",
+      "sub": "HNSW graph",
+      "icon": "🗃️",
+      "kind": "store",
+      "x": 680,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "user",
+      "label": "Shopper",
+      "sub": "types a question",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "app",
+      "label": "Search API",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 380,
+      "y": 380,
+      "w": 160
+    },
+    {
+      "id": "res",
+      "label": "Results",
+      "sub": "top 3 by meaning",
+      "icon": "📋",
+      "kind": "tool",
+      "x": 680,
+      "y": 380,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "dev",
+      "to": "emb"
+    },
+    {
+      "from": "emb",
+      "to": "idx"
+    },
+    {
+      "from": "user",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "emb"
+    },
+    {
+      "from": "app",
+      "to": "idx"
+    },
+    {
+      "from": "app",
+      "to": "res"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Keyword search misses the point",
+      "narration": "A shop's help search finds nothing for \"my parcel never came\", because the FAQ says \"lost delivery\". The words differ; the meaning is the same.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "app",
+          "label": "\"my parcel never came\""
+        },
+        {
+          "from": "app",
+          "to": "res",
+          "label": "0 keyword matches",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "hits": {
+          "value": "0",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Meaning as coordinates",
+      "narration": "An **embedding model** turns any text into a long list of numbers. Training places texts with similar meaning near each other in that space.",
+      "keyIdea": "Distance between vectors ≈ difference in **meaning**.",
+      "highlight": [
+        "emb"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Index the FAQ once",
+      "narration": "Every FAQ answer is embedded and stored in a vector index.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "emb",
+          "label": "120 FAQ answers"
+        },
+        {
+          "from": "emb",
+          "to": "idx",
+          "label": "120 vectors",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Embed the question",
+      "narration": "At query time the question is embedded with the same model, so it lives in the same space.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "emb",
+          "label": "\"my parcel never came\""
+        },
+        {
+          "from": "emb",
+          "to": "app",
+          "label": "[0.08, −0.41, ...]",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Find the nearest neighbours",
+      "narration": "The index compares directions using **cosine similarity**. Approximate algorithms like HNSW jump through a graph of neighbours instead of comparing against every vector.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "idx",
+          "label": "k = 3 nearest"
+        },
+        {
+          "from": "idx",
+          "to": "app",
+          "label": "\"Lost delivery\" 0.91 ...",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "hits": {
+          "value": "3",
+          "tone": "good"
+        },
+        "lat": "8 ms"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Show results",
+      "narration": "The shopper sees the lost-delivery answer first, even though they never typed those words.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "res",
+          "label": "1. Lost delivery ✓",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Similar is not always relevant",
+      "narration": "Vectors capture topic, not facts or negation: \"can I return\" and \"can't return\" sit close together. Combine with keyword search and re-ranking for precise results.",
+      "highlight": [
+        "idx",
+        "res"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Embed documents once, embed each query with the same model, find nearest neighbours with an approximate index, re-rank when precision matters.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Sentence-BERT: Sentence Embeddings using Siamese Networks",
+      "url": "https://arxiv.org/abs/1908.10084",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "HNSW: Efficient approximate nearest neighbour search",
+      "url": "https://arxiv.org/abs/1603.09320",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why must queries use the same embedding model as the documents?",
+      "options": [
+        "Licensing",
+        "Different models produce incompatible vector spaces",
+        "Different models are more expensive",
+        "Storage format"
+      ],
+      "answer": 1,
+      "explanation": "Distances only mean something within one space."
+    },
+    {
+      "question": "What does an approximate nearest-neighbour index trade away?",
+      "options": [
+        "All accuracy",
+        "A little recall for a lot of speed",
+        "Security",
+        "Storage space only"
+      ],
+      "answer": 1,
+      "explanation": "ANN may miss a rare true neighbour but answers in milliseconds."
+    }
+  ]
+}

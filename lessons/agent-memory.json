@@ -1,0 +1,249 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "agent-memory",
+  "title": "Agent Memory: Short-Term, Long-Term & Episodic",
+  "track": "AI Agents",
+  "order": 6,
+  "summary": "What an agent should remember, where it goes, and how memories are extracted, stored, recalled and forgotten.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "agent memory",
+    "long-term memory",
+    "episodic memory",
+    "rag"
+  ],
+  "objectives": [
+    "Distinguish **working, long-term and episodic** memory",
+    "Run the **extract, store, recall** pipeline",
+    "Design for **updates and deletion**"
+  ],
+  "metrics": [
+    {
+      "id": "mem",
+      "label": "Remembered"
+    }
+  ],
+  "carrier": "robot",
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "sub": "Sam",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "agent",
+      "label": "Assistant agent",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 350,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "stm",
+      "label": "Working memory",
+      "sub": "this conversation",
+      "icon": "📋",
+      "kind": "tool",
+      "x": 350,
+      "y": 60,
+      "w": 180
+    },
+    {
+      "id": "ltm",
+      "label": "Long-term memory",
+      "sub": "facts & preferences",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 650,
+      "y": 120,
+      "w": 190
+    },
+    {
+      "id": "epi",
+      "label": "Episodic memory",
+      "sub": "past sessions",
+      "icon": "📚",
+      "kind": "store",
+      "x": 650,
+      "y": 350,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "stm"
+    },
+    {
+      "from": "agent",
+      "to": "ltm"
+    },
+    {
+      "from": "agent",
+      "to": "epi"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Every chat starts from zero",
+      "narration": "Sam tells the assistant, again, that he is vegetarian and lives in Porto. Without memory, every session forgets him.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "agent",
+          "label": "I'm vegetarian, in Porto (again)"
+        }
+      ],
+      "metrics": {
+        "mem": "0 facts"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Three kinds of memory",
+      "narration": "**Working memory** is the current context window. **Long-term memory** holds stable facts and preferences. **Episodic memory** stores summaries of past sessions.",
+      "highlight": [
+        "stm",
+        "ltm",
+        "epi"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Extract what matters",
+      "narration": "After a turn, a background step extracts durable facts, not the whole transcript: \"diet: vegetarian\", \"city: Porto\".",
+      "keyIdea": "Store **facts**, not transcripts.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "ltm",
+          "label": "diet=vegetarian · city=Porto",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "mem": "2 facts"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Summarise the session",
+      "narration": "The conversation is compressed into a short episode: \"planned a Lisbon trip, chose trains over flights\".",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "epi",
+          "label": "episode #14 summary",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Next week, recall",
+      "narration": "Sam asks for dinner ideas. The agent retrieves relevant facts and episodes before answering.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "agent",
+          "label": "Dinner ideas for Friday?"
+        },
+        {
+          "from": "agent",
+          "to": "ltm",
+          "label": "recall prefs"
+        },
+        {
+          "from": "ltm",
+          "to": "agent",
+          "label": "vegetarian · Porto",
+          "kind": "response"
+        },
+        {
+          "from": "agent",
+          "to": "stm",
+          "label": "add to context",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Personal answer",
+      "narration": "The answer fits Sam without him repeating himself.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "user",
+          "label": "3 veggie spots in Porto",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Forgetting is a feature",
+      "narration": "Facts change (\"I moved to Lyon\"), so newer facts must overwrite old ones. Users must be able to see and delete what is remembered, and sensitive data should not be stored at all.",
+      "highlight": [
+        "ltm"
+      ],
+      "metrics": {
+        "mem": "user can view & delete"
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Working memory is the window; long-term stores facts; episodic stores summaries. Extract, store, recall, update and forget deliberately.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Generative Agents: Interactive Simulacra of Human Behavior",
+      "url": "https://arxiv.org/abs/2304.03442",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "MemGPT: Towards LLMs as Operating Systems",
+      "url": "https://arxiv.org/abs/2310.08560",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What should long-term memory store?",
+      "options": [
+        "Full transcripts",
+        "Durable facts and preferences",
+        "Model weights",
+        "Tool schemas"
+      ],
+      "answer": 1,
+      "explanation": "Compact facts are cheap to recall and easy to correct."
+    },
+    {
+      "question": "Sam moved cities. What should happen?",
+      "options": [
+        "Keep both cities",
+        "The new fact replaces the old one",
+        "Delete all memory",
+        "Ignore it"
+      ],
+      "answer": 1,
+      "explanation": "Memory needs update rules, not just appends."
+    }
+  ]
+}

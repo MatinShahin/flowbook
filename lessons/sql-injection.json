@@ -1,0 +1,240 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "sql-injection",
+  "title": "SQL Injection & Parameterized Queries",
+  "track": "Identity & Security",
+  "order": 2,
+  "summary": "See how user input becomes code in a concatenated query, and why parameters fix it.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "owasp",
+    "sql injection",
+    "security",
+    "parameterized queries"
+  ],
+  "objectives": [
+    "Explain how **concatenation** enables injection",
+    "Fix it with **parameterized queries**",
+    "Add defense-in-depth layers"
+  ],
+  "metrics": [
+    {
+      "id": "risk",
+      "label": "Risk"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "att",
+      "label": "Attacker",
+      "sub": "types into a form",
+      "icon": "🕵️",
+      "kind": "actor",
+      "x": 110,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "app",
+      "label": "Login endpoint",
+      "sub": "builds a SQL query",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 390,
+      "y": 225,
+      "w": 190
+    },
+    {
+      "id": "db",
+      "label": "Database",
+      "sub": "users table",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 670,
+      "y": 225,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "att",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "db"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A login form",
+      "narration": "A login form checks a username and password against the database. The developer builds the query by gluing strings together.",
+      "flows": [
+        {
+          "from": "att",
+          "to": "app",
+          "label": "user=alice · pass=****"
+        }
+      ],
+      "metrics": {
+        "risk": {
+          "value": "hidden",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Concatenation",
+      "narration": "The input is pasted straight into the SQL text: WHERE user equals quote alice quote AND pass equals the password.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "db",
+          "label": "WHERE user='alice' AND pass=..."
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Input that is really code",
+      "narration": "The attacker types a quote, then OR 1 equals 1, then a comment marker.",
+      "flows": [
+        {
+          "from": "att",
+          "to": "app",
+          "label": "user=' OR '1'='1' --",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "risk": {
+          "value": "critical",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "The query is rewritten",
+      "narration": "The quote closes the string early, the OR makes the condition always true, and the comment removes the password check. The database returns every user.",
+      "keyIdea": "Injection happens when **data is mixed into code** that another system parses.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "db",
+          "label": "WHERE user='' OR '1'='1' --",
+          "kind": "error"
+        },
+        {
+          "from": "db",
+          "to": "app",
+          "label": "all rows · logged in as admin",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Parameters keep data as data",
+      "narration": "With a parameterized query, the SQL text has placeholders, and values are sent separately. The database never parses the values as SQL, whatever characters they contain.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "db",
+          "label": "WHERE user=$1 AND pass=$2"
+        }
+      ],
+      "metrics": {
+        "risk": {
+          "value": "fixed",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "The same attack fails",
+      "narration": "The attacker's text is now just a strange username that matches nobody.",
+      "flows": [
+        {
+          "from": "att",
+          "to": "app",
+          "label": "' OR '1'='1' --",
+          "kind": "error"
+        },
+        {
+          "from": "app",
+          "to": "db",
+          "label": "$1 = \"' OR '1'='1' --\""
+        },
+        {
+          "from": "db",
+          "to": "app",
+          "label": "0 rows",
+          "kind": "response"
+        },
+        {
+          "from": "app",
+          "to": "att",
+          "label": "401 Unauthorized",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Layers still matter",
+      "narration": "Also give the app a database user with least privilege, store password hashes rather than passwords, validate input, and log suspicious patterns. The same idea applies to shell commands and prompts.",
+      "highlight": [
+        "app",
+        "db"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Never build queries by string concatenation. Use parameters or a safe query builder, and limit what a compromised query could reach.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "SQL Injection Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "publisher": "OWASP"
+    },
+    {
+      "title": "OWASP Top 10",
+      "url": "https://owasp.org/Top10/",
+      "publisher": "OWASP"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why do parameterized queries stop injection?",
+      "options": [
+        "They escape quotes in the browser",
+        "Values are sent separately and never parsed as SQL",
+        "They encrypt input",
+        "They block long input"
+      ],
+      "answer": 1,
+      "explanation": "The query structure is fixed before any user data is considered."
+    },
+    {
+      "question": "Which is NOT a primary defense against SQL injection?",
+      "options": [
+        "Parameterized queries",
+        "Least-privilege database user",
+        "Hiding the login page URL",
+        "Safe ORM query builders"
+      ],
+      "answer": 2,
+      "explanation": "Obscurity does not change how input is interpreted."
+    }
+  ]
+}

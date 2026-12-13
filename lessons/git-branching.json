@@ -1,0 +1,283 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "git-branching",
+  "title": "Branching: Trunk-Based vs GitFlow",
+  "track": "DevOps",
+  "order": 10,
+  "summary": "Two ways teams integrate work: short-lived branches into main with feature flags, or long-lived develop and release branches.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "git",
+    "branching",
+    "trunk based development",
+    "gitflow",
+    "feature flags"
+  ],
+  "objectives": [
+    "Contrast **trunk-based** and **GitFlow**",
+    "Use **feature flags**",
+    "Choose a strategy for your release model"
+  ],
+  "metrics": [
+    {
+      "id": "merge",
+      "label": "Merges"
+    },
+    {
+      "id": "freq",
+      "label": "Releases"
+    }
+  ],
+  "modes": [
+    {
+      "id": "trunk",
+      "label": "Trunk-based"
+    },
+    {
+      "id": "gitflow",
+      "label": "GitFlow"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dev1",
+      "label": "Developer A",
+      "icon": "👩‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "dev2",
+      "label": "Developer B",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "main",
+      "label": "main",
+      "sub": "always releasable",
+      "icon": "🌿",
+      "kind": "store",
+      "x": 400,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "devb",
+      "label": "develop / release",
+      "sub": "long-lived branches",
+      "icon": "🌿",
+      "kind": "store",
+      "x": 680,
+      "y": 70,
+      "w": 190
+    },
+    {
+      "id": "prod",
+      "label": "Production",
+      "icon": "🚀",
+      "kind": "service",
+      "x": 680,
+      "y": 380,
+      "w": 150
+    }
+  ],
+  "edges": [
+    {
+      "from": "dev1",
+      "to": "main"
+    },
+    {
+      "from": "dev2",
+      "to": "main"
+    },
+    {
+      "from": "main",
+      "to": "prod"
+    },
+    {
+      "from": "main",
+      "to": "devb"
+    },
+    {
+      "from": "dev1",
+      "to": "devb",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Two people, one codebase",
+      "narration": "Two developers work on features that touch the same files. How and when their work meets decides how painful merging is.",
+      "highlight": [
+        "dev1",
+        "dev2"
+      ],
+      "metrics": {
+        "merge": "—",
+        "freq": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Integrate daily",
+      "narration": "In **trunk-based development** each change lives on a branch for hours, not weeks, and merges to main after review and CI.",
+      "flows": [
+        {
+          "from": "dev1",
+          "to": "main",
+          "label": "small PR"
+        },
+        {
+          "from": "dev2",
+          "to": "main",
+          "label": "small PR"
+        }
+      ],
+      "metrics": {
+        "merge": {
+          "value": "small, easy",
+          "tone": "good"
+        }
+      },
+      "variants": {
+        "gitflow": {
+          "narration": "In **GitFlow**, features live on branches off a long-lived develop branch for days or weeks, then merge back when finished.",
+          "flows": [
+            {
+              "from": "dev1",
+              "to": "devb",
+              "label": "feature/checkout (2 weeks)"
+            }
+          ],
+          "metrics": {
+            "merge": {
+              "value": "large, conflict-prone",
+              "tone": "bad"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Unfinished work",
+      "narration": "Half-built features merge behind a **feature flag**, switched off in production. Code ships continuously; features launch when ready.",
+      "keyIdea": "Separate **deploying** code from **releasing** features.",
+      "flows": [
+        {
+          "from": "dev1",
+          "to": "main",
+          "label": "flag: new_checkout=off",
+          "kind": "data"
+        }
+      ],
+      "variants": {
+        "gitflow": {
+          "narration": "Unfinished work stays on its branch, drifting further from develop each day.",
+          "highlight": [
+            "devb"
+          ]
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Releasing",
+      "narration": "Main is always releasable, so it deploys many times a day.",
+      "flows": [
+        {
+          "from": "main",
+          "to": "prod",
+          "label": "deploy (×8 today)"
+        }
+      ],
+      "metrics": {
+        "freq": {
+          "value": "many per day",
+          "tone": "good"
+        }
+      },
+      "variants": {
+        "gitflow": {
+          "narration": "A release branch is cut from develop, stabilised, then merged into main and back into develop.",
+          "flows": [
+            {
+              "from": "main",
+              "to": "devb",
+              "label": "merge release"
+            },
+            {
+              "from": "main",
+              "to": "prod",
+              "label": "release 2.4"
+            }
+          ],
+          "metrics": {
+            "freq": {
+              "value": "every few weeks",
+              "tone": "neutral"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Which fits?",
+      "narration": "Trunk-based needs strong CI and flags but suits web services with continuous delivery. GitFlow suits products with versioned releases and support branches, such as installed software.",
+      "highlight": [
+        "main",
+        "devb"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Short branches and flags integrate continuously; long branches batch work into releases. Choose by how you ship.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Trunk Based Development",
+      "url": "https://trunkbaseddevelopment.com/",
+      "publisher": "trunkbaseddevelopment.com"
+    },
+    {
+      "title": "A successful Git branching model",
+      "url": "https://nvie.com/posts/a-successful-git-branching-model/",
+      "publisher": "nvie.com"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In trunk-based development, unfinished features are usually...",
+      "options": [
+        "Kept on long branches",
+        "Merged behind feature flags",
+        "Deleted",
+        "Released anyway"
+      ],
+      "answer": 1,
+      "explanation": "Flags hide incomplete work in production."
+    },
+    {
+      "question": "Main risk of long-lived feature branches?",
+      "options": [
+        "Too many tests",
+        "Large, painful merges as branches drift",
+        "Slow CI",
+        "Smaller commits"
+      ],
+      "answer": 1,
+      "explanation": "The longer apart, the bigger the conflicts."
+    }
+  ]
+}

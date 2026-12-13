@@ -1,0 +1,251 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "sdlc-phases",
+  "title": "The Software Development Life Cycle",
+  "track": "SDLC & ADLC",
+  "order": 2,
+  "summary": "From idea to maintenance: requirements, design, build, test, release and operate, and how feedback loops connect them.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "sdlc",
+    "requirements",
+    "testing",
+    "release",
+    "agile"
+  ],
+  "objectives": [
+    "Name the **SDLC phases**",
+    "Write **testable** requirements",
+    "Contrast waterfall and iterative delivery"
+  ],
+  "nodes": [
+    {
+      "id": "cust",
+      "label": "Customer",
+      "sub": "has a problem",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "pm",
+      "label": "Product manager",
+      "sub": "requirements",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 360,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "arch",
+      "label": "Architect",
+      "sub": "design",
+      "icon": "👷",
+      "kind": "actor",
+      "x": 620,
+      "y": 70,
+      "w": 150
+    },
+    {
+      "id": "devs",
+      "label": "Developers",
+      "sub": "build",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 620,
+      "y": 380,
+      "w": 150
+    },
+    {
+      "id": "qa",
+      "label": "QA",
+      "sub": "test",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 360,
+      "y": 380,
+      "w": 140
+    },
+    {
+      "id": "ops",
+      "label": "Operations",
+      "sub": "release & run",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 100,
+      "y": 380,
+      "w": 160
+    }
+  ],
+  "edges": [
+    {
+      "from": "cust",
+      "to": "pm"
+    },
+    {
+      "from": "pm",
+      "to": "arch"
+    },
+    {
+      "from": "arch",
+      "to": "devs"
+    },
+    {
+      "from": "devs",
+      "to": "qa"
+    },
+    {
+      "from": "qa",
+      "to": "ops"
+    },
+    {
+      "from": "ops",
+      "to": "cust"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A clinic wants online booking",
+      "narration": "A clinic loses patients to phone queues and wants online appointment booking. Every software project, big or small, passes through the same stages.",
+      "flows": [
+        {
+          "from": "cust",
+          "to": "pm",
+          "label": "patients can't get through"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Requirements",
+      "narration": "The product manager turns the need into testable requirements: book, reschedule and cancel; reminders by SMS; must work on phones.",
+      "keyIdea": "A requirement is only good if you can **test** it.",
+      "flows": [
+        {
+          "from": "pm",
+          "to": "arch",
+          "label": "12 user stories + acceptance criteria"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Design",
+      "narration": "The architect chooses components and interfaces: a web app, a booking API, the existing patient database, an SMS provider.",
+      "flows": [
+        {
+          "from": "arch",
+          "to": "devs",
+          "label": "design + API contract"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Build and test",
+      "narration": "Developers build in small increments with unit tests; QA tests against the acceptance criteria and real devices.",
+      "flows": [
+        {
+          "from": "devs",
+          "to": "qa",
+          "label": "build 0.3"
+        },
+        {
+          "from": "qa",
+          "to": "devs",
+          "label": "2 bugs",
+          "kind": "error"
+        },
+        {
+          "from": "devs",
+          "to": "qa",
+          "label": "build 0.4"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Release and operate",
+      "narration": "The release goes to one clinic first, monitored closely, then all clinics.",
+      "flows": [
+        {
+          "from": "qa",
+          "to": "ops",
+          "label": "release 1.0"
+        },
+        {
+          "from": "ops",
+          "to": "cust",
+          "label": "online booking live",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Feedback closes the loop",
+      "narration": "Patients ask for evening slots. The request becomes a new requirement, and the cycle begins again, in weeks rather than years.",
+      "flows": [
+        {
+          "from": "cust",
+          "to": "pm",
+          "label": "feature request",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Waterfall vs iterative",
+      "narration": "Waterfall runs each phase once, in order. Agile teams run the whole cycle in short iterations, getting feedback early and often.",
+      "highlight": []
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Requirements, design, build, test, release, operate, feedback. Do it in small loops to learn fast.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Systems development life cycle",
+      "url": "https://en.wikipedia.org/wiki/Systems_development_life_cycle",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Secure Software Development Framework (SSDF)",
+      "url": "https://csrc.nist.gov/projects/ssdf",
+      "publisher": "NIST"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What makes a requirement good?",
+      "options": [
+        "It is long",
+        "It is testable",
+        "It names a technology",
+        "It is secret"
+      ],
+      "answer": 1,
+      "explanation": "Acceptance criteria turn it into something you can verify."
+    },
+    {
+      "question": "How do agile teams use the SDLC?",
+      "options": [
+        "Skip testing",
+        "Run the full cycle in short iterations",
+        "Design only",
+        "Release yearly"
+      ],
+      "answer": 1,
+      "explanation": "Small loops bring early feedback."
+    }
+  ]
+}

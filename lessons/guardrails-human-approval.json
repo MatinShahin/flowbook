@@ -1,0 +1,250 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "guardrails-human-approval",
+  "title": "Guardrails & Human Approval",
+  "track": "AI Agents",
+  "order": 4,
+  "summary": "Input checks, policy-based approval for risky actions, and output checks: the layers that make an agent safe to ship.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "guardrails",
+    "human in the loop",
+    "safety",
+    "policy"
+  ],
+  "objectives": [
+    "Name the **three guard layers**",
+    "Explain why policy belongs in code",
+    "Decide which actions need a human"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Customer",
+      "icon": "💬",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 140
+    },
+    {
+      "id": "ing",
+      "label": "Input guard",
+      "sub": "injection & abuse checks",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 300,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "agent",
+      "label": "Support agent",
+      "sub": "LLM + tools",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 500,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "human",
+      "label": "Human reviewer",
+      "sub": "approves risky actions",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 690,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "refunds",
+      "label": "Refunds API",
+      "sub": "moves real money",
+      "icon": "💳",
+      "kind": "tool",
+      "x": 690,
+      "y": 360,
+      "w": 180
+    },
+    {
+      "id": "outg",
+      "label": "Output guard",
+      "sub": "PII & policy checks",
+      "icon": "🔍",
+      "kind": "tool",
+      "x": 300,
+      "y": 360,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "ing"
+    },
+    {
+      "from": "ing",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "human"
+    },
+    {
+      "from": "agent",
+      "to": "refunds"
+    },
+    {
+      "from": "agent",
+      "to": "outg"
+    },
+    {
+      "from": "outg",
+      "to": "user"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "An agent that can move money",
+      "narration": "A support agent can issue refunds. Most requests are honest; some are attacks or mistakes. We wrap the model in layers instead of hoping the prompt holds.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "ing",
+          "label": "Refund order #8812, broken"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Screen the input",
+      "narration": "Fast classifiers check for prompt injection, abuse and off-topic requests before the expensive model runs.",
+      "keyIdea": "Cheap checks first: block bad input **before** the model sees it.",
+      "flows": [
+        {
+          "from": "ing",
+          "to": "agent",
+          "label": "clean ✓"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A rule in code, not in the prompt",
+      "narration": "The agent wants to refund 900 euros. Policy says refunds over 200 euros need a person. That threshold lives in the tool layer, so no clever prompt can talk the model past it.",
+      "highlight": [
+        "agent",
+        "refunds"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Ask a human",
+      "narration": "The agent pauses and sends the reviewer the proposed action with its evidence.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "human",
+          "label": "approve €900? + photos"
+        },
+        {
+          "from": "human",
+          "to": "agent",
+          "label": "approved ✓",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Execute",
+      "narration": "Only now does the real API run.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "refunds",
+          "label": "refund(8812, 900)"
+        },
+        {
+          "from": "refunds",
+          "to": "agent",
+          "label": "ok · ref R-551",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Check the output",
+      "narration": "Before replying, an output guard removes leaked personal data and checks promises against policy.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "outg",
+          "label": "draft reply"
+        },
+        {
+          "from": "outg",
+          "to": "user",
+          "label": "Refund approved, ref R-551",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Approval fatigue",
+      "narration": "If people must approve everything, they start clicking yes without reading. Gate only risky, irreversible actions, and show reviewers the evidence they need to decide.",
+      "highlight": [
+        "human"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Guard the input, enforce policy in code, pause for humans on high-risk actions, guard the output. Each layer catches what the others miss.",
+      "highlight": []
+    }
+  ],
+  "carrier": "robot",
+  "references": [
+    {
+      "title": "OWASP Top 10 for LLM Applications",
+      "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
+      "publisher": "OWASP"
+    },
+    {
+      "title": "AI Risk Management Framework",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "publisher": "NIST"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Where should \"refunds over €200 need approval\" be enforced?",
+      "options": [
+        "In the system prompt",
+        "In code around the tool",
+        "In the output guard only",
+        "Nowhere"
+      ],
+      "answer": 1,
+      "explanation": "Prompts can be overridden; code paths cannot be talked out of a rule."
+    },
+    {
+      "question": "Why not require approval for every action?",
+      "options": [
+        "It is illegal",
+        "Reviewers become rubber stamps",
+        "Models cannot pause",
+        "It is free anyway"
+      ],
+      "answer": 1,
+      "explanation": "Too many approvals cause fatigue; reserve them for risky, irreversible actions."
+    }
+  ]
+}

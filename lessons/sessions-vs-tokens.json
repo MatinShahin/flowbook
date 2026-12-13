@@ -1,0 +1,203 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "sessions-vs-tokens",
+  "title": "Session Cookies vs Tokens",
+  "track": "Identity & Security",
+  "order": 11,
+  "summary": "Server-side sessions and self-contained tokens both keep you signed in. They differ in revocation, scaling and browser safety.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "sessions",
+    "cookies",
+    "tokens",
+    "authentication"
+  ],
+  "objectives": [
+    "Compare **sessions** and **tokens**",
+    "Use safe **cookie flags**",
+    "Plan **revocation**"
+  ],
+  "nodes": [
+    {
+      "id": "browser",
+      "label": "Browser",
+      "icon": "🌐",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "app",
+      "label": "Web app",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "sess",
+      "label": "Session store",
+      "sub": "id → user",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "tok",
+      "label": "Signed token",
+      "sub": "self-contained",
+      "icon": "🎫",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "rev",
+      "label": "Sign out everywhere",
+      "icon": "🚪",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "browser",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "sess"
+    },
+    {
+      "from": "app",
+      "to": "tok"
+    },
+    {
+      "from": "sess",
+      "to": "rev"
+    },
+    {
+      "from": "tok",
+      "to": "rev"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Staying signed in",
+      "narration": "After login, every request must prove who you are without asking for the password again.",
+      "flows": [
+        {
+          "from": "browser",
+          "to": "app",
+          "label": "login ✓"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Server sessions",
+      "narration": "The server stores the session and gives the browser a random ID in an HttpOnly, Secure, SameSite cookie.",
+      "keyIdea": "A session ID means nothing by itself; the **server** holds the state.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "sess",
+          "label": "store sid → user 7"
+        },
+        {
+          "from": "app",
+          "to": "browser",
+          "label": "Set-Cookie: sid",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Self-contained tokens",
+      "narration": "A signed token carries the user and expiry inside it. Any server with the key can check it without a lookup.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "tok",
+          "label": "sign {user 7, exp 15m}",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Revocation",
+      "narration": "Sign out everywhere: delete the sessions and it is instant. A token stays valid until it expires unless you add a deny-list.",
+      "flows": [
+        {
+          "from": "sess",
+          "to": "rev",
+          "label": "delete → instant"
+        },
+        {
+          "from": "tok",
+          "to": "rev",
+          "label": "valid until exp",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Practical choice",
+      "narration": "For browser apps, HttpOnly session cookies are simple and safe. Tokens shine for APIs and services; keep them short-lived with refresh tokens.",
+      "highlight": [
+        "sess",
+        "tok"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Sessions: easy revocation, need a store. Tokens: stateless checks, harder revocation. Protect both from theft.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Session Management Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "publisher": "OWASP"
+    },
+    {
+      "title": "Using HTTP cookies",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies",
+      "publisher": "MDN"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why is revoking a session easier than a token?",
+      "options": [
+        "Sessions are encrypted",
+        "Deleting the server record ends it immediately",
+        "Tokens never expire",
+        "Cookies are smaller"
+      ],
+      "answer": 1,
+      "explanation": "State lives on the server."
+    },
+    {
+      "question": "What does HttpOnly do on a cookie?",
+      "options": [
+        "Makes it faster",
+        "Stops JavaScript from reading it",
+        "Encrypts it",
+        "Sends it over HTTP only"
+      ],
+      "answer": 1,
+      "explanation": "Reduces XSS token theft."
+    }
+  ]
+}

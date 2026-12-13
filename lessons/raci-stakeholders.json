@@ -1,0 +1,236 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "raci-stakeholders",
+  "title": "Stakeholders & RACI",
+  "track": "Project Management",
+  "order": 5,
+  "summary": "Map who is Responsible, Accountable, Consulted and Informed, so decisions don't stall and nobody is surprised.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "raci",
+    "stakeholders",
+    "communication",
+    "roles"
+  ],
+  "objectives": [
+    "Build a **RACI** matrix",
+    "Assign one **Accountable** owner",
+    "Plan **communication**"
+  ],
+  "metrics": [
+    {
+      "id": "delay",
+      "label": "Decision delay"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "pm",
+      "label": "Project lead",
+      "sub": "builds the matrix",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "r",
+      "label": "Responsible",
+      "sub": "does the work",
+      "icon": "🛠️",
+      "kind": "actor",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "a",
+      "label": "Accountable",
+      "sub": "one owner, signs off",
+      "icon": "✍️",
+      "kind": "actor",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "c",
+      "label": "Consulted",
+      "sub": "two-way input",
+      "icon": "💬",
+      "kind": "actor",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "i",
+      "label": "Informed",
+      "sub": "kept up to date",
+      "icon": "📣",
+      "kind": "actor",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "dec",
+      "label": "Decision",
+      "sub": "go-live date",
+      "icon": "✅",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "pm",
+      "to": "r"
+    },
+    {
+      "from": "pm",
+      "to": "c"
+    },
+    {
+      "from": "r",
+      "to": "a"
+    },
+    {
+      "from": "c",
+      "to": "i"
+    },
+    {
+      "from": "a",
+      "to": "dec"
+    },
+    {
+      "from": "i",
+      "to": "dec",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Who decides?",
+      "narration": "The go-live date has been \"nearly agreed\" for three weeks. Five people think they own it; legal hears about it last.",
+      "highlight": [
+        "dec"
+      ],
+      "metrics": {
+        "delay": {
+          "value": "3 weeks",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Responsible and Accountable",
+      "narration": "Responsible people do the work. Exactly **one** person is Accountable: they make the final call.",
+      "keyIdea": "Many can be Responsible; only **one** is Accountable.",
+      "flows": [
+        {
+          "from": "pm",
+          "to": "r",
+          "label": "eng team"
+        },
+        {
+          "from": "r",
+          "to": "a",
+          "label": "product director"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Consulted and Informed",
+      "narration": "Consulted people give input before the decision (security, legal). Informed people hear about it after (support, sales).",
+      "flows": [
+        {
+          "from": "pm",
+          "to": "c",
+          "label": "security · legal"
+        },
+        {
+          "from": "c",
+          "to": "i",
+          "label": "support · sales"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Decide and tell",
+      "narration": "With roles clear, the accountable owner decides after consulting legal, and the informed groups get a short update.",
+      "flows": [
+        {
+          "from": "a",
+          "to": "dec",
+          "label": "go-live 14 Jan",
+          "kind": "response"
+        },
+        {
+          "from": "i",
+          "to": "dec",
+          "label": "notified"
+        }
+      ],
+      "metrics": {
+        "delay": {
+          "value": "2 days",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Too many Cs",
+      "narration": "Consulting everyone slows everything. Keep Consulted to those whose input could change the decision.",
+      "highlight": [
+        "c"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Map stakeholders, give each decision one Accountable owner, consult the few who matter, inform the rest.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Responsibility assignment matrix",
+      "url": "https://en.wikipedia.org/wiki/Responsibility_assignment_matrix",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Project stakeholder",
+      "url": "https://en.wikipedia.org/wiki/Project_stakeholder",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How many people should be Accountable for a decision?",
+      "options": [
+        "Everyone",
+        "Exactly one",
+        "Two",
+        "None"
+      ],
+      "answer": 1,
+      "explanation": "Single owner."
+    },
+    {
+      "question": "Difference between Consulted and Informed?",
+      "options": [
+        "None",
+        "Consulted give input before; Informed are told after",
+        "Informed sign off",
+        "Consulted do the work"
+      ],
+      "answer": 1,
+      "explanation": "Two-way vs one-way."
+    }
+  ]
+}

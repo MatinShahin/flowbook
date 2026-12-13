@@ -1,0 +1,254 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "tls-13-handshake",
+  "title": "HTTPS & the TLS 1.3 Handshake",
+  "track": "Networking & APIs",
+  "order": 2,
+  "summary": "How a browser and server agree on secret keys and prove identity in a single round trip.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "https",
+    "tls",
+    "encryption",
+    "certificates",
+    "diffie-hellman"
+  ],
+  "objectives": [
+    "Name what TLS provides: **encryption, integrity, identity**",
+    "Trace the **1-RTT** handshake",
+    "Explain how certificates are verified"
+  ],
+  "metrics": [
+    {
+      "id": "enc",
+      "label": "Encryption"
+    },
+    {
+      "id": "rtt",
+      "label": "Round trips"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Browser",
+      "sub": "client",
+      "icon": "💻",
+      "kind": "actor",
+      "x": 140,
+      "y": 270
+    },
+    {
+      "id": "server",
+      "label": "Server",
+      "sub": "example.com",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 660,
+      "y": 270
+    },
+    {
+      "id": "roots",
+      "label": "Root store",
+      "sub": "trusted CAs, on device",
+      "icon": "📜",
+      "kind": "store",
+      "x": 140,
+      "y": 80,
+      "w": 190
+    },
+    {
+      "id": "ca",
+      "label": "Certificate Authority",
+      "sub": "signed the cert earlier",
+      "icon": "🏛️",
+      "kind": "external",
+      "x": 640,
+      "y": 80,
+      "w": 220
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "server",
+      "label": "TCP connection"
+    },
+    {
+      "from": "client",
+      "to": "roots",
+      "dashed": true
+    },
+    {
+      "from": "ca",
+      "to": "server",
+      "label": "issued cert",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Plain HTTP is a postcard",
+      "narration": "Over plain HTTP, anyone on the path, such as café Wi-Fi or an ISP, can read and change the traffic. TLS gives us **encryption**, **integrity** and proof of the server's **identity**.",
+      "highlight": [
+        "client",
+        "server"
+      ],
+      "metrics": {
+        "enc": {
+          "value": "none",
+          "tone": "bad"
+        },
+        "rtt": "0"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "ClientHello",
+      "narration": "The browser lists its cipher suites and, new in TLS 1.3, sends a **key share** up front, guessing the key-exchange method so no extra round trip is needed.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "server",
+          "label": "ClientHello + key_share"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "ServerHello",
+      "narration": "The server picks a suite and replies with its own key share. Using Diffie-Hellman, both sides now compute the same secret without ever sending it.",
+      "keyIdea": "Diffie-Hellman lets two parties agree on a secret over a public channel.",
+      "flows": [
+        {
+          "from": "server",
+          "to": "client",
+          "label": "ServerHello + key_share",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "rtt": "1"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Encrypted from here on",
+      "narration": "Everything after ServerHello is encrypted. The server sends its certificate, a signature proving it holds the private key, and Finished.",
+      "flows": [
+        {
+          "from": "server",
+          "to": "client",
+          "label": "{Certificate, Verify, Finished}",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "enc": {
+          "value": "handshake keys",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Verify the certificate",
+      "narration": "The browser checks the chain against root certificates already stored on the device, confirms the hostname, and verifies the signature. The CA is not contacted to validate the chain.",
+      "highlight": [
+        "client",
+        "roots"
+      ],
+      "flows": [
+        {
+          "from": "roots",
+          "to": "client",
+          "label": "chain trusted ✓",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Client Finished, then data",
+      "narration": "The browser sends Finished, a check over the whole handshake transcript, and can immediately send its encrypted request.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "server",
+          "label": "{Finished}"
+        },
+        {
+          "from": "client",
+          "to": "server",
+          "label": "{GET /}"
+        },
+        {
+          "from": "server",
+          "to": "client",
+          "label": "{200 OK}",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "enc": {
+          "value": "session keys",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Resumption and 0-RTT",
+      "narration": "Returning visitors can resume and even send data in the first flight (0-RTT). That early data can be replayed by an attacker, so it must only carry safe, idempotent requests.",
+      "highlight": [
+        "client",
+        "server"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Key shares in the first flight, Diffie-Hellman for secrets, certificates for identity, Finished for integrity: one round trip, then encrypted HTTP.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446",
+      "publisher": "IETF"
+    },
+    {
+      "title": "The Illustrated TLS 1.3 Connection",
+      "url": "https://tls13.xargs.org/",
+      "publisher": "xargs.org"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why can TLS 1.3 complete a full handshake in one round trip?",
+      "options": [
+        "It skips certificate checks",
+        "The client sends its key share in the ClientHello",
+        "It reuses TCP keys",
+        "It only uses pre-shared keys"
+      ],
+      "answer": 1,
+      "explanation": "Sending the key share immediately lets the server derive keys and respond encrypted in its first flight."
+    },
+    {
+      "question": "Does the browser contact the CA to validate the chain?",
+      "options": [
+        "Yes, every time",
+        "No, it uses a root store on the device",
+        "Only for HTTP/2",
+        "Only if asked"
+      ],
+      "answer": 1,
+      "explanation": "Chain validation uses local trust anchors; revocation checking is separate."
+    }
+  ]
+}

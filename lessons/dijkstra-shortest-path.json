@@ -1,0 +1,345 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "dijkstra-shortest-path",
+  "title": "Dijkstra's Shortest Path",
+  "track": "Algorithms",
+  "order": 2,
+  "summary": "Always settle the closest unsettled node next, relax its edges, and the shortest paths fall out.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "dijkstra",
+    "graphs",
+    "shortest path",
+    "priority queue"
+  ],
+  "objectives": [
+    "Run Dijkstra **by hand**",
+    "Explain the **greedy** invariant",
+    "Know when it fails"
+  ],
+  "metrics": [
+    {
+      "id": "dist",
+      "label": "Distances"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "A",
+      "label": "A",
+      "sub": "start",
+      "kind": "actor",
+      "x": 90,
+      "y": 225,
+      "w": 110
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "kind": "service",
+      "x": 330,
+      "y": 80,
+      "w": 110
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "kind": "service",
+      "x": 330,
+      "y": 370,
+      "w": 110
+    },
+    {
+      "id": "D",
+      "label": "D",
+      "kind": "service",
+      "x": 580,
+      "y": 80,
+      "w": 110
+    },
+    {
+      "id": "E",
+      "label": "E",
+      "sub": "goal",
+      "kind": "store",
+      "x": 710,
+      "y": 300,
+      "w": 110
+    }
+  ],
+  "edges": [
+    {
+      "from": "A",
+      "to": "B",
+      "label": "4"
+    },
+    {
+      "from": "A",
+      "to": "C",
+      "label": "1"
+    },
+    {
+      "from": "C",
+      "to": "B",
+      "label": "2"
+    },
+    {
+      "from": "B",
+      "to": "D",
+      "label": "5"
+    },
+    {
+      "from": "C",
+      "to": "D",
+      "label": "8"
+    },
+    {
+      "from": "D",
+      "to": "E",
+      "label": "3"
+    },
+    {
+      "from": "C",
+      "to": "E",
+      "label": "12"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Cheapest route from A to E",
+      "narration": "Edges are labelled with travel costs. The direct-looking routes are not always the cheapest. Dijkstra's algorithm finds the cheapest path when all costs are non-negative.",
+      "highlight": [
+        "A",
+        "E"
+      ],
+      "metrics": {
+        "dist": "A0 B∞ C∞ D∞ E∞"
+      },
+      "nodeText": {
+        "A": {
+          "sub": "dist 0"
+        },
+        "B": {
+          "sub": "dist ∞"
+        },
+        "C": {
+          "sub": "dist ∞"
+        },
+        "D": {
+          "sub": "dist ∞"
+        },
+        "E": {
+          "sub": "dist ∞"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Relax A's edges",
+      "narration": "Start at A with distance zero. Look at each neighbour and record the best distance found so far.",
+      "flows": [
+        {
+          "from": "A",
+          "to": "B",
+          "label": "B = 4"
+        },
+        {
+          "from": "A",
+          "to": "C",
+          "label": "C = 1"
+        }
+      ],
+      "metrics": {
+        "dist": "A0 B4 C1 D∞ E∞"
+      },
+      "nodeText": {
+        "A": {
+          "sub": "dist 0 ✓"
+        },
+        "B": {
+          "sub": "dist 4"
+        },
+        "C": {
+          "sub": "dist 1"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Settle the closest: C",
+      "narration": "Pick the unsettled node with the smallest distance, C at one. Its distance is now final. Relax its edges: B improves from four to three.",
+      "keyIdea": "Greedy choice: the closest unsettled node cannot be reached more cheaply later, as long as **no edge is negative**.",
+      "flows": [
+        {
+          "from": "C",
+          "to": "B",
+          "label": "1+2 = 3 < 4 ✓",
+          "kind": "response"
+        },
+        {
+          "from": "C",
+          "to": "D",
+          "label": "1+8 = 9"
+        },
+        {
+          "from": "C",
+          "to": "E",
+          "label": "1+12 = 13"
+        }
+      ],
+      "metrics": {
+        "dist": "A0 B3 C1 D9 E13"
+      },
+      "nodeText": {
+        "C": {
+          "sub": "dist 1 ✓"
+        },
+        "B": {
+          "sub": "dist 3"
+        },
+        "D": {
+          "sub": "dist 9"
+        },
+        "E": {
+          "sub": "dist 13"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Settle B",
+      "narration": "B at three is next. Through B, D costs eight, better than nine.",
+      "flows": [
+        {
+          "from": "B",
+          "to": "D",
+          "label": "3+5 = 8 < 9 ✓",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "dist": "A0 B3 C1 D8 E13"
+      },
+      "nodeText": {
+        "B": {
+          "sub": "dist 3 ✓"
+        },
+        "D": {
+          "sub": "dist 8"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Settle D",
+      "narration": "D at eight is next. Through D, E costs eleven, better than thirteen.",
+      "flows": [
+        {
+          "from": "D",
+          "to": "E",
+          "label": "8+3 = 11 < 13 ✓",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "dist": "A0 B3 C1 D8 E11"
+      },
+      "nodeText": {
+        "D": {
+          "sub": "dist 8 ✓"
+        },
+        "E": {
+          "sub": "dist 11"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Read the path",
+      "narration": "E is settled at eleven. Following the improvements backwards gives A, C, B, D, E: four hops, yet cheaper than the \"short\" A, B, D, E at twelve.",
+      "flows": [
+        {
+          "from": "A",
+          "to": "C",
+          "label": "1",
+          "kind": "response"
+        },
+        {
+          "from": "C",
+          "to": "B",
+          "label": "2",
+          "kind": "response"
+        },
+        {
+          "from": "B",
+          "to": "D",
+          "label": "5",
+          "kind": "response"
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "label": "3",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "dist": {
+          "value": "A→E = 11",
+          "tone": "good"
+        }
+      },
+      "nodeText": {
+        "E": {
+          "sub": "dist 11 ✓"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Negative edges",
+      "narration": "With a negative edge, a settled distance could later improve, breaking the greedy argument. Use Bellman-Ford then. With a binary-heap priority queue, Dijkstra runs in O((V + E) log V).",
+      "highlight": []
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Pop the closest unsettled node, settle it, relax its edges, repeat. Non-negative weights only.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Dijkstra's algorithm",
+      "url": "https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which node does Dijkstra settle next?",
+      "options": [
+        "The newest",
+        "The unsettled node with the smallest tentative distance",
+        "A random neighbour",
+        "The goal"
+      ],
+      "answer": 1,
+      "explanation": "That greedy choice is what makes settled distances final."
+    },
+    {
+      "question": "When should you use Bellman-Ford instead?",
+      "options": [
+        "Large graphs",
+        "Graphs with negative edge weights",
+        "Undirected graphs",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "Dijkstra's guarantee depends on non-negative weights."
+    }
+  ]
+}

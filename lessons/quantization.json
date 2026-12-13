@@ -1,0 +1,236 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "quantization",
+  "title": "Quantization: Smaller, Faster Models",
+  "track": "Advanced AI",
+  "order": 5,
+  "summary": "Store weights in 8 or 4 bits instead of 16: memory and speed gains, accuracy costs, and how to measure them.",
+  "level": "advanced",
+  "minutes": 4,
+  "tags": [
+    "quantization",
+    "int8",
+    "int4",
+    "gguf",
+    "inference"
+  ],
+  "objectives": [
+    "Explain what **quantization** stores",
+    "Estimate memory savings",
+    "Measure **accuracy cost** on your task"
+  ],
+  "metrics": [
+    {
+      "id": "mem",
+      "label": "Weights"
+    },
+    {
+      "id": "speed",
+      "label": "Speed"
+    },
+    {
+      "id": "acc",
+      "label": "Quality"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "fp16",
+      "label": "FP16 model",
+      "sub": "16 bits per weight",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 120,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "calib",
+      "label": "Calibration set",
+      "sub": "512 real prompts",
+      "icon": "📚",
+      "kind": "store",
+      "x": 400,
+      "y": 70,
+      "w": 180
+    },
+    {
+      "id": "quant",
+      "label": "Quantizer",
+      "sub": "GPTQ / AWQ",
+      "icon": "⚙️",
+      "kind": "tool",
+      "x": 400,
+      "y": 380,
+      "w": 160
+    },
+    {
+      "id": "int4",
+      "label": "INT4 model",
+      "sub": "4 bits per weight",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 680,
+      "y": 225,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "fp16",
+      "to": "quant"
+    },
+    {
+      "from": "calib",
+      "to": "quant"
+    },
+    {
+      "from": "quant",
+      "to": "int4"
+    },
+    {
+      "from": "fp16",
+      "to": "calib",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "It doesn't fit",
+      "narration": "A 13-billion-parameter model needs about 26 GB just for weights at 16 bits. The team's GPU has 16 GB.",
+      "highlight": [
+        "fp16"
+      ],
+      "metrics": {
+        "mem": {
+          "value": "26 GB",
+          "tone": "bad"
+        },
+        "speed": "1×",
+        "acc": "100%"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Fewer bits per number",
+      "narration": "Most weights cluster in a narrow range. Mapping them to 8 or 4-bit integers plus a scale factor keeps most of the information in a fraction of the space.",
+      "keyIdea": "Quantization trades a little **precision** for a lot of **memory** and **speed**.",
+      "highlight": [
+        "quant"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Calibrate",
+      "narration": "Smart methods run real prompts through the model to see which weights and activations matter most, and protect them.",
+      "flows": [
+        {
+          "from": "calib",
+          "to": "quant",
+          "label": "activation statistics",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Convert",
+      "narration": "Weights are grouped, scaled and rounded to 4 bits, group by group.",
+      "flows": [
+        {
+          "from": "fp16",
+          "to": "quant",
+          "label": "weights"
+        },
+        {
+          "from": "quant",
+          "to": "int4",
+          "label": "4-bit weights + scales",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "mem": {
+          "value": "7.5 GB",
+          "tone": "good"
+        },
+        "speed": {
+          "value": "~2.5×",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Measure the cost",
+      "narration": "On the team's own evaluation set, accuracy drops slightly. For their use case, that is acceptable.",
+      "highlight": [
+        "int4"
+      ],
+      "metrics": {
+        "acc": {
+          "value": "98.4%",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Not all tasks degrade equally",
+      "narration": "Math, code and long reasoning chains often suffer more than chat. Always evaluate on your task, and try 8-bit before 4-bit if quality matters.",
+      "highlight": [
+        "int4"
+      ],
+      "metrics": {
+        "acc": {
+          "value": "math: 91%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Fewer bits per weight, calibrated to protect what matters, measured on your own evals. Often the cheapest speed-up available.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "LLM.int8(): 8-bit Matrix Multiplication for Transformers",
+      "url": "https://arxiv.org/abs/2208.07339",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "GPTQ: Accurate Post-Training Quantization",
+      "url": "https://arxiv.org/abs/2210.17323",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Roughly how much memory do 13B parameters need at 4 bits?",
+      "options": [
+        "~26 GB",
+        "~6.5-8 GB",
+        "~1 GB",
+        "~52 GB"
+      ],
+      "answer": 1,
+      "explanation": "13B × 0.5 bytes ≈ 6.5 GB plus scales and overhead."
+    },
+    {
+      "question": "What is calibration data for?",
+      "options": [
+        "Training from scratch",
+        "Learning which weights and activations matter, to quantize them carefully",
+        "Encryption",
+        "Tokenizing"
+      ],
+      "answer": 1,
+      "explanation": "It guides the rounding to preserve quality."
+    }
+  ]
+}

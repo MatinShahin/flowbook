@@ -1,0 +1,261 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "story-library-cache",
+  "title": "Caching, Explained in a Library",
+  "track": "Stories",
+  "order": 6,
+  "summary": "A librarian keeps popular books on a front shelf: hits, misses, eviction and stale editions, told as a story.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "story",
+    "caching",
+    "lru",
+    "ttl",
+    "cache invalidation"
+  ],
+  "objectives": [
+    "Map **hits, misses and eviction** to a story",
+    "Understand **stale data**",
+    "Explain **TTL** and **invalidation**"
+  ],
+  "metrics": [
+    {
+      "id": "wait",
+      "label": "Wait time"
+    },
+    {
+      "id": "hits",
+      "label": "Shelf hit rate"
+    }
+  ],
+  "carrier": "courier",
+  "nodes": [
+    {
+      "id": "reader",
+      "label": "Reader",
+      "sub": "wants a book",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "lib",
+      "label": "Librarian",
+      "sub": "the app server",
+      "icon": "🧑‍🏫",
+      "kind": "actor",
+      "x": 360,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "shelf",
+      "label": "Front shelf",
+      "sub": "the cache · 10 slots",
+      "icon": "📚",
+      "kind": "store",
+      "x": 640,
+      "y": 70,
+      "w": 180
+    },
+    {
+      "id": "archive",
+      "label": "Basement archive",
+      "sub": "the database",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 640,
+      "y": 380,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "reader",
+      "to": "lib"
+    },
+    {
+      "from": "lib",
+      "to": "shelf"
+    },
+    {
+      "from": "lib",
+      "to": "archive"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The long walk downstairs",
+      "narration": "Every request sends the librarian down to the basement archive and back: five minutes per book, and a long queue at the desk.",
+      "flows": [
+        {
+          "from": "reader",
+          "to": "lib",
+          "label": "\"Dune, please\""
+        },
+        {
+          "from": "lib",
+          "to": "archive",
+          "label": "walk down..."
+        },
+        {
+          "from": "archive",
+          "to": "lib",
+          "label": "Dune (5 min)",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "wait": {
+          "value": "5 min",
+          "tone": "bad"
+        },
+        "hits": "0%"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "A front shelf",
+      "narration": "She keeps the most-requested books on a small shelf by the desk. That shelf is a **cache**: small, close and fast.",
+      "keyIdea": "A cache is a **small, fast copy** of what people ask for most.",
+      "highlight": [
+        "shelf"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "A hit",
+      "narration": "The next reader asks for Dune. It is on the front shelf: handed over in ten seconds.",
+      "flows": [
+        {
+          "from": "reader",
+          "to": "lib",
+          "label": "\"Dune\""
+        },
+        {
+          "from": "lib",
+          "to": "shelf",
+          "label": "check shelf"
+        },
+        {
+          "from": "shelf",
+          "to": "lib",
+          "label": "there ✓",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "wait": {
+          "value": "10 s",
+          "tone": "good"
+        },
+        "hits": "80%"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "A miss, and eviction",
+      "narration": "Someone asks for a rare atlas. Miss: down to the basement. To make room on the full shelf, she removes the book nobody has touched for longest.",
+      "keyIdea": "Evicting the **least recently used** item keeps the shelf full of what's popular.",
+      "flows": [
+        {
+          "from": "lib",
+          "to": "shelf",
+          "label": "not here",
+          "kind": "error"
+        },
+        {
+          "from": "lib",
+          "to": "archive",
+          "label": "fetch atlas"
+        },
+        {
+          "from": "lib",
+          "to": "shelf",
+          "label": "remove least-recent book",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "The stale edition",
+      "narration": "A new edition of a textbook arrives in the basement, but the front shelf still holds the old one. Readers get outdated pages. That is **stale cache**.",
+      "flows": [
+        {
+          "from": "archive",
+          "to": "lib",
+          "label": "new edition arrived"
+        },
+        {
+          "from": "shelf",
+          "to": "lib",
+          "label": "old edition!",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Keeping copies fresh",
+      "narration": "She labels each shelf book with a check-again date (a **TTL**), and whenever a new edition arrives she pulls the old copy off the shelf immediately (**invalidation**).",
+      "flows": [
+        {
+          "from": "lib",
+          "to": "shelf",
+          "label": "remove old edition",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "hits": "78%"
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Front shelf = cache, basement = database, hit = on the shelf, miss = walk downstairs, LRU = remove the least-recently-used, TTL and invalidation = keeping copies fresh.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching",
+      "publisher": "MDN"
+    },
+    {
+      "title": "Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In the story, what is the basement archive?",
+      "options": [
+        "The cache",
+        "The database / source of truth",
+        "The user",
+        "A CDN"
+      ],
+      "answer": 1,
+      "explanation": "Everything lives there; it is just slow."
+    },
+    {
+      "question": "Why remove the least-recently-used book?",
+      "options": [
+        "It is the oldest",
+        "It is least likely to be requested soon",
+        "It is the biggest",
+        "Random choice"
+      ],
+      "answer": 1,
+      "explanation": "Recent use predicts future use."
+    }
+  ]
+}

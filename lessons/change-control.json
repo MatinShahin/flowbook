@@ -1,0 +1,262 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "change-control",
+  "title": "Change Requests & Scope Creep",
+  "track": "Project Management",
+  "order": 2,
+  "summary": "Turn \"can we just add...\" into a visible decision: log, analyse impact, decide, re-baseline, communicate.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "change control",
+    "scope creep",
+    "ccb",
+    "baseline",
+    "stakeholders"
+  ],
+  "objectives": [
+    "Recognise **scope creep** and gold plating",
+    "Run a change through **impact analysis**",
+    "Keep the **baseline** honest"
+  ],
+  "metrics": [
+    {
+      "id": "sched",
+      "label": "Schedule"
+    },
+    {
+      "id": "budget",
+      "label": "Budget"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "req",
+      "label": "Stakeholder",
+      "sub": "wants a new feature",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "pm",
+      "label": "Project manager",
+      "sub": "logs & analyses",
+      "icon": "📋",
+      "kind": "service",
+      "x": 370,
+      "y": 225,
+      "w": 190
+    },
+    {
+      "id": "team",
+      "label": "Delivery team",
+      "sub": "estimates impact",
+      "icon": "👥",
+      "kind": "service",
+      "x": 660,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "ccb",
+      "label": "Change board",
+      "sub": "approves / rejects",
+      "icon": "🏛️",
+      "kind": "external",
+      "x": 660,
+      "y": 360,
+      "w": 180
+    },
+    {
+      "id": "base",
+      "label": "Baseline",
+      "sub": "scope · schedule · budget",
+      "icon": "📐",
+      "kind": "store",
+      "x": 370,
+      "y": 390,
+      "w": 210
+    }
+  ],
+  "edges": [
+    {
+      "from": "req",
+      "to": "pm"
+    },
+    {
+      "from": "pm",
+      "to": "team"
+    },
+    {
+      "from": "pm",
+      "to": "ccb"
+    },
+    {
+      "from": "pm",
+      "to": "base"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"Can we just add one thing?\"",
+      "narration": "Two weeks before launch, the sales lead asks for a new payment method. It sounds small. Added quietly, it is **scope creep**: work that grows without anyone deciding to pay for it.",
+      "flows": [
+        {
+          "from": "req",
+          "to": "pm",
+          "label": "Add a new wallet payment"
+        }
+      ],
+      "metrics": {
+        "sched": "on track",
+        "budget": "€0 over"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Log it",
+      "narration": "Every change request gets an ID, an owner and a reason, even the small ones. Visibility is the point.",
+      "keyIdea": "The problem is not change; it is **unmanaged** change.",
+      "highlight": [
+        "pm"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Analyse the impact",
+      "narration": "The team estimates the cost: eight extra days, twelve thousand euros, and a new security review.",
+      "flows": [
+        {
+          "from": "pm",
+          "to": "team",
+          "label": "impact of CR-07?"
+        },
+        {
+          "from": "team",
+          "to": "pm",
+          "label": "+8 days · +€12k · audit",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "sched": {
+          "value": "+8 days?",
+          "tone": "bad"
+        },
+        "budget": {
+          "value": "+€12k?",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Decide with options",
+      "narration": "The change board sees the request and the trade-offs. It approves on condition that gift cards are dropped from this release to hold the date.",
+      "flows": [
+        {
+          "from": "pm",
+          "to": "ccb",
+          "label": "CR-07 + options"
+        },
+        {
+          "from": "ccb",
+          "to": "pm",
+          "label": "approved · drop gift cards",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "sched": {
+          "value": "on track",
+          "tone": "good"
+        },
+        "budget": {
+          "value": "+€3k",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Re-baseline",
+      "narration": "Scope, schedule and budget are updated so progress is measured against the new plan, not the old one.",
+      "flows": [
+        {
+          "from": "pm",
+          "to": "base",
+          "label": "baseline v2",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Communicate",
+      "narration": "Everyone affected hears what changed and why, including the stakeholder who asked.",
+      "flows": [
+        {
+          "from": "pm",
+          "to": "req",
+          "label": "approved, with trade-off",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Gold plating",
+      "narration": "Scope creep has a twin: the team adding extras nobody asked for. It costs the same and goes through the same process.",
+      "highlight": [
+        "team"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Log, analyse, decide, re-baseline, communicate. Every change becomes a visible trade-off.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Change control",
+      "url": "https://en.wikipedia.org/wiki/Change_control",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "PMBOK Guide",
+      "url": "https://www.pmi.org/standards/pmbok",
+      "publisher": "PMI"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What turns a change into scope creep?",
+      "options": [
+        "Its size",
+        "Being added without analysis and approval",
+        "Coming from sales",
+        "Being late"
+      ],
+      "answer": 1,
+      "explanation": "Uncontrolled additions are the problem, not change itself."
+    },
+    {
+      "question": "Why re-baseline after an approved change?",
+      "options": [
+        "For paperwork",
+        "So progress is measured against the current agreed plan",
+        "To hide delays",
+        "To reset the budget to zero"
+      ],
+      "answer": 1,
+      "explanation": "Old baselines make healthy projects look late."
+    }
+  ]
+}

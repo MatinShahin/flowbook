@@ -1,0 +1,222 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "graphql-vs-rest",
+  "title": "GraphQL vs REST",
+  "track": "Networking & APIs",
+  "order": 10,
+  "summary": "One flexible endpoint versus many resource URLs: what each does well, and the trade-offs in caching and security.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "graphql",
+    "rest",
+    "api design",
+    "n+1"
+  ],
+  "objectives": [
+    "Compare **REST** and **GraphQL**",
+    "Explain **resolvers** and **N+1**",
+    "Protect against expensive queries"
+  ],
+  "metrics": [
+    {
+      "id": "trips",
+      "label": "Round trips"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "Mobile app",
+      "sub": "profile screen",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "rest",
+      "label": "REST API",
+      "sub": "/users /posts /friends",
+      "icon": "🔗",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "gql",
+      "label": "GraphQL server",
+      "sub": "one /graphql",
+      "icon": "◆",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "res",
+      "label": "Resolvers",
+      "sub": "per field",
+      "icon": "🧩",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "db",
+      "label": "Services & DBs",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "rest"
+    },
+    {
+      "from": "app",
+      "to": "gql"
+    },
+    {
+      "from": "gql",
+      "to": "res"
+    },
+    {
+      "from": "res",
+      "to": "db"
+    },
+    {
+      "from": "rest",
+      "to": "db"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One screen, three calls",
+      "narration": "The profile screen needs a name, last 3 posts and friend count. With REST that is three round trips, each returning more fields than needed.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "rest",
+          "label": "GET /users/7, /posts, /friends"
+        },
+        {
+          "from": "rest",
+          "to": "db",
+          "label": "3 queries"
+        }
+      ],
+      "metrics": {
+        "trips": {
+          "value": "3 requests",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Ask for exactly this",
+      "narration": "GraphQL lets the client send one query describing the exact shape it wants.",
+      "keyIdea": "GraphQL: the **client** chooses the shape.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "gql",
+          "label": "{ user { name posts friendCount } }"
+        }
+      ],
+      "metrics": {
+        "trips": {
+          "value": "1 request",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Resolvers fill fields",
+      "narration": "Each field has a resolver that fetches its data. A batching loader combines lookups to avoid the N+1 query problem.",
+      "flows": [
+        {
+          "from": "gql",
+          "to": "res",
+          "label": "resolve fields"
+        },
+        {
+          "from": "res",
+          "to": "db",
+          "label": "batched lookups",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "The costs",
+      "narration": "Everything is a POST to one URL, so HTTP caching is harder. Deep or wide queries can overload servers: limit depth and cost.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "gql",
+          "label": "friends{friends{friends...}}",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Choosing",
+      "narration": "REST suits public, cache-friendly resource APIs. GraphQL suits apps with many screens that combine data. Many teams use both.",
+      "highlight": [
+        "rest",
+        "gql"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "REST: many simple URLs, easy caching. GraphQL: one flexible query, fewer round trips, more server care.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "GraphQL specification",
+      "url": "https://spec.graphql.org/",
+      "publisher": "GraphQL Foundation"
+    },
+    {
+      "title": "Architectural Styles and the Design of Network-based Software (REST)",
+      "url": "https://ics.uci.edu/~fielding/pubs/dissertation/top.htm",
+      "publisher": "Roy Fielding"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Main benefit of GraphQL for a complex screen?",
+      "options": [
+        "Built-in CDN caching",
+        "Fetch exactly the needed fields in one request",
+        "No server needed",
+        "Faster databases"
+      ],
+      "answer": 1,
+      "explanation": "Client-shaped queries."
+    },
+    {
+      "question": "How do GraphQL servers avoid N+1 queries?",
+      "options": [
+        "Caching every response at the CDN",
+        "Batching loaders in resolvers",
+        "Turning off resolvers",
+        "Using REST"
+      ],
+      "answer": 1,
+      "explanation": "Batch per request."
+    }
+  ]
+}

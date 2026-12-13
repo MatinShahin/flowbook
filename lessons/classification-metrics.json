@@ -1,0 +1,253 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "classification-metrics",
+  "title": "Precision, Recall & the Confusion Matrix",
+  "track": "Machine Learning",
+  "order": 4,
+  "summary": "Why 99% accuracy can be terrible, and how precision, recall and thresholds tell you what a classifier really gets right and wrong.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "precision",
+    "recall",
+    "confusion matrix",
+    "threshold"
+  ],
+  "objectives": [
+    "Read a **confusion matrix**",
+    "Compute **precision and recall**",
+    "Choose a **threshold** by cost"
+  ],
+  "metrics": [
+    {
+      "id": "p",
+      "label": "Precision"
+    },
+    {
+      "id": "r",
+      "label": "Recall"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "model",
+      "label": "Fraud model",
+      "sub": "score 0-1",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "thr",
+      "label": "Threshold",
+      "sub": "flag if > 0.5",
+      "icon": "🎚️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "tp",
+      "label": "True positives",
+      "sub": "fraud, flagged",
+      "icon": "✅",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "fp",
+      "label": "False positives",
+      "sub": "honest, flagged",
+      "icon": "⚠️",
+      "kind": "store",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "fn",
+      "label": "False negatives",
+      "sub": "fraud, missed",
+      "icon": "❌",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "tn",
+      "label": "True negatives",
+      "sub": "honest, passed",
+      "icon": "👍",
+      "kind": "store",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "model",
+      "to": "thr"
+    },
+    {
+      "from": "thr",
+      "to": "tp"
+    },
+    {
+      "from": "thr",
+      "to": "fn"
+    },
+    {
+      "from": "tp",
+      "to": "fp"
+    },
+    {
+      "from": "fn",
+      "to": "tn"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "99% accurate, catches nothing",
+      "narration": "Only 1 in 100 transactions is fraud. A model that says \"not fraud\" every time is 99 percent accurate and completely useless.",
+      "highlight": [
+        "model"
+      ],
+      "metrics": {
+        "p": "—",
+        "r": {
+          "value": "0%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "The confusion matrix",
+      "narration": "Sort every prediction into four boxes: fraud caught, honest customers wrongly flagged, fraud missed, honest customers passed.",
+      "keyIdea": "Accuracy hides which mistakes you make. The **four boxes** show them.",
+      "flows": [
+        {
+          "from": "thr",
+          "to": "tp",
+          "label": "80"
+        },
+        {
+          "from": "thr",
+          "to": "fn",
+          "label": "20"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Precision",
+      "narration": "Of everything flagged, how much was really fraud? Precision = TP ÷ (TP + FP). Low precision means annoyed honest customers.",
+      "flows": [
+        {
+          "from": "tp",
+          "to": "fp",
+          "label": "80 TP vs 40 FP"
+        }
+      ],
+      "metrics": {
+        "p": {
+          "value": "67%",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Recall",
+      "narration": "Of all real fraud, how much did we catch? Recall = TP ÷ (TP + FN). Low recall means losses slip through.",
+      "flows": [
+        {
+          "from": "fn",
+          "to": "tn",
+          "label": "20 missed"
+        }
+      ],
+      "metrics": {
+        "r": {
+          "value": "80%",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Move the threshold",
+      "narration": "Lowering the threshold to 0.3 catches more fraud but flags more honest people. Raising it does the opposite. You trade one for the other.",
+      "flows": [
+        {
+          "from": "model",
+          "to": "thr",
+          "label": "threshold 0.3"
+        }
+      ],
+      "metrics": {
+        "p": {
+          "value": "45%",
+          "tone": "bad"
+        },
+        "r": {
+          "value": "95%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Pick by cost",
+      "narration": "Choose the threshold from business cost: a missed cancer screening is worse than a false alarm; a blocked payment may cost a customer. F1 balances both when costs are similar.",
+      "highlight": [
+        "thr"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Use the confusion matrix, not just accuracy. Precision asks \"were the flags right?\", recall asks \"did we catch them?\", the threshold trades between them.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Classification: accuracy, recall, precision (MLCC)",
+      "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall",
+      "publisher": "Google"
+    },
+    {
+      "title": "Precision and recall",
+      "url": "https://en.wikipedia.org/wiki/Precision_and_recall",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Recall measures...",
+      "options": [
+        "Of flagged items, how many were correct",
+        "Of all real positives, how many were found",
+        "Overall accuracy",
+        "How many flagged items were false alarms"
+      ],
+      "answer": 1,
+      "explanation": "TP ÷ (TP + FN)."
+    },
+    {
+      "question": "Lowering the decision threshold usually...",
+      "options": [
+        "Raises precision and recall",
+        "Raises recall and lowers precision",
+        "Lowers both",
+        "Changes nothing"
+      ],
+      "answer": 1,
+      "explanation": "More flags: more caught, more false alarms."
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "context-window",
+  "title": "The Context Window",
+  "track": "LLM Foundations",
+  "order": 3,
+  "summary": "Everything the model sees on each turn, why the bill grows with every message, and what happens when it overflows.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "context window",
+    "tokens",
+    "memory",
+    "summarization",
+    "llm"
+  ],
+  "objectives": [
+    "Explain why models are **stateless**",
+    "Budget the **token window**",
+    "Handle **overflow** with summaries and retrieval"
+  ],
+  "metrics": [
+    {
+      "id": "used",
+      "label": "Window used"
+    },
+    {
+      "id": "cost",
+      "label": "Cost per turn"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 140
+    },
+    {
+      "id": "app",
+      "label": "Chat app",
+      "sub": "builds every prompt",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 340,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "win",
+      "label": "Context window",
+      "sub": "max 128k tokens",
+      "icon": "🪟",
+      "kind": "store",
+      "x": 610,
+      "y": 110,
+      "w": 210
+    },
+    {
+      "id": "llm",
+      "label": "LLM",
+      "sub": "stateless",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 610,
+      "y": 350,
+      "w": 170
+    },
+    {
+      "id": "sum",
+      "label": "Summary store",
+      "sub": "compressed history",
+      "icon": "🗜️",
+      "kind": "store",
+      "x": 340,
+      "y": 390,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "win"
+    },
+    {
+      "from": "win",
+      "to": "llm"
+    },
+    {
+      "from": "app",
+      "to": "sum"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The model has no memory",
+      "narration": "A chat feels like a conversation, but the model is **stateless**. On every turn, the app sends the whole conversation again.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "app",
+          "label": "turn 1"
+        }
+      ],
+      "metrics": {
+        "used": "0 / 128k",
+        "cost": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "What fills the window",
+      "narration": "System instructions, tool definitions, retrieved documents, the full history and the new question, plus room for the answer, all share one token budget.",
+      "keyIdea": "The window is **working memory**, rebuilt from scratch on every call.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "win",
+          "label": "system + tools + docs + history"
+        },
+        {
+          "from": "win",
+          "to": "llm",
+          "label": "one prompt"
+        }
+      ],
+      "metrics": {
+        "used": "6k / 128k",
+        "cost": "$0.02"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Turn 40",
+      "narration": "Forty turns later, each new message resends everything before it. Cost and latency grow with every turn, even for a short question.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "app",
+          "label": "turn 40: \"and the total?\""
+        },
+        {
+          "from": "app",
+          "to": "win",
+          "label": "resend 40 turns"
+        }
+      ],
+      "metrics": {
+        "used": {
+          "value": "97k / 128k",
+          "tone": "bad"
+        },
+        "cost": {
+          "value": "$0.31 / turn",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Overflow",
+      "narration": "The window fills up. The app must drop something, usually the oldest turns, and with them the user's instruction from turn 1. The model \"forgets\" mid-conversation.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "win",
+          "label": "truncate oldest",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "used": {
+          "value": "128k · full",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Lost in the middle",
+      "narration": "Even when everything fits, models attend best to the start and end of a long prompt. Facts buried in the middle are more easily missed.",
+      "highlight": [
+        "win",
+        "llm"
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Manage it deliberately",
+      "narration": "Summarise older turns and keep the summary; retrieve only the relevant documents; trim large tool outputs; pin key instructions at the top.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "sum",
+          "label": "summarise turns 1-30",
+          "kind": "data"
+        },
+        {
+          "from": "app",
+          "to": "win",
+          "label": "summary + last 10 turns"
+        }
+      ],
+      "metrics": {
+        "used": {
+          "value": "18k / 128k",
+          "tone": "good"
+        },
+        "cost": {
+          "value": "$0.06 / turn",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "The model only knows what is in the window right now. Budget tokens, summarise, retrieve selectively and put critical instructions where they will not be dropped.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "url": "https://arxiv.org/abs/2307.03172",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Attention Is All You Need",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why does each chat turn get more expensive?",
+      "options": [
+        "Models slow down at night",
+        "The whole history is resent on every call",
+        "Tokens get pricier",
+        "Caching is disabled"
+      ],
+      "answer": 1,
+      "explanation": "Stateless models need the full context every time."
+    },
+    {
+      "question": "An instruction from turn 1 is ignored at turn 60. Likely cause?",
+      "options": [
+        "Temperature",
+        "It was truncated out of the context window",
+        "The tokenizer",
+        "Bad network"
+      ],
+      "answer": 1,
+      "explanation": "Overflow handling dropped the oldest content."
+    },
+    {
+      "question": "Which technique reduces context size the most while keeping history?",
+      "options": [
+        "Repeating the prompt",
+        "Summarising older turns",
+        "Raising max tokens",
+        "Adding more tools"
+      ],
+      "answer": 1,
+      "explanation": "A compact summary preserves the gist for far fewer tokens."
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "earned-value",
+  "title": "Budgets & Earned Value",
+  "track": "Project Management",
+  "order": 3,
+  "summary": "Compare planned value, earned value and actual cost to tell, with numbers, whether a project is late or over budget.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "earned value",
+    "evm",
+    "cpi",
+    "spi",
+    "budget",
+    "forecasting"
+  ],
+  "objectives": [
+    "Define **PV, EV and AC**",
+    "Compute **SPI** and **CPI**",
+    "Forecast with **EAC**"
+  ],
+  "metrics": [
+    {
+      "id": "pv",
+      "label": "PV"
+    },
+    {
+      "id": "ev",
+      "label": "EV"
+    },
+    {
+      "id": "ac",
+      "label": "AC"
+    },
+    {
+      "id": "idx",
+      "label": "Indexes"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "plan",
+      "label": "Plan",
+      "sub": "planned value (PV)",
+      "icon": "🗓️",
+      "kind": "store",
+      "x": 130,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "work",
+      "label": "Work done",
+      "sub": "earned value (EV)",
+      "icon": "✅",
+      "kind": "service",
+      "x": 400,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "cost",
+      "label": "Invoices",
+      "sub": "actual cost (AC)",
+      "icon": "🧾",
+      "kind": "tool",
+      "x": 670,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "pm",
+      "label": "Project manager",
+      "sub": "status report",
+      "icon": "📋",
+      "kind": "actor",
+      "x": 400,
+      "y": 330,
+      "w": 190
+    },
+    {
+      "id": "sponsor",
+      "label": "Sponsor",
+      "sub": "funds the project",
+      "icon": "💼",
+      "kind": "external",
+      "x": 680,
+      "y": 330,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "plan",
+      "to": "pm"
+    },
+    {
+      "from": "work",
+      "to": "pm"
+    },
+    {
+      "from": "cost",
+      "to": "pm"
+    },
+    {
+      "from": "pm",
+      "to": "sponsor"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"We're 40% through, roughly on track\"",
+      "narration": "A ten-week website project has a budget of 100,000 euros. At week four, the team says it is roughly on track. Earned value turns that feeling into numbers.",
+      "highlight": [
+        "pm"
+      ],
+      "metrics": {
+        "pv": "—",
+        "ev": "—",
+        "ac": "—",
+        "idx": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Planned value: where we should be",
+      "narration": "By week four the plan scheduled 40 percent of the work: 40,000 euros of planned value.",
+      "flows": [
+        {
+          "from": "plan",
+          "to": "pm",
+          "label": "PV = €40k",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "pv": "€40k"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Earned value: what is actually done",
+      "narration": "Only 30 percent of the scope is finished. Its budgeted worth, the earned value, is 30,000 euros.",
+      "keyIdea": "Earned value measures **finished work at its budgeted price**, not money spent.",
+      "flows": [
+        {
+          "from": "work",
+          "to": "pm",
+          "label": "EV = €30k (30% done)",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "ev": "€30k"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Actual cost: what was spent",
+      "narration": "Invoices and timesheets show 45,000 euros spent so far.",
+      "flows": [
+        {
+          "from": "cost",
+          "to": "pm",
+          "label": "AC = €45k",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "ac": "€45k"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Two indexes",
+      "narration": "Schedule performance is EV divided by PV: 0.75, so the work is a quarter behind. Cost performance is EV divided by AC: 0.67, so each euro buys 67 cents of work.",
+      "highlight": [
+        "pm"
+      ],
+      "metrics": {
+        "idx": {
+          "value": "SPI 0.75 · CPI 0.67",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Forecast and escalate",
+      "narration": "If efficiency stays the same, the estimate at completion is the budget divided by CPI: about 150,000 euros. The project manager takes that forecast to the sponsor with recovery options.",
+      "flows": [
+        {
+          "from": "pm",
+          "to": "sponsor",
+          "label": "EAC ≈ €150k + options",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "idx": {
+          "value": "EAC ≈ €150k",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Garbage percent-complete",
+      "narration": "\"90 percent done\" for weeks ruins the numbers. Measure earned value with objective rules, such as 0 percent until a task is accepted, or fixed milestones.",
+      "highlight": [
+        "work"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "PV is the plan, EV is the work done, AC is the money spent. SPI = EV / PV, CPI = EV / AC, below 1 is bad. EAC = budget / CPI.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Earned value management",
+      "url": "https://en.wikipedia.org/wiki/Earned_value_management",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "PMBOK Guide",
+      "url": "https://www.pmi.org/standards/pmbok",
+      "publisher": "PMI"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "PV €40k, EV €30k. What is SPI?",
+      "options": [
+        "1.33",
+        "0.75",
+        "0.67",
+        "1.0"
+      ],
+      "answer": 1,
+      "explanation": "SPI = EV ÷ PV = 30 ÷ 40."
+    },
+    {
+      "question": "EV €30k, AC €45k. Is the project over or under budget?",
+      "options": [
+        "Under budget",
+        "Over budget",
+        "On budget",
+        "Cannot tell"
+      ],
+      "answer": 1,
+      "explanation": "CPI = 30 ÷ 45 ≈ 0.67 < 1: more spent than earned."
+    },
+    {
+      "question": "Budget €100k, CPI 0.8. Simple estimate at completion?",
+      "options": [
+        "€80k",
+        "€100k",
+        "€125k",
+        "€180k"
+      ],
+      "answer": 2,
+      "explanation": "EAC = BAC ÷ CPI = 100 ÷ 0.8."
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "slo-error-budget",
+  "title": "SLOs, Error Budgets & Incidents",
+  "track": "DevOps",
+  "order": 8,
+  "summary": "Agree on \"reliable enough\", turn the gap into an error budget, and use it to balance features against stability.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "sre",
+    "slo",
+    "sli",
+    "error budget",
+    "incident response"
+  ],
+  "objectives": [
+    "Define **SLI, SLO and error budget**",
+    "Alert on **burn rate**",
+    "Use budgets to settle release decisions"
+  ],
+  "metrics": [
+    {
+      "id": "slo",
+      "label": "SLO"
+    },
+    {
+      "id": "budget",
+      "label": "Error budget"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "users",
+      "label": "Users",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "svc",
+      "label": "Search service",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 380,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "mon",
+      "label": "Monitoring",
+      "sub": "measures the SLI",
+      "icon": "📡",
+      "kind": "tool",
+      "x": 680,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "team",
+      "label": "Team",
+      "sub": "ships features",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 680,
+      "y": 380,
+      "w": 150
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "svc"
+    },
+    {
+      "from": "svc",
+      "to": "mon"
+    },
+    {
+      "from": "mon",
+      "to": "team"
+    },
+    {
+      "from": "team",
+      "to": "svc"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"Make it 100% reliable\"",
+      "narration": "Product wants new features every week; operations wants no changes at all. Without a shared target, every incident turns into an argument.",
+      "highlight": [
+        "team"
+      ],
+      "metrics": {
+        "slo": "—",
+        "budget": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Pick an indicator",
+      "narration": "An **SLI** measures what users feel, for example: the share of searches answered successfully in under 300 ms.",
+      "flows": [
+        {
+          "from": "users",
+          "to": "svc",
+          "label": "searches"
+        },
+        {
+          "from": "svc",
+          "to": "mon",
+          "label": "good / total",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Set an objective",
+      "narration": "The **SLO**: 99.9 percent of searches are good over 30 days. Not 100 percent: users can't tell the difference, and the cost would be enormous.",
+      "keyIdea": "The gap to 100% is the **error budget**: about 43 minutes of failure a month.",
+      "highlight": [
+        "mon"
+      ],
+      "metrics": {
+        "slo": "99.9%"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Spend the budget on change",
+      "narration": "While budget remains, the team ships quickly. Each release that causes errors uses some of it.",
+      "flows": [
+        {
+          "from": "team",
+          "to": "svc",
+          "label": "deploy v2.1"
+        },
+        {
+          "from": "mon",
+          "to": "team",
+          "label": "budget left: 70%",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "budget": {
+          "value": "70% left",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "An incident burns it fast",
+      "narration": "A bad config drops search for 30 minutes. Alerts fire on the fast burn rate; on-call follows the runbook, rolls back, and writes a blameless postmortem.",
+      "flows": [
+        {
+          "from": "svc",
+          "to": "mon",
+          "label": "errors spike",
+          "kind": "error"
+        },
+        {
+          "from": "mon",
+          "to": "team",
+          "label": "page: fast burn",
+          "kind": "error"
+        },
+        {
+          "from": "team",
+          "to": "svc",
+          "label": "rollback"
+        }
+      ],
+      "metrics": {
+        "budget": {
+          "value": "5% left",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "The policy kicks in",
+      "narration": "With the budget nearly gone, the agreed policy freezes risky launches until reliability work restores it. No argument needed: the numbers decide.",
+      "highlight": [
+        "team",
+        "mon"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "SLIs measure user experience, SLOs set the target, error budgets turn reliability into a shared spending decision.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "publisher": "Google SRE"
+    },
+    {
+      "title": "Example error budget policy",
+      "url": "https://sre.google/workbook/error-budget-policy/",
+      "publisher": "Google SRE"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "99.9% over 30 days allows roughly how much downtime?",
+      "options": [
+        "4 minutes",
+        "43 minutes",
+        "7 hours",
+        "3 days"
+      ],
+      "answer": 1,
+      "explanation": "0.1% of 43,200 minutes ≈ 43 minutes."
+    },
+    {
+      "question": "What happens when the error budget is exhausted (by policy)?",
+      "options": [
+        "Nothing",
+        "Risky launches pause in favour of reliability work",
+        "The SLO is raised",
+        "Monitoring is disabled"
+      ],
+      "answer": 1,
+      "explanation": "The budget arbitrates between speed and stability."
+    }
+  ]
+}

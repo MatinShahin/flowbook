@@ -1,0 +1,249 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "mixture-of-experts",
+  "title": "Mixture of Experts",
+  "track": "Advanced AI",
+  "order": 8,
+  "summary": "Huge models that only use a small slice of themselves per token: routers, experts and the load-balancing problem.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "moe",
+    "router",
+    "sparse models",
+    "scaling"
+  ],
+  "objectives": [
+    "Explain **sparse activation**",
+    "Describe the **router**",
+    "Explain **load balancing** and memory cost"
+  ],
+  "metrics": [
+    {
+      "id": "act",
+      "label": "Active experts"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "tok",
+      "label": "Token",
+      "sub": "\"protein\"",
+      "icon": "💬",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "router",
+      "label": "Router",
+      "sub": "scores experts",
+      "icon": "🔀",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "e1",
+      "label": "Expert 3",
+      "sub": "biology-ish",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "e2",
+      "label": "Expert 7",
+      "sub": "chemistry-ish",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "idle",
+      "label": "6 other experts",
+      "sub": "idle this token",
+      "icon": "💤",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "mix",
+      "label": "Combine",
+      "sub": "weighted sum",
+      "icon": "➕",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "tok",
+      "to": "router"
+    },
+    {
+      "from": "router",
+      "to": "e1"
+    },
+    {
+      "from": "router",
+      "to": "e2"
+    },
+    {
+      "from": "router",
+      "to": "idle",
+      "dashed": true
+    },
+    {
+      "from": "e1",
+      "to": "mix"
+    },
+    {
+      "from": "e2",
+      "to": "mix"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Bigger without slower",
+      "narration": "More parameters usually means more knowledge, but also more compute for every single token. Mixture of experts breaks that link.",
+      "highlight": [
+        "tok"
+      ],
+      "metrics": {
+        "act": "—"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Many experts, few awake",
+      "narration": "A layer holds many feed-forward **experts**. For each token, only the top two are run; the rest stay idle.",
+      "keyIdea": "Total parameters can be huge while **active** parameters per token stay small.",
+      "highlight": [
+        "e1",
+        "e2",
+        "idle"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "The router picks",
+      "narration": "A small router network scores every expert for this token and keeps the top two, with weights 0.6 and 0.4.",
+      "flows": [
+        {
+          "from": "tok",
+          "to": "router",
+          "label": "hidden state"
+        },
+        {
+          "from": "router",
+          "to": "e1",
+          "label": "0.6"
+        },
+        {
+          "from": "router",
+          "to": "e2",
+          "label": "0.4"
+        }
+      ],
+      "metrics": {
+        "act": {
+          "value": "2 of 8 experts",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Blend their outputs",
+      "narration": "The two expert outputs are combined using the router weights, and the token moves to the next layer.",
+      "flows": [
+        {
+          "from": "e1",
+          "to": "mix",
+          "label": "output × 0.6"
+        },
+        {
+          "from": "e2",
+          "to": "mix",
+          "label": "output × 0.4",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Keep the load balanced",
+      "narration": "If the router always prefers the same experts, they overload while others never learn. Training adds a balancing loss and capacity limits per expert.",
+      "highlight": [
+        "idle"
+      ],
+      "flows": [
+        {
+          "from": "router",
+          "to": "idle",
+          "label": "rarely chosen",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "The memory catch",
+      "narration": "Compute per token is low, but every expert must still sit in GPU memory. Serving MoE models needs lots of memory and spreads experts across devices.",
+      "highlight": [
+        "e1",
+        "e2",
+        "idle"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "A router sends each token to a few experts, outputs are blended, and balancing keeps all experts useful. Cheap compute, heavy memory.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Outrageously Large Neural Networks: The Sparsely-Gated MoE Layer",
+      "url": "https://arxiv.org/abs/1701.06538",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Switch Transformers",
+      "url": "https://arxiv.org/abs/2101.03961",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why is an MoE model cheaper per token than a dense model of the same size?",
+      "options": [
+        "It has fewer parameters",
+        "Only a few experts run per token",
+        "It skips attention",
+        "It uses CPUs"
+      ],
+      "answer": 1,
+      "explanation": "Sparse activation keeps compute low."
+    },
+    {
+      "question": "What does the load-balancing loss prevent?",
+      "options": [
+        "Overfitting",
+        "A few experts getting all the traffic",
+        "Slow tokenization",
+        "Hallucination"
+      ],
+      "answer": 1,
+      "explanation": "Balanced routing keeps every expert trained."
+    }
+  ]
+}

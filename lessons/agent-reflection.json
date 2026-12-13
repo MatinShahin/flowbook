@@ -1,0 +1,234 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "agent-reflection",
+  "title": "Reflection: Agents That Check Their Work",
+  "track": "AI Agents",
+  "order": 4,
+  "summary": "Draft, critique, revise: how an evaluator step catches mistakes before the user sees them, and when it is worth the cost.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "agents",
+    "reflection",
+    "self-critique",
+    "evaluator"
+  ],
+  "objectives": [
+    "Design a **critic** step",
+    "Ground critique in **tests**",
+    "Bound **revision loops**"
+  ],
+  "metrics": [
+    {
+      "id": "acc",
+      "label": "Accuracy"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "task",
+      "label": "Task",
+      "sub": "write a SQL query",
+      "icon": "📝",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "gen",
+      "label": "Generator",
+      "sub": "drafts",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "critic",
+      "label": "Critic",
+      "sub": "checks against rules",
+      "icon": "🧐",
+      "kind": "model",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "tests",
+      "label": "Tests",
+      "sub": "run the query",
+      "icon": "🧪",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "final",
+      "label": "Final answer",
+      "icon": "✅",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "task",
+      "to": "gen"
+    },
+    {
+      "from": "gen",
+      "to": "critic"
+    },
+    {
+      "from": "gen",
+      "to": "tests"
+    },
+    {
+      "from": "critic",
+      "to": "final"
+    },
+    {
+      "from": "tests",
+      "to": "final"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Confident and wrong",
+      "narration": "The agent writes a SQL query that runs but double-counts refunds. Nothing told it to look again.",
+      "flows": [
+        {
+          "from": "task",
+          "to": "gen",
+          "label": "\"monthly revenue\""
+        },
+        {
+          "from": "gen",
+          "to": "tests",
+          "label": "skip checks"
+        },
+        {
+          "from": "tests",
+          "to": "final",
+          "label": "query (wrong)",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "acc": {
+          "value": "64%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Separate making from checking",
+      "narration": "A **critic** step reviews the draft against explicit criteria: correct joins, no double counting, matches the schema.",
+      "keyIdea": "Critique works best with **concrete criteria** or real **tests**, not \"is this good?\"",
+      "highlight": [
+        "critic"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Ground the critique in tests",
+      "narration": "The draft is also run against a small test database with known answers. The numbers don't match.",
+      "flows": [
+        {
+          "from": "gen",
+          "to": "tests",
+          "label": "run draft"
+        },
+        {
+          "from": "tests",
+          "to": "gen",
+          "label": "expected 12,400 · got 13,950",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Revise and pass",
+      "narration": "The generator fixes the join, the tests pass, and the critic approves.",
+      "flows": [
+        {
+          "from": "gen",
+          "to": "critic",
+          "label": "draft v2"
+        },
+        {
+          "from": "critic",
+          "to": "final",
+          "label": "approved"
+        },
+        {
+          "from": "tests",
+          "to": "final",
+          "label": "all pass",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "acc": {
+          "value": "91%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Cap the loop",
+      "narration": "Every round costs time and tokens, and a model can argue itself into worse answers. Limit to two or three rounds and stop when tests pass.",
+      "highlight": [
+        "critic",
+        "tests"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Draft, check against criteria or tests, revise, and stop early. Real tests beat self-opinion.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
+      "url": "https://arxiv.org/abs/2303.11366",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Self-Refine: Iterative Refinement with Self-Feedback",
+      "url": "https://arxiv.org/abs/2303.17651",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What makes reflection most reliable?",
+      "options": [
+        "Asking \"is this good?\"",
+        "Concrete criteria or executable tests",
+        "More temperature",
+        "Longer prompts"
+      ],
+      "answer": 1,
+      "explanation": "Grounded checks catch real errors."
+    },
+    {
+      "question": "Why cap the number of revision rounds?",
+      "options": [
+        "Models forget",
+        "Cost and the risk of drifting into worse answers",
+        "APIs forbid it",
+        "Tests stop working"
+      ],
+      "answer": 1,
+      "explanation": "More rounds are not always better."
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "rag-evaluation",
+  "title": "Evaluating RAG: The Three Checks",
+  "track": "AI Quality & Safety",
+  "order": 3,
+  "summary": "Score retrieval and generation separately: context relevance, groundedness and answer relevance.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "rag evaluation",
+    "groundedness",
+    "faithfulness",
+    "llm as judge"
+  ],
+  "objectives": [
+    "Define the **three RAG checks**",
+    "Diagnose retrieval vs generation failures",
+    "Iterate with a fixed eval set"
+  ],
+  "metrics": [
+    {
+      "id": "ctx",
+      "label": "Context relevance"
+    },
+    {
+      "id": "ground",
+      "label": "Groundedness"
+    },
+    {
+      "id": "ans",
+      "label": "Answer relevance"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "q",
+      "label": "Question",
+      "sub": "from the golden set",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ret",
+      "label": "Retriever",
+      "icon": "🗃️",
+      "kind": "store",
+      "x": 360,
+      "y": 70,
+      "w": 160
+    },
+    {
+      "id": "gen",
+      "label": "Generator",
+      "sub": "LLM",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 360,
+      "y": 380,
+      "w": 160
+    },
+    {
+      "id": "judge",
+      "label": "Evaluator",
+      "sub": "LLM judge + rules",
+      "icon": "⚖️",
+      "kind": "tool",
+      "x": 660,
+      "y": 225,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "q",
+      "to": "ret"
+    },
+    {
+      "from": "ret",
+      "to": "gen"
+    },
+    {
+      "from": "q",
+      "to": "gen",
+      "dashed": true
+    },
+    {
+      "from": "ret",
+      "to": "judge"
+    },
+    {
+      "from": "gen",
+      "to": "judge"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Wrong answers, unknown cause",
+      "narration": "A RAG assistant gives a wrong refund answer. Was the right document never retrieved, or did the model ignore it? One score cannot tell you.",
+      "highlight": [
+        "ret",
+        "gen"
+      ],
+      "metrics": {
+        "ctx": "?",
+        "ground": "?",
+        "ans": "?"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Three separate checks",
+      "narration": "Check **context relevance** (did retrieval find useful passages?), **groundedness** (is every claim supported by them?) and **answer relevance** (does it address the question?).",
+      "keyIdea": "Score **retrieval** and **generation** separately to know what to fix.",
+      "highlight": [
+        "judge"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Context relevance",
+      "narration": "The evaluator grades each retrieved chunk against the question. Two of five chunks are about shipping, not refunds.",
+      "flows": [
+        {
+          "from": "q",
+          "to": "ret",
+          "label": "refund after 45 days?"
+        },
+        {
+          "from": "ret",
+          "to": "judge",
+          "label": "5 chunks"
+        }
+      ],
+      "metrics": {
+        "ctx": {
+          "value": "0.6",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Groundedness",
+      "narration": "Each claim in the answer is checked against the retrieved text. \"Refunds allowed up to 60 days\" appears nowhere: it was invented.",
+      "flows": [
+        {
+          "from": "ret",
+          "to": "gen",
+          "label": "chunks"
+        },
+        {
+          "from": "gen",
+          "to": "judge",
+          "label": "answer"
+        }
+      ],
+      "metrics": {
+        "ground": {
+          "value": "0.5",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Answer relevance",
+      "narration": "The answer does address the question asked, so this score is fine.",
+      "highlight": [
+        "judge"
+      ],
+      "metrics": {
+        "ans": {
+          "value": "0.9",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Fix the right component",
+      "narration": "Low context relevance points to chunking, embeddings or re-ranking. Low groundedness points to the prompt, the model or missing citations. Fix one, re-run the same set.",
+      "highlight": [
+        "ret",
+        "gen"
+      ],
+      "metrics": {
+        "ctx": {
+          "value": "0.9",
+          "tone": "good"
+        },
+        "ground": {
+          "value": "0.95",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Three scores, three diagnoses: retrieval quality, faithfulness to sources, and usefulness of the answer.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+      "url": "https://arxiv.org/abs/2309.15217",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "ARES: An Automated Evaluation Framework for RAG",
+      "url": "https://arxiv.org/abs/2311.09476",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Groundedness is low but context relevance is high. Where is the problem?",
+      "options": [
+        "Retrieval",
+        "Generation: the model is not sticking to sources",
+        "The question",
+        "Nowhere"
+      ],
+      "answer": 1,
+      "explanation": "Good context was available but not used faithfully."
+    },
+    {
+      "question": "Context relevance is low. What would you tune first?",
+      "options": [
+        "Temperature",
+        "Chunking, embeddings or re-ranking",
+        "Answer length",
+        "The UI"
+      ],
+      "answer": 1,
+      "explanation": "Retrieval is not surfacing the right passages."
+    }
+  ]
+}

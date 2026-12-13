@@ -1,0 +1,242 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "structured-output",
+  "title": "Structured Output & JSON Schemas",
+  "track": "LLM Foundations",
+  "order": 5,
+  "summary": "Get machine-readable answers from an LLM: schemas, constrained decoding, validation and repair.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "structured output",
+    "json schema",
+    "function calling",
+    "validation"
+  ],
+  "objectives": [
+    "Use **JSON Schema** to shape output",
+    "Explain **constrained decoding**",
+    "Add validation and a repair loop"
+  ],
+  "metrics": [
+    {
+      "id": "ok",
+      "label": "Parsable outputs"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "Invoice app",
+      "sub": "needs fields, not prose",
+      "icon": "💻",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "llm",
+      "label": "LLM",
+      "sub": "reads the invoice",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 400,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "val",
+      "label": "Validator",
+      "sub": "checks the schema",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 400,
+      "y": 380,
+      "w": 170
+    },
+    {
+      "id": "db",
+      "label": "Accounts DB",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225,
+      "w": 160
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "llm"
+    },
+    {
+      "from": "app",
+      "to": "val"
+    },
+    {
+      "from": "val",
+      "to": "db"
+    },
+    {
+      "from": "llm",
+      "to": "val",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Prose breaks pipelines",
+      "narration": "An app asks a model to read invoices. Sometimes the total comes back as \"about €1.2k\", sometimes inside a sentence. The code that saves it keeps crashing.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "llm",
+          "label": "extract the invoice"
+        },
+        {
+          "from": "llm",
+          "to": "app",
+          "label": "\"The total is about €1.2k...\"",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "ok": {
+          "value": "71%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Describe the shape you want",
+      "narration": "Send a **JSON Schema**: field names, types, required fields, allowed values. The model is told exactly what shape to produce.",
+      "keyIdea": "Ask for a **shape**, not a description.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "llm",
+          "label": "schema: {vendor, date, total:number}"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Constrained decoding",
+      "narration": "Many APIs can constrain generation so only tokens that keep the output valid against the schema are allowed. Malformed JSON becomes impossible.",
+      "flows": [
+        {
+          "from": "llm",
+          "to": "app",
+          "label": "{\"vendor\":\"Acme\",\"total\":1240.5}",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "ok": {
+          "value": "99%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Validate anyway",
+      "narration": "Valid JSON can still be wrong: a negative total, a date in the future. Business rules are checked in code.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "val",
+          "label": "check rules"
+        },
+        {
+          "from": "val",
+          "to": "app",
+          "label": "total < 0 ✗",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Repair loop",
+      "narration": "The validation error goes back to the model once, with the original invoice. Most mistakes are fixed on the retry; anything else goes to a person.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "llm",
+          "label": "fix: total must be positive"
+        },
+        {
+          "from": "llm",
+          "to": "app",
+          "label": "corrected JSON",
+          "kind": "response"
+        },
+        {
+          "from": "app",
+          "to": "val",
+          "label": "check"
+        },
+        {
+          "from": "val",
+          "to": "db",
+          "label": "save ✓",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Schema design matters",
+      "narration": "Use enums instead of free text, keep schemas flat, allow null when a field may be missing so the model is not forced to invent one.",
+      "highlight": [
+        "val"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Schema in, constrained JSON out, rules checked in code, one repair attempt, human fallback.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "JSON Schema",
+      "url": "https://json-schema.org/",
+      "publisher": "json-schema.org"
+    },
+    {
+      "title": "Tool use with Claude",
+      "url": "https://docs.anthropic.com/en/docs/build-with-claude/tool-use",
+      "publisher": "Anthropic docs"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why still validate when decoding is schema-constrained?",
+      "options": [
+        "It is not needed",
+        "Valid shape can still contain wrong values",
+        "For speed",
+        "To compress"
+      ],
+      "answer": 1,
+      "explanation": "Schemas check structure, not business truth."
+    },
+    {
+      "question": "A field is often absent from invoices. Best schema choice?",
+      "options": [
+        "Make it required",
+        "Allow null",
+        "Remove the schema",
+        "Use free text"
+      ],
+      "answer": 1,
+      "explanation": "Forcing a value invites invention."
+    }
+  ]
+}

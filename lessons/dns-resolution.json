@@ -1,0 +1,271 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "dns-resolution",
+  "title": "How DNS Resolution Works",
+  "track": "Networking & APIs",
+  "order": 3,
+  "summary": "From a name to an IP address: caches, the recursive resolver, root, TLD and authoritative servers, and TTLs.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "dns",
+    "resolver",
+    "ttl",
+    "networking"
+  ],
+  "objectives": [
+    "Trace a lookup through every server",
+    "Explain **TTL** and caching",
+    "Plan DNS changes safely"
+  ],
+  "metrics": [
+    {
+      "id": "time",
+      "label": "Lookup time"
+    },
+    {
+      "id": "cache",
+      "label": "Cache"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "browser",
+      "label": "Browser",
+      "sub": "needs an IP",
+      "icon": "🌐",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "resolver",
+      "label": "Recursive resolver",
+      "sub": "ISP or public DNS",
+      "icon": "🔁",
+      "kind": "service",
+      "x": 370,
+      "y": 225,
+      "w": 200
+    },
+    {
+      "id": "root",
+      "label": "Root server",
+      "sub": "knows TLDs",
+      "icon": "🌳",
+      "kind": "external",
+      "x": 670,
+      "y": 70,
+      "w": 180
+    },
+    {
+      "id": "tld",
+      "label": "TLD server",
+      "sub": ".com",
+      "icon": "🏷️",
+      "kind": "external",
+      "x": 670,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "auth",
+      "label": "Authoritative",
+      "sub": "example.com zone",
+      "icon": "📇",
+      "kind": "external",
+      "x": 670,
+      "y": 380,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "browser",
+      "to": "resolver"
+    },
+    {
+      "from": "resolver",
+      "to": "root"
+    },
+    {
+      "from": "resolver",
+      "to": "tld"
+    },
+    {
+      "from": "resolver",
+      "to": "auth"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Names for people, numbers for machines",
+      "narration": "You type www.example.com. Before any connection can open, the browser needs an IP address. DNS is the internet's distributed phone book.",
+      "highlight": [
+        "browser"
+      ],
+      "metrics": {
+        "time": "0 ms",
+        "cache": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Caches first",
+      "narration": "The browser and operating system check their caches. On a miss, they ask a **recursive resolver**, which does the legwork.",
+      "flows": [
+        {
+          "from": "browser",
+          "to": "resolver",
+          "label": "A? www.example.com"
+        }
+      ],
+      "metrics": {
+        "cache": {
+          "value": "miss",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Ask the root",
+      "narration": "The resolver asks a root server, which does not know the answer but knows who runs .com.",
+      "flows": [
+        {
+          "from": "resolver",
+          "to": "root",
+          "label": "www.example.com?"
+        },
+        {
+          "from": "root",
+          "to": "resolver",
+          "label": "ask the .com servers",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "time": "18 ms"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Ask the TLD",
+      "narration": "The .com server points to the domain's authoritative name servers.",
+      "flows": [
+        {
+          "from": "resolver",
+          "to": "tld",
+          "label": "www.example.com?"
+        },
+        {
+          "from": "tld",
+          "to": "resolver",
+          "label": "ask ns1.example.com",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "time": "41 ms"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Ask the authoritative server",
+      "narration": "The authoritative server owns the zone and returns the answer with a **TTL**: how long it may be cached.",
+      "flows": [
+        {
+          "from": "resolver",
+          "to": "auth",
+          "label": "www.example.com?"
+        },
+        {
+          "from": "auth",
+          "to": "resolver",
+          "label": "203.0.113.7 · TTL 3600",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "time": "67 ms"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Answer, then cache",
+      "narration": "The resolver returns the IP and caches it. The next lookup from anyone using this resolver is answered instantly until the TTL expires.",
+      "keyIdea": "TTLs trade **freshness** for **speed**: long TTLs mean slow changes.",
+      "flows": [
+        {
+          "from": "resolver",
+          "to": "browser",
+          "label": "203.0.113.7",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "time": {
+          "value": "67 ms → 1 ms next time",
+          "tone": "good"
+        },
+        "cache": {
+          "value": "stored 1 h",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Why DNS changes take time",
+      "narration": "Lower the TTL days before a migration so old answers expire quickly. DNS is also a target: DNSSEC signs answers, and encrypted DNS hides lookups from the network.",
+      "highlight": [
+        "auth"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Cache, recursive resolver, root, TLD, authoritative, answer with TTL, cache again. CDNs and load balancers also steer traffic with DNS answers.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 1034: Domain Names: Concepts and Facilities",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034",
+      "publisher": "IETF"
+    },
+    {
+      "title": "What is DNS?",
+      "url": "https://www.cloudflare.com/learning/dns/what-is-dns/",
+      "publisher": "Cloudflare"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Who walks the root → TLD → authoritative chain?",
+      "options": [
+        "The browser",
+        "The recursive resolver",
+        "The root server",
+        "The website"
+      ],
+      "answer": 1,
+      "explanation": "The resolver performs iterative queries on the client's behalf."
+    },
+    {
+      "question": "You plan to move a site tomorrow. What should you do today?",
+      "options": [
+        "Raise the TTL",
+        "Lower the TTL",
+        "Disable DNS",
+        "Change the TLD"
+      ],
+      "answer": 1,
+      "explanation": "A short TTL lets resolvers pick up the new address quickly."
+    }
+  ]
+}

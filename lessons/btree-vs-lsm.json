@@ -1,0 +1,306 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "btree-vs-lsm",
+  "title": "Storage Engines: B-Trees vs LSM Trees",
+  "track": "System Design",
+  "order": 14,
+  "summary": "Update pages in place, or append and merge later? How databases write, read and pay for each choice.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "b-tree",
+    "lsm tree",
+    "storage engine",
+    "write amplification",
+    "compaction"
+  ],
+  "objectives": [
+    "Contrast **in-place** and **append-then-merge** writes",
+    "Explain **compaction** and Bloom filters",
+    "Pick an engine for a workload"
+  ],
+  "metrics": [
+    {
+      "id": "w",
+      "label": "Writes"
+    },
+    {
+      "id": "r",
+      "label": "Reads"
+    }
+  ],
+  "modes": [
+    {
+      "id": "btree",
+      "label": "B-tree"
+    },
+    {
+      "id": "lsm",
+      "label": "LSM tree"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "App",
+      "sub": "writes & reads",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 100,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "mem",
+      "label": "Memory",
+      "sub": "page cache / memtable",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 380,
+      "y": 70,
+      "w": 190
+    },
+    {
+      "id": "wal",
+      "label": "Write-ahead log",
+      "sub": "append-only",
+      "icon": "📜",
+      "kind": "store",
+      "x": 380,
+      "y": 380,
+      "w": 180
+    },
+    {
+      "id": "disk",
+      "label": "Disk",
+      "sub": "pages / SSTables",
+      "icon": "💾",
+      "kind": "store",
+      "x": 680,
+      "y": 225,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "mem"
+    },
+    {
+      "from": "app",
+      "to": "wal"
+    },
+    {
+      "from": "mem",
+      "to": "disk"
+    },
+    {
+      "from": "wal",
+      "to": "disk",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Every database hides a data structure",
+      "narration": "Postgres and MySQL use **B-trees**; Cassandra, RocksDB and many others use **LSM trees**. Same queries, very different behaviour under load. Switch above.",
+      "highlight": [
+        "disk"
+      ],
+      "metrics": {
+        "w": "—",
+        "r": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Durability first",
+      "narration": "Both log every change to an append-only write-ahead log before acknowledging, so a crash can be replayed.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "wal",
+          "label": "append change",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Writing a row",
+      "narration": "A B-tree finds the leaf page holding the key and **updates it in place**: read the page, modify it, write it back. Random disk writes.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "mem",
+          "label": "update key 42"
+        },
+        {
+          "from": "mem",
+          "to": "disk",
+          "label": "rewrite page 7,311",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "w": {
+          "value": "random page writes",
+          "tone": "neutral"
+        }
+      },
+      "variants": {
+        "lsm": {
+          "narration": "An LSM tree just inserts into a sorted in-memory table, the **memtable**. When it fills, it is written to disk as an immutable sorted file in one sequential write.",
+          "flows": [
+            {
+              "from": "app",
+              "to": "mem",
+              "label": "insert into memtable"
+            },
+            {
+              "from": "mem",
+              "to": "disk",
+              "label": "flush SSTable #93",
+              "kind": "data"
+            }
+          ],
+          "metrics": {
+            "w": {
+              "value": "sequential, fast",
+              "tone": "good"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Reading a key",
+      "narration": "One tree walk from the root to a leaf: a few page reads, predictable latency.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "mem",
+          "label": "get 42"
+        },
+        {
+          "from": "mem",
+          "to": "disk",
+          "label": "root → leaf"
+        },
+        {
+          "from": "mem",
+          "to": "app",
+          "label": "row",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "r": {
+          "value": "predictable",
+          "tone": "good"
+        }
+      },
+      "variants": {
+        "lsm": {
+          "narration": "The key may be in the memtable or any SSTable, newest first. Bloom filters skip files that certainly lack it, but reads can touch several files.",
+          "flows": [
+            {
+              "from": "app",
+              "to": "mem",
+              "label": "get 42"
+            },
+            {
+              "from": "mem",
+              "to": "disk",
+              "label": "check SSTables (bloom)"
+            },
+            {
+              "from": "mem",
+              "to": "app",
+              "label": "row",
+              "kind": "response"
+            }
+          ],
+          "metrics": {
+            "r": {
+              "value": "can touch several files",
+              "tone": "neutral"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Keeping it tidy",
+      "narration": "B-tree pages split and merge as data grows; fragmentation is fixed with vacuuming or rebuilds.",
+      "highlight": [
+        "disk"
+      ],
+      "variants": {
+        "lsm": {
+          "narration": "**Compaction** merges SSTables in the background, dropping overwritten and deleted values. It keeps reads fast, but rewrites data repeatedly: write amplification.",
+          "flows": [
+            {
+              "from": "disk",
+              "to": "mem",
+              "label": "merge 4 SSTables → 1",
+              "kind": "data"
+            }
+          ],
+          "metrics": {
+            "w": {
+              "value": "compaction cost",
+              "tone": "bad"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "B-trees: in-place updates, steady reads, good for read-heavy OLTP. LSM trees: fast sequential writes, background compaction, great for write-heavy workloads.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "The Log-Structured Merge-Tree (O'Neil et al., 1996)",
+      "url": "https://www.cs.umb.edu/~poneil/lsmtree.pdf",
+      "publisher": "UMass Boston"
+    },
+    {
+      "title": "B-tree",
+      "url": "https://en.wikipedia.org/wiki/B-tree",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why are LSM writes fast?",
+      "options": [
+        "No durability",
+        "Writes go to memory and are flushed sequentially",
+        "They skip indexing",
+        "Smaller rows"
+      ],
+      "answer": 1,
+      "explanation": "Sequential I/O is far cheaper than random page updates."
+    },
+    {
+      "question": "What problem do Bloom filters solve in LSM reads?",
+      "options": [
+        "Compression",
+        "Skipping files that definitely don't contain the key",
+        "Locking",
+        "Replication"
+      ],
+      "answer": 1,
+      "explanation": "They avoid needless disk reads."
+    }
+  ]
+}

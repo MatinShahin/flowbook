@@ -1,0 +1,307 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "critical-path",
+  "title": "Network Diagrams & the Critical Path",
+  "track": "Project Management",
+  "order": 1,
+  "summary": "Find the longest chain of dependent tasks, the one that sets the finish date, and see where there is slack.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "critical path",
+    "cpm",
+    "scheduling",
+    "float",
+    "project management"
+  ],
+  "objectives": [
+    "Draw dependencies as a **network diagram**",
+    "Find the **critical path**",
+    "Use **float** to prioritise"
+  ],
+  "metrics": [
+    {
+      "id": "finish",
+      "label": "Finish"
+    },
+    {
+      "id": "float",
+      "label": "Float"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "label": "Start",
+      "icon": "🏁",
+      "kind": "actor",
+      "x": 70,
+      "y": 225,
+      "w": 100
+    },
+    {
+      "id": "A",
+      "label": "A · Design",
+      "sub": "3 days",
+      "kind": "service",
+      "x": 225,
+      "y": 225,
+      "w": 140
+    },
+    {
+      "id": "B",
+      "label": "B · Backend",
+      "sub": "5 days",
+      "kind": "service",
+      "x": 430,
+      "y": 90,
+      "w": 150
+    },
+    {
+      "id": "C",
+      "label": "C · Frontend",
+      "sub": "4 days",
+      "kind": "service",
+      "x": 430,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "Ed",
+      "label": "E · Docs",
+      "sub": "1 day",
+      "kind": "service",
+      "x": 430,
+      "y": 370,
+      "w": 150
+    },
+    {
+      "id": "D",
+      "label": "D · Integrate",
+      "sub": "2 days",
+      "kind": "service",
+      "x": 625,
+      "y": 150,
+      "w": 140
+    },
+    {
+      "id": "end",
+      "label": "Launch",
+      "icon": "🚀",
+      "kind": "actor",
+      "x": 740,
+      "y": 330,
+      "w": 100
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "A"
+    },
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "A",
+      "to": "Ed"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "D",
+      "to": "end"
+    },
+    {
+      "from": "Ed",
+      "to": "end"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "When can we launch?",
+      "narration": "Five tasks, some dependent on others. Adding up all durations gives fifteen days, but tasks in parallel overlap. The real answer is the **longest dependent chain**.",
+      "flows": [
+        {
+          "from": "start",
+          "to": "A",
+          "label": "day 0"
+        }
+      ],
+      "metrics": {
+        "finish": "?"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Forward pass from A",
+      "narration": "Design takes three days, so backend, frontend and docs can all start on day three.",
+      "flows": [
+        {
+          "from": "A",
+          "to": "B",
+          "label": "start day 3"
+        },
+        {
+          "from": "A",
+          "to": "C",
+          "label": "start day 3"
+        },
+        {
+          "from": "A",
+          "to": "Ed",
+          "label": "start day 3"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Merge points wait for the latest",
+      "narration": "Backend finishes on day eight and frontend on day seven. Integration needs both, so it starts on day eight.",
+      "keyIdea": "At a merge, the **latest** predecessor sets the start.",
+      "flows": [
+        {
+          "from": "B",
+          "to": "D",
+          "label": "done day 8"
+        },
+        {
+          "from": "C",
+          "to": "D",
+          "label": "done day 7"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Finish",
+      "narration": "Integration ends on day ten. Docs ended back on day four. Launch is day ten.",
+      "flows": [
+        {
+          "from": "D",
+          "to": "end",
+          "label": "done day 10"
+        },
+        {
+          "from": "Ed",
+          "to": "end",
+          "label": "done day 4"
+        }
+      ],
+      "metrics": {
+        "finish": {
+          "value": "day 10",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "The critical path",
+      "narration": "Start, design, backend, integrate, launch: every task on this chain has zero slack. A one-day slip on any of them moves the launch by a day.",
+      "highlight": [
+        "start",
+        "A",
+        "B",
+        "D",
+        "end"
+      ],
+      "flows": [
+        {
+          "from": "start",
+          "to": "A",
+          "label": "critical",
+          "kind": "response"
+        },
+        {
+          "from": "A",
+          "to": "B",
+          "label": "critical",
+          "kind": "response"
+        },
+        {
+          "from": "B",
+          "to": "D",
+          "label": "critical",
+          "kind": "response"
+        },
+        {
+          "from": "D",
+          "to": "end",
+          "label": "critical",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "float": "critical: A, B, D"
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Float and crashing",
+      "narration": "Frontend has one day of float and docs has six. To finish sooner, shorten critical tasks by adding people (**crashing**) or overlapping them (**fast-tracking**). Speeding up docs changes nothing.",
+      "highlight": [
+        "C",
+        "Ed"
+      ],
+      "metrics": {
+        "float": "C: 1 day · E: 6 days"
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Forward pass for earliest dates, merge on the latest predecessor, the longest chain is critical, and float tells you where you can flex.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Critical path method",
+      "url": "https://en.wikipedia.org/wiki/Critical_path_method",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "PMBOK Guide",
+      "url": "https://www.pmi.org/standards/pmbok",
+      "publisher": "PMI"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What defines the critical path?",
+      "options": [
+        "The most expensive tasks",
+        "The longest chain of dependent tasks",
+        "Tasks with the most people",
+        "The first task"
+      ],
+      "answer": 1,
+      "explanation": "Its length is the shortest possible project duration."
+    },
+    {
+      "question": "Docs has 6 days of float. If docs slips 3 days, the launch...",
+      "options": [
+        "Slips 3 days",
+        "Does not move",
+        "Slips 6 days",
+        "Is cancelled"
+      ],
+      "answer": 1,
+      "explanation": "Slips within float do not affect the finish date."
+    }
+  ]
+}

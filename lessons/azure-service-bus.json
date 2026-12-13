@@ -1,0 +1,229 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-service-bus",
+  "title": "Azure Service Bus Queues & Topics",
+  "track": "Cloud (Azure)",
+  "order": 8,
+  "summary": "Decouple services with reliable messaging: queues for work, topics for fan-out, peek-lock and dead-lettering for safety.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "service bus",
+    "messaging",
+    "queues"
+  ],
+  "objectives": [
+    "Compare **queues and topics**",
+    "Use **peek-lock**",
+    "Handle **dead-letter** messages"
+  ],
+  "metrics": [
+    {
+      "id": "cpl",
+      "label": "Coupling"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "shop",
+      "label": "Order API",
+      "icon": "🛒",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "topic",
+      "label": "Topic",
+      "sub": "order-placed",
+      "icon": "📢",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "subA",
+      "label": "Subscription",
+      "sub": "billing",
+      "icon": "📥",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "subB",
+      "label": "Subscription",
+      "sub": "shipping",
+      "icon": "📥",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "bill",
+      "label": "Billing worker",
+      "sub": "peek-lock",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "dlq",
+      "label": "Dead-letter queue",
+      "icon": "☠️",
+      "kind": "store",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "shop",
+      "to": "topic"
+    },
+    {
+      "from": "topic",
+      "to": "subA"
+    },
+    {
+      "from": "topic",
+      "to": "subB"
+    },
+    {
+      "from": "subA",
+      "to": "bill"
+    },
+    {
+      "from": "subB",
+      "to": "dlq"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Tightly coupled calls",
+      "narration": "The order API calls billing and shipping directly. If shipping is down, orders fail.",
+      "highlight": [
+        "shop"
+      ],
+      "metrics": {
+        "cpl": {
+          "value": "tight",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Publish to a topic",
+      "narration": "The API publishes one OrderPlaced message to a topic and returns. It does not know who listens.",
+      "keyIdea": "**Queue**: one consumer per message. **Topic**: every subscription gets a copy.",
+      "flows": [
+        {
+          "from": "shop",
+          "to": "topic",
+          "label": "OrderPlaced #8812"
+        }
+      ],
+      "metrics": {
+        "cpl": {
+          "value": "loose",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Subscriptions fan out",
+      "narration": "Billing and shipping each have a subscription with its own copy, filters and backlog.",
+      "flows": [
+        {
+          "from": "topic",
+          "to": "subA",
+          "label": "copy"
+        },
+        {
+          "from": "topic",
+          "to": "subB",
+          "label": "copy"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Peek-lock processing",
+      "narration": "The billing worker locks a message, processes it, then completes it. If it crashes, the lock expires and the message reappears.",
+      "flows": [
+        {
+          "from": "subA",
+          "to": "bill",
+          "label": "lock 30 s"
+        },
+        {
+          "from": "bill",
+          "to": "subA",
+          "label": "complete ✓",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Poison messages",
+      "narration": "A malformed message fails ten times. Service Bus moves it to the dead-letter queue so it stops blocking the rest.",
+      "flows": [
+        {
+          "from": "subB",
+          "to": "dlq",
+          "label": "max delivery count hit",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Topics fan out, subscriptions isolate consumers, peek-lock gives at-least-once safety, dead-letter catches poison.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Service Bus queues, topics, and subscriptions",
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-queues-topics-subscriptions",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Service Bus dead-letter queues",
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Topic vs queue: what does a topic add?",
+      "options": [
+        "Encryption",
+        "Each subscription receives its own copy",
+        "Lower cost",
+        "Ordering only"
+      ],
+      "answer": 1,
+      "explanation": "Publish-subscribe fan-out."
+    },
+    {
+      "question": "What happens if a worker crashes under peek-lock?",
+      "options": [
+        "Message is lost",
+        "The lock expires and the message is redelivered",
+        "The topic is deleted",
+        "Billing doubles"
+      ],
+      "answer": 1,
+      "explanation": "At-least-once delivery."
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "cosmos-partitioning",
+  "title": "Cosmos DB: Partition Keys & RUs",
+  "track": "Cloud (Azure)",
+  "order": 4,
+  "summary": "Choose a partition key that spreads load, keep queries in one partition, and budget throughput in Request Units.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "cosmos db",
+    "partitioning",
+    "request units",
+    "nosql"
+  ],
+  "objectives": [
+    "Choose a good **partition key**",
+    "Avoid **hot partitions**",
+    "Reason about **Request Units**"
+  ],
+  "metrics": [
+    {
+      "id": "ru",
+      "label": "Throughput"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "Fitness app",
+      "sub": "logs workouts",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "router",
+      "label": "Cosmos gateway",
+      "sub": "routes by key",
+      "icon": "🌐",
+      "kind": "service",
+      "x": 360,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "p1",
+      "label": "Partition 1",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 650,
+      "y": 70,
+      "w": 150
+    },
+    {
+      "id": "p2",
+      "label": "Partition 2",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 650,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "p3",
+      "label": "Partition 3",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 650,
+      "y": 380,
+      "w": 150
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "router"
+    },
+    {
+      "from": "router",
+      "to": "p1"
+    },
+    {
+      "from": "router",
+      "to": "p2"
+    },
+    {
+      "from": "router",
+      "to": "p3"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Everyone writes at 7 a.m.",
+      "narration": "A fitness app stores workouts. With \"date\" as the partition key, every morning's writes land on the same partition, which throttles while the others sit idle.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "router",
+          "label": "10k writes · key=2026-12-10"
+        },
+        {
+          "from": "router",
+          "to": "p2",
+          "label": "all to one partition",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "ru": {
+          "value": "429 throttled",
+          "tone": "bad"
+        }
+      },
+      "nodeText": {
+        "p2": {
+          "sub": "HOT 🔥"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "The key decides everything",
+      "narration": "Cosmos DB hashes the **partition key** to place each item. A good key has many distinct values, spreads writes evenly, and appears in most queries.",
+      "keyIdea": "Pick the key from your **busiest query and write pattern**.",
+      "highlight": [
+        "router"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Use userId instead",
+      "narration": "With userId as the key, the morning burst spreads over all partitions.",
+      "flows": [
+        {
+          "from": "router",
+          "to": "p1",
+          "label": "users a-h"
+        },
+        {
+          "from": "router",
+          "to": "p2",
+          "label": "users i-p"
+        },
+        {
+          "from": "router",
+          "to": "p3",
+          "label": "users q-z"
+        }
+      ],
+      "metrics": {
+        "ru": {
+          "value": "even load",
+          "tone": "good"
+        }
+      },
+      "nodeText": {
+        "p2": {}
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Single-partition reads",
+      "narration": "\"My workouts this week\" includes the userId, so it is answered by one partition: cheap and fast.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "router",
+          "label": "userId=u42 · last 7 days"
+        },
+        {
+          "from": "router",
+          "to": "p1",
+          "label": "one partition"
+        },
+        {
+          "from": "p1",
+          "to": "router",
+          "label": "5 items · 3 RU",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Cross-partition queries",
+      "narration": "\"All workouts in December\" lacks the key, so it fans out to every partition and costs far more RUs. Design hot queries around the key.",
+      "flows": [
+        {
+          "from": "router",
+          "to": "p1",
+          "label": "scan"
+        },
+        {
+          "from": "router",
+          "to": "p2",
+          "label": "scan"
+        },
+        {
+          "from": "router",
+          "to": "p3",
+          "label": "scan"
+        }
+      ],
+      "metrics": {
+        "ru": {
+          "value": "240 RU",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Throughput in RUs",
+      "narration": "Every operation costs Request Units based on size and complexity. Provision RUs, use autoscale for bursts, or serverless for spiky low traffic.",
+      "highlight": [
+        "router"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "High-cardinality, evenly used partition keys; queries that include the key; RUs sized to your real workload.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Partitioning and horizontal scaling in Azure Cosmos DB",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Request Units in Azure Cosmos DB",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/request-units",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why was \"date\" a poor partition key here?",
+      "options": [
+        "Too long",
+        "All writes at the same time hit one partition",
+        "Dates can't be hashed",
+        "Cosmos forbids it"
+      ],
+      "answer": 1,
+      "explanation": "It concentrated load: a hot partition."
+    },
+    {
+      "question": "What makes a query cheap in Cosmos DB?",
+      "options": [
+        "Using SELECT *",
+        "Including the partition key so one partition answers",
+        "Running it at night",
+        "Large pages"
+      ],
+      "answer": 1,
+      "explanation": "Single-partition queries avoid fan-out."
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "webhooks-delivery",
+  "title": "Reliable Webhooks",
+  "track": "Networking & APIs",
+  "order": 12,
+  "summary": "Push events to other systems over HTTP with signatures, retries, idempotency and replay.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "webhooks",
+    "hmac",
+    "retries",
+    "integration"
+  ],
+  "objectives": [
+    "Verify **HMAC signatures**",
+    "Handle **retries** and downtime",
+    "Make handlers **idempotent**"
+  ],
+  "metrics": [
+    {
+      "id": "dup",
+      "label": "Duplicate effects"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "evt",
+      "label": "Payment succeeded",
+      "icon": "💳",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "out",
+      "label": "Webhook sender",
+      "sub": "signs + queues",
+      "icon": "📤",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "retry",
+      "label": "Retry schedule",
+      "sub": "1m · 5m · 30m · 2h",
+      "icon": "🔁",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "recv",
+      "label": "Your endpoint",
+      "sub": "verifies signature",
+      "icon": "📥",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "seen",
+      "label": "Seen IDs",
+      "sub": "dedupe",
+      "icon": "🗃️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "evt",
+      "to": "out"
+    },
+    {
+      "from": "out",
+      "to": "retry"
+    },
+    {
+      "from": "out",
+      "to": "recv"
+    },
+    {
+      "from": "recv",
+      "to": "seen"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Tell me when it happens",
+      "narration": "Your shop wants to know the moment a payment succeeds, without polling the payment provider every few seconds.",
+      "flows": [
+        {
+          "from": "evt",
+          "to": "out",
+          "label": "payment.succeeded"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Sign the payload",
+      "narration": "The sender signs the body and a timestamp with a shared secret (HMAC) and posts it to your endpoint.",
+      "keyIdea": "Always **verify the signature** and reject old timestamps.",
+      "flows": [
+        {
+          "from": "out",
+          "to": "recv",
+          "label": "POST + Signature header"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Verify and acknowledge fast",
+      "narration": "Your endpoint checks the signature, stores the event, returns 200 quickly and processes in the background.",
+      "flows": [
+        {
+          "from": "recv",
+          "to": "out",
+          "label": "200 OK",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Your server was down",
+      "narration": "A deploy made your endpoint return 502. The sender retries on a backoff schedule for up to three days.",
+      "flows": [
+        {
+          "from": "out",
+          "to": "recv",
+          "label": "502 ✗",
+          "kind": "error"
+        },
+        {
+          "from": "out",
+          "to": "retry",
+          "label": "try again in 5 min"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Duplicates will happen",
+      "narration": "Retries mean the same event can arrive twice. Store each event ID and ignore ones already processed.",
+      "flows": [
+        {
+          "from": "recv",
+          "to": "seen",
+          "label": "evt_81 already processed"
+        }
+      ],
+      "metrics": {
+        "dup": {
+          "value": "0 double orders",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Sign, verify, acknowledge fast, retry with backoff, deduplicate by event ID, and offer manual replay.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Standard Webhooks specification",
+      "url": "https://www.standardwebhooks.com/",
+      "publisher": "Standard Webhooks"
+    },
+    {
+      "title": "RFC 2104: HMAC: Keyed-Hashing for Message Authentication",
+      "url": "https://www.rfc-editor.org/rfc/rfc2104",
+      "publisher": "IETF"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why include a timestamp in the signature?",
+      "options": [
+        "For sorting",
+        "To block replay of old captured requests",
+        "To compress",
+        "To sort events in order"
+      ],
+      "answer": 1,
+      "explanation": "Old signed messages are rejected."
+    },
+    {
+      "question": "Why must receivers deduplicate?",
+      "options": [
+        "Senders are malicious",
+        "Retries can deliver the same event more than once",
+        "HTTP drops headers",
+        "To save memory"
+      ],
+      "answer": 1,
+      "explanation": "At-least-once delivery."
+    }
+  ]
+}

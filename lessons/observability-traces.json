@@ -1,0 +1,291 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "observability-traces",
+  "title": "Observability: Metrics, Logs & Traces",
+  "track": "DevOps",
+  "order": 7,
+  "summary": "Follow one slow checkout through five services: metrics say something is wrong, traces say where, logs say why.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "observability",
+    "opentelemetry",
+    "tracing",
+    "metrics",
+    "logs"
+  ],
+  "objectives": [
+    "Explain **metrics, traces and logs**",
+    "Propagate **trace context**",
+    "Debug latency across services"
+  ],
+  "metrics": [
+    {
+      "id": "p99",
+      "label": "Checkout p99"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Shopper",
+      "icon": "🛒",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "gw",
+      "label": "Gateway",
+      "icon": "🚪",
+      "kind": "service",
+      "x": 300,
+      "y": 70,
+      "w": 140
+    },
+    {
+      "id": "cart",
+      "label": "Cart service",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 500,
+      "y": 70,
+      "w": 150
+    },
+    {
+      "id": "pay",
+      "label": "Payment service",
+      "icon": "💳",
+      "kind": "service",
+      "x": 700,
+      "y": 70,
+      "w": 160
+    },
+    {
+      "id": "otel",
+      "label": "Collector",
+      "sub": "OpenTelemetry",
+      "icon": "📡",
+      "kind": "tool",
+      "x": 300,
+      "y": 380,
+      "w": 160
+    },
+    {
+      "id": "dash",
+      "label": "Dashboards",
+      "sub": "metrics · traces · logs",
+      "icon": "📋",
+      "kind": "tool",
+      "x": 600,
+      "y": 380,
+      "w": 200
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "gw"
+    },
+    {
+      "from": "gw",
+      "to": "cart"
+    },
+    {
+      "from": "cart",
+      "to": "pay"
+    },
+    {
+      "from": "gw",
+      "to": "otel"
+    },
+    {
+      "from": "otel",
+      "to": "dash"
+    },
+    {
+      "from": "cart",
+      "to": "otel",
+      "dashed": true
+    },
+    {
+      "from": "pay",
+      "to": "otel",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Checkout is slow, sometimes",
+      "narration": "Customers complain that checkout sometimes takes eight seconds. Five teams each say their service looks fine.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "gw",
+          "label": "POST /checkout"
+        },
+        {
+          "from": "gw",
+          "to": "cart",
+          "label": "..."
+        },
+        {
+          "from": "cart",
+          "to": "pay",
+          "label": "..."
+        }
+      ],
+      "metrics": {
+        "p99": {
+          "value": "8.1 s",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Metrics: is something wrong?",
+      "narration": "Metrics are cheap numbers over time: request rate, errors, duration. The p99 latency chart shows the problem started on Tuesday at 14:00.",
+      "keyIdea": "**Metrics** tell you *that*, **traces** tell you *where*, **logs** tell you *why*.",
+      "flows": [
+        {
+          "from": "otel",
+          "to": "dash",
+          "label": "p99 latency ↑",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Traces: where is the time going?",
+      "narration": "Each request gets a trace ID that travels in headers. Every service records spans with start and end times, so one request's path becomes a timeline.",
+      "flows": [
+        {
+          "from": "gw",
+          "to": "otel",
+          "label": "span gateway 8.1 s",
+          "kind": "data"
+        },
+        {
+          "from": "cart",
+          "to": "otel",
+          "label": "span cart 8.0 s",
+          "kind": "data"
+        },
+        {
+          "from": "pay",
+          "to": "otel",
+          "label": "span payment 7.9 s",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Find the slow span",
+      "narration": "The trace shows nearly all the time inside the payment service, in a call to the fraud-check API that times out and retries three times.",
+      "highlight": [
+        "pay",
+        "dash"
+      ],
+      "flows": [
+        {
+          "from": "otel",
+          "to": "dash",
+          "label": "trace 4f2a: payment 7.9 s",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Logs: why?",
+      "narration": "Logs filtered by that trace ID show the fraud API returning 503 since Tuesday's new rate limit.",
+      "flows": [
+        {
+          "from": "pay",
+          "to": "otel",
+          "label": "log: fraud API 503 · trace 4f2a",
+          "kind": "error"
+        },
+        {
+          "from": "otel",
+          "to": "dash",
+          "label": "correlated logs"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Fix and confirm",
+      "narration": "A circuit breaker and a raised quota go out. The same dashboard confirms p99 is back to normal.",
+      "flows": [
+        {
+          "from": "otel",
+          "to": "dash",
+          "label": "p99 back to 420 ms",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "p99": {
+          "value": "420 ms",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Instrument once, use everywhere",
+      "narration": "OpenTelemetry gives one standard for metrics, logs and traces, exported to whatever backend you choose. Sampling keeps tracing cost under control.",
+      "highlight": [
+        "otel"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Metrics detect, traces locate, logs explain, and trace IDs tie them together across services.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "OpenTelemetry signals",
+      "url": "https://opentelemetry.io/docs/concepts/signals/",
+      "publisher": "OpenTelemetry"
+    },
+    {
+      "title": "Trace Context",
+      "url": "https://www.w3.org/TR/trace-context/",
+      "publisher": "W3C"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What links logs from different services for one request?",
+      "options": [
+        "Timestamps only",
+        "A shared trace ID",
+        "The hostname",
+        "User agent"
+      ],
+      "answer": 1,
+      "explanation": "Propagated trace IDs correlate everything."
+    },
+    {
+      "question": "Which signal best shows where time is spent inside one request?",
+      "options": [
+        "A metric",
+        "A trace",
+        "A log line",
+        "A health check"
+      ],
+      "answer": 1,
+      "explanation": "Spans show each hop's duration."
+    }
+  ]
+}

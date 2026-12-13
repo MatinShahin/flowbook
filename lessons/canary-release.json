@@ -1,0 +1,247 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "canary-release",
+  "title": "Canary vs Blue-Green Releases",
+  "track": "DevOps",
+  "order": 2,
+  "summary": "Shift a small slice of real traffic to a new version, compare metrics, then promote or roll back automatically.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "canary",
+    "blue-green",
+    "deployment strategies",
+    "progressive delivery"
+  ],
+  "objectives": [
+    "Run a **canary** step by step",
+    "Define automatic rollback criteria",
+    "Compare with **blue-green**"
+  ],
+  "metrics": [
+    {
+      "id": "split",
+      "label": "Stable / canary %"
+    },
+    {
+      "id": "err",
+      "label": "Error rate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "users",
+      "label": "Users",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 140
+    },
+    {
+      "id": "lb",
+      "label": "Load balancer",
+      "sub": "weighted routing",
+      "icon": "⚖️",
+      "kind": "service",
+      "x": 350,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "v1",
+      "label": "v1.8 · stable",
+      "sub": "10 pods",
+      "icon": "🟦",
+      "kind": "service",
+      "x": 660,
+      "y": 80,
+      "w": 180
+    },
+    {
+      "id": "v2",
+      "label": "v1.9 · canary",
+      "sub": "1 pod",
+      "icon": "🟨",
+      "kind": "service",
+      "x": 660,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "mx",
+      "label": "Metrics",
+      "sub": "errors · latency",
+      "icon": "📈",
+      "kind": "tool",
+      "x": 660,
+      "y": 370,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "lb"
+    },
+    {
+      "from": "lb",
+      "to": "v1"
+    },
+    {
+      "from": "lb",
+      "to": "v2"
+    },
+    {
+      "from": "lb",
+      "to": "mx"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Every release is all-or-nothing",
+      "narration": "Today a new version replaces the old one for everyone at once. If it is broken, every user sees it.",
+      "flows": [
+        {
+          "from": "users",
+          "to": "lb",
+          "label": "100% of traffic"
+        },
+        {
+          "from": "lb",
+          "to": "v1",
+          "label": "100%"
+        }
+      ],
+      "metrics": {
+        "split": "100 / 0",
+        "err": "0.1%"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Test on a small slice of reality",
+      "narration": "A **canary** release sends a small percentage of real traffic to the new version and watches it closely before going further.",
+      "flows": [
+        {
+          "from": "lb",
+          "to": "v2",
+          "label": "5% of requests"
+        }
+      ],
+      "metrics": {
+        "split": "95 / 5"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Compare against the baseline",
+      "narration": "Automated analysis compares the canary with the stable version over the same period: error rate, latency, saturation, business metrics.",
+      "flows": [
+        {
+          "from": "mx",
+          "to": "lb",
+          "label": "canary ≈ stable ✓",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Ramp up in steps",
+      "narration": "With healthy metrics, traffic shifts in steps, with a bake time at each stage.",
+      "flows": [
+        {
+          "from": "lb",
+          "to": "v2",
+          "label": "25% → 50%"
+        }
+      ],
+      "metrics": {
+        "split": "50 / 50"
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "A bad canary",
+      "narration": "In another release, the canary's error rate jumps from 0.1 to 3 percent. Analysis fails, and traffic returns to stable automatically. Only the canary slice saw errors.",
+      "keyIdea": "The **blast radius** of a bad release is the slice you exposed.",
+      "flows": [
+        {
+          "from": "mx",
+          "to": "lb",
+          "label": "errors 3% ✗",
+          "kind": "error"
+        },
+        {
+          "from": "lb",
+          "to": "v1",
+          "label": "100% back to v1.8"
+        }
+      ],
+      "metrics": {
+        "split": {
+          "value": "100 / 0",
+          "tone": "neutral"
+        },
+        "err": {
+          "value": "3% (canary)",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Blue-green",
+      "narration": "Blue-green runs two full environments and switches all traffic at once. Rollback is instant, but you need double capacity and every user moves together.",
+      "highlight": [
+        "v1",
+        "v2"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Canary: small slice, compare, ramp, auto-rollback. Blue-green: full switch, instant rollback. Both need good metrics to work.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Canary Release",
+      "url": "https://martinfowler.com/bliki/CanaryRelease.html",
+      "publisher": "martinfowler.com"
+    },
+    {
+      "title": "Blue Green Deployment",
+      "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html",
+      "publisher": "martinfowler.com"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What limits the damage of a bad canary?",
+      "options": [
+        "More pods",
+        "Only a small share of traffic was routed to it",
+        "Longer tests",
+        "Faster disks"
+      ],
+      "answer": 1,
+      "explanation": "Exposure is limited to the canary slice."
+    },
+    {
+      "question": "A key cost of blue-green deployment is...",
+      "options": [
+        "No rollback",
+        "Running two full environments",
+        "Slow DNS",
+        "Manual testing"
+      ],
+      "answer": 1,
+      "explanation": "Both environments must handle full traffic."
+    }
+  ]
+}

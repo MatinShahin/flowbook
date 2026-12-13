@@ -1,0 +1,219 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "backpressure-load-shedding",
+  "title": "Backpressure & Load Shedding",
+  "track": "System Design",
+  "order": 24,
+  "summary": "When demand beats capacity, slow the producers or drop the least important work, instead of letting everything fall over.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "backpressure",
+    "load shedding",
+    "queues",
+    "resilience"
+  ],
+  "objectives": [
+    "Use **bounded queues**",
+    "Apply **backpressure**",
+    "Design **priority load shedding**"
+  ],
+  "metrics": [
+    {
+      "id": "p99",
+      "label": "p99 latency"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "clients",
+      "label": "Clients",
+      "sub": "traffic spike",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "gate",
+      "label": "Admission control",
+      "sub": "priority + limits",
+      "icon": "🚦",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "queue",
+      "label": "Bounded queue",
+      "sub": "max 500",
+      "icon": "📥",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "workers",
+      "label": "Workers",
+      "sub": "200 req/s",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "shed",
+      "label": "Shed",
+      "sub": "503 + Retry-After",
+      "icon": "🗑️",
+      "kind": "external",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "clients",
+      "to": "gate"
+    },
+    {
+      "from": "gate",
+      "to": "queue"
+    },
+    {
+      "from": "queue",
+      "to": "workers"
+    },
+    {
+      "from": "gate",
+      "to": "shed"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The spike",
+      "narration": "A sale starts and traffic jumps to 5× capacity. An unbounded queue grows, latency climbs to minutes, and memory runs out.",
+      "flows": [
+        {
+          "from": "clients",
+          "to": "gate",
+          "label": "1,000 req/s"
+        },
+        {
+          "from": "gate",
+          "to": "queue",
+          "label": "everything"
+        }
+      ],
+      "metrics": {
+        "p99": {
+          "value": "48 s",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Bound everything",
+      "narration": "Give the queue a maximum size. When it is full, the system must say no quickly rather than yes slowly.",
+      "keyIdea": "A fast \"no\" beats a slow \"yes\" that times out anyway.",
+      "highlight": [
+        "queue"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Backpressure",
+      "narration": "A full queue signals upstream to slow down: producers pause, batch, or retry later with backoff.",
+      "flows": [
+        {
+          "from": "queue",
+          "to": "gate",
+          "label": "full: slow down",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Shed the right work",
+      "narration": "Admission control keeps checkout and drops low-priority work like recommendations, returning 503 with Retry-After.",
+      "flows": [
+        {
+          "from": "gate",
+          "to": "queue",
+          "label": "checkout ✓"
+        },
+        {
+          "from": "gate",
+          "to": "shed",
+          "label": "recommendations → 503",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "p99": {
+          "value": "400 ms",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Workers stay healthy",
+      "narration": "Workers process at full capacity with short waits, so the important requests succeed.",
+      "flows": [
+        {
+          "from": "queue",
+          "to": "workers",
+          "label": "200 req/s steady",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Bound queues, push back on producers, shed low-priority work early, and keep latency for what matters.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Using load shedding to avoid overload",
+      "url": "https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/",
+      "publisher": "Amazon Builders' Library"
+    },
+    {
+      "title": "Handling Overload (Google SRE Book)",
+      "url": "https://sre.google/sre-book/handling-overload/",
+      "publisher": "Google SRE"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why bound a queue?",
+      "options": [
+        "Save disk",
+        "So overload causes fast rejections instead of huge latency",
+        "To encrypt messages",
+        "For ordering"
+      ],
+      "answer": 1,
+      "explanation": "Unbounded queues hide overload until it is fatal."
+    },
+    {
+      "question": "Which request is best to shed first?",
+      "options": [
+        "Checkout",
+        "Login",
+        "Recommendations",
+        "Payment confirmation"
+      ],
+      "answer": 2,
+      "explanation": "Drop optional work."
+    }
+  ]
+}

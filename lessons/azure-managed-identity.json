@@ -1,0 +1,245 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-managed-identity",
+  "title": "Managed Identities & Key Vault",
+  "track": "Cloud (Azure)",
+  "order": 3,
+  "summary": "Remove passwords from your app: the platform gives it an identity, Entra ID issues tokens, and access is granted by role.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "managed identity",
+    "key vault",
+    "entra id",
+    "rbac",
+    "secrets"
+  ],
+  "objectives": [
+    "Explain **managed identities**",
+    "Read secrets from **Key Vault** by role",
+    "Prefer **token-based** connections"
+  ],
+  "metrics": [
+    {
+      "id": "secrets",
+      "label": "Secrets to protect"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "Web app",
+      "sub": "App Service",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 120,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "entra",
+      "label": "Entra ID",
+      "sub": "issues tokens",
+      "icon": "🔐",
+      "kind": "external",
+      "x": 420,
+      "y": 80,
+      "w": 170
+    },
+    {
+      "id": "kv",
+      "label": "Key Vault",
+      "sub": "secrets & keys",
+      "icon": "🗝️",
+      "kind": "store",
+      "x": 420,
+      "y": 370,
+      "w": 170
+    },
+    {
+      "id": "sql",
+      "label": "Azure SQL",
+      "sub": "orders database",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 690,
+      "y": 225,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "entra"
+    },
+    {
+      "from": "app",
+      "to": "kv"
+    },
+    {
+      "from": "app",
+      "to": "sql"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A password in a config file",
+      "narration": "The app's database password sits in a settings file. It is copied to laptops, pasted into chats and never rotated. One leak exposes every order.",
+      "highlight": [
+        "app",
+        "sql"
+      ],
+      "metrics": {
+        "secrets": {
+          "value": "3 in config",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Give the app an identity",
+      "narration": "Turn on a **managed identity**. Azure creates an identity for the app and handles its credentials. Your code never sees a password or certificate.",
+      "keyIdea": "No secret to store means **no secret to leak**.",
+      "highlight": [
+        "app",
+        "entra"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Get a token",
+      "narration": "The app asks a local platform endpoint for a token for Key Vault. Entra ID issues a short-lived token for the app's identity.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "entra",
+          "label": "token for vault.azure.net"
+        },
+        {
+          "from": "entra",
+          "to": "app",
+          "label": "access token (1 h)",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Read a secret by role",
+      "narration": "Key Vault checks the token and the app's role assignment, here \"Key Vault Secrets User\", then returns the API key the app needs.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "kv",
+          "label": "GET secret · Bearer token"
+        },
+        {
+          "from": "kv",
+          "to": "app",
+          "label": "third-party API key",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "secrets": {
+          "value": "1 in vault",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Even better: no secret at all",
+      "narration": "Many services, Azure SQL included, accept Entra tokens directly. The app connects with its identity, and the database password can be removed entirely.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "entra",
+          "label": "token for database"
+        },
+        {
+          "from": "entra",
+          "to": "app",
+          "label": "token",
+          "kind": "response"
+        },
+        {
+          "from": "app",
+          "to": "sql",
+          "label": "connect with token"
+        }
+      ],
+      "metrics": {
+        "secrets": {
+          "value": "0 passwords",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Least privilege and audit",
+      "narration": "Grant the narrowest role on the narrowest scope: one vault, read-only. Turn on diagnostic logs so every secret read is recorded, and rotate the secrets that remain.",
+      "highlight": [
+        "kv"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Managed identity replaces stored credentials; Entra ID issues short-lived tokens; roles decide access; prefer token-based connections over secrets.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed identities for Azure resources",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "About Azure Key Vault",
+      "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a managed identity remove from your code?",
+      "options": [
+        "Logging",
+        "Stored credentials for authenticating to Azure services",
+        "The database",
+        "HTTPS"
+      ],
+      "answer": 1,
+      "explanation": "The platform manages the identity and its credentials."
+    },
+    {
+      "question": "Key Vault returns a secret only if...",
+      "options": [
+        "The app knows the vault name",
+        "The token is valid and the identity has a role that allows it",
+        "The secret is public",
+        "The request is from Azure"
+      ],
+      "answer": 1,
+      "explanation": "Authentication plus role-based authorisation."
+    },
+    {
+      "question": "Which is the strongest option for the database?",
+      "options": [
+        "Password in config",
+        "Password in Key Vault",
+        "Connecting with an Entra token, no password",
+        "Hard-coded password"
+      ],
+      "answer": 2,
+      "explanation": "No password exists to be stolen."
+    }
+  ]
+}

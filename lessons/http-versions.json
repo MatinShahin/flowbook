@@ -1,0 +1,463 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "http-versions",
+  "title": "HTTP/1.1 vs HTTP/2 vs HTTP/3",
+  "track": "Networking & APIs",
+  "order": 4,
+  "summary": "Load the same page three ways: connections, multiplexing, head-of-line blocking, header compression and QUIC.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "http/2",
+    "http/3",
+    "quic",
+    "multiplexing",
+    "head of line blocking"
+  ],
+  "objectives": [
+    "Compare **connection setup** costs",
+    "Explain **multiplexing** and **head-of-line blocking**",
+    "Know what **QUIC** adds"
+  ],
+  "metrics": [
+    {
+      "id": "conns",
+      "label": "Connections"
+    },
+    {
+      "id": "rtt",
+      "label": "Setup"
+    },
+    {
+      "id": "hol",
+      "label": "On packet loss"
+    }
+  ],
+  "modes": [
+    {
+      "id": "h1",
+      "label": "HTTP/1.1"
+    },
+    {
+      "id": "h2",
+      "label": "HTTP/2"
+    },
+    {
+      "id": "h3",
+      "label": "HTTP/3"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "browser",
+      "label": "Browser",
+      "sub": "needs 30 files",
+      "icon": "🌐",
+      "kind": "actor",
+      "x": 130,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "server",
+      "label": "Server",
+      "sub": "example.com",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 670,
+      "y": 225,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "browser",
+      "to": "server",
+      "label": "one lossy mobile network"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One page, thirty files",
+      "narration": "A page needs HTML, styles, scripts and images: thirty requests. The HTTP version decides how they share the network. Switch between versions above.",
+      "highlight": [
+        "browser",
+        "server"
+      ],
+      "metrics": {
+        "conns": "—",
+        "rtt": "—",
+        "hol": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Opening the connection",
+      "narration": "HTTP/1.1 runs on TCP plus TLS: one round trip for TCP, one for TLS 1.3.",
+      "flows": [
+        {
+          "from": "browser",
+          "to": "server",
+          "label": "TCP SYN"
+        },
+        {
+          "from": "server",
+          "to": "browser",
+          "label": "SYN-ACK",
+          "kind": "response"
+        },
+        {
+          "from": "browser",
+          "to": "server",
+          "label": "TLS hello"
+        },
+        {
+          "from": "server",
+          "to": "browser",
+          "label": "TLS done",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "rtt": "2 RTT"
+      },
+      "variants": {
+        "h2": {
+          "narration": "HTTP/2 uses the same TCP plus TLS setup: two round trips.",
+          "flows": [
+            {
+              "from": "browser",
+              "to": "server",
+              "label": "TCP SYN"
+            },
+            {
+              "from": "server",
+              "to": "browser",
+              "label": "SYN-ACK",
+              "kind": "response"
+            },
+            {
+              "from": "browser",
+              "to": "server",
+              "label": "TLS hello"
+            },
+            {
+              "from": "server",
+              "to": "browser",
+              "label": "TLS done",
+              "kind": "response"
+            }
+          ],
+          "metrics": {
+            "rtt": "2 RTT"
+          }
+        },
+        "h3": {
+          "narration": "HTTP/3 runs on **QUIC** over UDP, which combines transport and TLS setup into a single round trip.",
+          "flows": [
+            {
+              "from": "browser",
+              "to": "server",
+              "label": "QUIC Initial + TLS"
+            },
+            {
+              "from": "server",
+              "to": "browser",
+              "label": "handshake done",
+              "kind": "response"
+            }
+          ],
+          "metrics": {
+            "rtt": {
+              "value": "1 RTT",
+              "tone": "good"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Sending requests",
+      "narration": "HTTP/1.1 handles one request at a time per connection, so browsers open about six connections and queue the rest.",
+      "flows": [
+        {
+          "from": "browser",
+          "to": "server",
+          "label": "GET /app.js"
+        },
+        {
+          "from": "server",
+          "to": "browser",
+          "label": "app.js",
+          "kind": "response"
+        },
+        {
+          "from": "browser",
+          "to": "server",
+          "label": "GET /style.css"
+        },
+        {
+          "from": "server",
+          "to": "browser",
+          "label": "style.css",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "conns": {
+          "value": "6",
+          "tone": "bad"
+        }
+      },
+      "variants": {
+        "h2": {
+          "narration": "HTTP/2 **multiplexes**: many requests travel as interleaved streams on one connection, with no waiting for each response.",
+          "flows": [
+            {
+              "from": "browser",
+              "to": "server",
+              "label": "streams 1, 3, 5, 7..."
+            },
+            {
+              "from": "server",
+              "to": "browser",
+              "label": "frames interleaved",
+              "kind": "response"
+            }
+          ],
+          "metrics": {
+            "conns": {
+              "value": "1",
+              "tone": "good"
+            }
+          }
+        },
+        "h3": {
+          "narration": "HTTP/3 multiplexes streams too, and QUIC treats each stream independently.",
+          "flows": [
+            {
+              "from": "browser",
+              "to": "server",
+              "label": "streams 0, 4, 8..."
+            },
+            {
+              "from": "server",
+              "to": "browser",
+              "label": "frames interleaved",
+              "kind": "response"
+            }
+          ],
+          "metrics": {
+            "conns": {
+              "value": "1",
+              "tone": "good"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "A packet is lost",
+      "narration": "On HTTP/1.1, the loss only stalls the one connection it belongs to, while the other five continue.",
+      "flows": [
+        {
+          "from": "browser",
+          "to": "server",
+          "label": "packet 812 lost",
+          "kind": "error"
+        },
+        {
+          "from": "browser",
+          "to": "server",
+          "label": "retransmit"
+        }
+      ],
+      "metrics": {
+        "hol": {
+          "value": "1 of 6 stalls",
+          "tone": "neutral"
+        }
+      },
+      "variants": {
+        "h2": {
+          "narration": "On HTTP/2, all streams share one TCP byte stream. One lost packet stalls **every** stream until it is retransmitted: TCP head-of-line blocking.",
+          "keyIdea": "HTTP/2 fixed HTTP-level blocking, but **TCP-level** blocking remains on lossy networks.",
+          "flows": [
+            {
+              "from": "browser",
+              "to": "server",
+              "label": "packet 812 lost",
+              "kind": "error"
+            },
+            {
+              "from": "browser",
+              "to": "server",
+              "label": "retransmit"
+            }
+          ],
+          "metrics": {
+            "hol": {
+              "value": "all streams stall",
+              "tone": "bad"
+            }
+          }
+        },
+        "h3": {
+          "narration": "With QUIC, only the stream that lost data waits. The others keep delivering. This is why HTTP/3 helps most on mobile and Wi-Fi.",
+          "flows": [
+            {
+              "from": "browser",
+              "to": "server",
+              "label": "packet 812 lost",
+              "kind": "error"
+            },
+            {
+              "from": "browser",
+              "to": "server",
+              "label": "retransmit"
+            }
+          ],
+          "metrics": {
+            "hol": {
+              "value": "1 stream waits",
+              "tone": "good"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Headers",
+      "narration": "HTTP/1.1 sends headers as plain text on every request, repeating the same cookies and user agent thirty times.",
+      "flows": [
+        {
+          "from": "browser",
+          "to": "server",
+          "label": "full text headers ×30"
+        }
+      ],
+      "variants": {
+        "h2": {
+          "narration": "HTTP/2 compresses headers with HPACK: repeated headers become tiny table references.",
+          "flows": [
+            {
+              "from": "browser",
+              "to": "server",
+              "label": "HPACK: indexed headers"
+            }
+          ]
+        },
+        "h3": {
+          "narration": "HTTP/3 uses QPACK, a variant of HPACK designed for independent streams.",
+          "flows": [
+            {
+              "from": "browser",
+              "to": "server",
+              "label": "QPACK: indexed headers"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Walking out of Wi-Fi range",
+      "narration": "The phone switches from Wi-Fi to mobile data and gets a new IP address. TCP connections are tied to the old address, so they all break and must be rebuilt.",
+      "flows": [
+        {
+          "from": "browser",
+          "to": "server",
+          "label": "new IP → reconnect",
+          "kind": "error"
+        }
+      ],
+      "variants": {
+        "h2": {
+          "narration": "Same problem as HTTP/1.1: TCP connections die with the old IP and must be re-established.",
+          "flows": [
+            {
+              "from": "browser",
+              "to": "server",
+              "label": "new IP → reconnect",
+              "kind": "error"
+            }
+          ]
+        },
+        "h3": {
+          "narration": "QUIC identifies connections by a connection ID, not by IP address, so the connection **migrates** to the new network without a new handshake.",
+          "flows": [
+            {
+              "from": "browser",
+              "to": "server",
+              "label": "same connection ID ✓",
+              "kind": "response"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "HTTP/1.1: many connections, one request at a time. HTTP/2: one connection, multiplexed, but TCP blocking on loss. HTTP/3: QUIC over UDP, faster setup, independent streams, connection migration.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 9113: HTTP/2",
+      "url": "https://www.rfc-editor.org/rfc/rfc9113",
+      "publisher": "IETF"
+    },
+    {
+      "title": "RFC 9114: HTTP/3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9114",
+      "publisher": "IETF"
+    },
+    {
+      "title": "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport",
+      "url": "https://www.rfc-editor.org/rfc/rfc9000",
+      "publisher": "IETF"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What problem does HTTP/2 still have on lossy networks?",
+      "options": [
+        "No encryption",
+        "TCP head-of-line blocking across all streams",
+        "No multiplexing",
+        "Plain-text headers"
+      ],
+      "answer": 1,
+      "explanation": "All streams share one TCP byte stream."
+    },
+    {
+      "question": "HTTP/3 runs on...",
+      "options": [
+        "TCP",
+        "QUIC over UDP",
+        "WebSockets",
+        "SCTP"
+      ],
+      "answer": 1,
+      "explanation": "QUIC implements reliability and encryption on top of UDP."
+    },
+    {
+      "question": "Why do browsers open ~6 connections per host with HTTP/1.1?",
+      "options": [
+        "Security",
+        "Each connection handles one request at a time",
+        "Each connection can carry only one image type",
+        "To use more CPU"
+      ],
+      "answer": 1,
+      "explanation": "Parallel connections work around one-at-a-time requests."
+    }
+  ]
+}

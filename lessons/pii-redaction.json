@@ -1,0 +1,240 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "pii-redaction",
+  "title": "PII Redaction for AI Apps",
+  "track": "AI Quality & Safety",
+  "order": 7,
+  "summary": "Detect and mask personal data before prompts leave your system, then restore it safely in the response when needed.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "privacy",
+    "pii",
+    "redaction",
+    "gdpr"
+  ],
+  "objectives": [
+    "Detect **PII** with rules and ML",
+    "Use reversible **placeholders**",
+    "Keep **logs** free of personal data"
+  ],
+  "metrics": [
+    {
+      "id": "leak",
+      "label": "PII sent externally"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Support agent",
+      "sub": "pastes an email",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "detect",
+      "label": "PII detector",
+      "sub": "patterns + NER",
+      "icon": "🔍",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "vault",
+      "label": "Token vault",
+      "sub": "PERSON_1 → real name",
+      "icon": "🔐",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "llm",
+      "label": "External LLM",
+      "sub": "sees placeholders",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "restore",
+      "label": "Re-identify",
+      "sub": "swap back",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "log",
+      "label": "Logs",
+      "sub": "redacted only",
+      "icon": "🧾",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "detect"
+    },
+    {
+      "from": "detect",
+      "to": "vault"
+    },
+    {
+      "from": "detect",
+      "to": "llm"
+    },
+    {
+      "from": "llm",
+      "to": "restore"
+    },
+    {
+      "from": "vault",
+      "to": "restore",
+      "dashed": true
+    },
+    {
+      "from": "llm",
+      "to": "log"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Personal data in prompts",
+      "narration": "An agent pastes a customer email with a name, phone number and card digits into an AI assistant hosted by a third party.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "detect",
+          "label": "\"Hi, I'm Sara Patel, 07700...\""
+        }
+      ],
+      "metrics": {
+        "leak": {
+          "value": "3 PII items",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Detect",
+      "narration": "Pattern rules catch structured data like card numbers and emails; a named-entity model finds names and addresses.",
+      "keyIdea": "Combine **rules** for structured PII with **ML** for names and places.",
+      "highlight": [
+        "detect"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Replace with placeholders",
+      "narration": "Each item becomes a consistent placeholder like PERSON_1 or PHONE_1. The mapping is stored in a vault that never leaves your system.",
+      "flows": [
+        {
+          "from": "detect",
+          "to": "vault",
+          "label": "PERSON_1 = Sara Patel",
+          "kind": "data"
+        },
+        {
+          "from": "detect",
+          "to": "llm",
+          "label": "\"Hi, I'm PERSON_1, PHONE_1\""
+        }
+      ],
+      "metrics": {
+        "leak": {
+          "value": "0 sent",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Restore in the answer",
+      "narration": "The model drafts a reply using placeholders; your system swaps the real values back before showing it to the agent.",
+      "flows": [
+        {
+          "from": "llm",
+          "to": "restore",
+          "label": "\"Dear PERSON_1...\"",
+          "kind": "response"
+        },
+        {
+          "from": "vault",
+          "to": "restore",
+          "label": "lookup"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Logs leak too",
+      "narration": "Prompts and responses often end up in logs and traces. Store only the redacted versions and set retention limits.",
+      "highlight": [
+        "log"
+      ],
+      "flows": [
+        {
+          "from": "llm",
+          "to": "log",
+          "label": "redacted text only",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Detect, replace with placeholders, keep the mapping local, restore at the edge, and keep logs clean.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Microsoft Presidio",
+      "url": "https://microsoft.github.io/presidio/",
+      "publisher": "Microsoft"
+    },
+    {
+      "title": "ICO guide to data protection",
+      "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/",
+      "publisher": "UK ICO"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why use consistent placeholders like PERSON_1?",
+      "options": [
+        "They look nicer",
+        "The model can still refer to the same person coherently",
+        "They encrypt data",
+        "They are shorter"
+      ],
+      "answer": 1,
+      "explanation": "Consistency keeps the text meaningful."
+    },
+    {
+      "question": "Where should the placeholder mapping live?",
+      "options": [
+        "In the prompt",
+        "In a vault inside your system",
+        "In the LLM provider",
+        "In public logs"
+      ],
+      "answer": 1,
+      "explanation": "It must not leave your boundary."
+    }
+  ]
+}

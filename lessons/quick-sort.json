@@ -1,0 +1,217 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "quick-sort",
+  "title": "Quicksort",
+  "track": "Algorithms",
+  "order": 21,
+  "summary": "Pick a pivot, put smaller items left and larger items right, then sort each side. Fast in practice, careful with pivots.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "sorting",
+    "quicksort",
+    "partition",
+    "pivot"
+  ],
+  "objectives": [
+    "Explain **partitioning**",
+    "Choose good **pivots**",
+    "Compare with **merge sort**"
+  ],
+  "metrics": [
+    {
+      "id": "avg",
+      "label": "Time"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "arr",
+      "label": "Array",
+      "sub": "[7, 2, 9, 4, 5]",
+      "icon": "🔀",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "pivot",
+      "label": "Pivot",
+      "sub": "5",
+      "icon": "📍",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "lt",
+      "label": "Smaller",
+      "sub": "[2, 4]",
+      "icon": "⬅️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "gt",
+      "label": "Larger",
+      "sub": "[7, 9]",
+      "icon": "➡️",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "done",
+      "label": "Sorted",
+      "sub": "[2, 4, 5, 7, 9]",
+      "icon": "🏁",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "arr",
+      "to": "pivot"
+    },
+    {
+      "from": "pivot",
+      "to": "lt"
+    },
+    {
+      "from": "pivot",
+      "to": "gt"
+    },
+    {
+      "from": "lt",
+      "to": "done"
+    },
+    {
+      "from": "gt",
+      "to": "done"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "In-place and fast",
+      "narration": "You need to sort in memory without allocating big extra arrays. Quicksort sorts in place and is usually the fastest in practice.",
+      "highlight": [
+        "arr"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Choose a pivot",
+      "narration": "Pick one element as the pivot, here 5. Good choices are random or the median of three.",
+      "flows": [
+        {
+          "from": "arr",
+          "to": "pivot",
+          "label": "pick 5"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Partition",
+      "narration": "Walk the array, moving items smaller than the pivot to the left and larger ones to the right. The pivot lands in its final position.",
+      "keyIdea": "After partitioning, the **pivot is in its final place**.",
+      "flows": [
+        {
+          "from": "pivot",
+          "to": "lt",
+          "label": "2, 4"
+        },
+        {
+          "from": "pivot",
+          "to": "gt",
+          "label": "7, 9"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Recurse",
+      "narration": "Apply the same steps to each side until every part has zero or one element.",
+      "flows": [
+        {
+          "from": "lt",
+          "to": "done",
+          "label": "[2, 4]"
+        },
+        {
+          "from": "gt",
+          "to": "done",
+          "label": "[7, 9]",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "avg": {
+          "value": "n log n",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Bad pivots",
+      "narration": "Always picking the first item on already-sorted data makes one side empty every time, degrading to n². Randomised pivots avoid this.",
+      "highlight": [
+        "pivot"
+      ],
+      "metrics": {
+        "avg": {
+          "value": "worst n²",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Pivot, partition, recurse. Average n log n, in place, not stable; choose pivots wisely.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Quicksort",
+      "url": "https://en.wikipedia.org/wiki/Quicksort",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Quicksort (Sedgewick & Wayne)",
+      "url": "https://algs4.cs.princeton.edu/23quicksort/",
+      "publisher": "Princeton"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Where is the pivot after partitioning?",
+      "options": [
+        "At the start",
+        "In its final sorted position",
+        "At the end",
+        "Removed"
+      ],
+      "answer": 1,
+      "explanation": "That is the key invariant."
+    },
+    {
+      "question": "What causes quicksort's worst case?",
+      "options": [
+        "Random data",
+        "Consistently unbalanced pivots, e.g. first item on sorted input",
+        "Small arrays",
+        "Duplicates only"
+      ],
+      "answer": 1,
+      "explanation": "Unbalanced partitions."
+    }
+  ]
+}

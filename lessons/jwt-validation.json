@@ -1,0 +1,207 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "jwt-validation",
+  "title": "Validating JWTs Properly",
+  "track": "Identity & Security",
+  "order": 10,
+  "summary": "What is inside a JSON Web Token, and the checks an API must make before trusting one.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "jwt",
+    "tokens",
+    "oauth",
+    "api security"
+  ],
+  "objectives": [
+    "Read a **JWT structure**",
+    "Verify **signatures** with JWKS",
+    "Validate **claims** correctly"
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Client",
+      "sub": "Bearer token",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "api",
+      "label": "API",
+      "sub": "validates",
+      "icon": "🛡️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "jwks",
+      "label": "JWKS endpoint",
+      "sub": "issuer public keys",
+      "icon": "🔑",
+      "kind": "external",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "checks",
+      "label": "Checks",
+      "sub": "sig · iss · aud · exp",
+      "icon": "✅",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "data",
+      "label": "Orders data",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "jwks"
+    },
+    {
+      "from": "api",
+      "to": "checks"
+    },
+    {
+      "from": "checks",
+      "to": "data"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A token arrives",
+      "narration": "A request carries \"Authorization: Bearer eyJ...\". Anyone can create a string that looks like that.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "api",
+          "label": "Bearer eyJhbGci..."
+        }
+      ]
+    },
+    {
+      "phase": "idea",
+      "title": "Three parts",
+      "narration": "A JWT is header.payload.signature. Header and payload are just base64-encoded JSON: readable by anyone, so never put secrets there.",
+      "keyIdea": "Base64 is **encoding**, not encryption. The **signature** is what makes it trustworthy.",
+      "highlight": [
+        "api"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Verify the signature",
+      "narration": "Fetch the issuer's public keys (cached), pick the one matching the header's key ID, and verify. Only accept the algorithm you expect.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "jwks",
+          "label": "kid = a1b2"
+        },
+        {
+          "from": "jwks",
+          "to": "api",
+          "label": "RS256 public key",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Check the claims",
+      "narration": "Issuer must be yours, audience must be this API, and the expiry must not have passed (allowing a little clock skew).",
+      "flows": [
+        {
+          "from": "api",
+          "to": "checks",
+          "label": "iss · aud · exp · nbf"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Classic mistakes",
+      "narration": "Accepting alg \"none\", skipping the audience check, or trusting tokens meant for another API all let attackers in.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "api",
+          "label": "alg: none ✗",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Then authorise",
+      "narration": "A valid token proves who the caller is. You still check scopes or roles before returning the data.",
+      "flows": [
+        {
+          "from": "checks",
+          "to": "data",
+          "label": "scope orders:read ✓",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Verify signature with pinned algorithms, check iss, aud, exp, then authorise by scope.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 7519: JSON Web Token (JWT)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7519",
+      "publisher": "IETF"
+    },
+    {
+      "title": "RFC 8725: JSON Web Token Best Current Practices",
+      "url": "https://www.rfc-editor.org/rfc/rfc8725",
+      "publisher": "IETF"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Can anyone read a JWT's payload?",
+      "options": [
+        "No, it is encrypted",
+        "Yes, it is only base64-encoded",
+        "Only the issuer",
+        "Only with the private key"
+      ],
+      "answer": 1,
+      "explanation": "Signed JWTs are readable."
+    },
+    {
+      "question": "Why check the audience (aud) claim?",
+      "options": [
+        "To get the user's name",
+        "To reject tokens issued for a different API",
+        "For logging",
+        "To refresh tokens"
+      ],
+      "answer": 1,
+      "explanation": "Tokens must be meant for you."
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "recursion-call-stack",
+  "title": "Recursion & the Call Stack",
+  "track": "Algorithms",
+  "order": 23,
+  "summary": "Functions that call themselves: how each call gets a stack frame, how the base case stops it, and why stacks overflow.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "recursion",
+    "call stack",
+    "stack overflow",
+    "base case"
+  ],
+  "objectives": [
+    "Trace **stack frames**",
+    "Write a correct **base case**",
+    "Avoid **stack overflow**"
+  ],
+  "metrics": [
+    {
+      "id": "depth",
+      "label": "Stack depth"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "main",
+      "label": "main()",
+      "sub": "calls fact(3)",
+      "icon": "▶️",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "f3",
+      "label": "fact(3)",
+      "sub": "waits for fact(2)",
+      "icon": "📦",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "f2",
+      "label": "fact(2)",
+      "sub": "waits for fact(1)",
+      "icon": "📦",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "f1",
+      "label": "fact(1)",
+      "sub": "base case → 1",
+      "icon": "🧱",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "stack",
+      "label": "Call stack",
+      "sub": "frames pile up",
+      "icon": "📚",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "main",
+      "to": "f3"
+    },
+    {
+      "from": "f3",
+      "to": "f2"
+    },
+    {
+      "from": "f2",
+      "to": "f1"
+    },
+    {
+      "from": "f2",
+      "to": "stack",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A function that calls itself",
+      "narration": "fact(n) = n × fact(n−1). To compute fact(3), the function must call itself with smaller inputs.",
+      "flows": [
+        {
+          "from": "main",
+          "to": "f3",
+          "label": "fact(3)"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Each call gets a frame",
+      "narration": "Every call pushes a stack frame holding its own n and where to return. fact(3) pauses and calls fact(2), which calls fact(1).",
+      "flows": [
+        {
+          "from": "f3",
+          "to": "f2",
+          "label": "fact(2)"
+        },
+        {
+          "from": "f2",
+          "to": "f1",
+          "label": "fact(1)"
+        }
+      ],
+      "metrics": {
+        "depth": "3 frames"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "The base case",
+      "narration": "fact(1) returns 1 without calling itself. Without a base case, calls would never stop.",
+      "keyIdea": "Every recursion needs a **base case** that makes progress toward it.",
+      "highlight": [
+        "f1"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Unwinding",
+      "narration": "Frames pop in reverse: fact(2) returns 2 × 1 = 2, then fact(3) returns 3 × 2 = 6.",
+      "flows": [
+        {
+          "from": "f1",
+          "to": "f2",
+          "label": "1",
+          "kind": "response"
+        },
+        {
+          "from": "f2",
+          "to": "f3",
+          "label": "2",
+          "kind": "response"
+        },
+        {
+          "from": "f3",
+          "to": "main",
+          "label": "6",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Stack overflow",
+      "narration": "The stack has a limited size. fact(100000) or a missing base case pushes too many frames and crashes.",
+      "flows": [
+        {
+          "from": "f2",
+          "to": "stack",
+          "label": "frame 10,001... ✗",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "depth": {
+          "value": "overflow",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Calls push frames, the base case stops descent, returns pop frames. Deep recursion may need a loop or explicit stack.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Call stack",
+      "url": "https://en.wikipedia.org/wiki/Call_stack",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Conditionals and recursion (Think Python 2e)",
+      "url": "https://greenteapress.com/thinkpython2/html/thinkpython2006.html",
+      "publisher": "Green Tea Press"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What stops a recursive function?",
+      "options": [
+        "The compiler",
+        "A base case",
+        "The heap",
+        "A timeout"
+      ],
+      "answer": 1,
+      "explanation": "It returns without recursing."
+    },
+    {
+      "question": "In what order do frames return?",
+      "options": [
+        "First in, first out",
+        "Last in, first out",
+        "Random",
+        "Alphabetical"
+      ],
+      "answer": 1,
+      "explanation": "Stack order."
+    }
+  ]
+}

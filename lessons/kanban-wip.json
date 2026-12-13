@@ -1,0 +1,222 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "kanban-wip",
+  "title": "Kanban & WIP Limits",
+  "track": "Project Management",
+  "order": 6,
+  "summary": "Visualise work, limit how much is in progress, and watch flow: finishing beats starting.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "kanban",
+    "wip limits",
+    "flow",
+    "lead time"
+  ],
+  "objectives": [
+    "Visualise work on a **board**",
+    "Apply **WIP limits**",
+    "Track **lead time**"
+  ],
+  "metrics": [
+    {
+      "id": "lead",
+      "label": "Lead time"
+    },
+    {
+      "id": "wip",
+      "label": "Items in progress"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "todo",
+      "label": "To do",
+      "icon": "📋",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "dev",
+      "label": "In progress",
+      "sub": "WIP limit 3",
+      "icon": "🛠️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "review",
+      "label": "Review",
+      "sub": "WIP limit 2",
+      "icon": "🧐",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "metrics",
+      "label": "Flow metrics",
+      "sub": "lead time · throughput",
+      "icon": "📈",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "todo",
+      "to": "dev"
+    },
+    {
+      "from": "dev",
+      "to": "review"
+    },
+    {
+      "from": "review",
+      "to": "done"
+    },
+    {
+      "from": "review",
+      "to": "metrics"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Everyone is busy, nothing ships",
+      "narration": "Twelve tasks are \"in progress\" for five people. Context switching is constant and lead time is a month.",
+      "highlight": [
+        "dev"
+      ],
+      "metrics": {
+        "lead": {
+          "value": "28 days",
+          "tone": "bad"
+        },
+        "wip": {
+          "value": "12",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Make work visible",
+      "narration": "Every task is a card on a board with columns for each stage. Bottlenecks become obvious.",
+      "flows": [
+        {
+          "from": "todo",
+          "to": "dev",
+          "label": "pull card"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Limit work in progress",
+      "narration": "Each column gets a WIP limit. When \"In progress\" has three cards, nobody starts a fourth.",
+      "keyIdea": "Stop starting, **start finishing**.",
+      "highlight": [
+        "dev",
+        "review"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Swarm the bottleneck",
+      "narration": "Review is full, so developers help review instead of starting new work. Cards move again.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "review",
+          "label": "help review"
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "label": "shipped",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "wip": {
+          "value": "5",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Measure flow",
+      "narration": "Lead time and throughput are tracked weekly. With WIP limits, lead time drops to under a week.",
+      "flows": [
+        {
+          "from": "review",
+          "to": "metrics",
+          "label": "lead time 6 days",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "lead": {
+          "value": "6 days",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Visualise, limit WIP, help at the bottleneck, measure lead time and throughput.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Kanban (development)",
+      "url": "https://en.wikipedia.org/wiki/Kanban_(development)",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Little's law",
+      "url": "https://en.wikipedia.org/wiki/Little%27s_law",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What happens when a column hits its WIP limit?",
+      "options": [
+        "Add more columns",
+        "No new work starts there; help finish existing work",
+        "Raise the limit",
+        "Skip review"
+      ],
+      "answer": 1,
+      "explanation": "Finish first."
+    },
+    {
+      "question": "Why does lowering WIP reduce lead time?",
+      "options": [
+        "People work faster",
+        "Less waiting and context switching per item",
+        "Tasks get smaller",
+        "Fewer meetings"
+      ],
+      "answer": 1,
+      "explanation": "Little's Law: lead time = WIP ÷ throughput."
+    }
+  ]
+}

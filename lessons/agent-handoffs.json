@@ -1,0 +1,219 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "agent-handoffs",
+  "title": "Agent Handoffs & Routing",
+  "track": "AI Agents",
+  "order": 9,
+  "summary": "A front-desk agent triages each request and hands it, with context, to the specialist agent best suited to finish it.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "agents",
+    "routing",
+    "handoff",
+    "triage"
+  ],
+  "objectives": [
+    "Design **triage** routing",
+    "Hand off with **context**",
+    "Plan **human escalation**"
+  ],
+  "metrics": [
+    {
+      "id": "ok",
+      "label": "Resolved correctly"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Customer",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "triage",
+      "label": "Triage agent",
+      "sub": "classifies intent",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "bill",
+      "label": "Billing agent",
+      "sub": "refunds tools",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "tech",
+      "label": "Tech agent",
+      "sub": "diagnostics tools",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "human",
+      "label": "Human agent",
+      "sub": "edge cases",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "triage"
+    },
+    {
+      "from": "triage",
+      "to": "bill"
+    },
+    {
+      "from": "triage",
+      "to": "tech"
+    },
+    {
+      "from": "bill",
+      "to": "human"
+    },
+    {
+      "from": "tech",
+      "to": "human"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One agent, too many jobs",
+      "narration": "A single agent with 40 tools for billing, tech support and accounts gets confused and picks the wrong tool.",
+      "highlight": [
+        "triage"
+      ],
+      "metrics": {
+        "ok": {
+          "value": "71%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Specialists with small toolboxes",
+      "narration": "Split the work: each specialist has a focused prompt and only the tools it needs. A triage agent decides who should handle the request.",
+      "keyIdea": "Fewer tools per agent = better tool choices.",
+      "highlight": [
+        "bill",
+        "tech"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Triage and hand off",
+      "narration": "The customer asks for a refund. Triage classifies the intent and hands the conversation, plus a short summary, to the billing agent.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "triage",
+          "label": "\"I was charged twice\""
+        },
+        {
+          "from": "triage",
+          "to": "bill",
+          "label": "handoff + summary"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Specialist finishes the job",
+      "narration": "The billing agent verifies the duplicate charge with its own tools and issues the refund.",
+      "flows": [
+        {
+          "from": "bill",
+          "to": "triage",
+          "label": "refund issued ✓",
+          "kind": "response"
+        },
+        {
+          "from": "triage",
+          "to": "user",
+          "label": "done",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "ok": {
+          "value": "93%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Know when to escalate",
+      "narration": "Anything outside policy, angry customers or repeated failures go to a human with the full transcript, never a dead end.",
+      "flows": [
+        {
+          "from": "tech",
+          "to": "human",
+          "label": "escalate + transcript",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Route by intent, hand off with context, keep toolboxes small, and always leave a path to a human.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "AutoGen: Multi-Agent Conversation Framework",
+      "url": "https://arxiv.org/abs/2308.08155",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Main benefit of specialist agents?",
+      "options": [
+        "They are cheaper GPUs",
+        "Focused prompts and fewer tools improve accuracy",
+        "They never fail",
+        "No routing needed"
+      ],
+      "answer": 1,
+      "explanation": "Smaller tool sets reduce mistakes."
+    },
+    {
+      "question": "What must travel with a handoff?",
+      "options": [
+        "Only the user's latest message",
+        "Enough context so the user need not repeat themselves",
+        "The model weights",
+        "An API key"
+      ],
+      "answer": 1,
+      "explanation": "Pass a summary and the relevant history."
+    }
+  ]
+}

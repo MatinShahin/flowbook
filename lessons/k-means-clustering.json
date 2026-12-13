@@ -1,0 +1,209 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "k-means-clustering",
+  "title": "K-Means Clustering",
+  "track": "Machine Learning",
+  "order": 6,
+  "summary": "Group similar customers without any labels: place k centres, assign points to the nearest, move centres to the middle, repeat.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "clustering",
+    "k-means",
+    "unsupervised",
+    "segmentation"
+  ],
+  "objectives": [
+    "Run the **assign-move** loop",
+    "Choose **k** sensibly",
+    "Explain why **feature scaling** matters"
+  ],
+  "metrics": [
+    {
+      "id": "iter",
+      "label": "Iterations"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "pts",
+      "label": "Customers",
+      "sub": "spend, visits",
+      "icon": "👥",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "init",
+      "label": "Pick k = 3 centres",
+      "sub": "random start",
+      "icon": "📍",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "assign",
+      "label": "Assign",
+      "sub": "nearest centre",
+      "icon": "🧲",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "move",
+      "label": "Move centres",
+      "sub": "to cluster mean",
+      "icon": "🎯",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "groups",
+      "label": "Segments",
+      "sub": "bargain · regular · VIP",
+      "icon": "🏷️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "pts",
+      "to": "init"
+    },
+    {
+      "from": "init",
+      "to": "assign"
+    },
+    {
+      "from": "assign",
+      "to": "move"
+    },
+    {
+      "from": "move",
+      "to": "groups"
+    },
+    {
+      "from": "init",
+      "to": "move",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Who are our customers?",
+      "narration": "Marketing wants to tailor offers, but nobody has labelled customers into types. All you have is how much and how often they buy.",
+      "highlight": [
+        "pts"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Drop k centres",
+      "narration": "Choose how many groups you want, say three, and place three centre points, often on randomly chosen customers.",
+      "keyIdea": "K-means needs **k chosen up front**; it then finds the groups itself.",
+      "flows": [
+        {
+          "from": "pts",
+          "to": "init",
+          "label": "2 features per customer"
+        },
+        {
+          "from": "init",
+          "to": "assign",
+          "label": "3 centres"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Assign to nearest",
+      "narration": "Every customer joins the group of the centre closest to them.",
+      "flows": [
+        {
+          "from": "assign",
+          "to": "move",
+          "label": "groups of 412, 208, 80"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Move and repeat",
+      "narration": "Each centre moves to the average of its group. Assign again, move again. After a few rounds nothing changes: the clusters are stable.",
+      "flows": [
+        {
+          "from": "move",
+          "to": "assign",
+          "label": "centres shifted"
+        },
+        {
+          "from": "move",
+          "to": "groups",
+          "label": "converged after 7 rounds",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "iter": "7"
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Choosing k and scaling",
+      "narration": "Different k gives different stories; check the elbow of the error curve and whether groups make business sense. Scale features first, or spend in pounds will drown visit counts.",
+      "highlight": [
+        "init"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Pick k, assign to nearest centre, move centres to the mean, repeat until stable. Then a human names the groups.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Clustering: k-means",
+      "url": "https://scikit-learn.org/stable/modules/clustering.html#k-means",
+      "publisher": "scikit-learn"
+    },
+    {
+      "title": "k-means clustering",
+      "url": "https://en.wikipedia.org/wiki/K-means_clustering",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Is k-means supervised or unsupervised?",
+      "options": [
+        "Supervised",
+        "Unsupervised",
+        "Reinforcement",
+        "Neither"
+      ],
+      "answer": 1,
+      "explanation": "It needs no labels."
+    },
+    {
+      "question": "Why scale features before k-means?",
+      "options": [
+        "Scaling reduces the number of clusters",
+        "So large-valued features do not dominate distances",
+        "K-means only accepts values between 0 and 1",
+        "To add labels"
+      ],
+      "answer": 1,
+      "explanation": "Distances depend on units."
+    }
+  ]
+}

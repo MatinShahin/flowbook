@@ -1,0 +1,232 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "rest-api-design",
+  "title": "Designing REST APIs",
+  "track": "Networking & APIs",
+  "order": 5,
+  "summary": "Resources and methods, status codes, idempotency, cursor pagination and versioning, with a concrete orders API.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "rest",
+    "api design",
+    "http methods",
+    "pagination",
+    "versioning"
+  ],
+  "objectives": [
+    "Map actions to **HTTP methods**",
+    "Choose **status codes** and error bodies",
+    "Paginate with **cursors** and version safely"
+  ],
+  "metrics": [
+    {
+      "id": "last",
+      "label": "Last status"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Mobile app",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "api",
+      "label": "Orders API",
+      "sub": "/v1",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 400,
+      "y": 225,
+      "w": 150
+    },
+    {
+      "id": "db",
+      "label": "Database",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225,
+      "w": 150
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "db"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "An API people can guess",
+      "narration": "A good API is predictable: once you have used one endpoint, you can guess the others. REST gets there with nouns, standard methods and status codes.",
+      "highlight": [
+        "api"
+      ],
+      "metrics": {
+        "last": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Resources and methods",
+      "narration": "URLs name things, methods say what to do: GET reads, POST creates, PUT replaces, PATCH changes part, DELETE removes.",
+      "keyIdea": "**Nouns** in URLs, **verbs** in methods.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "api",
+          "label": "GET /v1/orders/88"
+        },
+        {
+          "from": "api",
+          "to": "db",
+          "label": "select"
+        },
+        {
+          "from": "api",
+          "to": "client",
+          "label": "200 + order",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "last": "200 OK"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Create",
+      "narration": "Creating returns 201 and the new resource's location.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "api",
+          "label": "POST /v1/orders"
+        },
+        {
+          "from": "api",
+          "to": "db",
+          "label": "insert",
+          "kind": "data"
+        },
+        {
+          "from": "api",
+          "to": "client",
+          "label": "201 · Location: /orders/89",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "last": "201 Created"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Errors that help",
+      "narration": "Invalid input gets a 4xx with a machine-readable body saying which field failed. 5xx means the server is at fault.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "api",
+          "label": "POST qty=-2"
+        },
+        {
+          "from": "api",
+          "to": "client",
+          "label": "422 · qty must be > 0",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "last": {
+          "value": "422",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Cursor pagination",
+      "narration": "Lists return a page plus an opaque cursor for the next page. Unlike page numbers, cursors don't skip or repeat items when rows are inserted meanwhile.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "api",
+          "label": "GET /orders?limit=50"
+        },
+        {
+          "from": "api",
+          "to": "client",
+          "label": "50 items + next=eyJpZCI6...",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Safe retries and versions",
+      "narration": "GET, PUT and DELETE are idempotent, so they are safe to retry; POST needs an idempotency key. Breaking changes go into /v2 while /v1 keeps working.",
+      "highlight": [
+        "api"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Nouns plus standard methods, meaningful status codes, helpful error bodies, cursor pagination, idempotency and versioning.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Architectural Styles and the Design of Network-based Software Architectures (Fielding, ch. 5)",
+      "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm",
+      "publisher": "UC Irvine"
+    },
+    {
+      "title": "RFC 9110: HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110",
+      "publisher": "IETF"
+    },
+    {
+      "title": "Microsoft REST API Guidelines",
+      "url": "https://github.com/microsoft/api-guidelines",
+      "publisher": "GitHub"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which status fits \"validation failed on field qty\"?",
+      "options": [
+        "200",
+        "404",
+        "422 (or 400)",
+        "500"
+      ],
+      "answer": 2,
+      "explanation": "Client input problem: a 4xx with details."
+    },
+    {
+      "question": "Why prefer cursors over page numbers?",
+      "options": [
+        "Shorter URLs",
+        "Stable results when data changes between requests",
+        "Cursors make responses smaller",
+        "Faster JSON"
+      ],
+      "answer": 1,
+      "explanation": "Offsets shift when rows are inserted."
+    }
+  ]
+}

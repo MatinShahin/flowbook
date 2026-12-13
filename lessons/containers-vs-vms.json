@@ -1,0 +1,245 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "containers-vs-vms",
+  "title": "Containers vs Virtual Machines",
+  "track": "DevOps",
+  "order": 13,
+  "summary": "Both isolate workloads. VMs virtualise hardware with a full OS each; containers share the host kernel and start in milliseconds.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "containers",
+    "virtual machines",
+    "docker",
+    "isolation"
+  ],
+  "objectives": [
+    "Compare **VM** and **container** isolation",
+    "Explain **namespaces and cgroups**",
+    "Choose for **untrusted workloads**"
+  ],
+  "metrics": [
+    {
+      "id": "boot",
+      "label": "Start time"
+    },
+    {
+      "id": "mem",
+      "label": "Overhead"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "hw",
+      "label": "Server hardware",
+      "icon": "🖥️",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "hyp",
+      "label": "Hypervisor",
+      "icon": "🧱",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "vm",
+      "label": "VMs",
+      "sub": "each: full OS",
+      "icon": "📦",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "kern",
+      "label": "Host OS kernel",
+      "sub": "namespaces · cgroups",
+      "icon": "🐧",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "ctr",
+      "label": "Containers",
+      "sub": "share kernel",
+      "icon": "🐳",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "apps",
+      "label": "Apps",
+      "icon": "⚙️",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "hw",
+      "to": "hyp"
+    },
+    {
+      "from": "hyp",
+      "to": "vm"
+    },
+    {
+      "from": "hw",
+      "to": "kern"
+    },
+    {
+      "from": "kern",
+      "to": "ctr"
+    },
+    {
+      "from": "vm",
+      "to": "apps"
+    },
+    {
+      "from": "ctr",
+      "to": "apps"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Ten apps, one server",
+      "narration": "You want ten apps on one machine without them interfering, and you want each to run the same everywhere.",
+      "highlight": [
+        "hw",
+        "apps"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Virtual machines",
+      "narration": "A hypervisor carves the hardware into VMs. Each VM boots its own complete operating system.",
+      "flows": [
+        {
+          "from": "hw",
+          "to": "hyp",
+          "label": "virtual hardware"
+        },
+        {
+          "from": "hyp",
+          "to": "vm",
+          "label": "10 × full OS"
+        }
+      ],
+      "metrics": {
+        "boot": {
+          "value": "~40 s",
+          "tone": "neutral"
+        },
+        "mem": {
+          "value": "GBs each",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Containers",
+      "narration": "Containers are processes isolated by kernel features: namespaces hide other processes, cgroups cap CPU and memory.",
+      "keyIdea": "A container is an **isolated process**, not a tiny VM.",
+      "flows": [
+        {
+          "from": "hw",
+          "to": "kern",
+          "label": "one kernel"
+        },
+        {
+          "from": "kern",
+          "to": "ctr",
+          "label": "namespaces + cgroups"
+        }
+      ],
+      "metrics": {
+        "boot": {
+          "value": "< 1 s",
+          "tone": "good"
+        },
+        "mem": {
+          "value": "MBs each",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Same image everywhere",
+      "narration": "The app and its libraries ship as an image that runs the same on a laptop, in CI and in production.",
+      "flows": [
+        {
+          "from": "ctr",
+          "to": "apps",
+          "label": "same image",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Isolation strength",
+      "narration": "Containers share the kernel, so a kernel exploit can cross boundaries. For untrusted code, use VMs or sandboxed runtimes.",
+      "flows": [
+        {
+          "from": "kern",
+          "to": "ctr",
+          "label": "shared kernel risk",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "VMs: strong isolation, heavier. Containers: light and fast, shared kernel. Many clouds run containers inside VMs.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is a container?",
+      "url": "https://www.docker.com/resources/what-container/",
+      "publisher": "Docker"
+    },
+    {
+      "title": "Linux namespaces (man7)",
+      "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html",
+      "publisher": "man7.org"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What do containers share that VMs do not?",
+      "options": [
+        "Disk",
+        "The host OS kernel",
+        "IP addresses",
+        "Users"
+      ],
+      "answer": 1,
+      "explanation": "One kernel, many containers."
+    },
+    {
+      "question": "Which is better for running untrusted code?",
+      "options": [
+        "Plain containers",
+        "VMs or sandboxed runtimes",
+        "Bare processes",
+        "Cron jobs"
+      ],
+      "answer": 1,
+      "explanation": "Stronger isolation."
+    }
+  ]
+}

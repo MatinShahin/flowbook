@@ -1,0 +1,231 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "dynamic-programming",
+  "title": "Dynamic Programming",
+  "track": "Algorithms",
+  "order": 22,
+  "summary": "Solve each sub-problem once, store the answer, and build bigger answers from smaller ones.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "dynamic programming",
+    "memoization",
+    "recursion",
+    "optimization"
+  ],
+  "objectives": [
+    "Write a **recurrence**",
+    "Use **memoization**",
+    "Build **bottom-up** tables"
+  ],
+  "metrics": [
+    {
+      "id": "calls",
+      "label": "Function calls"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "q",
+      "label": "Problem",
+      "sub": "ways to climb 30 stairs",
+      "icon": "🪜",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "rec",
+      "label": "Naive recursion",
+      "sub": "f(n)=f(n-1)+f(n-2)",
+      "icon": "🌳",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "memo",
+      "label": "Memo table",
+      "sub": "stored answers",
+      "icon": "🗃️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "table",
+      "label": "Bottom-up table",
+      "sub": "fill 1 → 30",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "ans",
+      "label": "Answer",
+      "sub": "1,346,269",
+      "icon": "✅",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "q",
+      "to": "rec"
+    },
+    {
+      "from": "q",
+      "to": "table"
+    },
+    {
+      "from": "rec",
+      "to": "memo"
+    },
+    {
+      "from": "table",
+      "to": "memo"
+    },
+    {
+      "from": "memo",
+      "to": "ans"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Stairs, one or two at a time",
+      "narration": "How many ways are there to climb 30 stairs taking one or two steps at a time? Ways to reach n = ways to reach n−1 plus ways to reach n−2.",
+      "flows": [
+        {
+          "from": "q",
+          "to": "rec",
+          "label": "f(30)"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Repeated work",
+      "narration": "Plain recursion recomputes the same values again and again. f(30) triggers well over a million calls.",
+      "flows": [
+        {
+          "from": "q",
+          "to": "rec",
+          "label": "f(28) twice, f(27) three times...",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "calls": {
+          "value": "2.7 million calls",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Memoize",
+      "narration": "Store each answer the first time it is computed. Later calls look it up instead of recomputing.",
+      "keyIdea": "DP = **overlapping sub-problems** + **reuse stored answers**.",
+      "flows": [
+        {
+          "from": "rec",
+          "to": "memo",
+          "label": "save f(k)"
+        },
+        {
+          "from": "memo",
+          "to": "rec",
+          "label": "reuse f(k)",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "calls": {
+          "value": "59 calls",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Or build bottom-up",
+      "narration": "Fill a table from the smallest case upward: f(1)=1, f(2)=2, f(3)=3, ... each from the two before it.",
+      "flows": [
+        {
+          "from": "table",
+          "to": "memo",
+          "label": "f(1)...f(30)",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "The answer",
+      "narration": "f(30) is read straight from the table: 1,346,269 ways, computed in 30 steps.",
+      "flows": [
+        {
+          "from": "memo",
+          "to": "ans",
+          "label": "1,346,269",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Spotting DP",
+      "narration": "Look for an optimal answer built from optimal answers to smaller versions, where the same smaller versions repeat: shortest paths, edit distance, knapsack.",
+      "highlight": [
+        "memo"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Define the recurrence, store sub-answers (top-down memo or bottom-up table), and read off the result.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Dynamic programming",
+      "url": "https://en.wikipedia.org/wiki/Dynamic_programming",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "MIT 6.006: Dynamic Programming",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+      "publisher": "MIT OpenCourseWare"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What makes a problem suitable for DP?",
+      "options": [
+        "It is sorted",
+        "Overlapping sub-problems with optimal substructure",
+        "It uses graphs",
+        "It is small"
+      ],
+      "answer": 1,
+      "explanation": "Repeated sub-problems."
+    },
+    {
+      "question": "Memoization means...",
+      "options": [
+        "Sorting first",
+        "Caching results of sub-problems",
+        "Using a heap",
+        "Recursion depth limits"
+      ],
+      "answer": 1,
+      "explanation": "Store and reuse."
+    }
+  ]
+}

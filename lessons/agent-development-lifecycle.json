@@ -1,0 +1,267 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "agent-development-lifecycle",
+  "title": "SDLC vs ADLC: Building AI Agents",
+  "track": "SDLC & ADLC",
+  "order": 1,
+  "summary": "Why agents need their own lifecycle: framing autonomy, context engineering, simulation-based evals, governance and AgentOps.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "adlc",
+    "sdlc",
+    "agentops",
+    "evaluation",
+    "governance"
+  ],
+  "objectives": [
+    "Contrast **deterministic** and **probabilistic** software",
+    "Set an agent's **autonomy level**",
+    "Explain the evaluate-govern-operate loop"
+  ],
+  "metrics": [
+    {
+      "id": "pass",
+      "label": "Eval pass rate"
+    },
+    {
+      "id": "auto",
+      "label": "Autonomy"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "frame",
+      "label": "1 · Frame",
+      "sub": "task & autonomy level",
+      "icon": "🎯",
+      "kind": "service",
+      "x": 130,
+      "y": 90,
+      "w": 200
+    },
+    {
+      "id": "design",
+      "label": "2 · Design",
+      "sub": "architecture & tools",
+      "icon": "🧩",
+      "kind": "service",
+      "x": 400,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "build",
+      "label": "3 · Build",
+      "sub": "context engineering",
+      "icon": "🛠️",
+      "kind": "service",
+      "x": 670,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "ops",
+      "label": "6 · Operate",
+      "sub": "AgentOps & tracing",
+      "icon": "📡",
+      "kind": "service",
+      "x": 130,
+      "y": 360,
+      "w": 200
+    },
+    {
+      "id": "govern",
+      "label": "5 · Govern",
+      "sub": "guardrails & approvals",
+      "icon": "🛡️",
+      "kind": "service",
+      "x": 400,
+      "y": 360,
+      "w": 200
+    },
+    {
+      "id": "evals",
+      "label": "4 · Evaluate",
+      "sub": "simulate & score",
+      "icon": "🧪",
+      "kind": "service",
+      "x": 670,
+      "y": 360,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "frame",
+      "to": "design"
+    },
+    {
+      "from": "design",
+      "to": "build"
+    },
+    {
+      "from": "build",
+      "to": "evals"
+    },
+    {
+      "from": "evals",
+      "to": "govern"
+    },
+    {
+      "from": "govern",
+      "to": "ops"
+    },
+    {
+      "from": "ops",
+      "to": "frame",
+      "label": "learn",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Same input, different output",
+      "narration": "Traditional software is deterministic, so a passing test stays passing. An agent may take a different path each time, and its quality is a **distribution**, not a yes or no.",
+      "highlight": [],
+      "metrics": {
+        "pass": "—",
+        "auto": "—"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Frame the problem and the autonomy",
+      "narration": "Decide what the agent may do alone, what needs approval, and what it must never do. A refund agent might act alone below 50 euros and ask above.",
+      "keyIdea": "Autonomy is a **design decision**, set up front, not something you discover in production.",
+      "flows": [
+        {
+          "from": "frame",
+          "to": "design",
+          "label": "goal + autonomy level"
+        }
+      ],
+      "metrics": {
+        "auto": "assist → act < €50"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Design the cognition",
+      "narration": "Choose the pattern: a single loop, a planner with workers, or a fixed workflow with model steps. Decide which tools exist and how they fail.",
+      "flows": [
+        {
+          "from": "design",
+          "to": "build",
+          "label": "orchestration plan"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Engineer the context",
+      "narration": "Most of the work is deciding what the model sees: instructions, retrieved knowledge, memory and tool descriptions.",
+      "flows": [
+        {
+          "from": "build",
+          "to": "evals",
+          "label": "agent v0.3"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Evaluate trajectories",
+      "narration": "Simulated users drive hundreds of conversations. Grading covers the whole path: right tools, right order, no unsafe actions, not just the final answer.",
+      "flows": [
+        {
+          "from": "evals",
+          "to": "govern",
+          "label": "92% pass · 2 unsafe paths",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "pass": {
+          "value": "92%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Govern",
+      "narration": "Guardrails, approval steps and audit logs are added for the unsafe paths. The agent is released with limits.",
+      "flows": [
+        {
+          "from": "govern",
+          "to": "ops",
+          "label": "release with limits"
+        }
+      ],
+      "metrics": {
+        "pass": {
+          "value": "98%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Operate and learn",
+      "narration": "Every step is traced in production, with cost and failures tracked. Failures become new eval cases, and the loop begins again.",
+      "flows": [
+        {
+          "from": "ops",
+          "to": "frame",
+          "label": "failures → new evals",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "The SDLC ships a release; the ADLC runs a loop. Frame autonomy, design, engineer context, evaluate trajectories, govern, operate and feed failures back.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "AI Risk Management Framework",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "publisher": "NIST"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why are agent evaluations statistical?",
+      "options": [
+        "Agents are slow",
+        "Outputs and paths vary between runs",
+        "Tests are expensive",
+        "Regulations require it"
+      ],
+      "answer": 1,
+      "explanation": "Quality is a distribution, so you measure rates over many runs."
+    },
+    {
+      "question": "In the ADLC, production failures should...",
+      "options": [
+        "Be ignored",
+        "Become new evaluation cases",
+        "Trigger a full rewrite",
+        "Lower autonomy permanently"
+      ],
+      "answer": 1,
+      "explanation": "Closing the loop prevents regressions."
+    }
+  ]
+}

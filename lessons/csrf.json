@@ -1,0 +1,227 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "csrf",
+  "title": "Cross-Site Request Forgery (CSRF)",
+  "track": "Identity & Security",
+  "order": 6,
+  "summary": "How another site can make your browser act on your behalf using your cookies, and how SameSite and tokens stop it.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "csrf",
+    "owasp",
+    "cookies",
+    "samesite",
+    "web security"
+  ],
+  "objectives": [
+    "Explain how **CSRF** works",
+    "Apply **SameSite** cookies",
+    "Use **anti-CSRF tokens**"
+  ],
+  "metrics": [
+    {
+      "id": "risk",
+      "label": "Risk"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "victim",
+      "label": "Victim",
+      "sub": "logged in to bank",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "bank",
+      "label": "Bank",
+      "sub": "bank.example",
+      "icon": "🏛️",
+      "kind": "service",
+      "x": 400,
+      "y": 70,
+      "w": 160
+    },
+    {
+      "id": "evil",
+      "label": "Prize site",
+      "sub": "evil.example",
+      "icon": "☠️",
+      "kind": "external",
+      "x": 400,
+      "y": 380,
+      "w": 160
+    },
+    {
+      "id": "acct",
+      "label": "Accounts",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 70,
+      "w": 150
+    }
+  ],
+  "edges": [
+    {
+      "from": "victim",
+      "to": "bank"
+    },
+    {
+      "from": "victim",
+      "to": "evil"
+    },
+    {
+      "from": "bank",
+      "to": "acct"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Still logged in",
+      "narration": "The victim logged in to their bank earlier. The browser holds a session cookie and sends it with every request to bank.example.",
+      "flows": [
+        {
+          "from": "victim",
+          "to": "bank",
+          "label": "login"
+        },
+        {
+          "from": "bank",
+          "to": "victim",
+          "label": "Set-Cookie: session",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "risk": {
+          "value": "—",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "A tempting page",
+      "narration": "In another tab they visit a \"you won a prize\" page. It contains a hidden form that auto-submits to the bank's transfer endpoint.",
+      "flows": [
+        {
+          "from": "victim",
+          "to": "evil",
+          "label": "open prize page"
+        },
+        {
+          "from": "evil",
+          "to": "victim",
+          "label": "hidden form → bank",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "The browser attaches the cookie",
+      "narration": "The browser sends the request to bank.example and, by old default, includes the bank cookie. The bank sees a valid session and moves money.",
+      "keyIdea": "CSRF abuses the browser **automatically sending cookies**.",
+      "flows": [
+        {
+          "from": "victim",
+          "to": "bank",
+          "label": "POST /transfer + cookie",
+          "kind": "error"
+        },
+        {
+          "from": "bank",
+          "to": "acct",
+          "label": "transfer €500",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "risk": {
+          "value": "money moved",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "SameSite cookies",
+      "narration": "Mark the session cookie SameSite=Lax or Strict, so browsers do not send it on cross-site form posts.",
+      "flows": [
+        {
+          "from": "victim",
+          "to": "bank",
+          "label": "POST without cookie"
+        },
+        {
+          "from": "bank",
+          "to": "victim",
+          "label": "401",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "risk": {
+          "value": "blocked",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Anti-CSRF tokens",
+      "narration": "Also embed a secret, per-session token in the bank's own forms and require it on every state-changing request. The prize site cannot read it.",
+      "highlight": [
+        "bank"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "CSRF rides on automatically sent cookies. Use SameSite cookies, anti-CSRF tokens, and never change state with GET.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Cross-Site Request Forgery Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "publisher": "OWASP"
+    },
+    {
+      "title": "Set-Cookie and the SameSite attribute",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie",
+      "publisher": "MDN"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What makes CSRF possible?",
+      "options": [
+        "Weak passwords",
+        "Browsers automatically attaching cookies to cross-site requests",
+        "SQL injection",
+        "Open ports"
+      ],
+      "answer": 1,
+      "explanation": "The forged request carries the victim's session."
+    },
+    {
+      "question": "Which cookie attribute blocks most CSRF?",
+      "options": [
+        "HttpOnly",
+        "SameSite",
+        "Secure",
+        "Max-Age"
+      ],
+      "answer": 1,
+      "explanation": "SameSite stops cookies on cross-site requests."
+    }
+  ]
+}

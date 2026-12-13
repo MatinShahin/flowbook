@@ -1,0 +1,251 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "tool-calling",
+  "title": "Tool Calling in Detail",
+  "track": "AI Agents",
+  "order": 5,
+  "summary": "From tool schema to validated arguments, parallel calls, errors and timeouts: the contract between model and code.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "tool calling",
+    "function calling",
+    "agents",
+    "schemas"
+  ],
+  "objectives": [
+    "Write good **tool descriptions**",
+    "Validate and run calls safely",
+    "Handle **errors** and **parallel** calls"
+  ],
+  "carrier": "robot",
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "agent",
+      "label": "Agent runtime",
+      "sub": "validates & runs",
+      "icon": "🧭",
+      "kind": "service",
+      "x": 330,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "llm",
+      "label": "LLM",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 330,
+      "y": 70,
+      "w": 150
+    },
+    {
+      "id": "wx",
+      "label": "Weather API",
+      "sub": "get_weather()",
+      "icon": "☁️",
+      "kind": "external",
+      "x": 620,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "cal",
+      "label": "Calendar API",
+      "sub": "create_event()",
+      "icon": "🗓️",
+      "kind": "tool",
+      "x": 620,
+      "y": 380,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "llm"
+    },
+    {
+      "from": "agent",
+      "to": "wx"
+    },
+    {
+      "from": "agent",
+      "to": "cal"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Plan a picnic",
+      "narration": "A user asks: if Saturday is sunny, book a picnic at noon. The model needs live weather and the ability to write to a calendar.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "agent",
+          "label": "Book a picnic if sunny Sat"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Tools are described, not given",
+      "narration": "Each tool is sent as a name, a description and a JSON schema for its arguments. Descriptions are prompts: write them as carefully as instructions.",
+      "keyIdea": "The model only sees the **description**. Vague descriptions cause wrong calls.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "llm",
+          "label": "tools: get_weather, create_event"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "The model asks for weather",
+      "narration": "The model replies with a structured call, not with text.",
+      "flows": [
+        {
+          "from": "llm",
+          "to": "agent",
+          "label": "get_weather(city, date)",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Validate, then run",
+      "narration": "The runtime checks the arguments against the schema, fills defaults, and calls the API with a timeout.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "wx",
+          "label": "GET forecast · 2 s timeout"
+        },
+        {
+          "from": "wx",
+          "to": "agent",
+          "label": "sunny, 24°C",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Second call",
+      "narration": "With the result in context, the model requests the calendar event. Side-effecting tools can require confirmation.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "llm",
+          "label": "result: sunny"
+        },
+        {
+          "from": "llm",
+          "to": "agent",
+          "label": "create_event(12:00)",
+          "kind": "response"
+        },
+        {
+          "from": "agent",
+          "to": "cal",
+          "label": "POST event"
+        },
+        {
+          "from": "cal",
+          "to": "agent",
+          "label": "created ✓",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "When tools fail",
+      "narration": "Return errors to the model as data (\"calendar unavailable, try later\") rather than crashing. The model can then explain, retry or choose another path.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "cal",
+          "label": "POST event"
+        },
+        {
+          "from": "cal",
+          "to": "agent",
+          "label": "503",
+          "kind": "error"
+        },
+        {
+          "from": "agent",
+          "to": "llm",
+          "label": "error as observation"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Parallel calls",
+      "narration": "Independent calls, such as weather in three cities, can be requested together and run in parallel, cutting latency.",
+      "highlight": [
+        "agent",
+        "wx"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Describe tools precisely, validate every argument, run with timeouts, feed results and errors back as observations.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Tool use with Claude",
+      "url": "https://docs.anthropic.com/en/docs/build-with-claude/tool-use",
+      "publisher": "Anthropic docs"
+    },
+    {
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "url": "https://arxiv.org/abs/2302.04761",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does the model actually see about a tool?",
+      "options": [
+        "Its source code",
+        "Its name, description and argument schema",
+        "Its database",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "That is why descriptions must be precise."
+    },
+    {
+      "question": "A tool times out. Best handling?",
+      "options": [
+        "Crash the agent",
+        "Return the error to the model as an observation",
+        "Retry forever",
+        "Hide it"
+      ],
+      "answer": 1,
+      "explanation": "The model can adapt when it knows what happened."
+    }
+  ]
+}

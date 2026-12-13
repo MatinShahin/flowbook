@@ -1,0 +1,277 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "payment-idempotency",
+  "title": "Design a Payment System: Idempotency & Ledgers",
+  "track": "System Design",
+  "order": 16,
+  "summary": "Never charge twice: idempotency keys for retries, a provider in the middle, and a double-entry ledger as the source of truth.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "payments",
+    "idempotency key",
+    "ledger",
+    "double entry",
+    "reconciliation"
+  ],
+  "objectives": [
+    "Use **idempotency keys**",
+    "Record money in a **double-entry ledger**",
+    "Handle **unknown outcomes**"
+  ],
+  "metrics": [
+    {
+      "id": "charged",
+      "label": "Charged"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cust",
+      "label": "Customer",
+      "sub": "taps Pay",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "api",
+      "label": "Payments API",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 380,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "keys",
+      "label": "Idempotency store",
+      "sub": "key → result",
+      "icon": "🔑",
+      "kind": "store",
+      "x": 100,
+      "y": 380,
+      "w": 180
+    },
+    {
+      "id": "psp",
+      "label": "Card provider",
+      "sub": "external PSP",
+      "icon": "💳",
+      "kind": "external",
+      "x": 680,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "ledger",
+      "label": "Ledger",
+      "sub": "double-entry",
+      "icon": "📒",
+      "kind": "store",
+      "x": 680,
+      "y": 380,
+      "w": 150
+    }
+  ],
+  "edges": [
+    {
+      "from": "cust",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "keys"
+    },
+    {
+      "from": "api",
+      "to": "psp"
+    },
+    {
+      "from": "api",
+      "to": "ledger"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The double tap",
+      "narration": "A customer taps Pay on a slow train connection. The request times out, the app retries, and the customer taps again for good measure.",
+      "flows": [
+        {
+          "from": "cust",
+          "to": "api",
+          "label": "pay €40"
+        },
+        {
+          "from": "cust",
+          "to": "api",
+          "label": "pay €40 (retry)",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "charged": "?"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "One key per intent",
+      "narration": "The app generates an **idempotency key** once per payment attempt and sends it with every retry. The server stores the outcome under that key.",
+      "keyIdea": "Retries are safe only if the server can recognise **the same intent**.",
+      "highlight": [
+        "cust",
+        "keys"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "First request",
+      "narration": "The key is new, so it is recorded as in progress and the provider is called.",
+      "flows": [
+        {
+          "from": "cust",
+          "to": "api",
+          "label": "pay €40 · key k7f2"
+        },
+        {
+          "from": "api",
+          "to": "keys",
+          "label": "k7f2: in progress",
+          "kind": "data"
+        },
+        {
+          "from": "api",
+          "to": "psp",
+          "label": "charge €40"
+        },
+        {
+          "from": "psp",
+          "to": "api",
+          "label": "approved",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "charged": "€40"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Record in the ledger",
+      "narration": "Money moves are recorded as balanced entries: customer account −40, merchant receivable +40. Entries are never edited, only added.",
+      "keyIdea": "A ledger that always **balances to zero** makes errors visible.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "ledger",
+          "label": "debit −40 / credit +40",
+          "kind": "data"
+        },
+        {
+          "from": "api",
+          "to": "keys",
+          "label": "k7f2: success",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "The retry arrives",
+      "narration": "The retry carries the same key. The stored result is returned, and the provider is not called again.",
+      "flows": [
+        {
+          "from": "cust",
+          "to": "api",
+          "label": "pay €40 · key k7f2"
+        },
+        {
+          "from": "api",
+          "to": "keys",
+          "label": "k7f2?"
+        },
+        {
+          "from": "keys",
+          "to": "api",
+          "label": "success (cached)",
+          "kind": "response"
+        },
+        {
+          "from": "api",
+          "to": "cust",
+          "label": "paid ✓",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "charged": {
+          "value": "€40 once",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Unknown outcomes",
+      "narration": "If the provider call times out, you don't know whether money moved. Never just retry blind: query the provider by your reference, and reconcile with its daily reports.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "psp",
+          "label": "status of ref k7f2?"
+        },
+        {
+          "from": "psp",
+          "to": "api",
+          "label": "approved",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Idempotency keys make retries safe, a double-entry ledger is the truth, and reconciliation catches whatever slipped through.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests",
+      "publisher": "Stripe"
+    },
+    {
+      "title": "Designing robust and predictable APIs with idempotency",
+      "url": "https://stripe.com/blog/idempotency",
+      "publisher": "Stripe"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Who should generate the idempotency key?",
+      "options": [
+        "The card provider",
+        "The client, once per payment intent",
+        "The database",
+        "Each retry"
+      ],
+      "answer": 1,
+      "explanation": "Retries must reuse the same key."
+    },
+    {
+      "question": "A provider call times out. What next?",
+      "options": [
+        "Charge again",
+        "Check status with the provider using your reference",
+        "Refund immediately",
+        "Ignore it"
+      ],
+      "answer": 1,
+      "explanation": "The outcome is unknown; resolve it before acting."
+    }
+  ]
+}

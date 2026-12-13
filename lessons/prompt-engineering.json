@@ -1,0 +1,229 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "prompt-engineering",
+  "title": "Prompt Engineering That Works",
+  "track": "LLM Foundations",
+  "order": 5,
+  "summary": "Clear roles, context, examples and output formats: the habits that turn vague prompts into reliable results.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "prompting",
+    "few-shot",
+    "system prompt",
+    "chain of thought"
+  ],
+  "objectives": [
+    "Write clear **system prompts**",
+    "Use **few-shot** examples",
+    "Specify and test **output formats**"
+  ],
+  "metrics": [
+    {
+      "id": "q",
+      "label": "Quality"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "you",
+      "label": "You",
+      "sub": "need a summary",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "sys",
+      "label": "System prompt",
+      "sub": "role and rules",
+      "icon": "📋",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "ex",
+      "label": "Examples",
+      "sub": "two good outputs",
+      "icon": "🧩",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "prompt",
+      "label": "Final prompt",
+      "sub": "task + context",
+      "icon": "📝",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "llm",
+      "label": "Model",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "you",
+      "to": "prompt"
+    },
+    {
+      "from": "sys",
+      "to": "prompt"
+    },
+    {
+      "from": "ex",
+      "to": "prompt"
+    },
+    {
+      "from": "prompt",
+      "to": "llm"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"Summarise this\"",
+      "narration": "A one-line prompt gives a summary that is too long, in the wrong tone, and missing the numbers your manager cares about.",
+      "flows": [
+        {
+          "from": "you",
+          "to": "prompt",
+          "label": "\"summarise this\""
+        },
+        {
+          "from": "prompt",
+          "to": "llm",
+          "label": "vague prompt"
+        }
+      ],
+      "metrics": {
+        "q": {
+          "value": "2/5",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Say who and why",
+      "narration": "A system prompt sets the role and audience: \"You write for busy executives. Lead with the decision and the numbers.\"",
+      "keyIdea": "The model cannot read your mind: state the goal, audience and constraints.",
+      "flows": [
+        {
+          "from": "sys",
+          "to": "prompt",
+          "label": "role · audience · rules"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Show, don't tell",
+      "narration": "Two short examples of great output teach format and tone faster than paragraphs of instructions. This is **few-shot** prompting.",
+      "flows": [
+        {
+          "from": "ex",
+          "to": "prompt",
+          "label": "2 examples",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Pin the format",
+      "narration": "Ask for exactly what you need: \"three bullets, each under 20 words, then one line starting with Decision:\". Structured output is easy to check.",
+      "flows": [
+        {
+          "from": "you",
+          "to": "prompt",
+          "label": "task + document + format"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Better first try",
+      "narration": "The assembled prompt produces a summary in the right shape on the first attempt.",
+      "flows": [
+        {
+          "from": "prompt",
+          "to": "llm",
+          "label": "complete prompt"
+        },
+        {
+          "from": "llm",
+          "to": "prompt",
+          "label": "3 bullets + decision",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "q": {
+          "value": "5/5",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Let it think, then iterate",
+      "narration": "For reasoning tasks, ask the model to work step by step before answering. Keep a small set of test inputs and rerun them whenever you change the prompt.",
+      "highlight": [
+        "prompt"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Role, context, examples and an explicit format beat clever wording. Treat prompts like code: test and iterate.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Prompt engineering overview",
+      "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview",
+      "publisher": "Anthropic docs"
+    },
+    {
+      "title": "Chain-of-Thought Prompting Elicits Reasoning",
+      "url": "https://arxiv.org/abs/2201.11903",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is few-shot prompting?",
+      "options": [
+        "Using a tiny model",
+        "Including examples of good outputs",
+        "Shortening the prompt",
+        "Lowering temperature"
+      ],
+      "answer": 1,
+      "explanation": "Examples demonstrate the expected output."
+    },
+    {
+      "question": "Best way to know a prompt change helped?",
+      "options": [
+        "Gut feeling",
+        "Rerun a fixed set of test inputs",
+        "Ask the model",
+        "Make it longer"
+      ],
+      "answer": 1,
+      "explanation": "A small eval set keeps you honest."
+    }
+  ]
+}

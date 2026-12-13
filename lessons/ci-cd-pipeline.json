@@ -1,0 +1,270 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ci-cd-pipeline",
+  "title": "A CI/CD Pipeline, End to End",
+  "track": "DevOps",
+  "order": 1,
+  "summary": "From pull request to production: fast checks, one signed artifact, staging, and promotion.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "ci/cd",
+    "pipeline",
+    "github actions",
+    "artifacts",
+    "deployment"
+  ],
+  "objectives": [
+    "Lay out the **stages** of a pipeline",
+    "Explain **build once, promote**",
+    "Keep feedback fast and trustworthy"
+  ],
+  "metrics": [
+    {
+      "id": "lead",
+      "label": "Lead time"
+    },
+    {
+      "id": "fail",
+      "label": "Change failure"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dev",
+      "label": "Developer",
+      "icon": "👩‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 90,
+      "w": 150
+    },
+    {
+      "id": "repo",
+      "label": "Git repo",
+      "sub": "main + pull requests",
+      "icon": "🌿",
+      "kind": "service",
+      "x": 380,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "ci",
+      "label": "CI runner",
+      "sub": "build · test · scan",
+      "icon": "🔁",
+      "kind": "service",
+      "x": 660,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "prod",
+      "label": "Production",
+      "sub": "progressive rollout",
+      "icon": "🚀",
+      "kind": "service",
+      "x": 100,
+      "y": 360,
+      "w": 180
+    },
+    {
+      "id": "staging",
+      "label": "Staging",
+      "sub": "prod-like",
+      "icon": "🧪",
+      "kind": "service",
+      "x": 380,
+      "y": 360,
+      "w": 160
+    },
+    {
+      "id": "reg",
+      "label": "Registry",
+      "sub": "signed images",
+      "icon": "📦",
+      "kind": "store",
+      "x": 660,
+      "y": 360,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "dev",
+      "to": "repo"
+    },
+    {
+      "from": "repo",
+      "to": "ci"
+    },
+    {
+      "from": "ci",
+      "to": "reg"
+    },
+    {
+      "from": "reg",
+      "to": "staging"
+    },
+    {
+      "from": "staging",
+      "to": "prod"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Releases by hand",
+      "narration": "A team deploys every two weeks by following a wiki page. Releases are big, scary and often rolled back at night.",
+      "highlight": [
+        "dev",
+        "prod"
+      ],
+      "metrics": {
+        "lead": {
+          "value": "2 weeks",
+          "tone": "bad"
+        },
+        "fail": {
+          "value": "25%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Every change starts as a pull request",
+      "narration": "A small change is pushed and a pull request opened. A webhook starts the pipeline.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "repo",
+          "label": "PR #214"
+        },
+        {
+          "from": "repo",
+          "to": "ci",
+          "label": "webhook: build #214"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Fast feedback",
+      "narration": "In minutes, CI builds, runs unit tests and linters, and scans code and dependencies. Failures go back to the PR while the change is still fresh in the developer's mind.",
+      "keyIdea": "**Fail fast**: the cheapest bug to fix is the one found minutes after writing it.",
+      "flows": [
+        {
+          "from": "ci",
+          "to": "repo",
+          "label": "✓ all checks passed",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Build once",
+      "narration": "After merge, CI builds a single image, tags it with the commit, signs it and pushes it to the registry.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "repo",
+          "label": "merge to main"
+        },
+        {
+          "from": "ci",
+          "to": "reg",
+          "label": "app:1.4.0 (signed)",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Staging",
+      "narration": "The same image runs in a production-like environment for integration and smoke tests. Only configuration differs between environments.",
+      "flows": [
+        {
+          "from": "reg",
+          "to": "staging",
+          "label": "deploy 1.4.0"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Promote, don't rebuild",
+      "narration": "The exact image that passed staging is promoted to production, gradually. Rolling back means redeploying the previous image.",
+      "flows": [
+        {
+          "from": "staging",
+          "to": "prod",
+          "label": "promote same image"
+        }
+      ],
+      "metrics": {
+        "lead": {
+          "value": "< 1 day",
+          "tone": "good"
+        },
+        "fail": {
+          "value": "5%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Flaky tests erode trust",
+      "narration": "If tests fail randomly, people start re-running and ignoring them. Quarantine flaky tests quickly and keep the main pipeline under about ten minutes.",
+      "highlight": [
+        "ci"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "PR, fast checks, build once, sign, test in staging, promote the same artifact. Small, frequent releases are safer than big ones.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Continuous Integration",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html",
+      "publisher": "martinfowler.com"
+    },
+    {
+      "title": "GitHub Actions documentation",
+      "url": "https://docs.github.com/en/actions",
+      "publisher": "GitHub"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why promote the same image instead of rebuilding for production?",
+      "options": [
+        "It is faster to type",
+        "What reaches production is exactly what was tested",
+        "Registries require it",
+        "To save disk"
+      ],
+      "answer": 1,
+      "explanation": "Rebuilding can pull different dependencies and invalidate testing."
+    },
+    {
+      "question": "What is the main goal of CI on pull requests?",
+      "options": [
+        "Deploy to production",
+        "Fast feedback before merge",
+        "Write documentation",
+        "Replace code review"
+      ],
+      "answer": 1,
+      "explanation": "Catch problems while the change is small and fresh."
+    }
+  ]
+}

@@ -1,0 +1,390 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "graph-bfs-dfs",
+  "title": "Graph Search: BFS vs DFS",
+  "track": "Algorithms",
+  "order": 4,
+  "summary": "Explore the same graph level by level with a queue, or deep first with a stack, and see which finds the shortest hop count.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "bfs",
+    "dfs",
+    "graphs",
+    "queue",
+    "stack",
+    "traversal"
+  ],
+  "objectives": [
+    "Trace **BFS** with a queue and **DFS** with a stack",
+    "Know which finds **shortest hops**",
+    "Avoid loops with a **visited** set"
+  ],
+  "metrics": [
+    {
+      "id": "front",
+      "label": "Frontier"
+    },
+    {
+      "id": "seen",
+      "label": "Visited"
+    }
+  ],
+  "modes": [
+    {
+      "id": "bfs",
+      "label": "BFS"
+    },
+    {
+      "id": "dfs",
+      "label": "DFS"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "S",
+      "label": "S",
+      "sub": "start",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 100
+    },
+    {
+      "id": "A",
+      "label": "A",
+      "kind": "service",
+      "x": 290,
+      "y": 90,
+      "w": 100
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "kind": "service",
+      "x": 290,
+      "y": 360,
+      "w": 100
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "kind": "service",
+      "x": 500,
+      "y": 90,
+      "w": 100
+    },
+    {
+      "id": "D",
+      "label": "D",
+      "kind": "service",
+      "x": 500,
+      "y": 360,
+      "w": 100
+    },
+    {
+      "id": "E",
+      "label": "E",
+      "sub": "goal",
+      "kind": "store",
+      "x": 700,
+      "y": 225,
+      "w": 100
+    }
+  ],
+  "edges": [
+    {
+      "from": "S",
+      "to": "A"
+    },
+    {
+      "from": "S",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "A",
+      "to": "D"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "E"
+    },
+    {
+      "from": "D",
+      "to": "E"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Find a way from S to E",
+      "narration": "A maze, a social network and a web crawler all share one shape: a graph. We want to reach E from S, and ideally in the fewest hops. Switch between **BFS** and **DFS** above to compare.",
+      "highlight": [
+        "S",
+        "E"
+      ],
+      "metrics": {
+        "front": "[S]",
+        "seen": "1"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Two ways to explore",
+      "narration": "Breadth-first search uses a **queue**: finish one distance before starting the next. Depth-first search uses a **stack**: keep going until stuck, then back up.",
+      "highlight": [
+        "S"
+      ],
+      "nodeText": {
+        "S": {
+          "sub": "start · visited"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Visit S's neighbours",
+      "narration": "BFS takes S off the queue and adds both its neighbours. Everything one hop away is now discovered.",
+      "flows": [
+        {
+          "from": "S",
+          "to": "A",
+          "label": "hop 1"
+        },
+        {
+          "from": "S",
+          "to": "B",
+          "label": "hop 1"
+        }
+      ],
+      "metrics": {
+        "front": "queue [A, B]",
+        "seen": "3"
+      },
+      "nodeText": {
+        "A": {
+          "sub": "hop 1"
+        },
+        "B": {
+          "sub": "hop 1"
+        }
+      },
+      "variants": {
+        "dfs": {
+          "nodeText": {
+            "A": {
+              "sub": "depth 1"
+            },
+            "C": {
+              "sub": "depth 2"
+            }
+          },
+          "narration": "DFS dives into the first neighbour, A, and immediately continues from there to C, pushing each node onto the stack.",
+          "flows": [
+            {
+              "from": "S",
+              "to": "A",
+              "label": "go deep"
+            },
+            {
+              "from": "A",
+              "to": "C",
+              "label": "deeper"
+            }
+          ],
+          "metrics": {
+            "front": "stack [S, A, C]",
+            "seen": "3"
+          }
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Next level",
+      "narration": "From A, BFS discovers C and D. From B, D is already discovered, so it is skipped. A visited set prevents loops.",
+      "flows": [
+        {
+          "from": "A",
+          "to": "C",
+          "label": "hop 2"
+        },
+        {
+          "from": "A",
+          "to": "D",
+          "label": "hop 2"
+        }
+      ],
+      "metrics": {
+        "front": "queue [B, C, D]",
+        "seen": "5"
+      },
+      "nodeText": {
+        "C": {
+          "sub": "hop 2"
+        },
+        "D": {
+          "sub": "hop 2"
+        }
+      },
+      "variants": {
+        "dfs": {
+          "nodeText": {
+            "E": {
+              "sub": "depth 3"
+            },
+            "D": {
+              "sub": "depth 4"
+            }
+          },
+          "narration": "DFS keeps going: C to E, and since nothing stops it, onwards from E into D.",
+          "flows": [
+            {
+              "from": "C",
+              "to": "E",
+              "label": "deeper"
+            },
+            {
+              "from": "E",
+              "to": "D",
+              "label": "deeper"
+            }
+          ],
+          "metrics": {
+            "front": "stack [S, A, C, E, D]",
+            "seen": "5"
+          }
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Reach the goal",
+      "narration": "At hop three, BFS reaches E. Because it finished every shorter distance first, three hops is guaranteed to be the minimum.",
+      "keyIdea": "BFS finds the **fewest hops** on unweighted graphs, because it explores in distance order.",
+      "flows": [
+        {
+          "from": "C",
+          "to": "E",
+          "label": "hop 3 · found!",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "front": "queue [D, E]",
+        "seen": "6"
+      },
+      "nodeText": {
+        "E": {
+          "sub": "hop 3 ✓"
+        }
+      },
+      "variants": {
+        "dfs": {
+          "nodeText": {
+            "B": {
+              "sub": "depth 5"
+            }
+          },
+          "narration": "DFS goes from D to B, finds nothing new there, and backtracks up the stack. It did touch E, at depth three, but only by luck of neighbour order. In another order it could find a much longer path first.",
+          "keyIdea": "DFS finds **a** path, not necessarily the shortest. It shines for cycles, ordering and connectivity.",
+          "flows": [
+            {
+              "from": "D",
+              "to": "B",
+              "label": "deeper"
+            },
+            {
+              "from": "B",
+              "to": "S",
+              "label": "backtrack",
+              "kind": "error"
+            }
+          ],
+          "metrics": {
+            "front": "stack [] · done",
+            "seen": "6"
+          }
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Choosing between them",
+      "narration": "Use BFS for shortest hops, nearest matches and level-by-level spreading. Use DFS for detecting cycles, topological ordering, connected components and exhaustive search. Both run in O(V + E).",
+      "highlight": []
+    },
+    {
+      "phase": "watch-out",
+      "title": "Memory and the visited set",
+      "narration": "BFS can hold a whole level in memory, which is huge on wide graphs. Deep recursive DFS can overflow the call stack. Forgetting the visited set makes both loop forever on cycles.",
+      "highlight": [
+        "A",
+        "B",
+        "D"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Queue for breadth, stack for depth, a visited set for both. BFS gives shortest hops on unweighted graphs; DFS gives deep exploration and backtracking.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Breadth-first search",
+      "url": "https://en.wikipedia.org/wiki/Breadth-first_search",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Depth-first search",
+      "url": "https://en.wikipedia.org/wiki/Depth-first_search",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which data structure drives BFS?",
+      "options": [
+        "Stack",
+        "Queue",
+        "Heap",
+        "Hash map"
+      ],
+      "answer": 1,
+      "explanation": "BFS processes nodes in first-in, first-out order, one distance at a time."
+    },
+    {
+      "question": "You need the fewest hops between two users in a social graph. Use...",
+      "options": [
+        "DFS",
+        "BFS",
+        "Either is guaranteed",
+        "Binary search"
+      ],
+      "answer": 1,
+      "explanation": "BFS explores in order of distance, so the first hit is the shortest."
+    },
+    {
+      "question": "What prevents infinite loops on graphs with cycles?",
+      "options": [
+        "Recursion",
+        "A visited set",
+        "Sorting the nodes",
+        "A larger queue"
+      ],
+      "answer": 1,
+      "explanation": "Skipping already-visited nodes stops the search from cycling forever."
+    }
+  ]
+}

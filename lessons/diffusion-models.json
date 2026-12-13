@@ -1,0 +1,234 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "diffusion-models",
+  "title": "Diffusion Models: From Noise to Image",
+  "track": "Advanced AI",
+  "order": 7,
+  "summary": "How image generators learn to remove noise step by step, guided by a text prompt.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "diffusion",
+    "image generation",
+    "denoising",
+    "text to image"
+  ],
+  "objectives": [
+    "Explain **denoising** as generation",
+    "Describe prompt **conditioning** and guidance",
+    "Know why latents speed things up"
+  ],
+  "metrics": [
+    {
+      "id": "step",
+      "label": "Denoising step"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "prompt",
+      "label": "Prompt",
+      "sub": "\"a red fox in snow\"",
+      "icon": "💬",
+      "kind": "actor",
+      "x": 110,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "text",
+      "label": "Text encoder",
+      "sub": "prompt → vectors",
+      "icon": "🔢",
+      "kind": "model",
+      "x": 380,
+      "y": 70,
+      "w": 170
+    },
+    {
+      "id": "unet",
+      "label": "Denoiser",
+      "sub": "predicts the noise",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 380,
+      "y": 380,
+      "w": 170
+    },
+    {
+      "id": "latent",
+      "label": "Latent canvas",
+      "sub": "starts as pure noise",
+      "icon": "🧊",
+      "kind": "store",
+      "x": 680,
+      "y": 380,
+      "w": 180
+    },
+    {
+      "id": "img",
+      "label": "Image",
+      "sub": "1024 × 1024",
+      "icon": "🖼️",
+      "kind": "tool",
+      "x": 680,
+      "y": 70,
+      "w": 160
+    }
+  ],
+  "edges": [
+    {
+      "from": "prompt",
+      "to": "text"
+    },
+    {
+      "from": "text",
+      "to": "unet"
+    },
+    {
+      "from": "unet",
+      "to": "latent"
+    },
+    {
+      "from": "latent",
+      "to": "img"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "idea",
+      "title": "Learn to undo noise",
+      "narration": "During training, real images are gradually covered in noise, and a network learns to predict the noise that was added at each level. That is all it ever learns.",
+      "keyIdea": "Generation is **denoising** run from pure noise.",
+      "highlight": [
+        "unet"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Encode the prompt",
+      "narration": "A text encoder turns the prompt into vectors that steer the denoiser.",
+      "flows": [
+        {
+          "from": "prompt",
+          "to": "text",
+          "label": "\"a red fox in snow\""
+        },
+        {
+          "from": "text",
+          "to": "unet",
+          "label": "conditioning",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Start from noise",
+      "narration": "The canvas begins as random noise in a compressed latent space, much smaller than pixels.",
+      "flows": [
+        {
+          "from": "unet",
+          "to": "latent",
+          "label": "random seed 42",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "step": "0 / 30"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Remove a little noise, repeat",
+      "narration": "At each step the denoiser predicts the noise given the prompt, and a scheduler subtracts part of it. Shapes appear, then details.",
+      "flows": [
+        {
+          "from": "latent",
+          "to": "unet",
+          "label": "noisy latent"
+        },
+        {
+          "from": "unet",
+          "to": "latent",
+          "label": "slightly cleaner",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "step": "15 / 30"
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Guidance strength",
+      "narration": "Classifier-free guidance compares predictions with and without the prompt and pushes away from the unconditioned one. Higher guidance follows the prompt more literally, with less variety.",
+      "highlight": [
+        "unet",
+        "text"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Decode",
+      "narration": "After the final step, a decoder turns the latent into full-resolution pixels.",
+      "flows": [
+        {
+          "from": "latent",
+          "to": "img",
+          "label": "decode",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "step": {
+          "value": "30 / 30",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Train to predict noise; generate by starting from noise and removing it step by step, steered by the prompt; decode the latent to pixels.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Denoising Diffusion Probabilistic Models",
+      "url": "https://arxiv.org/abs/2006.11239",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "High-Resolution Image Synthesis with Latent Diffusion Models",
+      "url": "https://arxiv.org/abs/2112.10752",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a diffusion model learn during training?",
+      "options": [
+        "To draw outlines",
+        "To predict the noise added to images",
+        "To classify images",
+        "To compress text"
+      ],
+      "answer": 1,
+      "explanation": "Denoising is the whole trick."
+    },
+    {
+      "question": "Raising guidance strength usually...",
+      "options": [
+        "Adds variety",
+        "Follows the prompt more literally",
+        "Speeds generation",
+        "Lowers resolution"
+      ],
+      "answer": 1,
+      "explanation": "Stronger guidance means less deviation from the prompt."
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "tcp-handshake",
+  "title": "TCP: Handshake, Reliability & Teardown",
+  "track": "Networking & APIs",
+  "order": 1,
+  "summary": "The three-way handshake, acknowledgements and retransmission, and the four-step close.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "tcp",
+    "handshake",
+    "networking",
+    "retransmission",
+    "udp"
+  ],
+  "objectives": [
+    "Walk through the **three-way handshake**",
+    "Explain ACKs and retransmission",
+    "Know when **UDP** is the better choice"
+  ],
+  "metrics": [
+    {
+      "id": "rtt",
+      "label": "Round trips"
+    },
+    {
+      "id": "state",
+      "label": "Client state"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Client",
+      "sub": "port 52814",
+      "icon": "💻",
+      "kind": "actor",
+      "x": 150,
+      "y": 225,
+      "w": 170
+    },
+    {
+      "id": "server",
+      "label": "Server",
+      "sub": "port 443 · listening",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 650,
+      "y": 225,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "server",
+      "label": "the network (may drop packets)"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "An unreliable network",
+      "narration": "Packets can be lost, duplicated or reordered. TCP builds a reliable, ordered byte stream on top of that, starting with a handshake.",
+      "highlight": [
+        "client",
+        "server"
+      ],
+      "metrics": {
+        "rtt": "0",
+        "state": "CLOSED"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "SYN",
+      "narration": "The client picks a random initial sequence number and asks to connect.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "server",
+          "label": "SYN · seq=1000"
+        }
+      ],
+      "metrics": {
+        "state": "SYN-SENT"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "SYN-ACK",
+      "narration": "The server acknowledges the client's number and sends its own.",
+      "flows": [
+        {
+          "from": "server",
+          "to": "client",
+          "label": "SYN-ACK · seq=5000 ack=1001",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "ACK",
+      "narration": "The client acknowledges. One full round trip has passed before any data moves, which is why distance matters for every new connection.",
+      "keyIdea": "Every new TCP connection costs **one round trip** before data, and TLS adds more on top.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "server",
+          "label": "ACK · ack=5001"
+        }
+      ],
+      "metrics": {
+        "rtt": "1",
+        "state": {
+          "value": "ESTABLISHED",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Data and acknowledgements",
+      "narration": "Bytes are numbered. The receiver acknowledges what it has received, and the sender keeps a window of unacknowledged data in flight.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "server",
+          "label": "bytes 1001-2460"
+        },
+        {
+          "from": "server",
+          "to": "client",
+          "label": "ACK 2461",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Loss and retransmission",
+      "narration": "A segment is lost. No acknowledgement arrives, the sender times out or sees duplicate ACKs, and resends. It also slows down: that is **congestion control**.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "server",
+          "label": "bytes 2461-3920 (lost)",
+          "kind": "error"
+        },
+        {
+          "from": "client",
+          "to": "server",
+          "label": "retransmit 2461-3920"
+        }
+      ],
+      "metrics": {
+        "rtt": "3"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Closing",
+      "narration": "Each side closes its own direction with FIN and the other acknowledges. The closer lingers in TIME_WAIT so stray late packets cannot confuse a new connection.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "server",
+          "label": "FIN"
+        },
+        {
+          "from": "server",
+          "to": "client",
+          "label": "ACK + FIN",
+          "kind": "response"
+        },
+        {
+          "from": "client",
+          "to": "server",
+          "label": "ACK"
+        }
+      ],
+      "metrics": {
+        "state": "TIME_WAIT"
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Where UDP fits",
+      "narration": "UDP sends independent datagrams with no handshake or retransmission: ideal for games, voice and DNS. QUIC, under HTTP/3, rebuilds reliability on UDP to cut handshake delays.",
+      "highlight": []
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "SYN, SYN-ACK, ACK to open; sequence numbers, ACKs and retransmission for reliability; FIN exchanges to close.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 9293: Transmission Control Protocol (TCP)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293",
+      "publisher": "IETF"
+    },
+    {
+      "title": "Transmission Control Protocol",
+      "url": "https://en.wikipedia.org/wiki/Transmission_Control_Protocol",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How many round trips before the client can send data on a new TCP connection?",
+      "options": [
+        "Zero",
+        "One",
+        "Three",
+        "Depends on bandwidth"
+      ],
+      "answer": 1,
+      "explanation": "The handshake takes one round trip; the client can send with its final ACK."
+    },
+    {
+      "question": "What does the sender do when an acknowledgement never arrives?",
+      "options": [
+        "Drops the data",
+        "Retransmits and slows its sending rate",
+        "Opens a new port",
+        "Switches to UDP"
+      ],
+      "answer": 1,
+      "explanation": "Retransmission restores reliability; congestion control reduces the rate."
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "xss",
+  "title": "Cross-Site Scripting (XSS)",
+  "track": "Identity & Security",
+  "order": 3,
+  "summary": "How a stored comment can run script in other users' browsers, and how escaping, CSP and HttpOnly cookies stop it.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "xss",
+    "owasp",
+    "csp",
+    "escaping",
+    "web security"
+  ],
+  "objectives": [
+    "Explain how **stored XSS** works",
+    "Apply **context-aware escaping**",
+    "Layer **CSP** and **HttpOnly** cookies"
+  ],
+  "metrics": [
+    {
+      "id": "risk",
+      "label": "Risk"
+    }
+  ],
+  "modes": [
+    {
+      "id": "vuln",
+      "label": "Vulnerable"
+    },
+    {
+      "id": "safe",
+      "label": "Escaped + CSP"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "att",
+      "label": "Attacker",
+      "sub": "posts a comment",
+      "icon": "🕵️",
+      "kind": "actor",
+      "x": 100,
+      "y": 90,
+      "w": 170
+    },
+    {
+      "id": "app",
+      "label": "Forum app",
+      "sub": "renders comments",
+      "icon": "💬",
+      "kind": "service",
+      "x": 400,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "db",
+      "label": "Comments DB",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 90,
+      "w": 160
+    },
+    {
+      "id": "victim",
+      "label": "Victim's browser",
+      "sub": "logged in",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 370,
+      "w": 190
+    },
+    {
+      "id": "evil",
+      "label": "attacker.example",
+      "sub": "collects data",
+      "icon": "☠️",
+      "kind": "external",
+      "x": 690,
+      "y": 370,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "att",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "db"
+    },
+    {
+      "from": "app",
+      "to": "victim"
+    },
+    {
+      "from": "victim",
+      "to": "evil",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A forum that shows comments",
+      "narration": "A forum shows each comment inside the page. It is a feature every site has, and a classic place for **cross-site scripting**. Compare the vulnerable and protected versions above.",
+      "highlight": [
+        "app"
+      ],
+      "metrics": {
+        "risk": "—"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "A comment that is really code",
+      "narration": "The attacker posts a comment containing a script tag. The app stores it exactly as typed, which is fine: storage is not the problem.",
+      "flows": [
+        {
+          "from": "att",
+          "to": "app",
+          "label": "comment: <script>...</script>",
+          "kind": "error"
+        },
+        {
+          "from": "app",
+          "to": "db",
+          "label": "store as text",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Another user opens the page",
+      "narration": "The app inserts the comment into the HTML **as markup**. The victim's browser cannot tell the attacker's script from the site's own, so it runs it with the site's privileges.",
+      "flows": [
+        {
+          "from": "db",
+          "to": "app",
+          "label": "comment"
+        },
+        {
+          "from": "app",
+          "to": "victim",
+          "label": "page + <script> runs",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "risk": {
+          "value": "script running",
+          "tone": "bad"
+        }
+      },
+      "variants": {
+        "safe": {
+          "narration": "The app **escapes** the comment for HTML, so the angle brackets become harmless characters. The victim simply sees the attack as text.",
+          "flows": [
+            {
+              "from": "db",
+              "to": "app",
+              "label": "comment"
+            },
+            {
+              "from": "app",
+              "to": "victim",
+              "label": "&lt;script&gt; shown as text",
+              "kind": "response"
+            }
+          ],
+          "metrics": {
+            "risk": {
+              "value": "inert text",
+              "tone": "good"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "What the script can do",
+      "narration": "Running inside the site, the script can read the page, act as the user and send data to the attacker, including any session cookie that scripts can read.",
+      "flows": [
+        {
+          "from": "victim",
+          "to": "evil",
+          "label": "session cookie + page data",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "risk": {
+          "value": "account taken",
+          "tone": "bad"
+        }
+      },
+      "variants": {
+        "safe": {
+          "narration": "Even if a script slipped through, a **Content Security Policy** blocks inline and unknown scripts, and **HttpOnly** cookies cannot be read by JavaScript at all.",
+          "keyIdea": "Escaping is the fix; CSP and HttpOnly limit the damage when a fix is missed.",
+          "highlight": [
+            "victim",
+            "evil"
+          ],
+          "metrics": {
+            "risk": {
+              "value": "blocked twice",
+              "tone": "good"
+            }
+          }
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Defenses that work",
+      "narration": "Escape output for its context: HTML, attribute, URL or JavaScript. Use templates that escape by default. If users may submit rich HTML, run it through a sanitiser. Add CSP and HttpOnly, Secure, SameSite cookies.",
+      "highlight": [
+        "app"
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "DOM-based XSS",
+      "narration": "Front-end code can create XSS without any server: writing location.hash into innerHTML, for example. Framework escape hatches like dangerouslySetInnerHTML or v-html deserve the same scrutiny.",
+      "highlight": [
+        "victim"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "XSS is untrusted data rendered as code. Escape on output, sanitise rich HTML, and back it up with CSP and HttpOnly cookies.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Cross Site Scripting Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+      "publisher": "OWASP"
+    },
+    {
+      "title": "Content Security Policy (CSP)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP",
+      "publisher": "MDN"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Where should XSS escaping happen?",
+      "options": [
+        "When storing input",
+        "When rendering output, for the specific context",
+        "In the database",
+        "Only in JavaScript"
+      ],
+      "answer": 1,
+      "explanation": "Context-aware output encoding is the core defense."
+    },
+    {
+      "question": "What does an HttpOnly cookie prevent?",
+      "options": [
+        "Sending over HTTP",
+        "Reading the cookie from JavaScript",
+        "Cross-site requests",
+        "Expiry"
+      ],
+      "answer": 1,
+      "explanation": "Scripts, including injected ones, cannot access it."
+    },
+    {
+      "question": "Which code is a DOM XSS risk?",
+      "options": [
+        "element.textContent = location.hash",
+        "element.innerHTML = location.hash",
+        "console.log(location.hash)",
+        "encodeURIComponent(location.hash)"
+      ],
+      "answer": 1,
+      "explanation": "innerHTML parses the string as markup."
+    }
+  ]
+}

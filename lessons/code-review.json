@@ -1,0 +1,222 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "code-review",
+  "title": "Effective Code Review",
+  "track": "SDLC & ADLC",
+  "order": 6,
+  "summary": "Small pull requests, automated checks first, and reviewers who focus on design, correctness and clarity.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "code review",
+    "pull requests",
+    "quality",
+    "collaboration"
+  ],
+  "objectives": [
+    "Write **reviewable** PRs",
+    "Automate **mechanical** checks",
+    "Give **useful** review feedback"
+  ],
+  "metrics": [
+    {
+      "id": "wait",
+      "label": "Time to merge"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dev",
+      "label": "Author",
+      "sub": "opens PR",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ci",
+      "label": "Automated checks",
+      "sub": "tests · lint · scan",
+      "icon": "🤖",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "rev",
+      "label": "Reviewer",
+      "sub": "design · logic",
+      "icon": "🧐",
+      "kind": "actor",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "main",
+      "label": "Main branch",
+      "icon": "🌳",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "desc",
+      "label": "PR description",
+      "sub": "why + how to test",
+      "icon": "📝",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "dev",
+      "to": "ci"
+    },
+    {
+      "from": "dev",
+      "to": "desc"
+    },
+    {
+      "from": "desc",
+      "to": "rev"
+    },
+    {
+      "from": "ci",
+      "to": "rev"
+    },
+    {
+      "from": "rev",
+      "to": "main"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The 2,000-line PR",
+      "narration": "A huge pull request sits for a week, then gets \"LGTM\" from a tired reviewer who skimmed it. A bug ships.",
+      "highlight": [
+        "dev",
+        "rev"
+      ],
+      "metrics": {
+        "wait": {
+          "value": "5 days",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Small and explained",
+      "narration": "Keep PRs under about 400 lines with one purpose. The description says why, what changed and how to test.",
+      "keyIdea": "Small PRs get **better** reviews **faster**.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "desc",
+          "label": "why · what · how to test"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Machines first",
+      "narration": "Tests, formatting, linting and security scans run automatically so people don't spend time on style nits.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "ci",
+          "label": "push"
+        },
+        {
+          "from": "ci",
+          "to": "rev",
+          "label": "all green ✓"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Human review",
+      "narration": "The reviewer focuses on design, edge cases, naming and readability, and asks questions rather than giving orders.",
+      "flows": [
+        {
+          "from": "desc",
+          "to": "rev",
+          "label": "context"
+        },
+        {
+          "from": "rev",
+          "to": "desc",
+          "label": "\"what if list is empty?\"",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Merge",
+      "narration": "After a quick fix and approval, the change merges the same day.",
+      "flows": [
+        {
+          "from": "rev",
+          "to": "main",
+          "label": "approve + merge",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "wait": {
+          "value": "4 hours",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Small focused PRs, clear descriptions, automation for the boring parts, kind and specific human review.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Google Engineering Practices: Code Review",
+      "url": "https://google.github.io/eng-practices/review/",
+      "publisher": "Google"
+    },
+    {
+      "title": "Expectations, Outcomes, and Challenges of Modern Code Review",
+      "url": "https://www.microsoft.com/en-us/research/publication/expectations-outcomes-and-challenges-of-modern-code-review/",
+      "publisher": "Microsoft Research"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What should automated checks handle?",
+      "options": [
+        "Architecture decisions",
+        "Formatting, linting and tests",
+        "Product priorities",
+        "Hiring"
+      ],
+      "answer": 1,
+      "explanation": "Free reviewers for judgement."
+    },
+    {
+      "question": "Why keep PRs small?",
+      "options": [
+        "Large PRs cannot be merged",
+        "Reviewers catch more and respond faster",
+        "CI only tests small changes",
+        "Reviewers are only allowed to read 100 lines"
+      ],
+      "answer": 1,
+      "explanation": "Attention is limited."
+    }
+  ]
+}

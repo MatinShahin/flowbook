@@ -1,0 +1,336 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "chat-system",
+  "title": "Design a Real-Time Chat",
+  "track": "System Design",
+  "order": 10,
+  "summary": "WebSocket gateways, presence-based routing, durable message storage, push for offline users, and catch-up sync.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "system design interview",
+    "chat",
+    "websocket",
+    "presence",
+    "push notifications"
+  ],
+  "objectives": [
+    "Design with **WebSocket gateways**",
+    "Route messages with **presence**",
+    "Handle **offline** users and catch-up"
+  ],
+  "metrics": [
+    {
+      "id": "lat",
+      "label": "Delivery"
+    },
+    {
+      "id": "conns",
+      "label": "Sockets"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "alice",
+      "label": "Alice",
+      "sub": "online",
+      "icon": "👩",
+      "kind": "actor",
+      "x": 100,
+      "y": 70,
+      "w": 140
+    },
+    {
+      "id": "gw1",
+      "label": "Gateway 1",
+      "sub": "WebSockets",
+      "icon": "🔌",
+      "kind": "service",
+      "x": 340,
+      "y": 70,
+      "w": 160
+    },
+    {
+      "id": "chat",
+      "label": "Chat service",
+      "sub": "routing + presence",
+      "icon": "💬",
+      "kind": "service",
+      "x": 580,
+      "y": 165,
+      "w": 180
+    },
+    {
+      "id": "store",
+      "label": "Messages",
+      "sub": "per-chat log",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 735,
+      "y": 340,
+      "w": 120
+    },
+    {
+      "id": "bob",
+      "label": "Bob",
+      "sub": "online",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 260,
+      "w": 140
+    },
+    {
+      "id": "gw2",
+      "label": "Gateway 2",
+      "sub": "WebSockets",
+      "icon": "🔌",
+      "kind": "service",
+      "x": 340,
+      "y": 260,
+      "w": 160
+    },
+    {
+      "id": "push",
+      "label": "Push service",
+      "sub": "mobile notifications",
+      "icon": "🔔",
+      "kind": "external",
+      "x": 340,
+      "y": 388,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "alice",
+      "to": "gw1"
+    },
+    {
+      "from": "gw1",
+      "to": "chat"
+    },
+    {
+      "from": "chat",
+      "to": "store"
+    },
+    {
+      "from": "bob",
+      "to": "gw2"
+    },
+    {
+      "from": "gw2",
+      "to": "chat"
+    },
+    {
+      "from": "chat",
+      "to": "push"
+    },
+    {
+      "from": "push",
+      "to": "bob",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Messages in under a second, for millions",
+      "narration": "Polling the server every few seconds would be slow and wasteful. Users expect messages to appear instantly, including after their phone was offline.",
+      "highlight": [
+        "alice",
+        "bob"
+      ],
+      "metrics": {
+        "lat": "—",
+        "conns": "2M open"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Keep a connection open",
+      "narration": "Each client holds one long-lived **WebSocket** to a gateway. Gateways only manage connections; the chat service decides where messages go.",
+      "keyIdea": "Separate **connection handling** (stateful gateways) from **message logic** (stateless services).",
+      "highlight": [
+        "gw1",
+        "gw2",
+        "chat"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Alice sends",
+      "narration": "The message travels over Alice's socket to the chat service, which first appends it to the conversation's log with the next sequence number. Durable before delivered.",
+      "flows": [
+        {
+          "from": "alice",
+          "to": "gw1",
+          "label": "msg → Bob"
+        },
+        {
+          "from": "gw1",
+          "to": "chat",
+          "label": "deliver m1"
+        },
+        {
+          "from": "chat",
+          "to": "store",
+          "label": "append m1 · seq 41",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Route by presence",
+      "narration": "Presence data says Bob is connected to Gateway 2, so the message is pushed down his socket. His client acknowledges it.",
+      "flows": [
+        {
+          "from": "chat",
+          "to": "gw2",
+          "label": "Bob is on gw-2"
+        },
+        {
+          "from": "gw2",
+          "to": "bob",
+          "label": "m1",
+          "kind": "response"
+        },
+        {
+          "from": "bob",
+          "to": "gw2",
+          "label": "ack · read"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "120 ms",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Bob goes offline",
+      "narration": "Bob closes the app. The next message finds no live socket, so the chat service asks the push service to send a notification. The message waits safely in the log.",
+      "flows": [
+        {
+          "from": "alice",
+          "to": "gw1",
+          "label": "msg 2"
+        },
+        {
+          "from": "gw1",
+          "to": "chat",
+          "label": "deliver m2"
+        },
+        {
+          "from": "chat",
+          "to": "push",
+          "label": "Bob offline → notify"
+        },
+        {
+          "from": "push",
+          "to": "bob",
+          "label": "🔔 New message",
+          "kind": "response"
+        }
+      ],
+      "nodeText": {
+        "bob": {
+          "sub": "offline"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Reconnect and catch up",
+      "narration": "When Bob reopens the app, his client says \"I have up to 41\". The service fetches everything after that from the log.",
+      "flows": [
+        {
+          "from": "bob",
+          "to": "gw2",
+          "label": "sync since seq 41"
+        },
+        {
+          "from": "gw2",
+          "to": "chat",
+          "label": "fetch missed"
+        },
+        {
+          "from": "chat",
+          "to": "store",
+          "label": "read seq > 41"
+        }
+      ],
+      "nodeText": {
+        "bob": {
+          "sub": "online"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Order and duplicates",
+      "narration": "Networks retry, so the same message can arrive twice. Clients attach a unique message ID so duplicates are dropped, and per-conversation sequence numbers keep order.",
+      "highlight": [
+        "store",
+        "chat"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Persistent sockets via gateways, store first then deliver, route by presence, push when offline, sync by sequence number.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 6455: The WebSocket Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc6455",
+      "publisher": "IETF"
+    },
+    {
+      "title": "The WebSocket API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
+      "publisher": "MDN"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why separate gateways from the chat service?",
+      "options": [
+        "To use more languages",
+        "Gateways hold connection state; services stay stateless and scale independently",
+        "For encryption",
+        "Chat services cannot store messages"
+      ],
+      "answer": 1,
+      "explanation": "Mixing them makes scaling and deploys much harder."
+    },
+    {
+      "question": "Bob is offline. What happens to a new message?",
+      "options": [
+        "It is dropped",
+        "It is stored and a push notification is sent",
+        "Alice gets an error",
+        "It waits in Alice's phone"
+      ],
+      "answer": 1,
+      "explanation": "Durable storage plus push covers offline users."
+    },
+    {
+      "question": "How does a reconnecting client get missed messages?",
+      "options": [
+        "It reloads everything",
+        "It asks for messages after its last sequence number",
+        "Friends resend them",
+        "It cannot"
+      ],
+      "answer": 1,
+      "explanation": "Sequence numbers make catch-up cheap and exact."
+    }
+  ]
+}

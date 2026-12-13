@@ -1,0 +1,284 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "eval-gates",
+  "title": "Eval-Driven Development & CI Gates",
+  "track": "AI Quality & Safety",
+  "order": 2,
+  "summary": "Score every prompt or model change against a golden set, with an LLM judge, and block regressions like failing tests.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "evals",
+    "llm as judge",
+    "golden set",
+    "ci",
+    "regression testing"
+  ],
+  "objectives": [
+    "Build an eval from a **golden set**",
+    "Use an **LLM judge** responsibly",
+    "Gate merges on regression thresholds"
+  ],
+  "metrics": [
+    {
+      "id": "faith",
+      "label": "Faithfulness"
+    },
+    {
+      "id": "pass",
+      "label": "Pass rate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dev",
+      "label": "Developer",
+      "icon": "👩‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 90,
+      "w": 150
+    },
+    {
+      "id": "ci",
+      "label": "CI pipeline",
+      "sub": "runs on every PR",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 380,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "golden",
+      "label": "Golden set",
+      "sub": "300 graded cases",
+      "icon": "📒",
+      "kind": "store",
+      "x": 670,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "prod",
+      "label": "Production",
+      "sub": "shadow traffic",
+      "icon": "🚀",
+      "kind": "service",
+      "x": 100,
+      "y": 360,
+      "w": 160
+    },
+    {
+      "id": "app",
+      "label": "App under test",
+      "sub": "prompt v14",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 380,
+      "y": 360,
+      "w": 180
+    },
+    {
+      "id": "judge",
+      "label": "LLM judge",
+      "sub": "rubric scoring",
+      "icon": "⚖️",
+      "kind": "model",
+      "x": 670,
+      "y": 360,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "dev",
+      "to": "ci"
+    },
+    {
+      "from": "ci",
+      "to": "golden"
+    },
+    {
+      "from": "ci",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "judge"
+    },
+    {
+      "from": "ci",
+      "to": "judge"
+    },
+    {
+      "from": "ci",
+      "to": "prod"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A \"small\" prompt tweak",
+      "narration": "A developer shortens the system prompt to save tokens. It looks fine on three examples they tried by hand.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "ci",
+          "label": "PR: shorter system prompt"
+        }
+      ],
+      "metrics": {
+        "faith": "0.95",
+        "pass": "—"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Test distributions, not one output",
+      "narration": "LLM output varies, so exact-match tests break. Instead, run a fixed **golden set** of real cases and score properties like correctness, grounding and tone.",
+      "keyIdea": "An eval is a **unit test suite for behaviour**: same cases, every change, compared with a baseline.",
+      "flows": [
+        {
+          "from": "golden",
+          "to": "ci",
+          "label": "300 inputs + references",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Run every case",
+      "narration": "CI runs all 300 inputs through the changed app. Cheap deterministic checks come first: valid JSON, citation present, no banned phrases.",
+      "flows": [
+        {
+          "from": "ci",
+          "to": "app",
+          "label": "run 300 cases"
+        },
+        {
+          "from": "app",
+          "to": "judge",
+          "label": "300 outputs",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "An LLM grades with a rubric",
+      "narration": "A judge model scores each output against a written rubric and the reference answer. The judge is itself checked against a sample of human grades before anyone trusts it.",
+      "flows": [
+        {
+          "from": "judge",
+          "to": "ci",
+          "label": "faithfulness 0.88",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "faith": {
+          "value": "0.88",
+          "tone": "bad"
+        },
+        "pass": {
+          "value": "91%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "The gate blocks the merge",
+      "narration": "Faithfulness dropped seven points against the baseline, beyond the allowed tolerance. The PR fails like a broken unit test, with the worst cases attached.",
+      "flows": [
+        {
+          "from": "ci",
+          "to": "dev",
+          "label": "blocked: −7 pts faithfulness",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Fix and ship behind shadow traffic",
+      "narration": "The developer restores the grounding instruction. Scores recover, and the change ships first as a shadow, scored on live traffic without users seeing it.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "ci",
+          "label": "fix: restore grounding rule"
+        },
+        {
+          "from": "ci",
+          "to": "prod",
+          "label": "deploy as shadow"
+        }
+      ],
+      "metrics": {
+        "faith": {
+          "value": "0.96",
+          "tone": "good"
+        },
+        "pass": {
+          "value": "98%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Judges have biases",
+      "narration": "Judge models favour longer answers and their own style, and golden sets go stale. Calibrate judges against humans, add every production failure as a new case, and watch variance across runs.",
+      "highlight": [
+        "judge",
+        "golden"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Golden set plus deterministic checks plus calibrated judge, compared with a baseline on every change. Regressions are caught in CI, not by customers.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "OpenAI Evals",
+      "url": "https://github.com/openai/evals",
+      "publisher": "GitHub"
+    },
+    {
+      "title": "Holistic Evaluation of Language Models (HELM)",
+      "url": "https://crfm.stanford.edu/helm/",
+      "publisher": "Stanford CRFM"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why are exact-match tests a poor fit for LLM output?",
+      "options": [
+        "They are slow",
+        "Valid outputs vary in wording, so tests fail for harmless changes",
+        "LLMs refuse tests",
+        "They need GPUs"
+      ],
+      "answer": 1,
+      "explanation": "Score properties of the output instead of matching strings."
+    },
+    {
+      "question": "Before trusting an LLM judge you should...",
+      "options": [
+        "Raise its temperature",
+        "Compare its grades with human grades on a sample",
+        "Use the same model as the app",
+        "Skip the rubric"
+      ],
+      "answer": 1,
+      "explanation": "Calibration shows whether the judge agrees with people."
+    }
+  ]
+}

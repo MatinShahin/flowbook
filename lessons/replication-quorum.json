@@ -1,0 +1,298 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "replication-quorum",
+  "title": "Replication, Lag & Quorums",
+  "track": "System Design",
+  "order": 8,
+  "summary": "Copy data to followers for safety and reads, then face replication lag, failover and the R + W > N rule.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "replication",
+    "leader follower",
+    "quorum",
+    "failover",
+    "consistency"
+  ],
+  "objectives": [
+    "Describe **leader-follower** replication",
+    "Explain **replication lag** and its fixes",
+    "Apply the **quorum** rule"
+  ],
+  "metrics": [
+    {
+      "id": "copies",
+      "label": "Copies"
+    },
+    {
+      "id": "lag",
+      "label": "Replica lag"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Client",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225,
+      "w": 140
+    },
+    {
+      "id": "leader",
+      "label": "Leader",
+      "sub": "accepts writes",
+      "icon": "👑",
+      "kind": "store",
+      "x": 360,
+      "y": 225,
+      "w": 180
+    },
+    {
+      "id": "f1",
+      "label": "Follower 1",
+      "sub": "read replica",
+      "icon": "📀",
+      "kind": "store",
+      "x": 650,
+      "y": 80,
+      "w": 170
+    },
+    {
+      "id": "f2",
+      "label": "Follower 2",
+      "sub": "read replica",
+      "icon": "📀",
+      "kind": "store",
+      "x": 650,
+      "y": 370,
+      "w": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "leader"
+    },
+    {
+      "from": "leader",
+      "to": "f1"
+    },
+    {
+      "from": "leader",
+      "to": "f2"
+    },
+    {
+      "from": "client",
+      "to": "f1",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One database, one disk",
+      "narration": "A wallet app keeps balances in a single database. If that machine dies, recent payments are gone and the app is down until it is rebuilt.",
+      "highlight": [
+        "leader"
+      ],
+      "metrics": {
+        "copies": {
+          "value": "1",
+          "tone": "bad"
+        },
+        "lag": "—"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Keep copies",
+      "narration": "With **leader-follower replication**, one node takes writes and streams its change log to followers. Followers serve reads and stand ready to take over.",
+      "highlight": [
+        "leader",
+        "f1",
+        "f2"
+      ],
+      "metrics": {
+        "copies": "3"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "A write, replicated asynchronously",
+      "narration": "The leader commits, replies immediately, then ships the change. Fast for the client, but followers are briefly behind.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "leader",
+          "label": "balance −€20"
+        },
+        {
+          "from": "leader",
+          "to": "client",
+          "label": "ok",
+          "kind": "response"
+        },
+        {
+          "from": "leader",
+          "to": "f1",
+          "label": "replicate (async)",
+          "kind": "data"
+        },
+        {
+          "from": "leader",
+          "to": "f2",
+          "label": "replicate (async)",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "lag": "~80 ms"
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Reading your own write, stale",
+      "narration": "The client immediately reads from Follower 1, which has not applied the change yet, and sees the old balance. That is **replication lag**.",
+      "keyIdea": "Fixes: read your own writes from the leader, or wait until the replica has caught up to your write.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "f1",
+          "label": "read balance"
+        },
+        {
+          "from": "f1",
+          "to": "client",
+          "label": "old value!",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "lag": {
+          "value": "stale read",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Quorums: W + R > N",
+      "narration": "Leaderless stores write to W of N replicas and read from R. With N = 3, W = 2 and R = 2, every read set overlaps every write set, so at least one replica returns the latest value.",
+      "flows": [
+        {
+          "from": "leader",
+          "to": "f1",
+          "label": "write ack 1 of 2",
+          "kind": "data"
+        },
+        {
+          "from": "leader",
+          "to": "f2",
+          "label": "read overlaps",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "copies": "N=3 W=2 R=2"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Failover",
+      "narration": "The leader dies. The most up-to-date follower is promoted. With asynchronous replication, writes it never received are lost: that is the price of speed.",
+      "highlight": [
+        "leader",
+        "f1"
+      ],
+      "flows": [
+        {
+          "from": "leader",
+          "to": "f1",
+          "label": "leader lost ✗",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "copies": {
+          "value": "2 · new leader",
+          "tone": "neutral"
+        }
+      },
+      "nodeText": {
+        "leader": {
+          "label": "Old leader",
+          "sub": "down ✗"
+        },
+        "f1": {
+          "label": "New leader",
+          "sub": "promoted"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Split brain",
+      "narration": "If the old leader comes back still thinking it is in charge, two leaders accept conflicting writes. Fencing tokens and consensus-based elections prevent this.",
+      "highlight": [
+        "leader",
+        "f1"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Replicate for durability and read scale. Async is fast but can lag and lose writes on failover; sync or quorums trade latency for safety.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Quorum (distributed computing)",
+      "url": "https://en.wikipedia.org/wiki/Quorum_(distributed_computing)",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Designing Data-Intensive Applications",
+      "url": "https://dataintensive.net/",
+      "publisher": "Martin Kleppmann"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What causes a client to read an old value right after writing?",
+      "options": [
+        "Sharding",
+        "Replication lag on a follower",
+        "Indexes",
+        "Compression"
+      ],
+      "answer": 1,
+      "explanation": "Async followers apply changes slightly later."
+    },
+    {
+      "question": "N = 3 replicas. Which settings guarantee read-write overlap?",
+      "options": [
+        "W=1, R=1",
+        "W=2, R=2",
+        "W=1, R=2",
+        "W=0, R=3"
+      ],
+      "answer": 1,
+      "explanation": "W + R = 4 > 3 forces the sets to overlap."
+    },
+    {
+      "question": "What can be lost on failover with asynchronous replication?",
+      "options": [
+        "Nothing",
+        "Recent writes the follower had not received",
+        "The schema",
+        "Indexes"
+      ],
+      "answer": 1,
+      "explanation": "Unreplicated writes vanish with the old leader."
+    }
+  ]
+}

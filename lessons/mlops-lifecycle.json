@@ -1,0 +1,281 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "mlops-lifecycle",
+  "title": "The MLOps Lifecycle: CI/CD/CT",
+  "track": "AIOps & MLOps",
+  "order": 1,
+  "summary": "Versioned data, tracked experiments, a model registry, safe deployment, drift monitoring and automatic retraining.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "mlops",
+    "model registry",
+    "drift",
+    "continuous training",
+    "experiment tracking"
+  ],
+  "objectives": [
+    "Describe each **MLOps stage**",
+    "Explain why models need **monitoring for drift**",
+    "Define **continuous training**"
+  ],
+  "metrics": [
+    {
+      "id": "auc",
+      "label": "Model AUC"
+    },
+    {
+      "id": "ver",
+      "label": "Version"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "data",
+      "label": "Data + features",
+      "sub": "versioned snapshots",
+      "icon": "🗂️",
+      "kind": "store",
+      "x": 110,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "train",
+      "label": "Training pipeline",
+      "sub": "reproducible runs",
+      "icon": "🏋️",
+      "kind": "service",
+      "x": 390,
+      "y": 90,
+      "w": 190
+    },
+    {
+      "id": "track",
+      "label": "Experiment tracker",
+      "sub": "params & metrics",
+      "icon": "📈",
+      "kind": "store",
+      "x": 670,
+      "y": 90,
+      "w": 200
+    },
+    {
+      "id": "mon",
+      "label": "Monitoring",
+      "sub": "drift & accuracy",
+      "icon": "📡",
+      "kind": "tool",
+      "x": 110,
+      "y": 360,
+      "w": 180
+    },
+    {
+      "id": "serve",
+      "label": "Serving",
+      "sub": "online endpoint",
+      "icon": "🚀",
+      "kind": "service",
+      "x": 390,
+      "y": 360,
+      "w": 170
+    },
+    {
+      "id": "reg",
+      "label": "Model registry",
+      "sub": "staging → production",
+      "icon": "📦",
+      "kind": "store",
+      "x": 670,
+      "y": 360,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "data",
+      "to": "train"
+    },
+    {
+      "from": "train",
+      "to": "track"
+    },
+    {
+      "from": "train",
+      "to": "reg"
+    },
+    {
+      "from": "reg",
+      "to": "serve"
+    },
+    {
+      "from": "serve",
+      "to": "mon"
+    },
+    {
+      "from": "mon",
+      "to": "data",
+      "label": "retrain trigger",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A model nobody can reproduce",
+      "narration": "A fraud model was trained on someone's laptop a year ago. Accuracy has quietly dropped, and nobody knows which data or code produced it.",
+      "highlight": [
+        "serve"
+      ],
+      "metrics": {
+        "auc": {
+          "value": "0.81",
+          "tone": "bad"
+        },
+        "ver": "?"
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Version the data",
+      "narration": "Training starts from a versioned snapshot of data and features, identified by a hash, so any run can be repeated exactly.",
+      "keyIdea": "Reproducible = same **data version** + same **code commit** + same **config**.",
+      "flows": [
+        {
+          "from": "data",
+          "to": "train",
+          "label": "snapshot v42 · #a91f",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Track every experiment",
+      "narration": "Each run logs its parameters, metrics and artifacts. Comparing runs becomes a query, not a memory exercise.",
+      "flows": [
+        {
+          "from": "train",
+          "to": "track",
+          "label": "lr=3e-4 · AUC 0.93",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Register a candidate",
+      "narration": "The best run is registered with its lineage: data version, commit and evaluation report. Promotion needs an approval.",
+      "flows": [
+        {
+          "from": "train",
+          "to": "reg",
+          "label": "model v7 + lineage"
+        }
+      ],
+      "metrics": {
+        "ver": "v7 (staging)"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Deploy safely",
+      "narration": "CI/CD tests the model like code, plus data checks and a comparison with the current model, then rolls it out gradually.",
+      "flows": [
+        {
+          "from": "reg",
+          "to": "serve",
+          "label": "promote v7"
+        }
+      ],
+      "metrics": {
+        "auc": {
+          "value": "0.93",
+          "tone": "good"
+        },
+        "ver": "v7 (prod)"
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Monitor the world, not just the server",
+      "narration": "Models decay as the world changes. Monitoring compares live inputs and outcomes with the training data.",
+      "flows": [
+        {
+          "from": "serve",
+          "to": "mon",
+          "label": "predictions + outcomes",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Drift triggers retraining",
+      "narration": "A new spending pattern appears and the input distribution shifts. The monitor triggers the pipeline on fresh data: **continuous training**.",
+      "flows": [
+        {
+          "from": "mon",
+          "to": "data",
+          "label": "drift alert → retrain",
+          "kind": "error"
+        },
+        {
+          "from": "data",
+          "to": "train",
+          "label": "snapshot v43",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "auc": {
+          "value": "0.88 ↓ drift",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Version data, track runs, register with lineage, deploy with tests, monitor for drift, retrain automatically. CI/CD plus CT.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "MLOps: Continuous delivery and automation pipelines in ML",
+      "url": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+      "publisher": "Google Cloud"
+    },
+    {
+      "title": "Rules of Machine Learning",
+      "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+      "publisher": "Google"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does CT add to CI/CD in MLOps?",
+      "options": [
+        "Code testing",
+        "Continuous training: retraining models automatically on new data",
+        "Container tagging",
+        "Cost tracking"
+      ],
+      "answer": 1,
+      "explanation": "Models need retraining as data changes, not just redeploying code."
+    },
+    {
+      "question": "Which change most improves reproducibility?",
+      "options": [
+        "A bigger GPU",
+        "Versioning data alongside code and config",
+        "More epochs",
+        "Manual notes"
+      ],
+      "answer": 1,
+      "explanation": "Without the exact data version, runs cannot be repeated."
+    }
+  ]
+}

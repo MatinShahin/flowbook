@@ -1,0 +1,230 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "zero-trust-mtls",
+  "title": "Zero Trust & Mutual TLS",
+  "track": "Identity & Security",
+  "order": 14,
+  "summary": "Stop trusting the network: every service proves its identity with certificates and every call is authorised.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "zero trust",
+    "mtls",
+    "spiffe",
+    "service identity"
+  ],
+  "objectives": [
+    "Explain **zero trust**",
+    "Describe **mTLS**",
+    "Apply per-call **authorisation**"
+  ],
+  "metrics": [
+    {
+      "id": "lat",
+      "label": "Lateral movement"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "label": "Checkout svc",
+      "sub": "cert: spiffe://.../checkout",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ca",
+      "label": "Identity issuer",
+      "sub": "short-lived certs",
+      "icon": "🏛️",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "policy",
+      "label": "Policy",
+      "sub": "who may call whom",
+      "icon": "📜",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "b",
+      "label": "Payments svc",
+      "sub": "verifies caller",
+      "icon": "💳",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "rogue",
+      "label": "Compromised pod",
+      "sub": "inside network",
+      "icon": "🦹",
+      "kind": "external",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "ca",
+      "to": "a"
+    },
+    {
+      "from": "ca",
+      "to": "b"
+    },
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "policy",
+      "to": "b"
+    },
+    {
+      "from": "rogue",
+      "to": "b",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Inside means trusted?",
+      "narration": "In a classic network, anything inside the firewall can call payments. One compromised pod can reach everything.",
+      "flows": [
+        {
+          "from": "rogue",
+          "to": "b",
+          "label": "POST /refund",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "wide open",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Never trust, always verify",
+      "narration": "Zero trust treats the internal network as hostile. Each call must prove **who** is calling and be checked against **policy**.",
+      "keyIdea": "Identity, not IP address, decides access.",
+      "highlight": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Short-lived identities",
+      "narration": "An issuer gives each workload a certificate naming its service, valid for an hour and rotated automatically.",
+      "flows": [
+        {
+          "from": "ca",
+          "to": "a",
+          "label": "cert, 1 h"
+        },
+        {
+          "from": "ca",
+          "to": "b",
+          "label": "cert, 1 h"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Mutual TLS",
+      "narration": "Both sides present certificates during the TLS handshake. Payments now knows the caller really is checkout.",
+      "flows": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "mTLS handshake"
+        },
+        {
+          "from": "b",
+          "to": "a",
+          "label": "verified ✓",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Authorise each call",
+      "narration": "Policy says checkout may call /charge but not /refund. The rogue pod has no valid identity and is refused.",
+      "flows": [
+        {
+          "from": "policy",
+          "to": "b",
+          "label": "checkout → /charge only"
+        },
+        {
+          "from": "rogue",
+          "to": "b",
+          "label": "no cert ✗",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "least privilege",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Issue workload identities, use mutual TLS everywhere, authorise every call by policy, and rotate often.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "NIST SP 800-207: Zero Trust Architecture",
+      "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+      "publisher": "NIST"
+    },
+    {
+      "title": "SPIFFE concepts",
+      "url": "https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/",
+      "publisher": "SPIFFE"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In zero trust, what grants access?",
+      "options": [
+        "Being inside the VPN",
+        "A verified identity plus policy",
+        "A static IP",
+        "Firewall rules only"
+      ],
+      "answer": 1,
+      "explanation": "Identity and policy."
+    },
+    {
+      "question": "What does mutual TLS add over normal TLS?",
+      "options": [
+        "Faster handshakes",
+        "The client also proves its identity with a certificate",
+        "Compression",
+        "Caching"
+      ],
+      "answer": 1,
+      "explanation": "Both sides authenticate."
+    }
+  ]
+}

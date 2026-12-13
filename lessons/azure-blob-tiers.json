@@ -1,0 +1,218 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-blob-tiers",
+  "title": "Azure Blob Storage Tiers & Lifecycle",
+  "track": "Cloud (Azure)",
+  "order": 6,
+  "summary": "Hot, cool, cold and archive tiers trade storage price against access cost, and lifecycle rules move data automatically.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "blob storage",
+    "lifecycle",
+    "cost"
+  ],
+  "objectives": [
+    "Compare **access tiers**",
+    "Write **lifecycle rules**",
+    "Plan for **rehydration**"
+  ],
+  "metrics": [
+    {
+      "id": "cost",
+      "label": "Storage cost"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "App",
+      "sub": "uploads invoices",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "hot",
+      "label": "Hot tier",
+      "sub": "frequent access",
+      "icon": "🔥",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "cool",
+      "label": "Cool tier",
+      "sub": "30+ days",
+      "icon": "❄️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "archive",
+      "label": "Archive tier",
+      "sub": "offline, hours to read",
+      "icon": "🧊",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "rule",
+      "label": "Lifecycle policy",
+      "sub": "age-based rules",
+      "icon": "📜",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "hot"
+    },
+    {
+      "from": "hot",
+      "to": "cool"
+    },
+    {
+      "from": "cool",
+      "to": "archive"
+    },
+    {
+      "from": "rule",
+      "to": "hot"
+    },
+    {
+      "from": "rule",
+      "to": "archive"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Seven years of invoices",
+      "narration": "Invoices are read often in the first month, rarely after, but must be kept for seven years. All of it sits in the hot tier.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "hot",
+          "label": "new PDFs"
+        }
+      ],
+      "metrics": {
+        "cost": {
+          "value": "100%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Pay for how you use it",
+      "narration": "Hotter tiers cost more to store and less to read. Colder tiers are cheap to store but charge more per read and have minimum retention periods.",
+      "keyIdea": "Match the tier to the **access pattern**, not the importance.",
+      "highlight": [
+        "hot",
+        "cool",
+        "archive"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Write a lifecycle rule",
+      "narration": "A policy moves blobs to cool after 30 days without access, to archive after 180 days, and deletes them after seven years.",
+      "flows": [
+        {
+          "from": "rule",
+          "to": "hot",
+          "label": "evaluate daily"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Data moves itself",
+      "narration": "Every night, eligible blobs are retiered without any code changes.",
+      "flows": [
+        {
+          "from": "hot",
+          "to": "cool",
+          "label": "30 days"
+        },
+        {
+          "from": "cool",
+          "to": "archive",
+          "label": "180 days"
+        }
+      ],
+      "metrics": {
+        "cost": {
+          "value": "≈35%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Archive is offline",
+      "narration": "Reading an archived blob needs rehydration, which can take hours. Do not archive anything a user might need instantly.",
+      "flows": [
+        {
+          "from": "rule",
+          "to": "archive",
+          "label": "rehydrate: up to 15 h",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Choose tiers by access pattern, automate moves with lifecycle rules, and remember archive reads are slow.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Access tiers for blob data",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Optimize costs with lifecycle management",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which tier is cheapest to store but slowest to read?",
+      "options": [
+        "Hot",
+        "Cool",
+        "Archive",
+        "Premium"
+      ],
+      "answer": 2,
+      "explanation": "Archive needs rehydration."
+    },
+    {
+      "question": "What moves blobs between tiers automatically?",
+      "options": [
+        "Azure DNS",
+        "A lifecycle management policy",
+        "Front Door",
+        "A VM"
+      ],
+      "answer": 1,
+      "explanation": "Rule-based policies."
+    }
+  ]
+}

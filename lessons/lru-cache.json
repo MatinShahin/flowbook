@@ -1,0 +1,319 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "lru-cache",
+  "title": "Design an LRU Cache",
+  "track": "Algorithms",
+  "order": 8,
+  "summary": "A hash map plus a doubly linked list gives O(1) lookups, O(1) \"move to front\" and O(1) eviction of the least recently used item.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "lru",
+    "cache",
+    "linked list",
+    "hash map",
+    "interview"
+  ],
+  "objectives": [
+    "Combine a **hash map** and **linked list**",
+    "Trace a hit and an eviction",
+    "Justify the **doubly** linked list"
+  ],
+  "metrics": [
+    {
+      "id": "size",
+      "label": "Size"
+    },
+    {
+      "id": "op",
+      "label": "Last op"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Caller",
+      "sub": "get / put",
+      "icon": "👤",
+      "kind": "actor",
+      "x": 110,
+      "y": 90,
+      "w": 150
+    },
+    {
+      "id": "map",
+      "label": "Hash map",
+      "sub": "key → list node",
+      "icon": "#️⃣",
+      "kind": "tool",
+      "x": 420,
+      "y": 90,
+      "w": 180
+    },
+    {
+      "id": "p1",
+      "label": "A",
+      "sub": "most recent",
+      "kind": "store",
+      "x": 200,
+      "y": 330,
+      "w": 130
+    },
+    {
+      "id": "p2",
+      "label": "B",
+      "kind": "store",
+      "x": 380,
+      "y": 330,
+      "w": 130
+    },
+    {
+      "id": "p3",
+      "label": "C",
+      "sub": "least recent",
+      "kind": "store",
+      "x": 560,
+      "y": 330,
+      "w": 130
+    },
+    {
+      "id": "bin",
+      "label": "Evicted",
+      "icon": "🗑️",
+      "kind": "external",
+      "x": 730,
+      "y": 330,
+      "w": 110
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "map"
+    },
+    {
+      "from": "map",
+      "to": "p1"
+    },
+    {
+      "from": "map",
+      "to": "p2"
+    },
+    {
+      "from": "map",
+      "to": "p3"
+    },
+    {
+      "from": "p1",
+      "to": "p2"
+    },
+    {
+      "from": "p2",
+      "to": "p3"
+    },
+    {
+      "from": "p3",
+      "to": "bin"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Keep the hot items, drop the cold",
+      "narration": "A cache holds three items. When it is full, it should drop the item used least recently. Every operation must stay O(1).",
+      "highlight": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "metrics": {
+        "size": "3 / 3",
+        "op": "—"
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Two structures, one job each",
+      "narration": "A **hash map** finds any item instantly. A **doubly linked list** keeps items in recency order, so moving or removing a node is just relinking pointers.",
+      "keyIdea": "The map gives **where**; the list gives **when**.",
+      "highlight": [
+        "map",
+        "p1",
+        "p3"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "get(B): a hit",
+      "narration": "The map points straight at B's node. B is unlinked and moved to the front, so it becomes the most recent.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "map",
+          "label": "get(B)"
+        },
+        {
+          "from": "map",
+          "to": "p2",
+          "label": "pointer to B"
+        },
+        {
+          "from": "p2",
+          "to": "p1",
+          "label": "move to front",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "op": "hit · O(1)"
+      },
+      "nodeText": {
+        "p1": {
+          "label": "B",
+          "sub": "most recent"
+        },
+        "p2": {
+          "label": "A"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "put(D) when full",
+      "narration": "D is new and the cache is full. The tail, C, is the least recently used, so it is evicted and removed from the map too.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "map",
+          "label": "put(D)"
+        },
+        {
+          "from": "p3",
+          "to": "bin",
+          "label": "evict C",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "size": {
+          "value": "full → evict",
+          "tone": "bad"
+        }
+      },
+      "nodeText": {
+        "bin": {
+          "sub": "C"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "D goes to the front",
+      "narration": "D is inserted at the head and added to the map. Order now: D, B, A.",
+      "flows": [
+        {
+          "from": "map",
+          "to": "p1",
+          "label": "insert D at head",
+          "kind": "data"
+        },
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": "shift",
+          "kind": "data"
+        },
+        {
+          "from": "p2",
+          "to": "p3",
+          "label": "shift",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "size": {
+          "value": "3 / 3",
+          "tone": "good"
+        },
+        "op": "put · O(1)"
+      },
+      "nodeText": {
+        "p1": {
+          "label": "D",
+          "sub": "most recent"
+        },
+        "p2": {
+          "label": "B"
+        },
+        "p3": {
+          "label": "A",
+          "sub": "least recent"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Why a doubly linked list?",
+      "narration": "Removing a node from the middle needs its previous neighbour. With a singly linked list that would require a scan, making get O(n). Sentinel head and tail nodes remove edge cases.",
+      "highlight": [
+        "p1",
+        "p2",
+        "p3"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Map for lookup, doubly linked list for order. Hit: move to front. Insert when full: evict the tail. Everything O(1).",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Cache replacement policies (LRU)",
+      "url": "https://en.wikipedia.org/wiki/Cache_replacement_policies",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "functools.lru_cache",
+      "url": "https://docs.python.org/3/library/functools.html#functools.lru_cache",
+      "publisher": "Python docs"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which item does an LRU cache evict?",
+      "options": [
+        "The oldest inserted",
+        "The least recently used",
+        "The largest",
+        "A random one"
+      ],
+      "answer": 1,
+      "explanation": "Recency of use decides, not insertion time."
+    },
+    {
+      "question": "Why does the list need to be doubly linked?",
+      "options": [
+        "To save memory",
+        "To unlink a node in O(1) without scanning for its predecessor",
+        "For sorting",
+        "It doesn't"
+      ],
+      "answer": 1,
+      "explanation": "Each node knows its previous neighbour, so removal is constant time."
+    },
+    {
+      "question": "What is the cost of get() in a well-built LRU cache?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 0,
+      "explanation": "Hash lookup plus pointer relinking."
+    }
+  ]
+}

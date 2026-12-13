@@ -1,0 +1,218 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "anomaly-detection",
+  "title": "Dynamic Baselines & Anomaly Detection",
+  "track": "AIOps & MLOps",
+  "order": 3,
+  "summary": "Replace fixed alert thresholds with baselines that learn daily and weekly patterns.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "aiops",
+    "anomaly detection",
+    "baselines",
+    "seasonality",
+    "alerting"
+  ],
+  "objectives": [
+    "Explain **seasonality** in metrics",
+    "Use **dynamic baselines**",
+    "Tune alerts to reduce noise"
+  ],
+  "metrics": [
+    {
+      "id": "noise",
+      "label": "Paging noise"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "svc",
+      "label": "Login service",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 100,
+      "y": 225,
+      "w": 160
+    },
+    {
+      "id": "ts",
+      "label": "Time-series DB",
+      "sub": "logins per minute",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 380,
+      "y": 70,
+      "w": 180
+    },
+    {
+      "id": "model",
+      "label": "Baseline model",
+      "sub": "learns seasonality",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 380,
+      "y": 380,
+      "w": 180
+    },
+    {
+      "id": "oncall",
+      "label": "On-call",
+      "icon": "🧑‍🚒",
+      "kind": "actor",
+      "x": 680,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "svc",
+      "to": "ts"
+    },
+    {
+      "from": "ts",
+      "to": "model"
+    },
+    {
+      "from": "model",
+      "to": "oncall"
+    },
+    {
+      "from": "ts",
+      "to": "oncall",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Static thresholds fail both ways",
+      "narration": "An alert fires when logins drop below 500 a minute. It pages every night at 3 a.m., when low traffic is normal, and misses a real drop at noon from 4,000 to 1,500.",
+      "flows": [
+        {
+          "from": "ts",
+          "to": "oncall",
+          "label": "alert: < 500 (3 a.m.)",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "noise": {
+          "value": "30 false pages/wk",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Learn what normal looks like",
+      "narration": "A **dynamic baseline** models expected values for this minute of this weekday, with a band of normal variation around it.",
+      "keyIdea": "Ask \"is this unusual **for now**?\", not \"is this below 500?\"",
+      "flows": [
+        {
+          "from": "ts",
+          "to": "model",
+          "label": "8 weeks of history",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Night time",
+      "narration": "At 3 a.m. the baseline expects about 400 logins, plus or minus 120. 380 is normal: no page.",
+      "flows": [
+        {
+          "from": "svc",
+          "to": "ts",
+          "label": "380/min"
+        },
+        {
+          "from": "ts",
+          "to": "model",
+          "label": "score"
+        }
+      ],
+      "metrics": {
+        "noise": {
+          "value": "0 false pages",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Real anomaly at noon",
+      "narration": "At noon the baseline expects 4,100. 1,500 is far outside the band for several minutes, so the on-call gets a page with the expected and actual values.",
+      "flows": [
+        {
+          "from": "svc",
+          "to": "ts",
+          "label": "1,500/min"
+        },
+        {
+          "from": "ts",
+          "to": "model",
+          "label": "score"
+        },
+        {
+          "from": "model",
+          "to": "oncall",
+          "label": "anomaly: −63% vs expected",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Holidays and launches",
+      "narration": "Known events change \"normal\". Feed calendars and deploy markers to the model, and require anomalies to persist before paging.",
+      "highlight": [
+        "model"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Learn seasonal baselines, alert on sustained deviations, add context for known events. Fewer false pages and more real catches.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anomaly detection",
+      "url": "https://en.wikipedia.org/wiki/Anomaly_detection",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Dynamic thresholds in metric alerts",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-dynamic-thresholds",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why do fixed thresholds page at night?",
+      "options": [
+        "Bugs",
+        "Normal traffic dips below a daytime-oriented threshold",
+        "Clock drift",
+        "Low memory"
+      ],
+      "answer": 1,
+      "explanation": "They ignore daily patterns."
+    },
+    {
+      "question": "What reduces paging on short blips?",
+      "options": [
+        "Lower thresholds",
+        "Requiring the anomaly to persist for several minutes",
+        "More dashboards",
+        "Removing alerts"
+      ],
+      "answer": 1,
+      "explanation": "Persistence filters noise."
+    }
+  ]
+}

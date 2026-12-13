@@ -1,0 +1,200 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "bloom-filter",
+  "title": "Bloom Filters",
+  "track": "System Design",
+  "order": 20,
+  "summary": "A tiny bit array that can say \"definitely not here\" instantly, saving expensive disk and network lookups.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "bloom filter",
+    "probabilistic",
+    "hashing",
+    "databases"
+  ],
+  "objectives": [
+    "Explain **no-false-negative** lookups",
+    "Estimate **false positive** trade-offs",
+    "Spot where filters save I/O"
+  ],
+  "metrics": [
+    {
+      "id": "db",
+      "label": "Database hits"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "q",
+      "label": "Lookup",
+      "sub": "\"is user42 taken?\"",
+      "icon": "🙋",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "hash",
+      "label": "3 hash functions",
+      "sub": "h1 · h2 · h3",
+      "icon": "#️⃣",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "bits",
+      "label": "Bit array",
+      "sub": "1 MB",
+      "icon": "🔲",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "db",
+      "label": "Database",
+      "sub": "slow lookup",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "q",
+      "to": "hash"
+    },
+    {
+      "from": "hash",
+      "to": "bits"
+    },
+    {
+      "from": "bits",
+      "to": "db"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Most lookups find nothing",
+      "narration": "A sign-up form checks whether a username exists. Most names are free, yet every check hits the database.",
+      "flows": [
+        {
+          "from": "q",
+          "to": "hash",
+          "label": "\"user42\""
+        }
+      ],
+      "metrics": {
+        "db": {
+          "value": "100% of checks",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Adding an item",
+      "narration": "To add a name, run it through three hash functions and set those three bit positions to 1.",
+      "flows": [
+        {
+          "from": "hash",
+          "to": "bits",
+          "label": "set bits 17, 902, 4410",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Definitely not there",
+      "narration": "To check a name, look at its three bits. If any is 0, the name was never added: answer immediately with no database call.",
+      "keyIdea": "A Bloom filter can say \"**definitely not**\" or \"**maybe**\", never \"definitely yes\".",
+      "flows": [
+        {
+          "from": "hash",
+          "to": "bits",
+          "label": "bit 902 = 0 → free"
+        }
+      ],
+      "metrics": {
+        "db": {
+          "value": "skipped",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Maybe there",
+      "narration": "If all three bits are 1, the name might exist, or other names might have set those bits. Only then ask the database.",
+      "flows": [
+        {
+          "from": "bits",
+          "to": "db",
+          "label": "maybe → confirm"
+        }
+      ],
+      "metrics": {
+        "db": {
+          "value": "≈1% false positives",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Size it up front",
+      "narration": "False positives rise as the array fills, and standard Bloom filters cannot delete items. Choose size and hash count from expected item count.",
+      "highlight": [
+        "bits"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Hash to several bits; any zero means \"no\", all ones means \"check\". Small memory, big savings. LSM databases use them to skip files.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Bloom filter",
+      "url": "https://en.wikipedia.org/wiki/Bloom_filter",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Network Applications of Bloom Filters: A Survey",
+      "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf",
+      "publisher": "Harvard"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "A Bloom filter answers \"maybe\". What does that mean?",
+      "options": [
+        "Item is definitely present",
+        "Item might be present; confirm elsewhere",
+        "Filter is broken",
+        "Item was deleted"
+      ],
+      "answer": 1,
+      "explanation": "False positives are possible."
+    },
+    {
+      "question": "Can a Bloom filter give a false negative?",
+      "options": [
+        "Yes, often",
+        "No, if an item was added its bits are set",
+        "Only after restarts",
+        "Only for long strings"
+      ],
+      "answer": 1,
+      "explanation": "Bits are never unset in a standard filter."
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "prompt-caching",
+  "title": "Prompt Caching",
+  "track": "Advanced AI",
+  "order": 10,
+  "summary": "Reuse the work a model already did on a long, repeated prefix, cutting latency and cost for every follow-up request.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "caching",
+    "kv cache",
+    "latency",
+    "cost"
+  ],
+  "objectives": [
+    "Explain **prefix caching**",
+    "Order prompts for **cache hits**",
+    "Avoid cache-breaking content"
+  ],
+  "metrics": [
+    {
+      "id": "ttft",
+      "label": "Time to first token"
+    },
+    {
+      "id": "cost",
+      "label": "Input cost"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "req",
+      "label": "Request",
+      "sub": "system + docs + question",
+      "icon": "📨",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "prefix",
+      "label": "Prefix check",
+      "sub": "same first 20k tokens?",
+      "icon": "🔎",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "cache",
+      "label": "KV cache",
+      "sub": "stored attention state",
+      "icon": "🗃️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "model",
+      "label": "Model",
+      "sub": "processes new tokens",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "resp",
+      "label": "Response",
+      "icon": "💬",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "req",
+      "to": "prefix"
+    },
+    {
+      "from": "prefix",
+      "to": "cache"
+    },
+    {
+      "from": "prefix",
+      "to": "model"
+    },
+    {
+      "from": "cache",
+      "to": "model"
+    },
+    {
+      "from": "model",
+      "to": "resp"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Same manual, every question",
+      "narration": "Every question to your help bot sends the same 20,000-token product manual first. The model reprocesses it every single time.",
+      "flows": [
+        {
+          "from": "req",
+          "to": "prefix",
+          "label": "20k prefix + 30-token question"
+        }
+      ],
+      "metrics": {
+        "ttft": {
+          "value": "2.4 s",
+          "tone": "bad"
+        },
+        "cost": {
+          "value": "100%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "idea",
+      "title": "Keep the work, not just the text",
+      "narration": "Reading a prompt builds internal **key-value state** for every token. If the start of the prompt is identical, that state can be reused.",
+      "keyIdea": "Put the **stable** part first and the **changing** part last.",
+      "highlight": [
+        "cache"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "First request writes",
+      "narration": "The first request processes the whole prefix and stores its state, keyed by the exact prefix.",
+      "flows": [
+        {
+          "from": "prefix",
+          "to": "model",
+          "label": "miss: process all"
+        },
+        {
+          "from": "model",
+          "to": "cache",
+          "label": "store state",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Later requests read",
+      "narration": "The next question shares the prefix. Its state is loaded from cache and only the 30 new tokens are processed.",
+      "flows": [
+        {
+          "from": "prefix",
+          "to": "cache",
+          "label": "hit"
+        },
+        {
+          "from": "cache",
+          "to": "model",
+          "label": "reuse 20k tokens"
+        },
+        {
+          "from": "model",
+          "to": "resp",
+          "label": "answer",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "ttft": {
+          "value": "0.4 s",
+          "tone": "good"
+        },
+        "cost": {
+          "value": "≈20%",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "One byte breaks it",
+      "narration": "A timestamp or user name at the top of the prompt changes the prefix and every request misses. Caches also expire after a few minutes of no use.",
+      "flows": [
+        {
+          "from": "req",
+          "to": "prefix",
+          "label": "\"Today is 10 Dec...\" first",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Stable content first, variable content last; identical prefixes reuse stored state for faster, cheaper responses.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Prompt caching",
+      "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching",
+      "publisher": "Anthropic docs"
+    },
+    {
+      "title": "Efficient Memory Management for LLM Serving with PagedAttention",
+      "url": "https://arxiv.org/abs/2309.06180",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Where should a timestamp go in a cached prompt?",
+      "options": [
+        "At the very start",
+        "After the stable content",
+        "Inside the system prompt header",
+        "In every message"
+      ],
+      "answer": 1,
+      "explanation": "Anything that changes must come after the cached prefix."
+    },
+    {
+      "question": "What is actually reused on a cache hit?",
+      "options": [
+        "The final answer",
+        "The model's internal key-value state for the prefix",
+        "The user's question",
+        "The GPU"
+      ],
+      "answer": 1,
+      "explanation": "The prefix does not need reprocessing."
+    }
+  ]
+}
