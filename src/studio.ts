@@ -65,13 +65,15 @@ export const TEMPLATE: Lesson = {
 const pretty = (v: unknown) => JSON.stringify(v, null, 2);
 
 function loadDraft(): string {
-  if (memoryDraft !== null) return memoryDraft;
+  // Browser storage is the source of truth, so a draft sent from the Blueprint Lab is picked up
+  // even if the Studio was already opened during this visit. Memory is only the fallback.
   try {
     const saved = localStorage.getItem(DRAFT_KEY);
     if (saved) return (memoryDraft = saved);
   } catch {
     /* storage unavailable */
   }
+  if (memoryDraft !== null) return memoryDraft;
   return (memoryDraft = pretty(TEMPLATE));
 }
 

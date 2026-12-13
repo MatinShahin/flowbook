@@ -15,6 +15,19 @@ const pages = {
 };
 
 const app = document.getElementById('app')!;
+
+// Every page gets exactly one main landmark for screen readers and the skip link. Lesson pages
+// render their own <main>; other pages mark their root element, and re-renders keep it marked.
+function markMainLandmark() {
+  const root = app.firstElementChild as HTMLElement | null;
+  if (!root) return;
+  if (root.querySelector('main') || root.matches('main')) {
+    if (root.getAttribute('role') === 'main') root.removeAttribute('role');
+    return;
+  }
+  if (root.getAttribute('role') !== 'main') root.setAttribute('role', 'main');
+}
+new MutationObserver(markMainLandmark).observe(app, { childList: true });
 let cleanup: (() => void) | null = null;
 
 // Routes:  #/              → lesson index

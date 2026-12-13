@@ -33,3 +33,11 @@ for (const theme of ['light', 'dark']) {
     });
   }
 }
+
+test('every page has exactly one main landmark', async ({ page }) => {
+  for (const route of ['#/', '#/l/cache-aside', '#/playground', '#/playground/challenges', '#/test', '#/certification', '#/studio', '#/about']) {
+    await page.goto('/' + route);
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('main, [role="main"]'), route).toHaveCount(1);
+  }
+});

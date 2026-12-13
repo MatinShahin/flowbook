@@ -206,4 +206,14 @@ test.describe('Blueprint Lab', () => {
       await expect(page.locator('.studio-status')).toHaveClass(/good/);
     }
   });
+
+  test('sends the design to the Studio even if the Studio was opened earlier', async ({ page }) => {
+    await page.goto('/#/studio');
+    await expect(page.locator('.studio textarea')).toBeVisible();
+    await page.goto('/#/playground');
+    await page.locator('.pg-template').selectOption('rag');
+    await page.getByRole('button', { name: /Make it a lesson/ }).click();
+    await expect(page).toHaveURL(/#\/studio/);
+    await expect(page.locator('.studio textarea')).toHaveValue(/"track": "Blueprint Lab"/);
+  });
 });
