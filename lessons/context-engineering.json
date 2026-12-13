@@ -1,0 +1,257 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "context-engineering",
+  "title": "Context Engineering",
+  "track": "Advanced AI",
+  "order": 34,
+  "summary": "Deciding what goes into the model's context on each call: instructions, retrieved facts, memory, tool results, and what to leave out.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "context engineering",
+    "prompting",
+    "agents",
+    "retrieval"
+  ],
+  "objectives": [
+    "Budget **context tokens**",
+    "Compress **tool results**",
+    "Order context for **caching and focus**"
+  ],
+  "metrics": [
+    {
+      "id": "ctx",
+      "label": "Context size"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sys",
+      "label": "Instructions",
+      "sub": "stable",
+      "icon": "📜",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "mem",
+      "label": "Memory",
+      "sub": "user facts",
+      "icon": "🧠",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "rag",
+      "label": "Retrieved docs",
+      "sub": "top 4",
+      "icon": "📄",
+      "kind": "store",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "builder",
+      "label": "Context builder",
+      "sub": "budget 24k tokens",
+      "icon": "🧱",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "llm",
+      "label": "Model",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "tools",
+      "label": "Tool results",
+      "sub": "summarised",
+      "icon": "🧰",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "sys",
+      "to": "builder"
+    },
+    {
+      "from": "mem",
+      "to": "builder"
+    },
+    {
+      "from": "rag",
+      "to": "builder"
+    },
+    {
+      "from": "builder",
+      "to": "llm"
+    },
+    {
+      "from": "llm",
+      "to": "tools"
+    },
+    {
+      "from": "tools",
+      "to": "builder",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The agent gets worse over time",
+      "narration": "A support agent starts sharp, but after twenty tool calls its context is full of raw JSON logs. It forgets instructions and starts repeating itself.",
+      "highlight": [
+        "llm"
+      ],
+      "metrics": {
+        "ctx": {
+          "value": "118k tokens",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Context is a budget",
+      "narration": "Every token competes for the model's attention. Decide per call what earns a place: stable instructions, a few relevant facts, and only the tool results that matter now.",
+      "keyIdea": "Give the model the **smallest set of high-signal tokens** that lets it do the step well.",
+      "flows": [
+        {
+          "from": "sys",
+          "to": "builder",
+          "label": "instructions"
+        },
+        {
+          "from": "mem",
+          "to": "builder",
+          "label": "3 facts"
+        },
+        {
+          "from": "rag",
+          "to": "builder",
+          "label": "4 chunks"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Compress tool output",
+      "narration": "Raw tool results are summarised or trimmed before they enter the context: 4,000 lines of logs become the 12 lines with errors.",
+      "flows": [
+        {
+          "from": "llm",
+          "to": "tools",
+          "label": "get_logs"
+        },
+        {
+          "from": "tools",
+          "to": "builder",
+          "label": "12 relevant lines",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "ctx": {
+          "value": "22k tokens",
+          "tone": "good"
+        }
+      },
+      "card": {
+        "title": "Context mix for one call",
+        "rows": [
+          {
+            "label": "Instructions",
+            "value": "2k",
+            "bar": 0.09
+          },
+          {
+            "label": "Memory",
+            "value": "0.5k",
+            "bar": 0.02
+          },
+          {
+            "label": "Retrieved",
+            "value": "6k",
+            "bar": 0.27
+          },
+          {
+            "label": "Recent turns + tools",
+            "value": "13.5k",
+            "bar": 0.62
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Order and structure",
+      "narration": "Put stable content first so it can be cached, mark sections clearly, and place the current task and question last, close to where the model starts writing.",
+      "flows": [
+        {
+          "from": "builder",
+          "to": "llm",
+          "label": "assembled context"
+        }
+      ],
+      "detail": "For long-running agents, compaction summarises older turns into notes and keeps recent ones verbatim. Sub-agents with their own clean context can explore a side question and return only a short answer, protecting the main context.",
+      "practice": {
+        "label": "In production",
+        "text": "Log the exact assembled context for sampled requests. Most \"model got confused\" bugs turn out to be context bugs: stale data, missing instructions, or a huge irrelevant tool dump."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Treat context as a budget, select and compress what enters, order it for caching and focus, compact long histories, and inspect real contexts.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "Lost in the Middle",
+      "url": "https://arxiv.org/abs/2307.03172",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why summarise tool output before adding it to context?",
+      "options": [
+        "Models cannot read JSON",
+        "To keep high-signal tokens and avoid diluting attention",
+        "Required by APIs",
+        "It looks nicer"
+      ],
+      "answer": 1,
+      "explanation": "Signal density."
+    },
+    {
+      "question": "Where should the current task usually go?",
+      "options": [
+        "At the very start",
+        "Near the end, after stable content",
+        "In a separate file",
+        "Nowhere"
+      ],
+      "answer": 1,
+      "explanation": "Close to generation."
+    }
+  ]
+}

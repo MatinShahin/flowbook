@@ -1,0 +1,243 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "llm-cost-engineering",
+  "title": "LLM Cost Engineering",
+  "track": "Advanced AI",
+  "order": 36,
+  "summary": "Where the money goes in an LLM product and the levers that cut it: caching, smaller models, shorter context, batching and output limits.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "cost",
+    "tokens",
+    "optimisation",
+    "finops"
+  ],
+  "objectives": [
+    "Break down **cost drivers**",
+    "Apply **caching, routing and batching**",
+    "Protect **quality** with evals"
+  ],
+  "metrics": [
+    {
+      "id": "cost",
+      "label": "Monthly model spend"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "traffic",
+      "label": "1 M requests/day",
+      "icon": "📈",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "cache",
+      "label": "Caches",
+      "sub": "prompt + semantic",
+      "icon": "⚡",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "router",
+      "label": "Model router",
+      "icon": "🔀",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "model",
+      "label": "Models",
+      "sub": "small + large",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "batch",
+      "label": "Batch API",
+      "sub": "offline jobs",
+      "icon": "🗓️",
+      "kind": "queue",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "traffic",
+      "to": "cache"
+    },
+    {
+      "from": "cache",
+      "to": "router"
+    },
+    {
+      "from": "router",
+      "to": "model"
+    },
+    {
+      "from": "router",
+      "to": "batch"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The bill tripled",
+      "narration": "A popular assistant's monthly model bill went from $40k to $120k as usage grew. Finance wants a plan.",
+      "highlight": [
+        "traffic"
+      ],
+      "metrics": {
+        "cost": {
+          "value": "$120k / mo",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Measure cost per outcome",
+      "narration": "Break spend down by feature, model, and input vs output tokens. Output tokens often cost several times more than input tokens.",
+      "keyIdea": "Optimise **cost per successful task**, not just cost per token.",
+      "highlight": [
+        "model"
+      ],
+      "card": {
+        "title": "Where the money goes",
+        "rows": [
+          {
+            "label": "Long system prompt",
+            "value": "38%",
+            "bar": 0.38
+          },
+          {
+            "label": "Retrieved context",
+            "value": "27%",
+            "bar": 0.27
+          },
+          {
+            "label": "Output tokens",
+            "value": "25%",
+            "bar": 0.25
+          },
+          {
+            "label": "Retries / errors",
+            "value": "10%",
+            "bar": 0.1,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Cache and route",
+      "narration": "Prompt caching discounts the repeated system prompt; semantic caching answers repeat questions; a router sends easy requests to a small model.",
+      "flows": [
+        {
+          "from": "traffic",
+          "to": "cache",
+          "label": "requests"
+        },
+        {
+          "from": "cache",
+          "to": "router",
+          "label": "cache misses"
+        },
+        {
+          "from": "router",
+          "to": "model",
+          "label": "right-sized model"
+        }
+      ],
+      "metrics": {
+        "cost": {
+          "value": "$71k / mo",
+          "tone": "neutral"
+        }
+      },
+      "detail": "Each lever compounds. Caching a 3,000-token system prompt can cut its cost sharply on every call that reuses it; routing 60 percent of traffic to a model that costs a fraction as much saves more; trimming retrieved chunks from eight to four reduces input again."
+    },
+    {
+      "phase": "action",
+      "title": "Batch what can wait",
+      "narration": "Nightly summaries and evaluations move to a batch API, which is typically discounted in exchange for results within hours.",
+      "flows": [
+        {
+          "from": "router",
+          "to": "batch",
+          "label": "offline jobs"
+        }
+      ],
+      "metrics": {
+        "cost": {
+          "value": "$52k / mo",
+          "tone": "good"
+        }
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Set max output tokens per feature and ask for concise formats. Unbounded outputs are a common hidden cost, and shorter answers are often better for users too."
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Guard quality while cutting",
+      "narration": "Run evaluations before and after every cost change. Savings that drop task success just move cost to support tickets and churn.",
+      "highlight": [
+        "model"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Measure cost per outcome, then cache, route, trim context, limit outputs and batch offline work, with evals guarding quality.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Prompt caching",
+      "url": "https://docs.claude.com/en/docs/build-with-claude/prompt-caching",
+      "publisher": "Anthropic docs"
+    },
+    {
+      "title": "Azure OpenAI batch",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/batch",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which usually costs more per token?",
+      "options": [
+        "Input tokens",
+        "Output tokens",
+        "They are always equal",
+        "Neither is billed"
+      ],
+      "answer": 1,
+      "explanation": "Output costs more."
+    },
+    {
+      "question": "What is the right target metric?",
+      "options": [
+        "Tokens per day",
+        "Cost per successful task",
+        "Number of models",
+        "Prompt length"
+      ],
+      "answer": 1,
+      "explanation": "Outcome-based."
+    }
+  ]
+}

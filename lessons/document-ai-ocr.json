@@ -1,0 +1,215 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "document-ai-ocr",
+  "title": "Document AI: OCR & Layout Understanding",
+  "track": "Advanced AI",
+  "order": 26,
+  "summary": "Turn scanned invoices, forms and contracts into structured data: OCR, layout analysis, field extraction and human review for low confidence.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "ocr",
+    "document intelligence",
+    "extraction",
+    "layout"
+  ],
+  "objectives": [
+    "Combine **OCR** and **layout**",
+    "Extract fields with **confidence**",
+    "Design **human review** thresholds"
+  ],
+  "nodes": [
+    {
+      "id": "scan",
+      "label": "Scanned invoice",
+      "sub": "PDF / photo",
+      "icon": "🧾",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ocr",
+      "label": "OCR + layout",
+      "sub": "words · tables · boxes",
+      "icon": "🔍",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "extract",
+      "label": "Field extraction",
+      "sub": "vendor · total · date",
+      "icon": "🧩",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "erp",
+      "label": "ERP system",
+      "icon": "🏢",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "human",
+      "label": "Reviewer",
+      "sub": "low confidence",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "scan",
+      "to": "ocr"
+    },
+    {
+      "from": "ocr",
+      "to": "extract"
+    },
+    {
+      "from": "extract",
+      "to": "erp"
+    },
+    {
+      "from": "extract",
+      "to": "human"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "5,000 invoices a month",
+      "narration": "An accounts team types invoice fields into the ERP by hand. Errors in totals cause late payments and supplier complaints.",
+      "highlight": [
+        "scan"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Read text and structure",
+      "narration": "OCR finds every word with its position. Layout analysis groups words into lines, paragraphs, tables and key-value pairs, preserving reading order.",
+      "keyIdea": "Layout matters: \"Total\" means nothing without the number **next to it**.",
+      "flows": [
+        {
+          "from": "scan",
+          "to": "ocr",
+          "label": "image"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Extract fields with confidence",
+      "narration": "A prebuilt or custom model maps the layout to fields: vendor, invoice number, line items, total. Each field gets a confidence score.",
+      "flows": [
+        {
+          "from": "ocr",
+          "to": "extract",
+          "label": "words + tables"
+        },
+        {
+          "from": "extract",
+          "to": "erp",
+          "label": "high-confidence fields",
+          "kind": "data"
+        }
+      ],
+      "card": {
+        "title": "Extracted fields",
+        "rows": [
+          {
+            "label": "Vendor",
+            "value": "Nordwind GmbH",
+            "bar": 0.98,
+            "tone": "good"
+          },
+          {
+            "label": "Invoice #",
+            "value": "INV-20418",
+            "bar": 0.97,
+            "tone": "good"
+          },
+          {
+            "label": "Total",
+            "value": "€4,120.50",
+            "bar": 0.95,
+            "tone": "good"
+          },
+          {
+            "label": "Due date",
+            "value": "1?/03",
+            "bar": 0.54,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Humans review the uncertain",
+      "narration": "Fields below a confidence threshold go to a reviewer with the source region highlighted. Corrections feed back into training.",
+      "flows": [
+        {
+          "from": "extract",
+          "to": "human",
+          "label": "due date: 54%"
+        }
+      ],
+      "detail": "The threshold is a business decision. Setting it high sends more work to people but keeps errors near zero; setting it low automates more. Many teams start strict and relax it as measured accuracy improves.",
+      "practice": {
+        "label": "On Azure",
+        "text": "Azure AI Document Intelligence provides prebuilt models for invoices, receipts and IDs, a layout model that outputs Markdown for RAG, and custom extraction models trained from a few labelled samples."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "OCR plus layout analysis gives words and structure, extraction maps them to fields with confidence, and humans handle the uncertain ones.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Azure AI Document Intelligence?",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Optical character recognition",
+      "url": "https://en.wikipedia.org/wiki/Optical_character_recognition",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why is layout analysis needed beyond OCR?",
+      "options": [
+        "Faster scanning",
+        "To know which words belong together, like labels and values or table cells",
+        "To compress PDFs",
+        "For colour"
+      ],
+      "answer": 1,
+      "explanation": "Structure matters."
+    },
+    {
+      "question": "What should happen to low-confidence fields?",
+      "options": [
+        "Ignore them",
+        "Route them to human review",
+        "Delete the invoice",
+        "Guess"
+      ],
+      "answer": 1,
+      "explanation": "Human in the loop."
+    }
+  ]
+}

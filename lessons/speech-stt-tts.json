@@ -1,0 +1,216 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "speech-stt-tts",
+  "title": "Speech: Recognition & Synthesis",
+  "track": "Advanced AI",
+  "order": 24,
+  "summary": "How speech becomes text and text becomes speech: audio features, encoders, decoders and the metrics that tell you it works.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "speech recognition",
+    "text to speech",
+    "asr",
+    "audio"
+  ],
+  "objectives": [
+    "Explain **log-mel** features",
+    "Measure **WER**",
+    "Describe the **TTS** pipeline"
+  ],
+  "nodes": [
+    {
+      "id": "mic",
+      "label": "Microphone",
+      "sub": "16 kHz audio",
+      "icon": "🎙️",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "feat",
+      "label": "Spectrogram",
+      "sub": "log-mel features",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "asr",
+      "label": "ASR model",
+      "sub": "encoder-decoder",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "text",
+      "label": "Transcript",
+      "icon": "📝",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "tts",
+      "label": "TTS model",
+      "sub": "text → audio",
+      "icon": "🔊",
+      "kind": "model",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "mic",
+      "to": "feat"
+    },
+    {
+      "from": "feat",
+      "to": "asr"
+    },
+    {
+      "from": "asr",
+      "to": "text"
+    },
+    {
+      "from": "text",
+      "to": "tts"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Meeting notes, automatically",
+      "narration": "A company wants every customer call transcribed, summarised and read back as audio briefings for field staff.",
+      "highlight": [
+        "mic"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "From waveform to features",
+      "narration": "Raw audio is sliced into short frames and turned into a log-mel spectrogram: energy per frequency band over time, shaped like human hearing.",
+      "keyIdea": "Models listen to **spectrograms**, not raw samples.",
+      "flows": [
+        {
+          "from": "mic",
+          "to": "feat",
+          "label": "16k samples/s"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Recognise speech",
+      "narration": "An encoder reads the spectrogram; a decoder writes text tokens, with punctuation and timestamps. Large multilingual models handle accents and noise well.",
+      "flows": [
+        {
+          "from": "feat",
+          "to": "asr",
+          "label": "mel frames"
+        },
+        {
+          "from": "asr",
+          "to": "text",
+          "label": "\"We can ship on Friday.\"",
+          "kind": "data"
+        }
+      ],
+      "detail": "Quality is measured with word error rate: substitutions, insertions and deletions divided by the number of words in the reference. A 5 percent WER sounds small but means one error every twenty words, which matters for names and numbers.",
+      "card": {
+        "title": "Word error rate",
+        "rows": [
+          {
+            "label": "Clean studio audio",
+            "value": "3%",
+            "bar": 0.03,
+            "tone": "good"
+          },
+          {
+            "label": "Phone call",
+            "value": "9%",
+            "bar": 0.09
+          },
+          {
+            "label": "Noisy site",
+            "value": "18%",
+            "bar": 0.18,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Synthesise speech",
+      "narration": "A TTS model turns text into a spectrogram and a vocoder turns that into a waveform. Modern models control voice, pace and emotion.",
+      "flows": [
+        {
+          "from": "text",
+          "to": "tts",
+          "label": "briefing text"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Azure AI Speech offers real-time and batch transcription, custom models for domain vocabulary, and neural voices; custom neural voice requires an approved use case and the speaker's consent."
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Names, numbers and consent",
+      "narration": "Add custom vocabulary for product names, normalise numbers and dates, and never clone a voice without explicit consent.",
+      "highlight": [
+        "tts"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Audio becomes log-mel features, an encoder-decoder writes text measured by WER, and TTS plus a vocoder turns text back into speech.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Robust Speech Recognition via Large-Scale Weak Supervision (Whisper)",
+      "url": "https://arxiv.org/abs/2212.04356",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "What is the Speech service?",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is word error rate?",
+      "options": [
+        "Audio volume",
+        "(Substitutions + insertions + deletions) / reference words",
+        "Speaking speed",
+        "File size"
+      ],
+      "answer": 1,
+      "explanation": "Standard ASR metric."
+    },
+    {
+      "question": "What do speech models usually take as input?",
+      "options": [
+        "MP3 files directly",
+        "Log-mel spectrogram features",
+        "Text",
+        "Images"
+      ],
+      "answer": 1,
+      "explanation": "Spectrograms."
+    }
+  ]
+}

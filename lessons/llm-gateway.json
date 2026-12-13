@@ -1,0 +1,244 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "llm-gateway",
+  "title": "LLM Gateways & Model Routing",
+  "track": "Advanced AI",
+  "order": 35,
+  "summary": "A single front door for every model call: keys, quotas, fallbacks between providers, cost tracking and routing by difficulty.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "llm gateway",
+    "routing",
+    "fallback",
+    "governance"
+  ],
+  "objectives": [
+    "Centralise model access in a **gateway**",
+    "Route by **difficulty**",
+    "Plan **failover** safely"
+  ],
+  "nodes": [
+    {
+      "id": "apps",
+      "label": "Team apps",
+      "sub": "14 services",
+      "icon": "📱",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "gw",
+      "label": "LLM gateway",
+      "sub": "auth · quotas · logs",
+      "icon": "🚪",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "small",
+      "label": "Small model",
+      "sub": "cheap, fast",
+      "icon": "🐇",
+      "kind": "model",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "large",
+      "label": "Large model",
+      "sub": "hard tasks",
+      "icon": "🦉",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "backup",
+      "label": "Backup provider",
+      "sub": "failover",
+      "icon": "🛟",
+      "kind": "model",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "ledger",
+      "label": "Cost ledger",
+      "sub": "per team",
+      "icon": "💰",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "apps",
+      "to": "gw"
+    },
+    {
+      "from": "gw",
+      "to": "small"
+    },
+    {
+      "from": "gw",
+      "to": "large"
+    },
+    {
+      "from": "gw",
+      "to": "backup"
+    },
+    {
+      "from": "gw",
+      "to": "ledger"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Fourteen teams, fourteen API keys",
+      "narration": "Every team calls model providers directly. Keys leak into repos, nobody knows who spent what, and one provider outage breaks every product.",
+      "highlight": [
+        "apps"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "One front door",
+      "narration": "All model traffic goes through a gateway that holds the provider credentials, authenticates teams, enforces token quotas and logs usage.",
+      "keyIdea": "Centralise **credentials, quotas and visibility** for every model call.",
+      "flows": [
+        {
+          "from": "apps",
+          "to": "gw",
+          "label": "request + team id"
+        },
+        {
+          "from": "gw",
+          "to": "ledger",
+          "label": "tokens + cost",
+          "kind": "data"
+        }
+      ],
+      "card": {
+        "title": "Monthly spend by team",
+        "rows": [
+          {
+            "label": "Support bot",
+            "value": "$8,400",
+            "bar": 0.84
+          },
+          {
+            "label": "Search",
+            "value": "$3,100",
+            "bar": 0.31
+          },
+          {
+            "label": "Internal tools",
+            "value": "$1,200",
+            "bar": 0.12
+          },
+          {
+            "label": "Experiments",
+            "value": "$600",
+            "bar": 0.06
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Route by difficulty",
+      "narration": "A lightweight classifier sends easy requests to a small model and hard ones to a large model, cutting cost without hurting quality on the hard cases.",
+      "flows": [
+        {
+          "from": "gw",
+          "to": "small",
+          "label": "FAQ question"
+        },
+        {
+          "from": "gw",
+          "to": "large",
+          "label": "complex refund case"
+        }
+      ],
+      "detail": "Routing works best when you can measure quality per route. Teams typically replay a sample of traffic through both models, check where the small one is good enough, and tune the router threshold from that data."
+    },
+    {
+      "phase": "action",
+      "title": "Fail over automatically",
+      "narration": "When the primary provider returns errors or throttles, the gateway retries on a backup deployment or provider with a compatible model.",
+      "flows": [
+        {
+          "from": "gw",
+          "to": "large",
+          "label": "503",
+          "kind": "error"
+        },
+        {
+          "from": "gw",
+          "to": "backup",
+          "label": "retry"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Azure API Management's AI gateway features provide token-based limits, token metrics, semantic caching and load balancing across Azure OpenAI deployments in several regions."
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Behaviour differs between models",
+      "narration": "A fallback model may format output differently. Keep prompts and output schemas tested against every model the gateway can route to.",
+      "highlight": [
+        "backup"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "A gateway centralises keys, quotas and cost tracking, routes by difficulty, fails over between providers, and needs per-model testing.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "AI gateway capabilities in Azure API Management",
+      "url": "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "RouteLLM: Learning to Route LLMs with Preference Data",
+      "url": "https://arxiv.org/abs/2406.18665",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is a main benefit of an LLM gateway?",
+      "options": [
+        "Better model weights",
+        "Central credentials, quotas, logging and failover",
+        "Free tokens",
+        "Faster GPUs"
+      ],
+      "answer": 1,
+      "explanation": "Governance."
+    },
+    {
+      "question": "Why test prompts against fallback models?",
+      "options": [
+        "They are identical",
+        "Output format and behaviour can differ",
+        "Licensing",
+        "They are faster"
+      ],
+      "answer": 1,
+      "explanation": "Behaviour varies."
+    }
+  ]
+}

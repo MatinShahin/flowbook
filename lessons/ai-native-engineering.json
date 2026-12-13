@@ -1,0 +1,236 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ai-native-engineering",
+  "title": "AI-Native Software Engineering",
+  "track": "Advanced AI",
+  "order": 38,
+  "summary": "How engineering work changes when agents write much of the code: specs, tests and review become the main levers of quality.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "ai coding",
+    "engineering practice",
+    "agents",
+    "code review"
+  ],
+  "objectives": [
+    "Work **spec- and test-first**",
+    "Encode **conventions** for agents",
+    "Focus human review on **design and risk**"
+  ],
+  "metrics": [
+    {
+      "id": "defects",
+      "label": "Escaped defects"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "spec",
+      "label": "Spec + tests",
+      "sub": "written first",
+      "icon": "📝",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "agent",
+      "label": "Coding agent",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "ci",
+      "label": "CI checks",
+      "sub": "tests · lint · security",
+      "icon": "🧪",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "review",
+      "label": "Human review",
+      "sub": "design + risk",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "repo",
+      "label": "Repository",
+      "sub": "conventions file",
+      "icon": "📁",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "spec",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "ci"
+    },
+    {
+      "from": "ci",
+      "to": "review"
+    },
+    {
+      "from": "repo",
+      "to": "agent"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Ten pull requests before lunch",
+      "narration": "A team adopts coding agents. Output volume jumps, but so do subtle bugs and inconsistent patterns. Reviewers are overwhelmed.",
+      "highlight": [
+        "review"
+      ],
+      "metrics": {
+        "defects": {
+          "value": "rising",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Specs and tests come first",
+      "narration": "Engineers spend more time writing clear specifications and acceptance tests. The agent implements against them; the tests define done.",
+      "keyIdea": "When code is cheap, **clarity of intent** and **verification** become the scarce skills.",
+      "flows": [
+        {
+          "from": "spec",
+          "to": "agent",
+          "label": "spec + failing tests"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Teach the repo's conventions",
+      "narration": "A conventions file in the repository tells agents how to build, test, name things and which patterns to avoid. Every agent session reads it.",
+      "flows": [
+        {
+          "from": "repo",
+          "to": "agent",
+          "label": "conventions"
+        }
+      ],
+      "detail": "This is onboarding documentation that finally gets read on every task. Teams that keep it short, specific and updated after each surprising agent mistake see agents converge on the codebase's style instead of inventing new ones."
+    },
+    {
+      "phase": "action",
+      "title": "Automate the first review",
+      "narration": "CI runs tests, linters, type checks and security scans on every agent change. Humans only see changes that already pass.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "ci",
+          "label": "pull request"
+        },
+        {
+          "from": "ci",
+          "to": "review",
+          "label": "green build"
+        }
+      ],
+      "metrics": {
+        "defects": {
+          "value": "falling",
+          "tone": "good"
+        }
+      },
+      "card": {
+        "title": "Where engineer time goes",
+        "rows": [
+          {
+            "label": "Specs and tests",
+            "value": "35%",
+            "bar": 0.35
+          },
+          {
+            "label": "Review and design",
+            "value": "30%",
+            "bar": 0.3
+          },
+          {
+            "label": "Agent guidance",
+            "value": "15%",
+            "bar": 0.15
+          },
+          {
+            "label": "Hand-written code",
+            "value": "20%",
+            "bar": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Review for design, not syntax",
+      "narration": "Humans focus on architecture, security, data handling and whether the change should exist at all. Small, frequent PRs keep review meaningful.",
+      "highlight": [
+        "review"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Track agent-authored changes separately: revert rate, escaped defects and review time. Those numbers tell you where to tighten specs or tests."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Write specs and tests first, encode conventions for agents, let CI do the first review, and keep human review on design and risk.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code best practices",
+      "url": "https://www.anthropic.com/engineering/claude-code-best-practices",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "DORA research",
+      "url": "https://dora.dev/research/",
+      "publisher": "DORA"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What becomes the main quality lever with coding agents?",
+      "options": [
+        "Typing speed",
+        "Clear specs, tests and review",
+        "Bigger monitors",
+        "More meetings"
+      ],
+      "answer": 1,
+      "explanation": "Intent and verification."
+    },
+    {
+      "question": "What is a repository conventions file for?",
+      "options": [
+        "Billing",
+        "Telling agents how to build, test and follow project patterns",
+        "Storing secrets",
+        "Release notes"
+      ],
+      "answer": 1,
+      "explanation": "Agent onboarding."
+    }
+  ]
+}

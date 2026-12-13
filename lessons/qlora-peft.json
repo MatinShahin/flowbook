@@ -1,0 +1,233 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "qlora-peft",
+  "title": "QLoRA: Fine-Tuning on One GPU",
+  "track": "Advanced AI",
+  "order": 21,
+  "summary": "Load the frozen base model in 4-bit, train small LoRA adapters in higher precision, and fit a large model's fine-tune on a single GPU.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "qlora",
+    "lora",
+    "quantization",
+    "peft"
+  ],
+  "objectives": [
+    "Explain **4-bit NF4** bases",
+    "Trace **dequantize + adapter** compute",
+    "Use **paged optimizers**"
+  ],
+  "metrics": [
+    {
+      "id": "mem",
+      "label": "GPU memory for base"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "base",
+      "label": "Base model",
+      "sub": "4-bit NF4, frozen",
+      "icon": "🧊",
+      "kind": "model",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "dq",
+      "label": "Dequantize on the fly",
+      "sub": "bf16 compute",
+      "icon": "🔄",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "lora",
+      "label": "LoRA adapters",
+      "sub": "bf16, trainable",
+      "icon": "🧩",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "paged",
+      "label": "Paged optimizer",
+      "sub": "spills to CPU",
+      "icon": "📄",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "gpu",
+      "label": "One 48 GB GPU",
+      "icon": "🎮",
+      "kind": "external",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "base",
+      "to": "dq"
+    },
+    {
+      "from": "dq",
+      "to": "lora"
+    },
+    {
+      "from": "lora",
+      "to": "paged"
+    },
+    {
+      "from": "dq",
+      "to": "gpu"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "No GPU cluster",
+      "narration": "A research team wants to adapt a 33-billion-parameter model but has a single workstation GPU. Even plain LoRA needs the base model in 16-bit: about 66 GB.",
+      "highlight": [
+        "gpu"
+      ],
+      "metrics": {
+        "mem": {
+          "value": "66 GB+",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Quantize the frozen base",
+      "narration": "QLoRA stores the base weights in 4-bit NormalFloat, a format designed for normally distributed weights, cutting the base to about a quarter of its 16-bit size.",
+      "keyIdea": "Freeze and **compress** the base; **train** only small adapters in higher precision.",
+      "highlight": [
+        "base"
+      ],
+      "metrics": {
+        "mem": {
+          "value": "~18 GB",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Forward and backward pass",
+      "narration": "For each layer, 4-bit weights are dequantized to bf16 just in time, the LoRA adapter adds its update, and gradients flow only into the adapter.",
+      "flows": [
+        {
+          "from": "base",
+          "to": "dq",
+          "label": "4-bit weights"
+        },
+        {
+          "from": "dq",
+          "to": "lora",
+          "label": "bf16 activations"
+        },
+        {
+          "from": "dq",
+          "to": "gpu",
+          "label": "compute"
+        }
+      ],
+      "detail": "Double quantization also compresses the quantization constants themselves, saving roughly another 0.4 bits per parameter. The original QLoRA paper showed this setup matching 16-bit LoRA quality on its benchmarks while fine-tuning a 65 B model on one 48 GB GPU."
+    },
+    {
+      "phase": "techniques",
+      "title": "Paged optimizers absorb spikes",
+      "narration": "Memory spikes from long sequences can crash training. Paged optimizers move optimizer state to CPU memory when the GPU runs short.",
+      "flows": [
+        {
+          "from": "lora",
+          "to": "paged",
+          "label": "optimizer state"
+        }
+      ],
+      "card": {
+        "title": "QLoRA recipe",
+        "rows": [
+          {
+            "label": "Base",
+            "value": "4-bit NF4, frozen"
+          },
+          {
+            "label": "Adapters",
+            "value": "LoRA r=16, bf16"
+          },
+          {
+            "label": "Constants",
+            "value": "double-quantized"
+          },
+          {
+            "label": "Optimizer",
+            "value": "paged AdamW"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Serving the result",
+      "narration": "You can serve the quantized base with the adapter, or merge the adapter into a 16-bit base. Evaluate both: merging into a quantized model can shift quality.",
+      "highlight": [
+        "lora"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Keep adapters small and versioned. One base model can host many customer adapters, swapped per request in serving frameworks that support multi-LoRA."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "QLoRA freezes a 4-bit base, trains bf16 LoRA adapters, uses double quantization and paged optimizers, and fits large models on one GPU.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+      "url": "https://arxiv.org/abs/2305.14314",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Hugging Face PEFT",
+      "url": "https://huggingface.co/docs/peft/index",
+      "publisher": "Hugging Face"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is trained in QLoRA?",
+      "options": [
+        "All base weights",
+        "Only the LoRA adapter weights",
+        "The tokenizer",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Adapters only."
+    },
+    {
+      "question": "Why use paged optimizers?",
+      "options": [
+        "Faster convergence",
+        "To survive memory spikes by spilling state to CPU",
+        "Better accuracy",
+        "Smaller tokenizer"
+      ],
+      "answer": 1,
+      "explanation": "Memory spikes."
+    }
+  ]
+}

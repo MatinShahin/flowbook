@@ -48,9 +48,10 @@ export const PATHS: PathDef[] = [
     track: 'Advanced AI',
     blurb: 'Tuning models to your data and serving them fast and cheaply in production.',
     modules: [
-      { title: 'Training and tuning', lessons: ['lora-fine-tuning', 'rlhf-dpo', 'knowledge-distillation', 'mixture-of-experts'] },
-      { title: 'Beyond text', lessons: ['multimodal-vision', 'diffusion-models'] },
-      { title: 'Serving at scale', lessons: ['llm-inference-serving', 'quantization', 'speculative-decoding', 'prompt-caching', 'semantic-cache-routing'] },
+      { title: 'Training and tuning', lessons: ['full-fine-tuning', 'lora-fine-tuning', 'qlora-peft', 'synthetic-data-generation', 'rlhf-dpo', 'knowledge-distillation', 'model-merging', 'mixture-of-experts'] },
+      { title: 'Beyond text', lessons: ['multimodal-vision', 'document-ai-ocr', 'multimodal-rag', 'speech-stt-tts', 'realtime-voice-agents', 'video-understanding', 'diffusion-models'] },
+      { title: 'Serving at scale', lessons: ['llm-inference-serving', 'kv-cache-pagedattention', 'continuous-batching', 'quantization', 'speculative-decoding', 'gpu-parallelism', 'long-context-architecture', 'prompt-caching', 'semantic-cache-routing'] },
+      { title: 'Building AI products', lessons: ['context-engineering', 'llm-gateway', 'llm-cost-engineering', 'deterministic-fallbacks', 'ai-native-engineering'] },
     ],
   },
   {

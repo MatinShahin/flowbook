@@ -1,0 +1,206 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "long-context-architecture",
+  "title": "Long Context: How Models Read 1M Tokens",
+  "track": "Advanced AI",
+  "order": 33,
+  "summary": "Positional encodings that stretch, attention that scales, and why \"fits in the context\" is not the same as \"used well\".",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "long context",
+    "rope",
+    "attention",
+    "context engineering"
+  ],
+  "objectives": [
+    "Explain **RoPE scaling**",
+    "Reason about **attention cost**",
+    "Test **recall at length**"
+  ],
+  "nodes": [
+    {
+      "id": "doc",
+      "label": "900-page contract",
+      "sub": "~400k tokens",
+      "icon": "📜",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "pos",
+      "label": "Positions",
+      "sub": "RoPE, scaled",
+      "icon": "📐",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "attn",
+      "label": "Attention",
+      "sub": "efficient kernels",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "mem",
+      "label": "KV memory",
+      "sub": "grows with length",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "answer",
+      "label": "Answer",
+      "icon": "💬",
+      "kind": "actor",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "doc",
+      "to": "attn"
+    },
+    {
+      "from": "pos",
+      "to": "attn"
+    },
+    {
+      "from": "attn",
+      "to": "mem"
+    },
+    {
+      "from": "attn",
+      "to": "answer"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Read the whole contract",
+      "narration": "A lawyer pastes a 900-page contract and asks about one indemnity clause on page 612. Will the model find it?",
+      "highlight": [
+        "doc"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Positions that stretch",
+      "narration": "Rotary position embeddings (RoPE) encode where each token is. Techniques that rescale their frequencies let models trained on shorter text handle far longer inputs after some extra training.",
+      "keyIdea": "Long context needs **positions** that generalise and **attention** that stays affordable.",
+      "flows": [
+        {
+          "from": "pos",
+          "to": "attn",
+          "label": "position 271,503"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Attention cost grows fast",
+      "narration": "Plain attention compares every token with every other, so cost grows with the square of length. Fused kernels like FlashAttention avoid storing the full score matrix, and the KV cache still grows linearly.",
+      "flows": [
+        {
+          "from": "doc",
+          "to": "attn",
+          "label": "400k tokens"
+        },
+        {
+          "from": "attn",
+          "to": "mem",
+          "label": "K,V for 400k tokens"
+        }
+      ],
+      "detail": "Doubling the length quadruples the attention work. Efficient kernels make this practical by using fast on-chip memory and never materialising the full matrix, but long prompts are still slow and expensive, which is why prompt caching matters so much for long documents.",
+      "card": {
+        "title": "Relative attention compute",
+        "rows": [
+          {
+            "label": "8k tokens",
+            "value": "1×",
+            "bar": 0.01
+          },
+          {
+            "label": "128k tokens",
+            "value": "256×",
+            "bar": 0.25
+          },
+          {
+            "label": "400k tokens",
+            "value": "2,500×",
+            "bar": 1.0,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Fits is not the same as used",
+      "narration": "Benchmarks show quality often drops for facts buried in the middle of very long inputs, and when many similar passages compete. Test retrieval at your real lengths.",
+      "flows": [
+        {
+          "from": "attn",
+          "to": "answer",
+          "label": "answer about page 612"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "For huge corpora, retrieval plus a moderate context usually beats stuffing everything in. Use long context for documents that must be read together, and cache the shared prefix."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Scaled RoPE extends positions, efficient kernels tame quadratic attention, KV memory still grows, and long inputs must be tested for real use.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RoFormer: Rotary Position Embedding",
+      "url": "https://arxiv.org/abs/2104.09864",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "url": "https://arxiv.org/abs/2307.03172",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How does plain attention cost grow with input length?",
+      "options": [
+        "Linearly",
+        "With the square of the length",
+        "It stays constant",
+        "Logarithmically"
+      ],
+      "answer": 1,
+      "explanation": "Quadratic."
+    },
+    {
+      "question": "What is a known weakness of very long contexts?",
+      "options": [
+        "Always perfect recall",
+        "Lower recall for facts buried in the middle of the input",
+        "No weakness",
+        "Cannot read numbers"
+      ],
+      "answer": 1,
+      "explanation": "Lost in the middle."
+    }
+  ]
+}

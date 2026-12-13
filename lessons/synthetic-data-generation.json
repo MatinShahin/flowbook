@@ -1,0 +1,214 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "synthetic-data-generation",
+  "title": "Synthetic Data Generation",
+  "track": "Advanced AI",
+  "order": 22,
+  "summary": "Use strong models to create training and test data, and the filtering, diversity and contamination checks that keep it useful.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "synthetic data",
+    "distillation",
+    "data quality",
+    "evaluation"
+  ],
+  "objectives": [
+    "Generate **diverse** synthetic data",
+    "Build a **filter funnel**",
+    "Prevent **contamination** and **collapse**"
+  ],
+  "nodes": [
+    {
+      "id": "seeds",
+      "label": "Seed topics",
+      "sub": "200 real examples",
+      "icon": "🌱",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "gen",
+      "label": "Generator model",
+      "sub": "varied prompts",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "filter",
+      "label": "Filters",
+      "sub": "judge · dedupe · rules",
+      "icon": "🧹",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "set",
+      "label": "Training set",
+      "sub": "20k clean",
+      "icon": "📚",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "reject",
+      "label": "Rejected",
+      "sub": "35%",
+      "icon": "🗑️",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "seeds",
+      "to": "gen"
+    },
+    {
+      "from": "gen",
+      "to": "filter"
+    },
+    {
+      "from": "filter",
+      "to": "set"
+    },
+    {
+      "from": "filter",
+      "to": "reject"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Only 200 real examples",
+      "narration": "A team wants a small model that extracts fields from shipping documents. They have 200 labelled examples and need thousands.",
+      "highlight": [
+        "seeds"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Generate with variety",
+      "narration": "A strong model writes new examples from seeds, with deliberate variation: formats, languages, typos, missing fields, edge cases.",
+      "keyIdea": "Diversity is designed in through **varied prompts**, not hoped for.",
+      "flows": [
+        {
+          "from": "seeds",
+          "to": "gen",
+          "label": "seed + persona + twist"
+        }
+      ],
+      "detail": "Without variation prompts, generators collapse to the same few patterns and the trained model learns their style instead of the task. Personas, explicit difficulty levels and lists of edge cases spread the data across the space you care about."
+    },
+    {
+      "phase": "action",
+      "title": "Filter hard",
+      "narration": "Each candidate is checked by rules (valid JSON, fields present), a judge model for correctness, and near-duplicate removal. A third or more is often discarded.",
+      "flows": [
+        {
+          "from": "gen",
+          "to": "filter",
+          "label": "30k candidates"
+        },
+        {
+          "from": "filter",
+          "to": "reject",
+          "label": "10.5k dropped"
+        },
+        {
+          "from": "filter",
+          "to": "set",
+          "label": "19.5k kept",
+          "kind": "data"
+        }
+      ],
+      "card": {
+        "title": "Filter funnel",
+        "rows": [
+          {
+            "label": "Generated",
+            "value": "30,000",
+            "bar": 1.0
+          },
+          {
+            "label": "Valid format",
+            "value": "27,400",
+            "bar": 0.91
+          },
+          {
+            "label": "Judge: correct",
+            "value": "21,800",
+            "bar": 0.73
+          },
+          {
+            "label": "After dedupe",
+            "value": "19,500",
+            "bar": 0.65,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Contamination and collapse",
+      "narration": "Never let synthetic data leak into the evaluation set, and keep real data in the mix. Training repeatedly on model output alone can narrow and degrade a model over generations.",
+      "highlight": [
+        "set"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Check the generator model's licence terms before training on its outputs, and keep a small human-verified test set that no synthetic process ever touches."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Seed with real data, generate with designed variety, filter with rules, judges and dedupe, and protect evaluation sets from contamination.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Self-Instruct",
+      "url": "https://arxiv.org/abs/2212.10560",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "The Curse of Recursion: Training on Generated Data",
+      "url": "https://arxiv.org/abs/2305.17493",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why add personas and edge-case prompts when generating?",
+      "options": [
+        "It is cheaper",
+        "To increase diversity and avoid repetitive patterns",
+        "To remove filters",
+        "To speed up training"
+      ],
+      "answer": 1,
+      "explanation": "Designed diversity."
+    },
+    {
+      "question": "What must synthetic data never enter?",
+      "options": [
+        "The training set",
+        "The held-out evaluation set",
+        "A database",
+        "A log"
+      ],
+      "answer": 1,
+      "explanation": "Avoid contamination."
+    }
+  ]
+}

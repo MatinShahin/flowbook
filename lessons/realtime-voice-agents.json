@@ -1,0 +1,253 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "realtime-voice-agents",
+  "title": "Real-Time Voice Agents",
+  "track": "Advanced AI",
+  "order": 25,
+  "summary": "Build an agent people can talk to naturally: streaming audio, voice activity detection, barge-in and a latency budget under a second.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "voice agents",
+    "realtime",
+    "latency",
+    "webrtc"
+  ],
+  "objectives": [
+    "Budget **end-to-end latency**",
+    "Handle **turn-taking** and **barge-in**",
+    "Call **tools** without silence"
+  ],
+  "metrics": [
+    {
+      "id": "lat",
+      "label": "Reply latency"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "caller",
+      "label": "Caller",
+      "icon": "📞",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "vad",
+      "label": "Voice detection",
+      "sub": "turn taking",
+      "icon": "👂",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "model",
+      "label": "Speech-to-speech model",
+      "sub": "streaming",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "tools",
+      "label": "Tools",
+      "sub": "booking API",
+      "icon": "🧰",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "audio",
+      "label": "Audio out",
+      "sub": "streamed",
+      "icon": "🔊",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "caller",
+      "to": "vad"
+    },
+    {
+      "from": "vad",
+      "to": "model"
+    },
+    {
+      "from": "model",
+      "to": "tools"
+    },
+    {
+      "from": "model",
+      "to": "audio"
+    },
+    {
+      "from": "audio",
+      "to": "caller"
+    },
+    {
+      "from": "vad",
+      "to": "audio"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Awkward silences",
+      "narration": "A phone booking bot chains speech-to-text, a language model and text-to-speech. Each reply takes 3 seconds, and callers talk over it.",
+      "highlight": [
+        "caller"
+      ],
+      "metrics": {
+        "lat": {
+          "value": "3.1 s",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Stream everything",
+      "narration": "Audio flows in small chunks over WebRTC or WebSocket. A speech-to-speech model starts answering before the caller's full sentence is processed, and audio plays as it is generated.",
+      "keyIdea": "Natural conversation needs replies starting in **under a second**.",
+      "flows": [
+        {
+          "from": "caller",
+          "to": "vad",
+          "label": "audio chunks"
+        },
+        {
+          "from": "vad",
+          "to": "model",
+          "label": "speech"
+        },
+        {
+          "from": "model",
+          "to": "audio",
+          "label": "first audio in 400 ms"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "0.7 s",
+          "tone": "good"
+        }
+      },
+      "card": {
+        "title": "Latency budget",
+        "rows": [
+          {
+            "label": "Network in",
+            "value": "80 ms",
+            "bar": 0.1
+          },
+          {
+            "label": "End-of-turn detection",
+            "value": "200 ms",
+            "bar": 0.25
+          },
+          {
+            "label": "Model first audio",
+            "value": "300 ms",
+            "bar": 0.4
+          },
+          {
+            "label": "Network out",
+            "value": "80 ms",
+            "bar": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Turn-taking and barge-in",
+      "narration": "Voice activity detection decides when the caller has finished. If the caller starts speaking mid-reply, playback stops at once and the agent listens.",
+      "flows": [
+        {
+          "from": "caller",
+          "to": "vad",
+          "label": "interrupts"
+        },
+        {
+          "from": "vad",
+          "to": "audio",
+          "label": "stop playback",
+          "kind": "error"
+        }
+      ],
+      "detail": "End-of-turn detection is a balance: too eager and the agent interrupts people who pause to think; too cautious and every reply feels slow. Semantic turn detection, which looks at what was said as well as silence, reduces both problems."
+    },
+    {
+      "phase": "action",
+      "title": "Call tools mid-conversation",
+      "narration": "The model calls the booking API while saying \"Let me check that for you\", so the line never goes silent.",
+      "flows": [
+        {
+          "from": "model",
+          "to": "tools",
+          "label": "check availability"
+        },
+        {
+          "from": "tools",
+          "to": "model",
+          "label": "3 slots",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Azure OpenAI realtime models and the Voice Live API provide streaming speech-to-speech with built-in voice activity detection; Azure Communication Services connects them to phone numbers."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Stream audio both ways, budget latency end to end, handle turn-taking and barge-in, and fill tool-call gaps with speech.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Azure OpenAI GPT Realtime API",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/realtime-audio",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "WebRTC API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API",
+      "publisher": "MDN"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is barge-in?",
+      "options": [
+        "A billing error",
+        "The caller interrupting and the agent stopping playback to listen",
+        "A network attack",
+        "Muting the caller"
+      ],
+      "answer": 1,
+      "explanation": "Interruption handling."
+    },
+    {
+      "question": "Why stream audio instead of waiting for full sentences?",
+      "options": [
+        "Cheaper storage",
+        "To start replying in well under a second",
+        "Better transcripts",
+        "Required by law"
+      ],
+      "answer": 1,
+      "explanation": "Latency."
+    }
+  ]
+}

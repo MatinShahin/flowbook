@@ -1,0 +1,223 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "model-merging",
+  "title": "Model Merging",
+  "track": "Advanced AI",
+  "order": 23,
+  "summary": "Combine fine-tuned models into one without more training: weight averaging, task vectors and methods that reduce interference.",
+  "level": "advanced",
+  "minutes": 4,
+  "tags": [
+    "model merging",
+    "task vectors",
+    "fine-tuning",
+    "weights"
+  ],
+  "objectives": [
+    "Compute **task vectors**",
+    "Merge with **conflict resolution**",
+    "Evaluate **per skill**"
+  ],
+  "metrics": [
+    {
+      "id": "code",
+      "label": "Code skill"
+    },
+    {
+      "id": "math",
+      "label": "Math skill"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "base",
+      "label": "Base model",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "code",
+      "label": "Code fine-tune",
+      "icon": "💻",
+      "kind": "model",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "math",
+      "label": "Math fine-tune",
+      "icon": "➗",
+      "kind": "model",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "merge",
+      "label": "Merge",
+      "sub": "task arithmetic",
+      "icon": "🧬",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "out",
+      "label": "Merged model",
+      "sub": "code + math",
+      "icon": "✨",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "base",
+      "to": "code"
+    },
+    {
+      "from": "base",
+      "to": "math"
+    },
+    {
+      "from": "code",
+      "to": "merge"
+    },
+    {
+      "from": "math",
+      "to": "merge"
+    },
+    {
+      "from": "merge",
+      "to": "out"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Two specialists, one model",
+      "narration": "A team has one fine-tune that is great at code and another great at maths. Serving both doubles cost; retraining on mixed data takes weeks.",
+      "highlight": [
+        "code",
+        "math"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Task vectors",
+      "narration": "Subtract the base weights from each fine-tune to get a task vector: the direction that skill moved the model. Add scaled task vectors back to the base.",
+      "keyIdea": "A **task vector** is fine-tuned weights minus base weights.",
+      "flows": [
+        {
+          "from": "base",
+          "to": "code",
+          "label": "diff"
+        },
+        {
+          "from": "base",
+          "to": "math",
+          "label": "diff"
+        }
+      ],
+      "card": {
+        "title": "Task arithmetic",
+        "lines": [
+          "τ_code = θ_code − θ_base",
+          "τ_math = θ_math − θ_base",
+          "θ_new = θ_base + λ(τ_code + τ_math)"
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Merge and resolve conflicts",
+      "narration": "Simple adding can make vectors cancel each other. Methods such as TIES trim tiny changes and resolve sign conflicts before merging.",
+      "flows": [
+        {
+          "from": "code",
+          "to": "merge",
+          "label": "τ_code"
+        },
+        {
+          "from": "math",
+          "to": "merge",
+          "label": "τ_math"
+        },
+        {
+          "from": "merge",
+          "to": "out",
+          "label": "merged",
+          "kind": "data"
+        }
+      ],
+      "detail": "Merging only works well for models fine-tuned from the same base, because their weights live in a shared space. Results vary by task, so the merged model must be evaluated on every skill you care about, not just the average."
+    },
+    {
+      "phase": "watch-out",
+      "title": "Evaluate each skill",
+      "narration": "A merge can keep 95 percent of one skill and lose half of another. Benchmark every source task and tune the scaling factor λ.",
+      "highlight": [
+        "out"
+      ],
+      "metrics": {
+        "code": {
+          "value": "97% kept",
+          "tone": "good"
+        },
+        "math": {
+          "value": "88% kept",
+          "tone": "neutral"
+        }
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Merging is cheap to try, so treat it as an experiment: sweep merge methods and weights, evaluate on held-out sets, and keep the best combination with its recipe versioned."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Task vectors capture what fine-tuning changed; merging adds them to a shared base, with conflict resolution and per-skill evaluation.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Editing Models with Task Arithmetic",
+      "url": "https://arxiv.org/abs/2212.04089",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "TIES-Merging",
+      "url": "https://arxiv.org/abs/2306.01708",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is a task vector?",
+      "options": [
+        "A list of prompts",
+        "Fine-tuned weights minus the base weights",
+        "A GPU type",
+        "A dataset"
+      ],
+      "answer": 1,
+      "explanation": "Weight difference."
+    },
+    {
+      "question": "When does merging usually work best?",
+      "options": [
+        "Models from different bases",
+        "Fine-tunes from the same base model",
+        "Any two models",
+        "Only tiny models"
+      ],
+      "answer": 1,
+      "explanation": "Shared weight space."
+    }
+  ]
+}

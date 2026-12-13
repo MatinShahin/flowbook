@@ -1,0 +1,243 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "gpu-parallelism",
+  "title": "GPU Parallelism: Data, Tensor & Pipeline",
+  "track": "Advanced AI",
+  "order": 32,
+  "summary": "How very large models are trained and served across many GPUs, and which kind of split fits which bottleneck.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "distributed training",
+    "tensor parallelism",
+    "pipeline parallelism",
+    "gpus"
+  ],
+  "objectives": [
+    "Explain **data**, **pipeline** and **tensor** parallelism",
+    "Identify the **pipeline bubble**",
+    "Map splits to the **network**"
+  ],
+  "nodes": [
+    {
+      "id": "data",
+      "label": "Training data",
+      "icon": "📚",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "g1",
+      "label": "GPU 1",
+      "sub": "layers 1–20",
+      "icon": "🎮",
+      "kind": "model",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "g2",
+      "label": "GPU 2",
+      "sub": "layers 1–20",
+      "icon": "🎮",
+      "kind": "model",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "g3",
+      "label": "GPU 3",
+      "sub": "layers 21–40",
+      "icon": "🎮",
+      "kind": "model",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "g4",
+      "label": "GPU 4",
+      "sub": "layers 21–40",
+      "icon": "🎮",
+      "kind": "model",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "sync",
+      "label": "All-reduce",
+      "sub": "gradients",
+      "icon": "🔄",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "data",
+      "to": "g1"
+    },
+    {
+      "from": "data",
+      "to": "g2"
+    },
+    {
+      "from": "g1",
+      "to": "g3"
+    },
+    {
+      "from": "g2",
+      "to": "g4"
+    },
+    {
+      "from": "g3",
+      "to": "sync"
+    },
+    {
+      "from": "g4",
+      "to": "sync"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Too big and too slow",
+      "narration": "A 70-billion-parameter model does not fit on one GPU, and training on one would take years even if it did.",
+      "highlight": [
+        "data"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Data parallelism",
+      "narration": "Every GPU group holds a full copy of the model and trains on different data. After each step, gradients are averaged with an all-reduce so copies stay identical.",
+      "keyIdea": "**Data** parallel splits the batch; **tensor** splits each layer; **pipeline** splits the stack of layers.",
+      "flows": [
+        {
+          "from": "data",
+          "to": "g1",
+          "label": "batch A"
+        },
+        {
+          "from": "data",
+          "to": "g2",
+          "label": "batch B"
+        },
+        {
+          "from": "g3",
+          "to": "sync",
+          "label": "grads"
+        },
+        {
+          "from": "g4",
+          "to": "sync",
+          "label": "grads"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Pipeline parallelism",
+      "narration": "Layers are split across GPUs in stages. Micro-batches flow through like an assembly line so stages work at the same time.",
+      "flows": [
+        {
+          "from": "g1",
+          "to": "g3",
+          "label": "activations"
+        },
+        {
+          "from": "g2",
+          "to": "g4",
+          "label": "activations"
+        }
+      ],
+      "detail": "The cost is the pipeline bubble: at the start and end of each batch, some stages wait with nothing to do. Many small micro-batches shrink the bubble, at the price of more memory for in-flight activations."
+    },
+    {
+      "phase": "how",
+      "title": "Tensor parallelism",
+      "narration": "Single layers are split: each GPU holds a slice of every weight matrix and they exchange partial results within each layer. This needs very fast links, so it stays inside one server.",
+      "highlight": [
+        "g1",
+        "g3"
+      ],
+      "card": {
+        "title": "Which split for what",
+        "rows": [
+          {
+            "label": "Data parallel",
+            "value": "more throughput"
+          },
+          {
+            "label": "Pipeline parallel",
+            "value": "model too deep"
+          },
+          {
+            "label": "Tensor parallel",
+            "value": "layer too big"
+          },
+          {
+            "label": "Sharded (ZeRO/FSDP)",
+            "value": "optimizer memory"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Combine them: 3D parallelism",
+      "narration": "Large training runs combine all three, plus sharding of optimizer state, matched to the network: tensor inside a server, pipeline across servers, data across groups.",
+      "highlight": [
+        "sync"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "For inference, tensor parallelism across the GPUs of one server is the common way to serve a model too large for a single GPU, trading some communication cost for lower latency."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Data parallelism scales throughput, pipeline splits layers into stages, tensor splits each layer, and large runs combine them with sharding.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Megatron-LM: Training Multi-Billion Parameter Language Models",
+      "url": "https://arxiv.org/abs/1909.08053",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "PyTorch FSDP",
+      "url": "https://pytorch.org/docs/stable/fsdp.html",
+      "publisher": "PyTorch"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does an all-reduce do in data parallelism?",
+      "options": [
+        "Loads data",
+        "Averages gradients so model copies stay in sync",
+        "Splits layers",
+        "Compresses weights"
+      ],
+      "answer": 1,
+      "explanation": "Gradient sync."
+    },
+    {
+      "question": "Why keep tensor parallelism inside one server?",
+      "options": [
+        "Licensing",
+        "It needs very fast links for frequent communication",
+        "Cheaper storage",
+        "Simpler code"
+      ],
+      "answer": 1,
+      "explanation": "Bandwidth needs."
+    }
+  ]
+}

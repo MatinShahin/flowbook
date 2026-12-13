@@ -1,0 +1,218 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "multimodal-rag",
+  "title": "Multimodal RAG",
+  "track": "Advanced AI",
+  "order": 27,
+  "summary": "Retrieve from charts, diagrams, slides and photos as well as text, so answers can use what is in the pictures.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "multimodal",
+    "rag",
+    "vision",
+    "retrieval"
+  ],
+  "objectives": [
+    "Parse **figures and tables**",
+    "Search with **multimodal embeddings**",
+    "Answer with a **vision-language model**"
+  ],
+  "nodes": [
+    {
+      "id": "docs",
+      "label": "Slide decks + manuals",
+      "sub": "text + figures",
+      "icon": "📑",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "parse",
+      "label": "Parser",
+      "sub": "text · images · captions",
+      "icon": "✂️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "index",
+      "label": "Multimodal index",
+      "sub": "text + image vectors",
+      "icon": "🗂️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "vlm",
+      "label": "Vision-language model",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "user",
+      "label": "Engineer",
+      "icon": "🧑‍🔧",
+      "kind": "actor",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "docs",
+      "to": "parse"
+    },
+    {
+      "from": "parse",
+      "to": "index"
+    },
+    {
+      "from": "index",
+      "to": "vlm"
+    },
+    {
+      "from": "user",
+      "to": "index"
+    },
+    {
+      "from": "vlm",
+      "to": "user"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The answer is in a diagram",
+      "narration": "A field engineer asks which valve to close first. The answer is a numbered diagram in a PDF manual. Text-only RAG retrieves the paragraph that says \"see Figure 4\".",
+      "highlight": [
+        "user",
+        "docs"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Parse every modality",
+      "narration": "The parser extracts text, crops figures and tables as images, and writes captions or descriptions for each using a vision model.",
+      "keyIdea": "Index images **as images** and **as descriptions**, so both search styles can find them.",
+      "flows": [
+        {
+          "from": "docs",
+          "to": "parse",
+          "label": "PDF pages"
+        },
+        {
+          "from": "parse",
+          "to": "index",
+          "label": "text + images + captions",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Search across modalities",
+      "narration": "Multimodal embeddings put text and images in one vector space. A question about a valve can retrieve the diagram directly, or via its generated caption.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "index",
+          "label": "which valve first?"
+        }
+      ],
+      "detail": "Two common designs exist. One embeds images with a multimodal model; the other converts every image to rich text descriptions and uses normal text search. Many systems do both and merge the results, because each misses things the other catches.",
+      "card": {
+        "title": "Retrieved for the query",
+        "rows": [
+          {
+            "label": "Figure 4 (diagram)",
+            "value": "score 0.83",
+            "bar": 0.83,
+            "tone": "good"
+          },
+          {
+            "label": "Caption of Fig. 4",
+            "value": "score 0.79",
+            "bar": 0.79,
+            "tone": "good"
+          },
+          {
+            "label": "Paragraph 3.2",
+            "value": "score 0.61",
+            "bar": 0.61
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Answer from pixels and text",
+      "narration": "The vision-language model receives the diagram image and the surrounding text, reads the numbered labels, and answers with a reference to the figure.",
+      "flows": [
+        {
+          "from": "index",
+          "to": "vlm",
+          "label": "Figure 4 + text"
+        },
+        {
+          "from": "vlm",
+          "to": "user",
+          "label": "Close valve V-2 first (Fig. 4)",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Store page numbers and figure IDs with every chunk so answers can link straight to the source image. Engineers trust answers they can check against the original drawing."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Parse text, figures and tables, index images and their descriptions, retrieve across modalities, and let a vision-language model answer with citations.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "ColPali: Efficient Document Retrieval with Vision Language Models",
+      "url": "https://arxiv.org/abs/2407.01449",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Learning Transferable Visual Models (CLIP)",
+      "url": "https://arxiv.org/abs/2103.00020",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why does text-only RAG fail on diagram questions?",
+      "options": [
+        "It is too slow",
+        "The answer lives in the image, not the text",
+        "PDFs cannot be read",
+        "Models refuse"
+      ],
+      "answer": 1,
+      "explanation": "Information in pixels."
+    },
+    {
+      "question": "What helps text search find images?",
+      "options": [
+        "Larger files",
+        "Generated captions or descriptions of each image",
+        "Removing images",
+        "Lower resolution"
+      ],
+      "answer": 1,
+      "explanation": "Descriptions."
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "continuous-batching",
+  "title": "Continuous Batching",
+  "track": "Advanced AI",
+  "order": 31,
+  "summary": "Stop waiting for the slowest request in a batch: add and remove sequences at every generation step to keep the GPU busy.",
+  "level": "advanced",
+  "minutes": 4,
+  "tags": [
+    "batching",
+    "throughput",
+    "inference",
+    "scheduling"
+  ],
+  "objectives": [
+    "Contrast **static** and **continuous** batching",
+    "Separate **prefill** and **decode**",
+    "Tune for **latency targets**"
+  ],
+  "metrics": [
+    {
+      "id": "util",
+      "label": "GPU utilisation"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "queue",
+      "label": "Waiting requests",
+      "icon": "📥",
+      "kind": "queue",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "sched",
+      "label": "Scheduler",
+      "sub": "every step",
+      "icon": "🗓️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "batch",
+      "label": "Running batch",
+      "sub": "8 slots",
+      "icon": "🎮",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "done",
+      "label": "Finished",
+      "sub": "streamed out",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "queue",
+      "to": "sched"
+    },
+    {
+      "from": "sched",
+      "to": "batch"
+    },
+    {
+      "from": "batch",
+      "to": "done"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Short answers stuck behind long ones",
+      "narration": "A static batch of 8 requests runs until the longest finishes 900 tokens later. Seven slots sit idle after their short answers end.",
+      "highlight": [
+        "batch"
+      ],
+      "metrics": {
+        "util": {
+          "value": "31%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Schedule per step, not per batch",
+      "narration": "After every generated token the scheduler checks: any sequence finished? Remove it. Any request waiting? Add it into the free slot.",
+      "keyIdea": "**Continuous batching** keeps slots full by swapping sequences in and out each step.",
+      "flows": [
+        {
+          "from": "batch",
+          "to": "done",
+          "label": "seq 3 finished"
+        },
+        {
+          "from": "queue",
+          "to": "sched",
+          "label": "next request"
+        },
+        {
+          "from": "sched",
+          "to": "batch",
+          "label": "join at step 142"
+        }
+      ],
+      "metrics": {
+        "util": {
+          "value": "88%",
+          "tone": "good"
+        }
+      },
+      "card": {
+        "title": "Slots over time",
+        "rows": [
+          {
+            "label": "Static batching",
+            "value": "idle after short replies",
+            "bar": 0.31,
+            "tone": "bad"
+          },
+          {
+            "label": "Continuous batching",
+            "value": "refilled each step",
+            "bar": 0.88,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Prefill vs decode",
+      "narration": "New requests need a prefill pass over their whole prompt, which is compute-heavy; running ones decode one token at a time. Schedulers mix or split these to keep latency steady.",
+      "highlight": [
+        "sched"
+      ],
+      "detail": "A long prompt prefill can stall everyone else's next token. Chunked prefill breaks big prompts into pieces interleaved with decode steps, and some systems run prefill and decode on separate GPU pools entirely."
+    },
+    {
+      "phase": "watch-out",
+      "title": "Throughput vs latency",
+      "narration": "Bigger batches raise total tokens per second but can slow each user's tokens. Set limits from your latency targets, not just maximum throughput.",
+      "highlight": [
+        "batch"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Track time to first token and time per output token separately. They respond to different knobs: prefill scheduling for the first, batch size for the second."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Continuous batching refills slots every step, separates prefill and decode concerns, and is tuned against per-user latency targets.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Orca: A Distributed Serving System for Transformer-Based Generative Models",
+      "url": "https://www.usenix.org/conference/osdi22/presentation/yu",
+      "publisher": "USENIX OSDI"
+    },
+    {
+      "title": "vLLM documentation",
+      "url": "https://docs.vllm.ai/",
+      "publisher": "vLLM"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does continuous batching do when a sequence finishes?",
+      "options": [
+        "Waits for the batch",
+        "Immediately frees the slot for a waiting request",
+        "Restarts the server",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Per-step scheduling."
+    },
+    {
+      "question": "Why is a long prompt prefill a problem?",
+      "options": [
+        "It is cheap",
+        "It can stall decode steps for other users",
+        "It deletes the cache",
+        "It lowers accuracy"
+      ],
+      "answer": 1,
+      "explanation": "Compute-heavy prefill."
+    }
+  ]
+}

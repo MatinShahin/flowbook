@@ -1,0 +1,239 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "full-fine-tuning",
+  "title": "Full Fine-Tuning vs Parameter-Efficient Tuning",
+  "track": "Advanced AI",
+  "order": 20,
+  "summary": "When to update every weight of a model, what it costs in memory, and why most teams reach for adapters first.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "fine-tuning",
+    "training",
+    "gpu memory",
+    "peft"
+  ],
+  "objectives": [
+    "Estimate **training memory**",
+    "Recognise **catastrophic forgetting**",
+    "Choose between **full** and **PEFT**"
+  ],
+  "metrics": [
+    {
+      "id": "dom",
+      "label": "Domain score"
+    },
+    {
+      "id": "gen",
+      "label": "General score"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "data",
+      "label": "Labelled examples",
+      "sub": "20k pairs",
+      "icon": "📚",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "trainer",
+      "label": "Trainer",
+      "sub": "optimizer",
+      "icon": "🏋️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "weights",
+      "label": "All 8 B weights",
+      "sub": "updated",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "opt",
+      "label": "Optimizer state",
+      "sub": "2 × weights",
+      "icon": "📦",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "eval",
+      "label": "Eval set",
+      "sub": "held out",
+      "icon": "🧪",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "data",
+      "to": "trainer"
+    },
+    {
+      "from": "trainer",
+      "to": "weights"
+    },
+    {
+      "from": "trainer",
+      "to": "opt"
+    },
+    {
+      "from": "weights",
+      "to": "eval"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A model that must speak \"legal\"",
+      "narration": "A law firm wants a model that drafts clauses in its house style and terminology. Prompting gets close, but not close enough.",
+      "highlight": [
+        "data"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Full fine-tuning updates everything",
+      "narration": "Every weight receives gradients and moves. This gives the most capacity to change behaviour, but you store a full new copy of the model.",
+      "keyIdea": "Full fine-tuning: **maximum flexibility**, **maximum cost**.",
+      "flows": [
+        {
+          "from": "data",
+          "to": "trainer",
+          "label": "batch"
+        },
+        {
+          "from": "trainer",
+          "to": "weights",
+          "label": "update all"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Memory adds up fast",
+      "narration": "Training needs the weights, their gradients and the optimizer state, often around 16 bytes per parameter in mixed precision with Adam.",
+      "flows": [
+        {
+          "from": "trainer",
+          "to": "opt",
+          "label": "momentum + variance"
+        }
+      ],
+      "detail": "That is well over 100 GB before activations, so an 8-billion-parameter model needs several large GPUs with sharding just to train. Parameter-efficient methods like LoRA freeze the base and train a tiny fraction of the weights, cutting memory several-fold.",
+      "card": {
+        "title": "8 B model, Adam, mixed precision",
+        "rows": [
+          {
+            "label": "Weights",
+            "value": "16 GB",
+            "bar": 0.12
+          },
+          {
+            "label": "Gradients",
+            "value": "16 GB",
+            "bar": 0.12
+          },
+          {
+            "label": "Optimizer state",
+            "value": "64 GB",
+            "bar": 0.5
+          },
+          {
+            "label": "Activations",
+            "value": "varies",
+            "bar": 0.26
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Evaluate against forgetting",
+      "narration": "Updating all weights risks catastrophic forgetting: the model gets better at clauses and worse at general reasoning. Track both on held-out sets.",
+      "flows": [
+        {
+          "from": "weights",
+          "to": "eval",
+          "label": "domain + general scores"
+        }
+      ],
+      "metrics": {
+        "dom": {
+          "value": "+18 pts",
+          "tone": "good"
+        },
+        "gen": {
+          "value": "-6 pts",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Choose the lightest tool that works",
+      "narration": "Try prompting and retrieval first, then adapters such as LoRA, and full fine-tuning only for deep changes like a new language or modality.",
+      "highlight": [
+        "trainer"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Full fine-tuning also multiplies serving cost: each tuned model is a full copy to host. Adapters can share one base model and swap per customer."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Full fine-tuning updates every weight with big memory and hosting costs and forgetting risk; adapters are usually the first step.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Hugging Face: Parameter-efficient fine-tuning",
+      "url": "https://huggingface.co/docs/peft/index",
+      "publisher": "Hugging Face"
+    },
+    {
+      "title": "ZeRO: Memory optimizations",
+      "url": "https://arxiv.org/abs/1910.02054",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What dominates training memory with Adam?",
+      "options": [
+        "Tokenizer",
+        "Optimizer state and gradients on top of the weights",
+        "Logs",
+        "The dataset file"
+      ],
+      "answer": 1,
+      "explanation": "Several copies per parameter."
+    },
+    {
+      "question": "What is catastrophic forgetting?",
+      "options": [
+        "Losing the dataset",
+        "Getting worse at general skills while learning a narrow task",
+        "A GPU crash",
+        "Deleting checkpoints"
+      ],
+      "answer": 1,
+      "explanation": "Skill loss."
+    }
+  ]
+}

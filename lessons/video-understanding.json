@@ -1,0 +1,223 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "video-understanding",
+  "title": "Video Understanding",
+  "track": "Advanced AI",
+  "order": 28,
+  "summary": "Models that watch video: sampling frames, adding the transcript, indexing scenes, and answering questions with timestamps.",
+  "level": "advanced",
+  "minutes": 4,
+  "tags": [
+    "video",
+    "multimodal",
+    "frame sampling",
+    "indexing"
+  ],
+  "objectives": [
+    "Sample **frames** effectively",
+    "Align **transcript** and **visuals**",
+    "Answer with **timestamps**"
+  ],
+  "nodes": [
+    {
+      "id": "video",
+      "label": "Training video",
+      "sub": "45 min",
+      "icon": "🎬",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "frames",
+      "label": "Frame sampler",
+      "sub": "1 per 2 s + scene cuts",
+      "icon": "🖼️",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "asr",
+      "label": "Transcript",
+      "sub": "with timestamps",
+      "icon": "📝",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "index",
+      "label": "Scene index",
+      "sub": "captions + vectors",
+      "icon": "🗂️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "vlm",
+      "label": "Video QA model",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "video",
+      "to": "frames"
+    },
+    {
+      "from": "video",
+      "to": "asr"
+    },
+    {
+      "from": "frames",
+      "to": "index"
+    },
+    {
+      "from": "asr",
+      "to": "index"
+    },
+    {
+      "from": "index",
+      "to": "vlm"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"Where do they show the reset?\"",
+      "narration": "New staff ask where in a 45-minute safety video the emergency reset is shown. Nobody wants to scrub through it.",
+      "highlight": [
+        "video"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Sample frames wisely",
+      "narration": "Video has tens of thousands of frames. Sample at a low steady rate plus every scene change, so important moments are kept without flooding the model.",
+      "keyIdea": "Video understanding is mostly **choosing which frames to look at**.",
+      "flows": [
+        {
+          "from": "video",
+          "to": "frames",
+          "label": "decode"
+        }
+      ],
+      "card": {
+        "title": "45-minute video",
+        "rows": [
+          {
+            "label": "All frames (30 fps)",
+            "value": "81,000",
+            "bar": 1.0,
+            "tone": "bad"
+          },
+          {
+            "label": "1 per 2 s",
+            "value": "1,350",
+            "bar": 0.017
+          },
+          {
+            "label": "+ scene cuts",
+            "value": "1,520",
+            "bar": 0.019,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Combine sight and sound",
+      "narration": "The transcript adds what is said; frame captions add what is shown. Both are aligned by timestamp into scenes and indexed.",
+      "flows": [
+        {
+          "from": "video",
+          "to": "asr",
+          "label": "audio"
+        },
+        {
+          "from": "frames",
+          "to": "index",
+          "label": "captions"
+        },
+        {
+          "from": "asr",
+          "to": "index",
+          "label": "transcript",
+          "kind": "data"
+        }
+      ],
+      "detail": "Many key moments are only visible (\"presses the red button twice\") or only spoken (\"never do this with gloves on\"). Aligning both streams per scene lets retrieval find either, and gives the model the full context for that moment."
+    },
+    {
+      "phase": "action",
+      "title": "Answer with timestamps",
+      "narration": "A question retrieves the best scenes; the model looks at their frames and transcript and answers with a jump link.",
+      "flows": [
+        {
+          "from": "index",
+          "to": "vlm",
+          "label": "scenes 31–33"
+        },
+        {
+          "from": "vlm",
+          "to": "index",
+          "label": "At 27:42",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Pre-compute scene captions offline once per video and cache them; running a vision model over every frame at question time is slow and expensive."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Sample frames by time and scene changes, align them with the transcript, index scenes, and answer with timestamps.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Azure AI Video Indexer overview",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-video-indexer/video-indexer-overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Shot transition detection",
+      "url": "https://en.wikipedia.org/wiki/Shot_transition_detection",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why not send every frame to the model?",
+      "options": [
+        "Frames are private",
+        "Far too many frames for context and cost",
+        "Models cannot see images",
+        "Legal reasons"
+      ],
+      "answer": 1,
+      "explanation": "Volume."
+    },
+    {
+      "question": "Why combine transcript and frames?",
+      "options": [
+        "Smaller files",
+        "Some information is only spoken and some only shown",
+        "Faster decoding",
+        "Better colours"
+      ],
+      "answer": 1,
+      "explanation": "Complementary signals."
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "kv-cache-pagedattention",
+  "title": "KV Cache & PagedAttention",
+  "track": "Advanced AI",
+  "order": 30,
+  "summary": "Why generation keeps keys and values for every past token, how that memory explodes, and how paging it like an operating system fixes waste.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "kv cache",
+    "pagedattention",
+    "vllm",
+    "inference"
+  ],
+  "objectives": [
+    "Explain the **KV cache**",
+    "Estimate **KV memory**",
+    "Describe **PagedAttention** blocks"
+  ],
+  "metrics": [
+    {
+      "id": "waste",
+      "label": "KV memory waste"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "req",
+      "label": "Requests",
+      "sub": "varied lengths",
+      "icon": "📨",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "model",
+      "label": "Model layers",
+      "sub": "attention",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "kv",
+      "label": "KV cache",
+      "sub": "per token, per layer",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "table",
+      "label": "Block table",
+      "sub": "logical → physical",
+      "icon": "📒",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "gpu",
+      "label": "GPU memory",
+      "sub": "fixed-size blocks",
+      "icon": "🎮",
+      "kind": "external",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "req",
+      "to": "model"
+    },
+    {
+      "from": "model",
+      "to": "kv"
+    },
+    {
+      "from": "kv",
+      "to": "table"
+    },
+    {
+      "from": "kv",
+      "to": "gpu"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "GPU full at 12 users",
+      "narration": "A server has plenty of compute left, but it cannot accept more conversations: GPU memory is full. Most of it holds reserved but unused space.",
+      "highlight": [
+        "gpu"
+      ],
+      "metrics": {
+        "waste": {
+          "value": "~60% wasted",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Why a KV cache exists",
+      "narration": "Each new token attends to every earlier token. Instead of recomputing their keys and values each step, the model stores them, so each step only computes the new token.",
+      "keyIdea": "The KV cache trades **memory** for **speed**: it grows with every token of every request.",
+      "flows": [
+        {
+          "from": "req",
+          "to": "model",
+          "label": "next token"
+        },
+        {
+          "from": "model",
+          "to": "kv",
+          "label": "append K,V"
+        }
+      ],
+      "card": {
+        "title": "KV cache size per token",
+        "lines": [
+          "2 × layers × kv_heads × head_dim × bytes",
+          "8 B model: 32 layers, 8 heads, 128 dims",
+          "fp16: about 128 KB per token",
+          "8k tokens: about 1 GB per request"
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Contiguous allocation wastes memory",
+      "narration": "Older servers reserved one contiguous chunk per request for its maximum length. Short answers left most of it empty, and gaps fragmented memory.",
+      "highlight": [
+        "kv"
+      ],
+      "detail": "If you reserve room for 4,096 tokens but the reply ends at 300, over 90 percent of that reservation was wasted, and other requests could not use it. Studies of earlier serving systems found that a large share of KV memory sat reserved or fragmented this way."
+    },
+    {
+      "phase": "action",
+      "title": "Page it like virtual memory",
+      "narration": "PagedAttention splits the cache into small fixed-size blocks allocated on demand. A block table maps each request's logical blocks to physical ones anywhere in memory.",
+      "flows": [
+        {
+          "from": "kv",
+          "to": "table",
+          "label": "map block 7 → 1203"
+        },
+        {
+          "from": "kv",
+          "to": "gpu",
+          "label": "allocate 16 tokens",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "waste": {
+          "value": "<5% wasted",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Sharing and more users",
+      "narration": "Requests with the same prompt prefix can share blocks, copy-on-write. Less waste means many more concurrent requests on the same GPU.",
+      "highlight": [
+        "table"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "vLLM introduced PagedAttention and it is now common across serving engines. Combine it with prefix caching for shared system prompts and with KV-cache quantization when memory is tight."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "The KV cache stores past keys and values; it grows per token, and paging it into blocks with a table removes waste and enables sharing.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Efficient Memory Management for LLM Serving with PagedAttention",
+      "url": "https://arxiv.org/abs/2309.06180",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "vLLM documentation",
+      "url": "https://docs.vllm.ai/",
+      "publisher": "vLLM"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does the KV cache avoid?",
+      "options": [
+        "Tokenisation",
+        "Recomputing keys and values for all previous tokens each step",
+        "Loading weights",
+        "Network calls"
+      ],
+      "answer": 1,
+      "explanation": "Reuse past computation."
+    },
+    {
+      "question": "What problem does PagedAttention solve?",
+      "options": [
+        "Slow tokenizers",
+        "Wasted and fragmented KV memory from contiguous reservations",
+        "Model accuracy",
+        "Prompt injection"
+      ],
+      "answer": 1,
+      "explanation": "Memory efficiency."
+    }
+  ]
+}

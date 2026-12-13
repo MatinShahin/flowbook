@@ -1,0 +1,267 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "deterministic-fallbacks",
+  "title": "Deterministic Fallbacks for AI Features",
+  "track": "Advanced AI",
+  "order": 37,
+  "summary": "When the model is slow, down, uncertain or wrong, fall back to rules, cached answers or humans so the product keeps working.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "fallbacks",
+    "reliability",
+    "guardrails",
+    "graceful degradation"
+  ],
+  "objectives": [
+    "Validate **model output**",
+    "Design a **fallback ladder**",
+    "Monitor **fallback rate**"
+  ],
+  "metrics": [
+    {
+      "id": "routed",
+      "label": "Tickets routed"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "req",
+      "label": "Request",
+      "sub": "classify ticket",
+      "icon": "📨",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "llm",
+      "label": "Model",
+      "sub": "timeout 2 s",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "check",
+      "label": "Validator",
+      "sub": "schema + confidence",
+      "icon": "✅",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "rules",
+      "label": "Rules engine",
+      "sub": "keyword routing",
+      "icon": "📏",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "human",
+      "label": "Triage queue",
+      "sub": "people",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "out",
+      "label": "Routed ticket",
+      "icon": "📬",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "req",
+      "to": "llm"
+    },
+    {
+      "from": "llm",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "out"
+    },
+    {
+      "from": "req",
+      "to": "rules"
+    },
+    {
+      "from": "rules",
+      "to": "human"
+    },
+    {
+      "from": "check",
+      "to": "human"
+    },
+    {
+      "from": "rules",
+      "to": "check",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Support stops when the model does",
+      "narration": "Ticket routing depends entirely on a model. During a provider outage, 9,000 tickets pile up unrouted for three hours.",
+      "flows": [
+        {
+          "from": "req",
+          "to": "llm",
+          "label": "timeout",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "routed": {
+          "value": "0%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Validate every answer",
+      "narration": "The model's output must match a schema and a known category, with enough confidence. Anything else is treated as a failure, not passed on.",
+      "keyIdea": "Treat model output as **untrusted** until it passes **checks**.",
+      "flows": [
+        {
+          "from": "req",
+          "to": "llm",
+          "label": "ticket"
+        },
+        {
+          "from": "llm",
+          "to": "check",
+          "label": "{category, confidence}"
+        },
+        {
+          "from": "check",
+          "to": "out",
+          "label": "valid",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Fall back to rules",
+      "narration": "On timeout or invalid output, a simple rules engine routes by keywords. It is less accurate but always available and predictable.",
+      "flows": [
+        {
+          "from": "req",
+          "to": "rules",
+          "label": "keyword match"
+        },
+        {
+          "from": "rules",
+          "to": "check",
+          "label": "billing"
+        }
+      ],
+      "metrics": {
+        "routed": {
+          "value": "92%",
+          "tone": "good"
+        }
+      },
+      "card": {
+        "title": "Fallback ladder",
+        "rows": [
+          {
+            "label": "1. Model",
+            "value": "best accuracy"
+          },
+          {
+            "label": "2. Retry other region",
+            "value": "same quality"
+          },
+          {
+            "label": "3. Rules engine",
+            "value": "predictable"
+          },
+          {
+            "label": "4. Human triage",
+            "value": "last resort"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Humans for the rest",
+      "narration": "Tickets the rules cannot classify go to a human triage queue. Nothing is lost or silently misrouted.",
+      "flows": [
+        {
+          "from": "rules",
+          "to": "human",
+          "label": "unclear"
+        },
+        {
+          "from": "check",
+          "to": "human",
+          "label": "low confidence"
+        }
+      ],
+      "detail": "The fallback path should be exercised regularly, not only during outages. Many teams send a small percentage of traffic through it daily, so they know it still works and how its accuracy compares.",
+      "practice": {
+        "label": "In production",
+        "text": "Alert on fallback rate. A sudden rise usually means a model, prompt or provider changed, and it gives you an early, cheap signal before users complain."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Validate model output, fall back to retries, rules and humans in a defined ladder, exercise fallbacks regularly, and alert on their rate.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Circuit Breaker pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Google SRE Book: Handling Overload",
+      "url": "https://sre.google/sre-book/handling-overload/",
+      "publisher": "Google SRE"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What should happen when model output fails schema validation?",
+      "options": [
+        "Pass it on anyway",
+        "Treat it as a failure and use a fallback",
+        "Delete the request",
+        "Retry forever"
+      ],
+      "answer": 1,
+      "explanation": "Untrusted until checked."
+    },
+    {
+      "question": "Why exercise the fallback path regularly?",
+      "options": [
+        "It is cheaper",
+        "To be sure it still works when needed",
+        "To replace the model",
+        "For logs"
+      ],
+      "answer": 1,
+      "explanation": "Proven readiness."
+    }
+  ]
+}
