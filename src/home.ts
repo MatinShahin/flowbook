@@ -216,6 +216,7 @@ export function renderHome(root: HTMLElement, all: Lesson[], initialTrack?: stri
     h('h2', { class: 'section-title' }, 'Beyond the lessons'),
     h('div', { class: 'explore-grid' },
       exploreCard('#/playground', 'blueprint', 'Blueprint Lab', 'Sketch any system and get an instant check-up on latency, uptime and cost. Then take on 8 system design interview challenges with live requirement checks and star ratings.', 'Open the lab', true),
+      exploreCard('#/playground/outages', 'alert', 'Outage drills', 'You are on call and an alert fires. Investigate, name the root cause and fix it while customer impact grows, then read the postmortem.', 'Start a drill'),
       exploreCard('#/certification', 'award', 'Credentials', 'A timed exam for every learning path. Pass with 80% to get a certificate with a verify link and QR code, ready to add to LinkedIn.', 'See the exams'),
       exploreCard('#/track/Stories', 'book', 'Story mode', 'Whole systems told as short stories: a bakery, a hotel, a lighthouse and a newsroom of agents.', 'Read a story'),
       exploreCard('#/test', 'target', 'Practice arena', 'Mix questions from any paths, practise with instant explanations, or race the clock in exam mode.', 'Start practising'),

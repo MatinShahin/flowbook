@@ -1,6 +1,7 @@
 // Architecture Playground: drag components onto a canvas, connect them, get a live design review,
 // simulate a request, and turn the design into a playable lesson in the Studio.
 import { h, s } from './dom';
+import { renderOutageList, renderOutage, outageProgress } from './outage';
 import { APP_NAME } from './config';
 import { topBar, siteFooter } from './chrome';
 import { drawFigure } from './figures';
@@ -253,12 +254,13 @@ function challengeStart(ch: Challenge): Design {
   return { name: ch.title, nodes: ch.start.map(([id, type, x, y]) => ({ id, type, label: partOf(type).label, x, y, replicas: 1 })), edges: [] };
 }
 
-function labTabs(active: 'sketch' | 'challenges') {
+function labTabs(active: 'sketch' | 'challenges' | 'outages') {
   const stars = loadStars();
   const solved = CHALLENGES.filter((c) => (stars[c.id] ?? 0) >= 2).length;
   return h('nav', { class: 'lab-tabs', 'aria-label': 'Blueprint Lab mode' },
     h('a', { href: '#/playground', class: active === 'sketch' ? 'on' : '', 'aria-current': active === 'sketch' ? 'page' : null }, icon('pencil', 16), 'Free sketch'),
-    h('a', { href: '#/playground/challenges', class: active === 'challenges' ? 'on' : '', 'aria-current': active === 'challenges' ? 'page' : null }, icon('target', 16), 'Interview challenges ', h('span', { class: 'tab-count' }, `${solved}/${CHALLENGES.length}`)));
+    h('a', { href: '#/playground/challenges', class: active === 'challenges' ? 'on' : '', 'aria-current': active === 'challenges' ? 'page' : null }, icon('target', 16), 'Interview challenges ', h('span', { class: 'tab-count' }, `${solved}/${CHALLENGES.length}`)),
+    h('a', { href: '#/playground/outages', class: active === 'outages' ? 'on' : '', 'aria-current': active === 'outages' ? 'page' : null }, icon('alert', 16), 'Outage drills ', h('span', { class: 'tab-count' }, `${outageProgress().solved}/${outageProgress().total}`)));
 }
 
 /** #/playground/challenges: the list of interview briefs. */
@@ -290,6 +292,8 @@ function renderChallengeList(root: HTMLElement): () => void {
 
 export function renderPlayground(root: HTMLElement, view?: string, challengeId?: string): () => void {
   if (view === 'challenges') return renderChallengeList(root);
+  if (view === 'outages') return renderOutageList(root, labTabs('outages'));
+  if (view === 'outage' && challengeId) return renderOutage(root, challengeId, labTabs('outages'));
   const challenge = view === 'challenge' ? CHALLENGES.find((c) => c.id === challengeId) : undefined;
   if (view === 'challenge' && !challenge) return renderChallengeList(root);
   const saveKey = challenge ? `flowbook:playground:ch:${challenge.id}:v1` : SAVE_KEY;

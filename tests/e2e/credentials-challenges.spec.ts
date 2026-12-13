@@ -90,3 +90,43 @@ test.describe('Interview challenges', () => {
     await expect(page.locator('.req-hint').first()).toContainText('Cache');
   });
 });
+
+test.describe('Outage drills', () => {
+  test('list shows every drill with stars, and a drill can be solved end to end', async ({ page }) => {
+    await page.goto('/#/playground/outages');
+    await expect(page.getByRole('heading', { level: 1, name: 'Outage drills' })).toBeVisible();
+    await expect(page.locator('[data-drill]')).toHaveCount(5);
+    await page.locator('[data-drill="cache-stampede"]').click();
+    await expect(page.locator('.od-alert')).toContainText('p95 latency');
+    // investigating costs time and reveals a finding
+    await page.locator('[data-clue="changes"]').click();
+    await expect(page.locator('.od-finding')).toContainText('FLUSHALL');
+    await expect(page.locator('.od-tile').first()).toContainText('1 min');
+    // a harmful action makes things worse and is logged
+    await page.getByRole('tab', { name: /Act/ }).click();
+    await page.locator('[data-action="restart"]').click();
+    await expect(page.locator('.od-log .k-bad')).toHaveCount(1);
+    // name the cause, then fix it
+    await page.getByRole('tab', { name: /Diagnose/ }).click();
+    await page.locator('[data-hyp="stampede"]').click();
+    await page.getByRole('tab', { name: /Act/ }).click();
+    await page.locator('[data-action="warm"]').click();
+    await expect(page.getByRole('heading', { name: 'Service restored' })).toBeVisible();
+    await expect(page.locator('.od-score')).toContainText('Harmful actions');
+    // a harmful action caps the score below three stars
+    await expect(page.locator('.od-post .stars')).toHaveAttribute('aria-label', '1 of 3 stars');
+    await expect(page.locator('.od-related a').first()).toHaveAttribute('href', /#\/l\//);
+  });
+
+  test('a clean, fast response earns three stars and is remembered', async ({ page }) => {
+    await page.goto('/#/playground/outage/expired-certificate');
+    await page.locator('[data-clue="browser"]').click();
+    await page.getByRole('tab', { name: /Diagnose/ }).click();
+    await page.locator('[data-hyp="cert"]').click();
+    await page.getByRole('tab', { name: /Act/ }).click();
+    await page.locator('[data-action="renew"]').click();
+    await expect(page.locator('.od-post .stars')).toHaveAttribute('aria-label', '3 of 3 stars');
+    await page.goto('/#/playground/outages');
+    await expect(page.locator('[data-drill="expired-certificate"] .stars')).toHaveAttribute('aria-label', '3 of 3 stars');
+  });
+});

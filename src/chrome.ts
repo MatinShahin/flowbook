@@ -245,7 +245,7 @@ export function siteFooter() {
           ] as [string, string, string, string][]).filter(([href]) => !!href).map(([href, ic, label, tone]) =>
             h('a', { class: `social-btn tone-${tone}`, href, target: '_blank', rel: 'noopener', role: 'listitem', 'aria-label': label, title: label }, icon(ic, 18))))),
       col('Learn', h('a', { href: '#/' }, 'Learning paths'), h('a', { href: '#/track/Stories' }, 'Story mode'), h('a', { href: '#/test' }, 'Practice arena'), h('a', { href: '#/certification' }, 'Credentials')),
-      col('Build', h('a', { href: '#/playground' }, 'Blueprint Lab'), h('a', { href: '#/playground/challenges' }, 'Interview challenges'), h('a', { href: '#/studio' }, 'Lesson Studio'), ext(`${REPO_URL}/blob/main/CONTRIBUTING.md`, 'Contribute a lesson')),
+      col('Build', h('a', { href: '#/playground' }, 'Blueprint Lab'), h('a', { href: '#/playground/challenges' }, 'Interview challenges'), h('a', { href: '#/playground/outages' }, 'Outage drills'), h('a', { href: '#/studio' }, 'Lesson Studio'), ext(`${REPO_URL}/blob/main/CONTRIBUTING.md`, 'Contribute a lesson')),
       col('Project', h('a', { href: '#/about' }, 'About'), ext(REPO_URL, 'GitHub'), ext(`${REPO_URL}/blob/main/docs/CURRICULUM.md`, 'Roadmap'), ext(`${REPO_URL}/issues/new?template=lesson-request.md`, 'Suggest a topic'), ext(FEEDBACK_URL, 'Share feedback'), h('a', { href: '#', onclick: (e: Event) => { e.preventDefault(); openShortcuts(); } }, t('shortcuts')))),
     h('div', { class: 'footer-bottom' },
       h('span', {}, `© 2026 ${DEVELOPER} · ${APP_NAME} by ${BRAND.name}`),
