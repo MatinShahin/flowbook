@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "project-closure",
+  "title": "Closing a Project Well",
+  "track": "Project Management",
+  "order": 30,
+  "summary": "Formal acceptance, handover to operations, releasing people and contracts, archiving, and a lessons-learned review that changes the next project.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "project closure",
+    "lessons learned",
+    "handover"
+  ],
+  "objectives": [
+    "Get **formal acceptance**",
+    "Hand over and **release** resources",
+    "Turn **lessons** into actions"
+  ],
+  "nodes": [
+    {
+      "id": "deliv",
+      "label": "Deliverables",
+      "sub": "complete",
+      "icon": "📦",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "accept",
+      "label": "Sign-off",
+      "sub": "sponsor",
+      "icon": "✍️",
+      "kind": "actor",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "ops",
+      "label": "Operations",
+      "sub": "support ready",
+      "icon": "🛠️",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "release",
+      "label": "Release",
+      "sub": "people · vendors · budget",
+      "icon": "🔓",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "lessons",
+      "label": "Lessons learned",
+      "sub": "actions for next time",
+      "icon": "📚",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "deliv",
+      "to": "accept"
+    },
+    {
+      "from": "accept",
+      "to": "ops"
+    },
+    {
+      "from": "accept",
+      "to": "release"
+    },
+    {
+      "from": "accept",
+      "to": "lessons"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The project that never ends",
+      "narration": "The portal launched in March. In September the team still fixes bugs, the contractor still bills, and nobody knows whether the project is finished.",
+      "highlight": [
+        "deliv"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Formal acceptance",
+      "narration": "The sponsor confirms the deliverables meet the agreed criteria. Open items are listed with owners, so \"done\" is clear.",
+      "keyIdea": "Closing means **acceptance**, **handover**, **release** and **learning**: on purpose, not by fading away.",
+      "flows": [
+        {
+          "from": "deliv",
+          "to": "accept",
+          "label": "acceptance criteria"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Handover and release",
+      "narration": "Operations takes over support with runbooks and training. Contracts are closed, budget returned, and team members move on with recognition.",
+      "flows": [
+        {
+          "from": "accept",
+          "to": "ops",
+          "label": "handover pack"
+        },
+        {
+          "from": "accept",
+          "to": "release",
+          "label": "close contracts"
+        }
+      ],
+      "card": {
+        "title": "Closure checklist",
+        "rows": [
+          {
+            "label": "Acceptance signed",
+            "value": "yes",
+            "tone": "good"
+          },
+          {
+            "label": "Support handover",
+            "value": "runbooks + training",
+            "tone": "good"
+          },
+          {
+            "label": "Contracts closed",
+            "value": "final invoices"
+          },
+          {
+            "label": "Archive",
+            "value": "docs + decisions"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Lessons that change something",
+      "narration": "A short review asks what helped, what hurt and what to change. Each lesson becomes an action for the organisation, not just a slide.",
+      "flows": [
+        {
+          "from": "accept",
+          "to": "lessons",
+          "label": "retrospective"
+        }
+      ],
+      "detail": "Lessons-learned documents are rarely read. What works better is turning each lesson into a concrete change: a checklist item, a template update, a new standard. Then the next project benefits whether or not anyone reads the report.",
+      "practice": {
+        "label": "In practice",
+        "text": "Measure benefits after closure, for example three and six months later, against the business case. That is the real test of whether the project succeeded."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Get formal acceptance, hand over with support ready, release people, contracts and budget, and turn lessons into concrete changes.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Lessons learned",
+      "url": "https://en.wikipedia.org/wiki/Lessons_learned",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Project management",
+      "url": "https://en.wikipedia.org/wiki/Project_management",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What confirms a project's deliverables are complete?",
+      "options": [
+        "A party",
+        "Formal acceptance by the sponsor against criteria",
+        "The last commit",
+        "Budget running out"
+      ],
+      "answer": 1,
+      "explanation": "Sign-off."
+    },
+    {
+      "question": "How should lessons learned be used?",
+      "options": [
+        "Filed away",
+        "Turned into concrete process changes",
+        "Emailed once",
+        "Ignored"
+      ],
+      "answer": 1,
+      "explanation": "Actionable lessons."
+    }
+  ]
+}

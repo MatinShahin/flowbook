@@ -1,0 +1,229 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "resource-levelling",
+  "title": "Resource Allocation & Levelling",
+  "track": "Project Management",
+  "order": 26,
+  "summary": "When one expert is booked at 160 percent, the schedule is fiction. Level the load by moving tasks within their slack or adding help.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "resources",
+    "levelling",
+    "capacity",
+    "scheduling"
+  ],
+  "objectives": [
+    "Read a **resource histogram**",
+    "Use **slack** to level",
+    "Plan at **realistic utilisation**"
+  ],
+  "metrics": [
+    {
+      "id": "load",
+      "label": "Ana's peak load"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "plan",
+      "label": "Schedule",
+      "icon": "📅",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ana",
+      "label": "Ana",
+      "sub": "database expert",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "hist",
+      "label": "Load chart",
+      "sub": "week 3: 160%",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "slack",
+      "label": "Tasks with slack",
+      "sub": "can move",
+      "icon": "↔️",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "level",
+      "label": "Levelled plan",
+      "sub": "max 100%",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "plan",
+      "to": "ana"
+    },
+    {
+      "from": "ana",
+      "to": "hist"
+    },
+    {
+      "from": "hist",
+      "to": "slack"
+    },
+    {
+      "from": "hist",
+      "to": "level"
+    },
+    {
+      "from": "slack",
+      "to": "level"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Everyone needs Ana in week 3",
+      "narration": "Three teams scheduled database work in the same week. All of it needs Ana. The plan looks fine until week 3 arrives.",
+      "highlight": [
+        "ana"
+      ],
+      "metrics": {
+        "load": {
+          "value": "160%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Chart the load",
+      "narration": "A resource histogram shows each person's planned hours per week. Peaks above 100 percent are plans that cannot happen.",
+      "keyIdea": "A schedule is only real if the **people** in it are **available**.",
+      "flows": [
+        {
+          "from": "ana",
+          "to": "hist",
+          "label": "hours per week"
+        }
+      ],
+      "card": {
+        "title": "Ana's load",
+        "rows": [
+          {
+            "label": "Week 2",
+            "value": "70%",
+            "bar": 0.7
+          },
+          {
+            "label": "Week 3",
+            "value": "160%",
+            "bar": 1.0,
+            "tone": "bad"
+          },
+          {
+            "label": "Week 4",
+            "value": "40%",
+            "bar": 0.4
+          },
+          {
+            "label": "Week 5",
+            "value": "60%",
+            "bar": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Use slack first",
+      "narration": "Tasks not on the critical path have slack. Moving one of Ana's tasks from week 3 to week 4 removes the overload without delaying the project.",
+      "flows": [
+        {
+          "from": "hist",
+          "to": "slack",
+          "label": "find movable tasks"
+        },
+        {
+          "from": "slack",
+          "to": "level",
+          "label": "move to week 4"
+        }
+      ],
+      "metrics": {
+        "load": {
+          "value": "100%",
+          "tone": "good"
+        }
+      },
+      "detail": "Resource smoothing moves tasks only within their slack, so the end date stays fixed. Resource levelling goes further and accepts a later end date when the overload cannot be absorbed. Either way, the decision should be explicit."
+    },
+    {
+      "phase": "techniques",
+      "title": "Other options",
+      "narration": "Bring in a second database specialist, train someone, or reduce scope. Each has a cost; overtime as a permanent plan has the biggest hidden one.",
+      "highlight": [
+        "ana"
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Plan people at around 80 percent of their time. Meetings, support and interruptions take the rest, and a schedule built on 100 percent will slip every week."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Chart resource load, move non-critical tasks within slack, extend dates or add help when needed, and plan at realistic utilisation.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Resource leveling",
+      "url": "https://en.wikipedia.org/wiki/Resource_leveling",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Critical path method",
+      "url": "https://en.wikipedia.org/wiki/Critical_path_method",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does resource smoothing keep fixed?",
+      "options": [
+        "Budget",
+        "The project end date",
+        "Team size",
+        "Scope"
+      ],
+      "answer": 1,
+      "explanation": "Moves within slack only."
+    },
+    {
+      "question": "Why plan people at around 80%?",
+      "options": [
+        "They are lazy",
+        "Meetings, support and interruptions use real time",
+        "Law",
+        "To save money"
+      ],
+      "answer": 1,
+      "explanation": "Realistic capacity."
+    }
+  ]
+}

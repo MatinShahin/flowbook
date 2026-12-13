@@ -1,0 +1,222 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "scope-wbs",
+  "title": "Scope & the Work Breakdown Structure",
+  "track": "Project Management",
+  "order": 23,
+  "summary": "Break the whole deliverable into smaller pieces until each can be estimated, assigned and checked: the work breakdown structure.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "scope",
+    "wbs",
+    "work packages",
+    "planning"
+  ],
+  "objectives": [
+    "Build a **WBS**",
+    "Apply the **100 percent rule**",
+    "Define **work packages**"
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "label": "Mobile banking app",
+      "sub": "100% of scope",
+      "icon": "📱",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "a",
+      "label": "Accounts",
+      "icon": "🗂️",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "b",
+      "label": "Payments",
+      "icon": "🗂️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "c",
+      "label": "Security",
+      "icon": "🗂️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "wp",
+      "label": "Work package",
+      "sub": "transfer screen",
+      "icon": "📦",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "dict",
+      "label": "WBS dictionary",
+      "sub": "definition of done",
+      "icon": "📘",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "root",
+      "to": "a"
+    },
+    {
+      "from": "root",
+      "to": "b"
+    },
+    {
+      "from": "root",
+      "to": "c"
+    },
+    {
+      "from": "b",
+      "to": "wp"
+    },
+    {
+      "from": "wp",
+      "to": "dict"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Estimate \"the app\"",
+      "narration": "A manager asks how long \"the mobile banking app\" will take. Nobody can estimate something that big and vague.",
+      "highlight": [
+        "root"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Decompose deliverables",
+      "narration": "Split the app into major deliverables (accounts, payments, security), then split those further. The WBS covers 100 percent of the work and nothing else.",
+      "keyIdea": "Decompose **deliverables**, not activities, until pieces are **small enough to estimate and own**.",
+      "flows": [
+        {
+          "from": "root",
+          "to": "a",
+          "label": "decompose"
+        },
+        {
+          "from": "root",
+          "to": "b",
+          "label": "decompose"
+        },
+        {
+          "from": "root",
+          "to": "c",
+          "label": "decompose"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Stop at work packages",
+      "narration": "Keep splitting until a piece can be estimated, assigned to one owner and finished in a few days to two weeks: \"transfer between own accounts screen\".",
+      "flows": [
+        {
+          "from": "b",
+          "to": "wp",
+          "label": "work package"
+        }
+      ],
+      "card": {
+        "title": "Payments branch",
+        "rows": [
+          {
+            "label": "Transfer own accounts",
+            "value": "6 days"
+          },
+          {
+            "label": "Pay a saved payee",
+            "value": "8 days"
+          },
+          {
+            "label": "Add new payee",
+            "value": "5 days"
+          },
+          {
+            "label": "Payment history",
+            "value": "4 days"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Define done",
+      "narration": "The WBS dictionary describes each work package: what is included, acceptance criteria, owner and estimate. This is what gets checked at the end.",
+      "flows": [
+        {
+          "from": "wp",
+          "to": "dict",
+          "label": "describe"
+        }
+      ],
+      "detail": "The 100 percent rule keeps the WBS honest: children must add up to exactly the parent. Anything forgotten here, such as testing, documentation or data migration, is usually forgotten in the schedule and budget too.",
+      "practice": {
+        "label": "In practice",
+        "text": "Build the WBS with the people who will do the work. They spot missing pieces, and their estimates are better than the manager's."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Decompose deliverables into a WBS covering 100 percent of scope, stop at ownable work packages, and define each in a WBS dictionary.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Work breakdown structure",
+      "url": "https://en.wikipedia.org/wiki/Work_breakdown_structure",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "PMI: WBS practice standard",
+      "url": "https://www.pmi.org/standards",
+      "publisher": "Project Management Institute"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is the 100 percent rule?",
+      "options": [
+        "Work 100% of the time",
+        "Children cover exactly all of the parent's scope",
+        "Estimates must be exact",
+        "Budget is fixed"
+      ],
+      "answer": 1,
+      "explanation": "Complete decomposition."
+    },
+    {
+      "question": "When do you stop decomposing?",
+      "options": [
+        "At one level",
+        "When a piece can be estimated, owned and finished in a short period",
+        "Never",
+        "At 100 items"
+      ],
+      "answer": 1,
+      "explanation": "Work packages."
+    }
+  ]
+}

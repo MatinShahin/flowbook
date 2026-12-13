@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "risk-responses",
+  "title": "Risk Responses: Avoid, Transfer, Mitigate, Accept",
+  "track": "Project Management",
+  "order": 27,
+  "summary": "Once risks are identified, choose a response for each: change the plan to avoid it, give it to someone better placed, reduce it, or accept it with a contingency.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "risk management",
+    "mitigation",
+    "contingency",
+    "risk response"
+  ],
+  "objectives": [
+    "Choose **risk responses**",
+    "Size **contingency** with expected value",
+    "Assign **owners and triggers**"
+  ],
+  "nodes": [
+    {
+      "id": "risk",
+      "label": "Top risks",
+      "sub": "from the register",
+      "icon": "⚠️",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "avoid",
+      "label": "Avoid",
+      "sub": "change the plan",
+      "icon": "🚫",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "transfer",
+      "label": "Transfer",
+      "sub": "insurance · contract",
+      "icon": "📄",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "mitigate",
+      "label": "Mitigate",
+      "sub": "reduce chance or impact",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "accept",
+      "label": "Accept",
+      "sub": "contingency reserve",
+      "icon": "💰",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "risk",
+      "to": "avoid"
+    },
+    {
+      "from": "risk",
+      "to": "transfer"
+    },
+    {
+      "from": "risk",
+      "to": "mitigate"
+    },
+    {
+      "from": "transfer",
+      "to": "accept"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A register nobody acts on",
+      "narration": "A team lists 30 risks in a spreadsheet at kickoff. Six months later, three of them have happened exactly as described, and nothing had been done about any of them.",
+      "highlight": [
+        "risk"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Four responses to threats",
+      "narration": "Avoid: change the plan so the risk disappears. Transfer: move the impact to someone else. Mitigate: lower the probability or impact. Accept: budget for it and watch.",
+      "keyIdea": "Every significant risk needs an **owner**, a **response** and a **trigger**.",
+      "flows": [
+        {
+          "from": "risk",
+          "to": "avoid",
+          "label": "R1"
+        },
+        {
+          "from": "risk",
+          "to": "transfer",
+          "label": "R2"
+        },
+        {
+          "from": "risk",
+          "to": "mitigate",
+          "label": "R3"
+        }
+      ],
+      "card": {
+        "title": "Responses chosen",
+        "rows": [
+          {
+            "label": "New framework unproven",
+            "value": "avoid: use known one"
+          },
+          {
+            "label": "Vendor delivers late",
+            "value": "transfer: penalty clause"
+          },
+          {
+            "label": "Key person leaves",
+            "value": "mitigate: pair + docs"
+          },
+          {
+            "label": "Exchange rate moves",
+            "value": "accept: 5% reserve"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Contingency for what you accept",
+      "narration": "Accepted risks get a contingency reserve in time or money, sized from probability times impact, and released only when the risk occurs.",
+      "flows": [
+        {
+          "from": "transfer",
+          "to": "accept",
+          "label": "residual risk"
+        }
+      ],
+      "detail": "Expected monetary value helps size reserves: a 30 percent chance of a €50k overrun contributes €15k. Summing these across risks gives a defensible contingency instead of an arbitrary percentage added at the end.",
+      "practice": {
+        "label": "In practice",
+        "text": "Review the top ten risks in every status meeting for two minutes: is the trigger near, is the response working, has anything new appeared?"
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Opportunities too",
+      "narration": "Positive risks get mirrored responses: exploit, share, enhance or accept. A component finishing early can be exploited by starting integration sooner.",
+      "highlight": [
+        "risk"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Choose avoid, transfer, mitigate or accept for each risk, give it an owner and trigger, size contingency from expected value, and review regularly.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Risk management",
+      "url": "https://en.wikipedia.org/wiki/Risk_management",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Expected value",
+      "url": "https://en.wikipedia.org/wiki/Expected_value",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Buying insurance against a supplier failure is…",
+      "options": [
+        "Avoid",
+        "Transfer",
+        "Mitigate",
+        "Accept"
+      ],
+      "answer": 1,
+      "explanation": "Impact moves to someone else."
+    },
+    {
+      "question": "Risk: 30% chance of €50k overrun. Expected value?",
+      "options": [
+        "€5k",
+        "€15k",
+        "€30k",
+        "€50k"
+      ],
+      "answer": 1,
+      "explanation": "0.3 × 50k."
+    }
+  ]
+}

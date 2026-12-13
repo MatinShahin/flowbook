@@ -1,0 +1,205 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "communication-planning",
+  "title": "Communication Planning",
+  "track": "Project Management",
+  "order": 29,
+  "summary": "Decide who needs what information, how often, in what format and from whom, so nobody is surprised and nobody drowns in status emails.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "communication",
+    "stakeholders",
+    "status reports"
+  ],
+  "objectives": [
+    "Map **audiences to needs**",
+    "Write **executive updates**",
+    "Use **RAG** honestly"
+  ],
+  "nodes": [
+    {
+      "id": "pm",
+      "label": "Project manager",
+      "icon": "🧭",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "exec",
+      "label": "Executives",
+      "sub": "monthly, 1 page",
+      "icon": "🏛️",
+      "kind": "actor",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "team",
+      "label": "Team",
+      "sub": "daily stand-up",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "users",
+      "label": "End users",
+      "sub": "release notes",
+      "icon": "🧑‍🤝‍🧑",
+      "kind": "actor",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "matrix",
+      "label": "Communication plan",
+      "sub": "who · what · when · how",
+      "icon": "🗓️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "pm",
+      "to": "exec"
+    },
+    {
+      "from": "pm",
+      "to": "team"
+    },
+    {
+      "from": "pm",
+      "to": "users"
+    },
+    {
+      "from": "team",
+      "to": "matrix"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Same email to everyone",
+      "narration": "A weekly 4-page status email goes to 60 people. Executives do not read it; developers already know it; the support desk learns about a launch from customers.",
+      "highlight": [
+        "pm"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Map audiences to needs",
+      "narration": "For each stakeholder group, decide what they need to know, how often, in which format, and who sends it.",
+      "keyIdea": "Communicate by **audience**: the right **detail**, **channel** and **rhythm** for each.",
+      "flows": [
+        {
+          "from": "team",
+          "to": "matrix",
+          "label": "build plan"
+        }
+      ],
+      "card": {
+        "title": "Communication plan",
+        "rows": [
+          {
+            "label": "Executives",
+            "value": "monthly 1-page + risks"
+          },
+          {
+            "label": "Team",
+            "value": "daily stand-up, board"
+          },
+          {
+            "label": "Support desk",
+            "value": "2 weeks before launch"
+          },
+          {
+            "label": "End users",
+            "value": "release notes, training"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Executives: decisions and risks",
+      "narration": "Leaders get a short summary: status in one line, decisions needed, top risks. Red items come with a proposed action.",
+      "flows": [
+        {
+          "from": "pm",
+          "to": "exec",
+          "label": "RAG + 2 decisions"
+        }
+      ],
+      "detail": "A common format is a RAG status (red, amber, green) per area. It only works if red is used honestly. A project that is green every week until it is suddenly red has a reporting problem, not just a delivery problem."
+    },
+    {
+      "phase": "action",
+      "title": "Team and users",
+      "narration": "The team syncs daily on a shared board. Users and support get notice, training and release notes before changes affect them.",
+      "flows": [
+        {
+          "from": "pm",
+          "to": "team",
+          "label": "stand-up"
+        },
+        {
+          "from": "pm",
+          "to": "users",
+          "label": "release notes"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Ask each audience after a month whether the updates are useful. Cutting a report nobody reads is the cheapest improvement you can make."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Plan communication per audience: concise decisions and risks for leaders, daily syncs for the team, timely notice and training for users.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Stakeholder management",
+      "url": "https://en.wikipedia.org/wiki/Stakeholder_management",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Status report",
+      "url": "https://en.wikipedia.org/wiki/Status_report",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What should an executive update focus on?",
+      "options": [
+        "Every task",
+        "Status, decisions needed and top risks",
+        "Code diffs",
+        "Meeting minutes"
+      ],
+      "answer": 1,
+      "explanation": "Decision-oriented."
+    },
+    {
+      "question": "What is a sign of dishonest RAG reporting?",
+      "options": [
+        "Mostly amber",
+        "Green every week until suddenly red",
+        "Using colours",
+        "Short reports"
+      ],
+      "answer": 1,
+      "explanation": "Watermelon projects."
+    }
+  ]
+}

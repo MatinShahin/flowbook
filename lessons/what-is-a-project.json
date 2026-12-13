@@ -1,0 +1,207 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "what-is-a-project",
+  "title": "What Makes Something a Project",
+  "track": "Project Management",
+  "order": 20,
+  "summary": "Projects are temporary and produce something unique; operations keep things running. Knowing the difference shapes how you plan and staff the work.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "project management",
+    "projects vs operations",
+    "triple constraint"
+  ],
+  "objectives": [
+    "Distinguish **projects and operations**",
+    "Balance **scope, time, cost**",
+    "Plan **handover**"
+  ],
+  "nodes": [
+    {
+      "id": "idea",
+      "label": "Request",
+      "sub": "new booking app",
+      "icon": "💡",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "proj",
+      "label": "Project",
+      "sub": "temporary · unique",
+      "icon": "🏗️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "ops",
+      "label": "Operations",
+      "sub": "ongoing · repeatable",
+      "icon": "🔁",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "tri",
+      "label": "Constraints",
+      "sub": "scope · time · cost",
+      "icon": "🔺",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "value",
+      "label": "Value",
+      "sub": "benefits realised",
+      "icon": "🏆",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "idea",
+      "to": "proj"
+    },
+    {
+      "from": "proj",
+      "to": "ops"
+    },
+    {
+      "from": "proj",
+      "to": "tri"
+    },
+    {
+      "from": "ops",
+      "to": "value"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Is this a project?",
+      "narration": "A clinic wants an online booking system. Separately, its IT team resets passwords every day. Both are work, but only one is a project.",
+      "highlight": [
+        "idea"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Temporary and unique",
+      "narration": "A project has a start and an end and creates something new: the booking system. Operations repeat indefinitely: password resets, backups, payroll.",
+      "keyIdea": "A **project** ends when its unique result is delivered; **operations** keep it running afterwards.",
+      "flows": [
+        {
+          "from": "idea",
+          "to": "proj",
+          "label": "charter"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Constraints pull against each other",
+      "narration": "Scope, schedule and cost are linked, with quality in the middle. Add features and time or cost grows; cut the budget and scope or quality must give.",
+      "flows": [
+        {
+          "from": "proj",
+          "to": "tri",
+          "label": "trade-offs"
+        }
+      ],
+      "detail": "Making these trade-offs explicit is most of the job. Sponsors usually fix one or two constraints, for example a launch date for a marketing campaign, and the project manager plans around them and shows the cost of any change.",
+      "card": {
+        "title": "A change request",
+        "rows": [
+          {
+            "label": "Add SMS reminders",
+            "value": "+3 weeks"
+          },
+          {
+            "label": "Or keep date",
+            "value": "+€18k for contractors"
+          },
+          {
+            "label": "Or keep both",
+            "value": "drop video consults"
+          },
+          {
+            "label": "Quality",
+            "value": "not negotiable",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Hand over to operations",
+      "narration": "At the end, the system moves to the operations team with documentation, training and support arrangements. Benefits such as fewer missed appointments are measured afterwards.",
+      "flows": [
+        {
+          "from": "proj",
+          "to": "ops",
+          "label": "handover"
+        },
+        {
+          "from": "ops",
+          "to": "value",
+          "label": "benefits"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Agree the handover criteria at the start: who will support the system, what training they need and what \"done\" means. Late handover planning is a common cause of failed launches."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Projects are temporary and unique, balance scope, time, cost and quality, and end with a planned handover to operations.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "PMI: What is project management?",
+      "url": "https://www.pmi.org/about/what-is-project-management",
+      "publisher": "Project Management Institute"
+    },
+    {
+      "title": "Project management triangle",
+      "url": "https://en.wikipedia.org/wiki/Project_management_triangle",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which is a project?",
+      "options": [
+        "Daily backups",
+        "Building a new booking system",
+        "Monthly payroll",
+        "Password resets"
+      ],
+      "answer": 1,
+      "explanation": "Temporary and unique."
+    },
+    {
+      "question": "If scope grows and the date is fixed, what usually changes?",
+      "options": [
+        "Nothing",
+        "Cost or quality",
+        "The laws of physics",
+        "The sponsor"
+      ],
+      "answer": 1,
+      "explanation": "Constraints are linked."
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "scope-creep",
+  "title": "Scope Creep & How to Stop It",
+  "track": "Project Management",
+  "order": 25,
+  "summary": "Small additions that each look harmless, until the project is late and over budget. Spot them, route them through change control, and say \"yes, and here is the cost\".",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "scope creep",
+    "change control",
+    "stakeholders"
+  ],
+  "objectives": [
+    "Recognise **scope creep**",
+    "Use **change requests**",
+    "Prevent creep with **clear scope**"
+  ],
+  "metrics": [
+    {
+      "id": "delay",
+      "label": "Schedule impact"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "stake",
+      "label": "Stakeholder",
+      "sub": "\"just one more thing\"",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "team",
+      "label": "Team",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "cr",
+      "label": "Change request",
+      "sub": "impact assessed",
+      "icon": "📝",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "ccb",
+      "label": "Decision",
+      "sub": "sponsor",
+      "icon": "⚖️",
+      "kind": "actor",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "base",
+      "label": "Baseline",
+      "sub": "updated",
+      "icon": "📐",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "stake",
+      "to": "team"
+    },
+    {
+      "from": "stake",
+      "to": "cr"
+    },
+    {
+      "from": "cr",
+      "to": "ccb"
+    },
+    {
+      "from": "ccb",
+      "to": "base"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Death by small favours",
+      "narration": "A developer agrees to \"just add an export button\" in a hallway chat. Then a filter, then a chart. Six weeks later the project is a month late and nobody approved any of it.",
+      "flows": [
+        {
+          "from": "stake",
+          "to": "team",
+          "label": "quick favour",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "delay": {
+          "value": "+4 weeks",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Recognise creep",
+      "narration": "Creep is uncontrolled change: additions that bypass assessment. Change itself is fine; unpriced change is not.",
+      "keyIdea": "Not \"no\", but \"**yes, and here is what it costs**\".",
+      "highlight": [
+        "team"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Route every addition",
+      "narration": "Every addition becomes a change request with its impact on scope, schedule, cost and risk. The sponsor decides, and the baseline is updated if approved.",
+      "flows": [
+        {
+          "from": "stake",
+          "to": "cr",
+          "label": "request export"
+        },
+        {
+          "from": "cr",
+          "to": "ccb",
+          "label": "+3 days, +€2.4k"
+        },
+        {
+          "from": "ccb",
+          "to": "base",
+          "label": "approved"
+        }
+      ],
+      "card": {
+        "title": "Change request #14",
+        "rows": [
+          {
+            "label": "Request",
+            "value": "CSV export"
+          },
+          {
+            "label": "Effort",
+            "value": "+3 days"
+          },
+          {
+            "label": "Cost",
+            "value": "+€2,400"
+          },
+          {
+            "label": "Decision",
+            "value": "approved for v1.1"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Prevent it upstream",
+      "narration": "A clear charter with exclusions, an agreed definition of done, and a visible backlog where new ideas wait give stakeholders a place to put requests that is not the team's ear.",
+      "highlight": [
+        "stake"
+      ],
+      "detail": "Many good ideas arrive mid-project. Sending them to a \"next release\" backlog keeps them alive without derailing the current plan. Stakeholders accept this much more readily when they can see their request was recorded and prioritised.",
+      "practice": {
+        "label": "In practice",
+        "text": "Make the cost of change visible in status reports: \"Approved changes so far: +11 days, +€9k\". It turns invisible creep into a conscious decision."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Scope creep is unpriced change; capture each addition as a change request, assess impact, let the sponsor decide, and park good ideas in a backlog.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Scope creep",
+      "url": "https://en.wikipedia.org/wiki/Scope_creep",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Change control",
+      "url": "https://en.wikipedia.org/wiki/Change_control",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What turns a change into scope creep?",
+      "options": [
+        "Any change",
+        "Adding work without assessing or approving its impact",
+        "Writing it down",
+        "Asking the sponsor"
+      ],
+      "answer": 1,
+      "explanation": "Uncontrolled change."
+    },
+    {
+      "question": "Best response to a reasonable new request?",
+      "options": [
+        "Refuse",
+        "Do it quietly",
+        "Capture it, assess the impact, and let the sponsor decide",
+        "Ignore it"
+      ],
+      "answer": 2,
+      "explanation": "Change control."
+    }
+  ]
+}

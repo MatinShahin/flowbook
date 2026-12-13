@@ -1,0 +1,216 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "quality-management",
+  "title": "Quality Management",
+  "track": "Project Management",
+  "order": 28,
+  "summary": "Plan what quality means, build it in with assurance, and check it with control: definitions of done, reviews, tests and acceptance criteria.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "quality",
+    "acceptance criteria",
+    "qa",
+    "qc"
+  ],
+  "objectives": [
+    "Plan **quality criteria**",
+    "Distinguish **assurance and control**",
+    "Use a **definition of done**"
+  ],
+  "nodes": [
+    {
+      "id": "plan",
+      "label": "Quality plan",
+      "sub": "standards · metrics",
+      "icon": "📋",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "qa",
+      "label": "Assurance",
+      "sub": "process: reviews, standards",
+      "icon": "🧭",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "build",
+      "label": "Build",
+      "icon": "🔨",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "qc",
+      "label": "Control",
+      "sub": "inspect: tests, checks",
+      "icon": "🔍",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "accept",
+      "label": "Acceptance",
+      "sub": "criteria met",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "plan",
+      "to": "qa"
+    },
+    {
+      "from": "plan",
+      "to": "build"
+    },
+    {
+      "from": "qa",
+      "to": "build"
+    },
+    {
+      "from": "build",
+      "to": "qc"
+    },
+    {
+      "from": "qc",
+      "to": "accept"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Testing quality in at the end",
+      "narration": "A reporting tool is \"finished\" and handed to testers in the last two weeks. They find 140 defects; launch slips by two months.",
+      "highlight": [
+        "qc"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Plan what quality means",
+      "narration": "Agree measurable criteria with stakeholders: reports load under 3 seconds, numbers match finance to the cent, accessible to screen readers.",
+      "keyIdea": "Quality is **planned in and built in**, not inspected in at the end.",
+      "flows": [
+        {
+          "from": "plan",
+          "to": "build",
+          "label": "criteria"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Assurance: build it right",
+      "narration": "Assurance improves the process: coding standards, peer reviews, automated tests from day one, and a definition of done for every item.",
+      "flows": [
+        {
+          "from": "plan",
+          "to": "qa",
+          "label": "standards"
+        },
+        {
+          "from": "qa",
+          "to": "build",
+          "label": "reviews + tests"
+        }
+      ],
+      "card": {
+        "title": "Definition of done",
+        "rows": [
+          {
+            "label": "Code reviewed",
+            "value": "yes"
+          },
+          {
+            "label": "Tests pass",
+            "value": "unit + integration"
+          },
+          {
+            "label": "Acceptance criteria",
+            "value": "demoed"
+          },
+          {
+            "label": "Docs updated",
+            "value": "yes"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Control: check the product",
+      "narration": "Control inspects outputs: tests, reconciliations, accessibility checks. Defects found are fixed and their causes fed back into assurance.",
+      "flows": [
+        {
+          "from": "build",
+          "to": "qc",
+          "label": "increment"
+        },
+        {
+          "from": "qc",
+          "to": "accept",
+          "label": "criteria met",
+          "kind": "data"
+        }
+      ],
+      "detail": "The cost of fixing a defect rises sharply the later it is found. A requirement misunderstanding caught in a review costs minutes; the same issue found after launch can cost weeks plus reputation. That is the economic case for assurance.",
+      "practice": {
+        "label": "In practice",
+        "text": "Track defects by where they were introduced and where they were found. If most are introduced in requirements, invest in clearer acceptance criteria rather than more testing."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Plan measurable quality criteria, use assurance to improve the process, use control to check outputs, and feed defects back into the process.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Quality assurance",
+      "url": "https://en.wikipedia.org/wiki/Quality_assurance",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Quality control",
+      "url": "https://en.wikipedia.org/wiki/Quality_control",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Quality assurance focuses on…",
+      "options": [
+        "Inspecting finished products only",
+        "Improving the process so quality is built in",
+        "Writing contracts",
+        "Budget"
+      ],
+      "answer": 1,
+      "explanation": "Process."
+    },
+    {
+      "question": "Why find defects early?",
+      "options": [
+        "It is mandatory",
+        "Fixing them gets much more expensive later",
+        "Testers are bored",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Cost of quality."
+    }
+  ]
+}

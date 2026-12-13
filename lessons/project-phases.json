@@ -1,0 +1,215 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "project-phases",
+  "title": "Project Phases: Initiate to Close",
+  "track": "Project Management",
+  "order": 21,
+  "summary": "Every project passes through initiating, planning, executing, monitoring and closing. Each has its own questions and outputs.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "project lifecycle",
+    "phases",
+    "process groups"
+  ],
+  "objectives": [
+    "Name the **five phases**",
+    "Match **outputs** to phases",
+    "Close projects **properly**"
+  ],
+  "nodes": [
+    {
+      "id": "init",
+      "label": "Initiate",
+      "sub": "why · who",
+      "icon": "🚦",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "plan",
+      "label": "Plan",
+      "sub": "what · when · how much",
+      "icon": "🗺️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "exec",
+      "label": "Execute",
+      "sub": "build",
+      "icon": "🔨",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "mon",
+      "label": "Monitor & control",
+      "sub": "track · adjust",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "close",
+      "label": "Close",
+      "sub": "handover · lessons",
+      "icon": "🏁",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "init",
+      "to": "plan"
+    },
+    {
+      "from": "plan",
+      "to": "exec"
+    },
+    {
+      "from": "exec",
+      "to": "mon"
+    },
+    {
+      "from": "exec",
+      "to": "close"
+    },
+    {
+      "from": "plan",
+      "to": "mon"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Straight to building",
+      "narration": "A team starts coding a new intranet the day it is approved. Three months later nobody agrees what \"finished\" means and the budget is gone.",
+      "highlight": [
+        "exec"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Initiate and plan",
+      "narration": "Initiation answers why and who: business case, sponsor, high-level scope. Planning answers what, when and how much: scope breakdown, schedule, budget, risks.",
+      "keyIdea": "Each phase has a **question** to answer and an **output** to show for it.",
+      "flows": [
+        {
+          "from": "init",
+          "to": "plan",
+          "label": "approved charter"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Execute and monitor together",
+      "narration": "While the team builds, monitoring compares progress with the plan and triggers corrective actions or change requests.",
+      "flows": [
+        {
+          "from": "plan",
+          "to": "exec",
+          "label": "baseline"
+        },
+        {
+          "from": "exec",
+          "to": "mon",
+          "label": "actuals"
+        },
+        {
+          "from": "plan",
+          "to": "mon",
+          "label": "baseline"
+        }
+      ],
+      "detail": "Phases overlap in practice. In agile projects, planning, executing and monitoring repeat every sprint, but the questions are the same; they are just answered in smaller, more frequent pieces.",
+      "card": {
+        "title": "Outputs by phase",
+        "rows": [
+          {
+            "label": "Initiate",
+            "value": "charter, stakeholders"
+          },
+          {
+            "label": "Plan",
+            "value": "WBS, schedule, budget"
+          },
+          {
+            "label": "Execute",
+            "value": "deliverables"
+          },
+          {
+            "label": "Close",
+            "value": "acceptance, lessons"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Close properly",
+      "narration": "Formal acceptance, handover, releasing people and contracts, and a lessons-learned session. Skipping closure leaves loose ends and repeats mistakes.",
+      "flows": [
+        {
+          "from": "exec",
+          "to": "close",
+          "label": "accepted deliverables"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Hold a short lessons-learned session at each major milestone, not only at the end, while people still remember the details."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Initiate (why), plan (what, when, cost), execute and monitor together, and close with acceptance, handover and lessons learned.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "PMI: PMBOK Guide",
+      "url": "https://www.pmi.org/standards/pmbok",
+      "publisher": "Project Management Institute"
+    },
+    {
+      "title": "Project management",
+      "url": "https://en.wikipedia.org/wiki/Project_management",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which phase produces the business case and sponsor?",
+      "options": [
+        "Closing",
+        "Initiating",
+        "Executing",
+        "Monitoring"
+      ],
+      "answer": 1,
+      "explanation": "Why and who."
+    },
+    {
+      "question": "When does monitoring and controlling happen?",
+      "options": [
+        "Only at the end",
+        "Throughout execution",
+        "Before initiation",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "Continuous."
+    }
+  ]
+}

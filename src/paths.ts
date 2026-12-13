@@ -175,10 +175,13 @@ export const PATHS: PathDef[] = [
   },
   {
     track: 'Project Management',
-    blurb: 'Plan the work, track the money and steer through risk and change.',
+    blurb: 'Run a project from idea to handover: charter, scope, estimates, schedule, money, risk, quality, people and communication.',
     modules: [
-      { title: 'Planning and control', lessons: ['critical-path', 'earned-value', 'risk-register', 'change-control'] },
-      { title: 'People and flow', lessons: ['raci-stakeholders', 'kanban-wip'] },
+      { title: 'Starting a project', lessons: ['what-is-a-project', 'project-phases', 'project-charter', 'raci-stakeholders'] },
+      { title: 'Planning', lessons: ['scope-wbs', 'estimating-techniques', 'critical-path', 'resource-levelling'] },
+      { title: 'Control and change', lessons: ['earned-value', 'change-control', 'scope-creep', 'quality-management'] },
+      { title: 'Risk and people', lessons: ['risk-register', 'risk-responses', 'communication-planning', 'kanban-wip'] },
+      { title: 'Finishing', lessons: ['project-closure'] },
     ],
   },
   {

@@ -1,0 +1,207 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "project-charter",
+  "title": "The Project Charter",
+  "track": "Project Management",
+  "order": 22,
+  "summary": "One short document that authorises the project: purpose, objectives, high-level scope, milestones, budget, risks and who is in charge.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "project charter",
+    "initiation",
+    "objectives",
+    "sponsor"
+  ],
+  "objectives": [
+    "Write a **charter**",
+    "Set **SMART objectives**",
+    "Define **exclusions**"
+  ],
+  "nodes": [
+    {
+      "id": "sponsor",
+      "label": "Sponsor",
+      "sub": "funds + authority",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "charter",
+      "label": "Charter",
+      "sub": "2 pages",
+      "icon": "📜",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "pm",
+      "label": "Project manager",
+      "sub": "named",
+      "icon": "🧭",
+      "kind": "actor",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "team",
+      "label": "Stakeholders",
+      "sub": "shared understanding",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "plan",
+      "label": "Detailed planning",
+      "icon": "🗺️",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "sponsor",
+      "to": "charter"
+    },
+    {
+      "from": "charter",
+      "to": "pm"
+    },
+    {
+      "from": "charter",
+      "to": "team"
+    },
+    {
+      "from": "charter",
+      "to": "plan"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Everyone remembers a different meeting",
+      "narration": "Three departments believe the CRM project is for different things: sales forecasting, support tickets, marketing emails. There is no written agreement.",
+      "highlight": [
+        "team"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "What goes in a charter",
+      "narration": "Purpose and objectives, high-level scope and exclusions, key milestones, budget estimate, main risks, success criteria, and the sponsor and project manager by name.",
+      "keyIdea": "The charter **authorises** the project and gives the PM **authority** to use resources.",
+      "flows": [
+        {
+          "from": "sponsor",
+          "to": "charter",
+          "label": "signs"
+        }
+      ],
+      "card": {
+        "title": "Objectives that can be checked",
+        "rows": [
+          {
+            "label": "Vague",
+            "value": "\"improve sales tracking\"",
+            "tone": "bad"
+          },
+          {
+            "label": "SMART",
+            "value": "forecast accuracy ±10%"
+          },
+          {
+            "label": "By when",
+            "value": "30 June"
+          },
+          {
+            "label": "Measured by",
+            "value": "monthly report"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Align everyone on one page",
+      "narration": "The charter is shared with stakeholders. Disagreements surface now, when they are cheap to resolve, instead of in month five.",
+      "flows": [
+        {
+          "from": "charter",
+          "to": "team",
+          "label": "review"
+        },
+        {
+          "from": "charter",
+          "to": "pm",
+          "label": "authority"
+        }
+      ],
+      "detail": "Writing \"out of scope\" items is as valuable as scope itself. \"Marketing emails are out of scope for phase 1\" prevents months of quiet expectation that the team will deliver them."
+    },
+    {
+      "phase": "action",
+      "title": "Basis for detailed planning",
+      "narration": "With purpose, scope and constraints agreed, the team can plan in detail. Changes to the charter itself go back to the sponsor.",
+      "flows": [
+        {
+          "from": "charter",
+          "to": "plan",
+          "label": "baseline"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Keep the charter short enough that people actually read it, ideally two pages. Link to detail elsewhere."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "A charter states purpose, measurable objectives, scope and exclusions, milestones, budget, risks and roles, and is signed by the sponsor.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Project charter",
+      "url": "https://en.wikipedia.org/wiki/Project_charter",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "SMART criteria",
+      "url": "https://en.wikipedia.org/wiki/SMART_criteria",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Who typically signs the charter?",
+      "options": [
+        "A developer",
+        "The project sponsor",
+        "A customer at random",
+        "Nobody"
+      ],
+      "answer": 1,
+      "explanation": "Authority."
+    },
+    {
+      "question": "Why list what is out of scope?",
+      "options": [
+        "To fill space",
+        "To prevent unspoken expectations later",
+        "Legal requirement",
+        "To lower cost"
+      ],
+      "answer": 1,
+      "explanation": "Clear boundaries."
+    }
+  ]
+}

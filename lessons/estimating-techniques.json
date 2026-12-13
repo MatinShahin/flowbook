@@ -1,0 +1,230 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "estimating-techniques",
+  "title": "Estimating Techniques",
+  "track": "Project Management",
+  "order": 24,
+  "summary": "Analogous, parametric, three-point and bottom-up estimates, and how to communicate a range instead of a falsely precise number.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "estimation",
+    "pert",
+    "three-point",
+    "planning"
+  ],
+  "objectives": [
+    "Use **analogous and parametric** estimates",
+    "Compute **three-point** estimates",
+    "Communicate **ranges**"
+  ],
+  "nodes": [
+    {
+      "id": "wp",
+      "label": "Work package",
+      "sub": "payee screen",
+      "icon": "📦",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ana",
+      "label": "Analogous",
+      "sub": "like last time",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "par",
+      "label": "Parametric",
+      "sub": "rate × size",
+      "icon": "📐",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "three",
+      "label": "Three-point",
+      "sub": "O · M · P",
+      "icon": "🎯",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "range",
+      "label": "Estimate range",
+      "sub": "6–11 days",
+      "icon": "📊",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "wp",
+      "to": "ana"
+    },
+    {
+      "from": "wp",
+      "to": "par"
+    },
+    {
+      "from": "wp",
+      "to": "three"
+    },
+    {
+      "from": "ana",
+      "to": "range"
+    },
+    {
+      "from": "par",
+      "to": "range"
+    },
+    {
+      "from": "three",
+      "to": "range"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"How long? Just give me a number\"",
+      "narration": "A stakeholder wants one number for a new payee screen. The developer says \"five days\", it takes eleven, and trust erodes.",
+      "highlight": [
+        "wp"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Analogous and parametric",
+      "narration": "Analogous: \"the last payee screen took 8 days\". Parametric: \"screens take 1.5 days per form field; this has 6 fields: 9 days\". Both are quick, using history.",
+      "keyIdea": "Estimates are **ranges with confidence**, not promises.",
+      "flows": [
+        {
+          "from": "wp",
+          "to": "ana",
+          "label": "8 days"
+        },
+        {
+          "from": "wp",
+          "to": "par",
+          "label": "9 days"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Three-point (PERT)",
+      "narration": "Ask for optimistic, most likely and pessimistic: 5, 8 and 14 days. The weighted mean is (O + 4M + P) / 6 = 8.5 days, with a spread of about (P − O) / 6.",
+      "flows": [
+        {
+          "from": "wp",
+          "to": "three",
+          "label": "O 5, M 8, P 14"
+        },
+        {
+          "from": "three",
+          "to": "range",
+          "label": "8.5 ± 1.5"
+        }
+      ],
+      "detail": "The pessimistic value is where the real information hides: asking \"what could go wrong?\" surfaces integration problems and unclear requirements early. Summing many three-point estimates gives a project range, and the risk of the whole schedule.",
+      "card": {
+        "title": "Three-point estimate",
+        "rows": [
+          {
+            "label": "Optimistic",
+            "value": "5 days",
+            "bar": 0.36
+          },
+          {
+            "label": "Most likely",
+            "value": "8 days",
+            "bar": 0.57
+          },
+          {
+            "label": "Pessimistic",
+            "value": "14 days",
+            "bar": 1.0
+          },
+          {
+            "label": "PERT mean",
+            "value": "8.5 days",
+            "bar": 0.61,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Communicate a range",
+      "narration": "Report \"8 to 11 days, most likely 9\" with the assumptions. Bottom-up totals from work packages then give the project estimate.",
+      "flows": [
+        {
+          "from": "ana",
+          "to": "range",
+          "label": "compare"
+        },
+        {
+          "from": "par",
+          "to": "range",
+          "label": "compare"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Track estimate versus actual for every work package. After a few months the team's historical error tells you how wide your ranges should really be."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Use analogous and parametric estimates for speed, three-point for uncertainty, bottom-up for totals, and always communicate ranges with assumptions.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Three-point estimation",
+      "url": "https://en.wikipedia.org/wiki/Three-point_estimation",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "PERT",
+      "url": "https://en.wikipedia.org/wiki/Program_evaluation_and_review_technique",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "PERT mean for O=4, M=6, P=14?",
+      "options": [
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "answer": 1,
+      "explanation": "(4 + 24 + 14) / 6 = 7."
+    },
+    {
+      "question": "Why give a range instead of one number?",
+      "options": [
+        "It sounds smarter",
+        "It communicates real uncertainty and sets honest expectations",
+        "Required by law",
+        "It is shorter"
+      ],
+      "answer": 1,
+      "explanation": "Honest uncertainty."
+    }
+  ]
+}
