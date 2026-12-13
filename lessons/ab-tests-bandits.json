@@ -1,0 +1,237 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ab-tests-bandits",
+  "title": "A/B Tests vs Multi-Armed Bandits",
+  "track": "AIOps & MLOps",
+  "order": 30,
+  "summary": "Fixed splits give clean answers; bandits shift traffic to winners while learning. Know when each fits.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "a/b testing",
+    "bandits",
+    "experimentation",
+    "thompson sampling"
+  ],
+  "objectives": [
+    "Contrast **A/B** and **bandits**",
+    "Explain **Thompson sampling**",
+    "Choose by **decision type**"
+  ],
+  "nodes": [
+    {
+      "id": "users",
+      "label": "Visitors",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "alloc",
+      "label": "Allocator",
+      "sub": "split or bandit",
+      "icon": "🎰",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "a",
+      "label": "Variant A",
+      "icon": "🅰️",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "b",
+      "label": "Variant B",
+      "icon": "🅱️",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "c",
+      "label": "Variant C",
+      "icon": "🅲",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "reward",
+      "label": "Rewards",
+      "sub": "clicks · buys",
+      "icon": "🏁",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "alloc"
+    },
+    {
+      "from": "alloc",
+      "to": "a"
+    },
+    {
+      "from": "alloc",
+      "to": "b"
+    },
+    {
+      "from": "alloc",
+      "to": "c"
+    },
+    {
+      "from": "a",
+      "to": "reward"
+    },
+    {
+      "from": "b",
+      "to": "reward"
+    },
+    {
+      "from": "c",
+      "to": "reward"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Three headlines, one homepage",
+      "narration": "An editor has three headlines for a big story. A two-week A/B test would be pointless: the story is only news today.",
+      "highlight": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A/B: fixed split, clean inference",
+      "narration": "A classic test splits traffic evenly for a planned duration, then compares. It gives unbiased estimates but sends many users to losing variants.",
+      "keyIdea": "**A/B tests** optimise learning; **bandits** optimise reward while learning.",
+      "flows": [
+        {
+          "from": "alloc",
+          "to": "a",
+          "label": "33%"
+        },
+        {
+          "from": "alloc",
+          "to": "b",
+          "label": "33%"
+        },
+        {
+          "from": "alloc",
+          "to": "c",
+          "label": "33%"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Bandit: shift toward winners",
+      "narration": "A bandit updates its belief about each variant after every result and sends more traffic to the likely best, while still exploring the others.",
+      "flows": [
+        {
+          "from": "a",
+          "to": "reward",
+          "label": "clicks"
+        },
+        {
+          "from": "b",
+          "to": "reward",
+          "label": "clicks"
+        },
+        {
+          "from": "alloc",
+          "to": "b",
+          "label": "71% now"
+        }
+      ],
+      "detail": "Thompson sampling is a popular method: for each visitor, sample a plausible click rate for every variant from its current distribution and show the highest. Uncertain variants still win sometimes, which is how exploration happens naturally.",
+      "card": {
+        "title": "Traffic after 2 hours",
+        "rows": [
+          {
+            "label": "Headline A",
+            "value": "12%",
+            "bar": 0.12
+          },
+          {
+            "label": "Headline B",
+            "value": "71%",
+            "bar": 0.71,
+            "tone": "good"
+          },
+          {
+            "label": "Headline C",
+            "value": "17%",
+            "bar": 0.17
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "When to use which",
+      "narration": "Use bandits for short-lived choices and continuous optimisation, like headlines or recommendations. Use A/B tests when you need a trustworthy effect size for a lasting decision, or effects show up slowly.",
+      "highlight": [
+        "alloc"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Bandits react to novelty and time-of-day shifts, which can mislead; if the decision matters long term, confirm with a properly sized A/B test."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "A/B tests give clean estimates at the cost of regret; bandits shift traffic to winners while exploring, ideal for short-lived optimisation.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Multi-armed bandit",
+      "url": "https://en.wikipedia.org/wiki/Multi-armed_bandit",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "A Tutorial on Thompson Sampling",
+      "url": "https://arxiv.org/abs/1707.02038",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "When is a bandit a better fit than an A/B test?",
+      "options": [
+        "For long-term pricing decisions",
+        "For short-lived choices like today's headline",
+        "Never",
+        "Only offline"
+      ],
+      "answer": 1,
+      "explanation": "Short-lived optimisation."
+    },
+    {
+      "question": "What does Thompson sampling do?",
+      "options": [
+        "Picks randomly forever",
+        "Samples plausible rates per variant and shows the highest",
+        "Always shows the first variant",
+        "Stops exploring"
+      ],
+      "answer": 1,
+      "explanation": "Probability matching."
+    }
+  ]
+}

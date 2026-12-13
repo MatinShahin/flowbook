@@ -1,0 +1,214 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "model-registry",
+  "title": "Model Registry & Promotion",
+  "track": "AIOps & MLOps",
+  "order": 26,
+  "summary": "A single catalog of model versions with stages, approvals and metadata, so production always runs a known, reviewed model.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "model registry",
+    "governance",
+    "promotion",
+    "mlops"
+  ],
+  "objectives": [
+    "Register **model versions**",
+    "Gate promotion with **approval**",
+    "Serve via **aliases**"
+  ],
+  "nodes": [
+    {
+      "id": "run",
+      "label": "Chosen run",
+      "icon": "🏆",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "reg",
+      "label": "Model registry",
+      "sub": "versions + metadata",
+      "icon": "📚",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "stage",
+      "label": "Staging",
+      "sub": "shadow tests",
+      "icon": "🧪",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "approve",
+      "label": "Approval",
+      "sub": "owner + risk",
+      "icon": "✅",
+      "kind": "actor",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "prod",
+      "label": "Production alias",
+      "sub": "fraud@prod → v14",
+      "icon": "🚀",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "run",
+      "to": "reg"
+    },
+    {
+      "from": "reg",
+      "to": "stage"
+    },
+    {
+      "from": "reg",
+      "to": "approve"
+    },
+    {
+      "from": "approve",
+      "to": "prod"
+    },
+    {
+      "from": "stage",
+      "to": "approve",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Which model is in production?",
+      "narration": "Three teams deploy models by copying files to servers. During an incident, nobody can say which version is running or who approved it.",
+      "highlight": [
+        "prod"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Register versions",
+      "narration": "Every candidate becomes a numbered version in the registry with its metrics, lineage, model card and owner.",
+      "keyIdea": "Deploy **registered versions** through **aliases**, never loose files.",
+      "flows": [
+        {
+          "from": "run",
+          "to": "reg",
+          "label": "register v14"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Test, then approve",
+      "narration": "v14 runs in staging against shadow traffic. The owner and, for high-risk models, a reviewer approve promotion.",
+      "flows": [
+        {
+          "from": "reg",
+          "to": "stage",
+          "label": "deploy v14"
+        },
+        {
+          "from": "reg",
+          "to": "approve",
+          "label": "request"
+        }
+      ],
+      "card": {
+        "title": "v14 promotion checklist",
+        "rows": [
+          {
+            "label": "Offline metrics",
+            "value": "beats v13",
+            "tone": "good"
+          },
+          {
+            "label": "Shadow test",
+            "value": "7 days clean",
+            "tone": "good"
+          },
+          {
+            "label": "Fairness check",
+            "value": "passed",
+            "tone": "good"
+          },
+          {
+            "label": "Approver",
+            "value": "risk team"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Move the alias",
+      "narration": "Production serves whatever the \"prod\" alias points to. Promotion moves the alias to v14; rollback moves it back to v13 in seconds.",
+      "flows": [
+        {
+          "from": "approve",
+          "to": "prod",
+          "label": "fraud@prod → v14"
+        }
+      ],
+      "detail": "Aliases decouple serving code from version numbers. The service always loads \"fraud@prod\", and the registry records every alias change with who made it and when, giving a complete deployment history for audits.",
+      "practice": {
+        "label": "In production",
+        "text": "Share one registry across workspaces or environments so the exact same artifact moves from dev to prod; rebuilding a model per environment invites subtle differences."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Register every version with metadata, test and approve, and serve through aliases that make promotion and rollback instant and audited.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "MLflow Model Registry",
+      "url": "https://mlflow.org/docs/latest/ml/model-registry/",
+      "publisher": "MLflow"
+    },
+    {
+      "title": "Azure ML registries",
+      "url": "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-manage-registries",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why serve models through an alias like \"prod\"?",
+      "options": [
+        "Shorter names",
+        "Promotion and rollback become a quick, audited alias change",
+        "Required by Python",
+        "Faster inference"
+      ],
+      "answer": 1,
+      "explanation": "Decoupled deployment."
+    },
+    {
+      "question": "What belongs with a registered model version?",
+      "options": [
+        "Nothing",
+        "Metrics, lineage, model card and owner",
+        "Only the file",
+        "User passwords"
+      ],
+      "answer": 1,
+      "explanation": "Metadata."
+    }
+  ]
+}

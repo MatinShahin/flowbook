@@ -138,10 +138,12 @@ export const PATHS: PathDef[] = [
   },
   {
     track: 'AIOps & MLOps',
-    blurb: 'Ship models like software and let machines help run the machines.',
+    blurb: 'Ship models like software and let machines help run the machines: data and experiments, pipelines, serving, and AI-assisted operations.',
     modules: [
-      { title: 'Models in production', lessons: ['mlops-lifecycle', 'feature-store', 'shadow-model-rollout', 'data-drift'] },
-      { title: 'AI for operations', lessons: ['anomaly-detection', 'aiops-alert-to-fix'] },
+      { title: 'Data and experiments', lessons: ['mlops-lifecycle', 'data-versioning', 'experiment-tracking', 'feature-store'] },
+      { title: 'Pipelines and releases', lessons: ['model-registry', 'ml-cicd-ct', 'shadow-model-rollout', 'ab-tests-bandits'] },
+      { title: 'Serving and monitoring', lessons: ['model-serving-batch-realtime', 'data-drift', 'predictive-ml-agent-tools'] },
+      { title: 'AI for operations', lessons: ['aiops-ingestion-normalization', 'anomaly-detection', 'aiops-event-correlation', 'aiops-root-cause-analysis', 'aiops-capacity-forecast', 'aiops-alert-to-fix'] },
     ],
   },
   {

@@ -1,0 +1,211 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "aiops-root-cause-analysis",
+  "title": "Automated Root Cause Analysis",
+  "track": "AIOps & MLOps",
+  "order": 22,
+  "summary": "Narrow from \"something is wrong\" to \"this change in this component\": change correlation, dependency walking and LLM-assisted investigation.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "aiops",
+    "root cause analysis",
+    "incident response",
+    "llm"
+  ],
+  "objectives": [
+    "Rank **changes** as suspects",
+    "Walk **dependencies**",
+    "Use agents for **evidence**, humans for decisions"
+  ],
+  "nodes": [
+    {
+      "id": "inc",
+      "label": "Incident",
+      "sub": "checkout errors",
+      "icon": "📌",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "changes",
+      "label": "Change log",
+      "sub": "deploys · configs",
+      "icon": "📝",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "graph",
+      "label": "Dependency walk",
+      "icon": "🕸️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "llm",
+      "label": "Investigation agent",
+      "sub": "queries · summarises",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "human",
+      "label": "On-call",
+      "sub": "decides",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "inc",
+      "to": "graph"
+    },
+    {
+      "from": "changes",
+      "to": "graph"
+    },
+    {
+      "from": "graph",
+      "to": "llm"
+    },
+    {
+      "from": "llm",
+      "to": "human"
+    },
+    {
+      "from": "changes",
+      "to": "llm",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Errors up, cause unknown",
+      "narration": "Checkout errors jump to 8 percent at 10:04. Thirty services are involved and four teams deployed something this morning.",
+      "highlight": [
+        "inc"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Start from changes",
+      "narration": "Most incidents follow a change. Rank recent deploys and config edits by how close they are in time and in the dependency graph.",
+      "keyIdea": "First question in any incident: **what changed?**",
+      "flows": [
+        {
+          "from": "changes",
+          "to": "graph",
+          "label": "4 changes since 09:00"
+        }
+      ],
+      "card": {
+        "title": "Suspect ranking",
+        "rows": [
+          {
+            "label": "payments v3.2 deploy",
+            "value": "10:01, 1 hop",
+            "bar": 0.88,
+            "tone": "bad"
+          },
+          {
+            "label": "CDN config edit",
+            "value": "09:12, 3 hops",
+            "bar": 0.32
+          },
+          {
+            "label": "search v1.9 deploy",
+            "value": "09:40, unrelated",
+            "bar": 0.08
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Walk the dependencies",
+      "narration": "From the failing service, follow calls downstream and check which dependency's error rate rose first.",
+      "flows": [
+        {
+          "from": "inc",
+          "to": "graph",
+          "label": "checkout"
+        },
+        {
+          "from": "graph",
+          "to": "llm",
+          "label": "payments errors started 10:02"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Agent gathers evidence",
+      "narration": "An investigation agent runs read-only queries, pulls error samples and the diff of the suspect deploy, and writes a short summary with links.",
+      "flows": [
+        {
+          "from": "llm",
+          "to": "human",
+          "label": "likely: payments v3.2 null currency"
+        }
+      ],
+      "detail": "The agent's job is to save the first twenty minutes of clicking between dashboards, not to decide. It should show the queries it ran and the evidence it used, so the engineer can verify in seconds and spot when it is wrong.",
+      "practice": {
+        "label": "In production",
+        "text": "Give investigation agents read-only access by default; any remediation, like a rollback, is proposed for a human to approve. Track how often the top suspect was right to build trust."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Rank recent changes, walk the dependency graph for the earliest failure, and let an agent gather evidence for a human to decide.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/",
+      "publisher": "Google SRE"
+    },
+    {
+      "title": "Azure Monitor: Issues and investigations",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/aiops/aiops-machine-learning",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is the most useful first question in an incident?",
+      "options": [
+        "Who is on holiday?",
+        "What changed recently?",
+        "Which language is it in?",
+        "How old is the server?"
+      ],
+      "answer": 1,
+      "explanation": "Changes."
+    },
+    {
+      "question": "What access should an RCA agent have by default?",
+      "options": [
+        "Full admin",
+        "Read-only, with remediation proposed for human approval",
+        "None",
+        "Delete rights"
+      ],
+      "answer": 1,
+      "explanation": "Least privilege."
+    }
+  ]
+}

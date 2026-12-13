@@ -1,0 +1,193 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "aiops-capacity-forecast",
+  "title": "Capacity Forecasting",
+  "track": "AIOps & MLOps",
+  "order": 23,
+  "summary": "Predict when a resource will run out using trend and seasonality, so you add capacity before users feel it.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "forecasting",
+    "capacity planning",
+    "time series",
+    "aiops"
+  ],
+  "objectives": [
+    "Decompose **trend and seasonality**",
+    "Forecast with **intervals**",
+    "Convert forecasts into **actions**"
+  ],
+  "nodes": [
+    {
+      "id": "hist",
+      "label": "90 days of usage",
+      "sub": "disk · CPU",
+      "icon": "📈",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "model",
+      "label": "Forecast model",
+      "sub": "trend + seasonality",
+      "icon": "🔮",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "band",
+      "label": "Forecast + interval",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "ticket",
+      "label": "Capacity ticket",
+      "sub": "act in 3 weeks",
+      "icon": "🎫",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "hist",
+      "to": "model"
+    },
+    {
+      "from": "model",
+      "to": "band"
+    },
+    {
+      "from": "band",
+      "to": "ticket"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Disk full on a Sunday",
+      "narration": "A log database fills its disk at 03:00 on a Sunday. Growth had been steady for months; nobody projected it forward.",
+      "highlight": [
+        "hist"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Decompose the history",
+      "narration": "Usage = trend (steady growth) + seasonality (weekday peaks, month-end) + noise. Models fit each part separately.",
+      "keyIdea": "Forecast with **trend + seasonality**, and always report an **interval**, not one number.",
+      "flows": [
+        {
+          "from": "hist",
+          "to": "model",
+          "label": "daily series"
+        }
+      ],
+      "detail": "A straight line through the data misses weekly peaks and will be late by exactly the size of the Monday spike. Seasonal models catch those cycles, and holidays or launches can be added as known events."
+    },
+    {
+      "phase": "action",
+      "title": "Project with uncertainty",
+      "narration": "The model projects 60 days ahead with a confidence band. The upper edge crosses 90 percent capacity in about 24 days.",
+      "flows": [
+        {
+          "from": "model",
+          "to": "band",
+          "label": "forecast"
+        }
+      ],
+      "card": {
+        "title": "Disk forecast",
+        "rows": [
+          {
+            "label": "Today",
+            "value": "71%",
+            "bar": 0.71
+          },
+          {
+            "label": "+14 days",
+            "value": "81%",
+            "bar": 0.81
+          },
+          {
+            "label": "+24 days (upper band)",
+            "value": "90%",
+            "bar": 0.9,
+            "tone": "bad"
+          },
+          {
+            "label": "+30 days (median)",
+            "value": "89%",
+            "bar": 0.89
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Turn forecasts into tickets",
+      "narration": "When the upper band crosses the threshold within the lead time needed, a ticket opens for the owning team, with the chart attached.",
+      "flows": [
+        {
+          "from": "band",
+          "to": "ticket",
+          "label": "act within 3 weeks"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Compare forecasts with what actually happened every month. A forecast nobody checks drifts silently; tracking its error keeps it honest."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Decompose usage into trend and seasonality, forecast with intervals, and open tickets when the upper band crosses limits within lead time.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Forecasting: Principles and Practice",
+      "url": "https://otexts.com/fpp3/",
+      "publisher": "Hyndman & Athanasopoulos"
+    },
+    {
+      "title": "Capacity planning",
+      "url": "https://en.wikipedia.org/wiki/Capacity_planning",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why report a forecast interval?",
+      "options": [
+        "It looks scientific",
+        "It shows uncertainty so you can plan for the bad case",
+        "It is required",
+        "It is smaller"
+      ],
+      "answer": 1,
+      "explanation": "Plan for risk."
+    },
+    {
+      "question": "What does a straight-line trend miss?",
+      "options": [
+        "Growth",
+        "Weekly and monthly seasonal peaks",
+        "Units",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Seasonality."
+    }
+  ]
+}

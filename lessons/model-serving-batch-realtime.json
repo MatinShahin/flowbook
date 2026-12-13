@@ -1,0 +1,231 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "model-serving-batch-realtime",
+  "title": "Model Serving: Batch vs Real-Time",
+  "track": "AIOps & MLOps",
+  "order": 28,
+  "summary": "Score millions of rows overnight or answer one request in 20 ms. Pick the pattern by latency need, freshness and cost.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "model serving",
+    "batch inference",
+    "real-time inference",
+    "mlops"
+  ],
+  "objectives": [
+    "Choose **batch** vs **real-time**",
+    "Combine in **hybrid** patterns",
+    "Avoid **training-serving skew**"
+  ],
+  "nodes": [
+    {
+      "id": "lake",
+      "label": "Customer table",
+      "sub": "12 M rows",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "batch",
+      "label": "Batch job",
+      "sub": "nightly",
+      "icon": "🗓️",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "scores",
+      "label": "Score table",
+      "sub": "churn risk",
+      "icon": "📋",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "api",
+      "label": "App request",
+      "sub": "card payment",
+      "icon": "💳",
+      "kind": "actor",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "online",
+      "label": "Online endpoint",
+      "sub": "p95 25 ms",
+      "icon": "⚡",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "feat",
+      "label": "Online features",
+      "sub": "last 5 min",
+      "icon": "🧮",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "lake",
+      "to": "batch"
+    },
+    {
+      "from": "batch",
+      "to": "scores"
+    },
+    {
+      "from": "api",
+      "to": "online"
+    },
+    {
+      "from": "online",
+      "to": "feat"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Two models, two needs",
+      "narration": "Marketing wants churn risk for every customer each morning. Payments needs a fraud score for each card swipe before it is approved.",
+      "highlight": [
+        "lake",
+        "api"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Batch: score everything on a schedule",
+      "narration": "A nightly job scores all customers in bulk on cheap, scalable compute and writes results to a table that apps read.",
+      "keyIdea": "**Batch** when results can be precomputed; **real-time** when the input only exists at request time.",
+      "flows": [
+        {
+          "from": "lake",
+          "to": "batch",
+          "label": "12 M rows"
+        },
+        {
+          "from": "batch",
+          "to": "scores",
+          "label": "churn scores",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Real-time: one request, now",
+      "narration": "The fraud model runs behind a low-latency endpoint, reading fresh features like \"transactions in the last 5 minutes\".",
+      "flows": [
+        {
+          "from": "api",
+          "to": "online",
+          "label": "score txn"
+        },
+        {
+          "from": "online",
+          "to": "feat",
+          "label": "fetch features"
+        },
+        {
+          "from": "online",
+          "to": "api",
+          "label": "risk 0.91: block",
+          "kind": "response"
+        }
+      ],
+      "card": {
+        "title": "Compare",
+        "rows": [
+          {
+            "label": "Batch latency",
+            "value": "hours",
+            "bar": 0.9
+          },
+          {
+            "label": "Batch cost / score",
+            "value": "very low",
+            "bar": 0.1,
+            "tone": "good"
+          },
+          {
+            "label": "Online latency",
+            "value": "25 ms",
+            "bar": 0.05,
+            "tone": "good"
+          },
+          {
+            "label": "Online cost / score",
+            "value": "higher",
+            "bar": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Hybrid patterns",
+      "narration": "Precompute what you can in batch (customer profile embeddings) and combine with real-time signals at request time.",
+      "highlight": [
+        "feat"
+      ],
+      "detail": "Real-time endpoints must be provisioned for peak load and stay warm, which costs money even when idle. Moving any part of the computation to batch, such as long-term customer features, lowers latency and cost of the online path.",
+      "practice": {
+        "label": "In production",
+        "text": "Make sure features are computed the same way in batch training and online serving; training-serving skew is a classic silent accuracy killer."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Use batch for precomputable scores at low cost, real-time for request-time inputs, and hybrids with consistent features.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Azure ML: batch endpoints",
+      "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-endpoints-batch",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Azure ML: online endpoints",
+      "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-endpoints-online",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which suits a card-payment fraud check?",
+      "options": [
+        "Nightly batch",
+        "Real-time endpoint",
+        "Monthly report",
+        "Email"
+      ],
+      "answer": 1,
+      "explanation": "Needs request-time input."
+    },
+    {
+      "question": "What is training-serving skew?",
+      "options": [
+        "A GPU fault",
+        "Features computed differently in training and serving",
+        "A billing error",
+        "Slow disks"
+      ],
+      "answer": 1,
+      "explanation": "Inconsistent features."
+    }
+  ]
+}

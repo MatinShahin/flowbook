@@ -1,0 +1,213 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "predictive-ml-agent-tools",
+  "title": "Predictive Models as Agent Tools",
+  "track": "AIOps & MLOps",
+  "order": 29,
+  "summary": "Let an LLM agent call your classical ML models, like forecasts and risk scores, as tools, instead of asking it to guess numbers.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "agents",
+    "tools",
+    "predictive ml",
+    "forecasting"
+  ],
+  "objectives": [
+    "Expose **ML models as tools**",
+    "Combine with **live data**",
+    "Explain with **tool outputs**"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Planner",
+      "sub": "\"order more?\"",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "agent",
+      "label": "Agent",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "fc",
+      "label": "Demand forecast",
+      "sub": "tool",
+      "icon": "📈",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "stock",
+      "label": "Inventory API",
+      "sub": "tool",
+      "icon": "📦",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "answer",
+      "label": "Recommendation",
+      "sub": "with numbers",
+      "icon": "📋",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "fc"
+    },
+    {
+      "from": "agent",
+      "to": "stock"
+    },
+    {
+      "from": "agent",
+      "to": "answer"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The model guessed the forecast",
+      "narration": "A planner asks an assistant how much stock to order. The LLM writes a confident number it made up from general knowledge.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "agent",
+          "label": "how many to order?"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Wrap models as tools",
+      "narration": "The trained demand-forecast model is exposed as a tool with a typed schema: product, store, horizon. The agent calls it instead of guessing.",
+      "keyIdea": "LLMs **orchestrate and explain**; specialised models **predict**.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "fc",
+          "label": "forecast(sku=118, weeks=4)"
+        },
+        {
+          "from": "fc",
+          "to": "agent",
+          "label": "1,240 ± 160 units",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Combine with live data",
+      "narration": "The agent also reads current stock and lead times, then computes the order with the forecast's upper range as safety margin.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "stock",
+          "label": "on hand: 410"
+        }
+      ],
+      "card": {
+        "title": "Tool results",
+        "rows": [
+          {
+            "label": "Forecast (4 wks)",
+            "value": "1,240 ± 160"
+          },
+          {
+            "label": "On hand",
+            "value": "410"
+          },
+          {
+            "label": "Lead time",
+            "value": "9 days"
+          },
+          {
+            "label": "Suggested order",
+            "value": "990 units",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Explain with sources",
+      "narration": "The answer shows the numbers each tool returned and how they were combined, so the planner can check and adjust.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "answer",
+          "label": "recommendation",
+          "kind": "data"
+        }
+      ],
+      "detail": "The arithmetic itself can also be a tool or code execution rather than model reasoning. Returning uncertainty ranges from the forecast tool lets the agent explain risk honestly instead of presenting one false-precise number.",
+      "practice": {
+        "label": "In production",
+        "text": "Version tool contracts like APIs, include model version in tool responses, and log every tool call; when a recommendation is questioned, you can replay exactly what the agent saw."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Expose predictive models as typed tools, combine them with live data, let code do the maths, and explain answers with the tool outputs.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Tool use with Claude",
+      "url": "https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview",
+      "publisher": "Anthropic docs"
+    },
+    {
+      "title": "Forecasting: Principles and Practice",
+      "url": "https://otexts.com/fpp3/",
+      "publisher": "OTexts"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why give the agent a forecast tool?",
+      "options": [
+        "To use more tokens",
+        "So numbers come from a trained model instead of being guessed",
+        "For speed only",
+        "It is required"
+      ],
+      "answer": 1,
+      "explanation": "Grounded predictions."
+    },
+    {
+      "question": "What should a forecast tool ideally return?",
+      "options": [
+        "A single number",
+        "A prediction with an uncertainty range and model version",
+        "A chart image only",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Honest uncertainty."
+    }
+  ]
+}

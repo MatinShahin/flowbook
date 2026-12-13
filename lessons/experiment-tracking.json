@@ -1,0 +1,189 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "experiment-tracking",
+  "title": "Experiment Tracking",
+  "track": "AIOps & MLOps",
+  "order": 25,
+  "summary": "Log every training run's parameters, metrics and artifacts so you can compare, reproduce and pick the best model with evidence.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "experiment tracking",
+    "mlflow",
+    "hyperparameters",
+    "mlops"
+  ],
+  "objectives": [
+    "Log runs **automatically**",
+    "**Compare** runs",
+    "Promote with **evidence**"
+  ],
+  "nodes": [
+    {
+      "id": "runs",
+      "label": "Training runs",
+      "sub": "42 this week",
+      "icon": "🏃",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "tracker",
+      "label": "Tracking server",
+      "sub": "params · metrics · files",
+      "icon": "📒",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "compare",
+      "label": "Comparison view",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "best",
+      "label": "Chosen run",
+      "sub": "registered",
+      "icon": "🏆",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "runs",
+      "to": "tracker"
+    },
+    {
+      "from": "tracker",
+      "to": "compare"
+    },
+    {
+      "from": "compare",
+      "to": "best"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "final_v3_really_final.ipynb",
+      "narration": "A data scientist got 0.91 F1 two weeks ago but cannot remember which learning rate, features or data produced it.",
+      "highlight": [
+        "runs"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Log every run automatically",
+      "narration": "Each run logs parameters, metrics per epoch, the code version, and artifacts such as the model file and plots.",
+      "keyIdea": "If a run is not logged, it **did not happen** as far as the team is concerned.",
+      "flows": [
+        {
+          "from": "runs",
+          "to": "tracker",
+          "label": "params + metrics + artifacts",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Compare runs side by side",
+      "narration": "The tracker lists runs with their settings and scores. Sorting and plotting reveal which choices matter.",
+      "flows": [
+        {
+          "from": "tracker",
+          "to": "compare",
+          "label": "42 runs"
+        }
+      ],
+      "detail": "Logging the validation metric per epoch, not just the final value, shows overfitting at a glance: training loss keeps falling while validation flattens or rises. Saved artifacts let you reload any run's model without retraining.",
+      "card": {
+        "title": "Top runs",
+        "rows": [
+          {
+            "label": "run 31: lr 3e-4, 20 ep",
+            "value": "F1 0.912",
+            "bar": 0.91,
+            "tone": "good"
+          },
+          {
+            "label": "run 27: lr 1e-3, 20 ep",
+            "value": "F1 0.887",
+            "bar": 0.89
+          },
+          {
+            "label": "run 12: lr 3e-4, 5 ep",
+            "value": "F1 0.851",
+            "bar": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Promote with evidence",
+      "narration": "The chosen run is registered as a model version, carrying its metrics and lineage with it.",
+      "flows": [
+        {
+          "from": "compare",
+          "to": "best",
+          "label": "register run 31"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Use autologging integrations so tracking needs no extra code, and tag runs with the experiment question they answer; a year later, tags explain why a run exists."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Log parameters, metrics, code and artifacts for every run, compare runs side by side, and promote the winner with its evidence.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "MLflow Tracking",
+      "url": "https://mlflow.org/docs/latest/ml/tracking/",
+      "publisher": "MLflow"
+    },
+    {
+      "title": "Track ML experiments with MLflow and Azure ML",
+      "url": "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-use-mlflow-cli-runs",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What should an experiment tracker record?",
+      "options": [
+        "Only the final accuracy",
+        "Parameters, metrics, code version and artifacts",
+        "Only the model file",
+        "Emails"
+      ],
+      "answer": 1,
+      "explanation": "Complete run record."
+    },
+    {
+      "question": "Why log validation metrics per epoch?",
+      "options": [
+        "Prettier charts",
+        "To spot overfitting and the best stopping point",
+        "Required by GPUs",
+        "To save disk"
+      ],
+      "answer": 1,
+      "explanation": "Learning curves."
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "aiops-event-correlation",
+  "title": "Event Correlation & Noise Reduction",
+  "track": "AIOps & MLOps",
+  "order": 21,
+  "summary": "Turn an alert storm into one incident: deduplicate, group by time and topology, and suppress symptoms of a known cause.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "aiops",
+    "alerting",
+    "correlation",
+    "noise reduction"
+  ],
+  "objectives": [
+    "**Deduplicate** alerts",
+    "Group by **time and topology**",
+    "Surface the **probable cause**"
+  ],
+  "metrics": [
+    {
+      "id": "n",
+      "label": "Items for on-call"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "alerts",
+      "label": "Alert storm",
+      "sub": "1,240 alerts",
+      "icon": "🚨",
+      "kind": "queue",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "dedupe",
+      "label": "Deduplicate",
+      "icon": "🧹",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "topo",
+      "label": "Topology",
+      "sub": "dependency graph",
+      "icon": "🕸️",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "group",
+      "label": "Group",
+      "sub": "time + topology",
+      "icon": "🧩",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "inc",
+      "label": "Incident",
+      "sub": "1 root, 3 symptoms",
+      "icon": "📌",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "alerts",
+      "to": "dedupe"
+    },
+    {
+      "from": "dedupe",
+      "to": "group"
+    },
+    {
+      "from": "topo",
+      "to": "group"
+    },
+    {
+      "from": "group",
+      "to": "inc"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "1,240 alerts in ten minutes",
+      "narration": "A database slows down. Every service that calls it alerts on latency, errors and timeouts. On-call engineers cannot see the cause through the noise.",
+      "highlight": [
+        "alerts"
+      ],
+      "metrics": {
+        "n": {
+          "value": "1,240",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Deduplicate repeats",
+      "narration": "The same alert firing every minute from the same source becomes one alert with a count.",
+      "flows": [
+        {
+          "from": "alerts",
+          "to": "dedupe",
+          "label": "raw"
+        }
+      ],
+      "metrics": {
+        "n": {
+          "value": "96",
+          "tone": "neutral"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Group by time and topology",
+      "narration": "Alerts close in time on services that depend on each other are grouped. The dependency graph shows they all sit downstream of the database.",
+      "keyIdea": "Use **topology**: alerts downstream of a failing component are **symptoms**, not separate problems.",
+      "flows": [
+        {
+          "from": "dedupe",
+          "to": "group",
+          "label": "alerts"
+        },
+        {
+          "from": "topo",
+          "to": "group",
+          "label": "checkout → orders → db"
+        }
+      ],
+      "detail": "Pure time-window grouping merges unrelated problems that happen to coincide. Adding topology, and learned co-occurrence patterns from past incidents, keeps the groups meaningful. The upstream-most failing component is the best first suspect."
+    },
+    {
+      "phase": "action",
+      "title": "One incident with a suspect",
+      "narration": "The result: one incident, the database as probable cause, and downstream services listed as impact.",
+      "flows": [
+        {
+          "from": "group",
+          "to": "inc",
+          "label": "incident #881",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "n": {
+          "value": "1",
+          "tone": "good"
+        }
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Measure alert-to-incident compression and, more importantly, how often grouping was wrong. Let on-call engineers split or merge groups easily and feed that back as training data."
+      },
+      "card": {
+        "title": "Incident #881",
+        "rows": [
+          {
+            "label": "Probable cause",
+            "value": "orders-db latency",
+            "tone": "bad"
+          },
+          {
+            "label": "Impacted",
+            "value": "orders, checkout, search"
+          },
+          {
+            "label": "Alerts grouped",
+            "value": "1,240"
+          },
+          {
+            "label": "Recent change",
+            "value": "index migration 09:52"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Deduplicate, group by time and dependency topology, surface the upstream suspect, and learn from human corrections.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "publisher": "Google SRE"
+    },
+    {
+      "title": "Event correlation",
+      "url": "https://en.wikipedia.org/wiki/Event_correlation",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why use the dependency graph in grouping?",
+      "options": [
+        "It looks nice",
+        "Downstream alerts are often symptoms of one upstream cause",
+        "It reduces cost",
+        "It is required by SNMP"
+      ],
+      "answer": 1,
+      "explanation": "Topology-aware."
+    },
+    {
+      "question": "What is a risk of grouping by time alone?",
+      "options": [
+        "Too few alerts",
+        "Merging unrelated problems that happen at the same moment",
+        "Slower dashboards",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Coincidence."
+    }
+  ]
+}

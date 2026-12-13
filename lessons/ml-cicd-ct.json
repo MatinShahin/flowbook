@@ -1,0 +1,234 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ml-cicd-ct",
+  "title": "ML Pipelines: CI, CD & Continuous Training",
+  "track": "AIOps & MLOps",
+  "order": 27,
+  "summary": "Automate the whole loop: test code and data, retrain on new data or drift, evaluate against gates, and deploy safely.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "ci/cd",
+    "continuous training",
+    "pipelines",
+    "mlops"
+  ],
+  "objectives": [
+    "Trigger on **code, data and drift**",
+    "Validate **data** in pipelines",
+    "Gate and **canary** deployments"
+  ],
+  "nodes": [
+    {
+      "id": "trigger",
+      "label": "Trigger",
+      "sub": "code · data · drift",
+      "icon": "⏰",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "validate",
+      "label": "Data validation",
+      "sub": "schema · ranges",
+      "icon": "🔍",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "train",
+      "label": "Train",
+      "icon": "🏋️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "gate",
+      "label": "Eval gate",
+      "sub": "beat prod?",
+      "icon": "🚦",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "deploy",
+      "label": "Canary deploy",
+      "sub": "5% → 100%",
+      "icon": "🚀",
+      "kind": "service",
+      "x": 700,
+      "y": 380
+    },
+    {
+      "id": "stop",
+      "label": "Stop + alert",
+      "icon": "🛑",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "trigger",
+      "to": "validate"
+    },
+    {
+      "from": "validate",
+      "to": "train"
+    },
+    {
+      "from": "train",
+      "to": "gate"
+    },
+    {
+      "from": "gate",
+      "to": "deploy"
+    },
+    {
+      "from": "validate",
+      "to": "stop"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Retrained by hand, twice a year",
+      "narration": "A demand-forecasting model is retrained manually when someone notices it drifting. Each retrain takes a week of notebook work.",
+      "highlight": [
+        "trigger"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Three kinds of trigger",
+      "narration": "Pipelines run on code changes (CI), on new data or a schedule, and on drift alerts (continuous training).",
+      "keyIdea": "MLOps automates **retraining** as well as **deployment**.",
+      "flows": [
+        {
+          "from": "trigger",
+          "to": "validate",
+          "label": "drift alert"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Validate data first",
+      "narration": "New data is checked against the expected schema and ranges. A broken upstream feed stops the pipeline before it trains a bad model.",
+      "flows": [
+        {
+          "from": "validate",
+          "to": "stop",
+          "label": "price column all nulls",
+          "kind": "error"
+        }
+      ],
+      "detail": "Data bugs are the most common cause of bad models in automated pipelines. Checking row counts, null rates, value ranges and category sets against the last good snapshot catches most of them cheaply."
+    },
+    {
+      "phase": "action",
+      "title": "Train, evaluate, gate",
+      "narration": "The model trains, then must beat the production model on a fixed evaluation set and pass fairness and latency checks before deployment.",
+      "flows": [
+        {
+          "from": "validate",
+          "to": "train",
+          "label": "clean data"
+        },
+        {
+          "from": "train",
+          "to": "gate",
+          "label": "candidate"
+        }
+      ],
+      "card": {
+        "title": "Eval gate",
+        "rows": [
+          {
+            "label": "MAPE vs prod",
+            "value": "8.1% vs 9.4%",
+            "tone": "good"
+          },
+          {
+            "label": "Worst region",
+            "value": "no regression",
+            "tone": "good"
+          },
+          {
+            "label": "Latency p95",
+            "value": "38 ms",
+            "tone": "good"
+          },
+          {
+            "label": "Decision",
+            "value": "deploy canary"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Deploy gradually",
+      "narration": "A canary serves 5 percent of traffic, watched for errors and business metrics, then ramps to 100 percent.",
+      "flows": [
+        {
+          "from": "gate",
+          "to": "deploy",
+          "label": "canary"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Version the pipeline itself and every component image. When a model misbehaves, you need to know which pipeline version produced it, not just which data."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Trigger on code, data and drift; validate data, train, gate on fixed evals, and deploy gradually with a versioned pipeline.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "MLOps: Continuous delivery and automation pipelines in ML",
+      "url": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+      "publisher": "Google Cloud"
+    },
+    {
+      "title": "Azure ML pipelines",
+      "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-ml-pipelines",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is continuous training?",
+      "options": [
+        "Training forever",
+        "Automatically retraining when new data or drift triggers it",
+        "Manual retraining",
+        "Training on GPUs only"
+      ],
+      "answer": 1,
+      "explanation": "Automated retraining."
+    },
+    {
+      "question": "Why validate data before training?",
+      "options": [
+        "To save time",
+        "Broken upstream data would otherwise produce a bad model",
+        "Required by Python",
+        "To compress it"
+      ],
+      "answer": 1,
+      "explanation": "Catch data bugs."
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "aiops-ingestion-normalization",
+  "title": "AIOps: Ingesting & Normalising Signals",
+  "track": "AIOps & MLOps",
+  "order": 20,
+  "summary": "Before any AI can help operations, metrics, logs, traces, events and changes must arrive in one place, in one shape, with shared labels.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "aiops",
+    "observability",
+    "telemetry",
+    "opentelemetry"
+  ],
+  "objectives": [
+    "Normalise telemetry with **shared attributes**",
+    "Enrich with **ownership and changes**",
+    "Control **volume**"
+  ],
+  "nodes": [
+    {
+      "id": "m",
+      "label": "Metrics",
+      "icon": "📈",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "l",
+      "label": "Logs",
+      "icon": "📜",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "t",
+      "label": "Traces",
+      "icon": "🧵",
+      "kind": "store",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "pipe",
+      "label": "Telemetry pipeline",
+      "sub": "parse · enrich",
+      "icon": "🔧",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "cmdb",
+      "label": "Service catalog",
+      "sub": "owner · tier",
+      "icon": "📒",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "store",
+      "label": "Unified store",
+      "sub": "common schema",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "m",
+      "to": "pipe"
+    },
+    {
+      "from": "l",
+      "to": "pipe"
+    },
+    {
+      "from": "t",
+      "to": "pipe"
+    },
+    {
+      "from": "cmdb",
+      "to": "pipe"
+    },
+    {
+      "from": "pipe",
+      "to": "store"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Seven tools, seven names for one service",
+      "narration": "The checkout service is \"checkout\" in metrics, \"co-api\" in logs and \"svc-142\" in tickets. No tool, and no model, can connect the dots.",
+      "highlight": [
+        "m",
+        "l",
+        "t"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "One pipeline, shared labels",
+      "narration": "All telemetry flows through a pipeline that parses formats and adds the same resource attributes: service name, environment, version, region.",
+      "keyIdea": "AIOps quality is capped by **data quality**: shared names and context come first.",
+      "flows": [
+        {
+          "from": "m",
+          "to": "pipe",
+          "label": "metrics"
+        },
+        {
+          "from": "l",
+          "to": "pipe",
+          "label": "logs"
+        },
+        {
+          "from": "t",
+          "to": "pipe",
+          "label": "spans"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Enrich with ownership and changes",
+      "narration": "The pipeline joins in the service catalog (owner, tier, dependencies) and deploy events, so every signal knows who owns it and what changed recently.",
+      "flows": [
+        {
+          "from": "cmdb",
+          "to": "pipe",
+          "label": "owner + tier"
+        },
+        {
+          "from": "pipe",
+          "to": "store",
+          "label": "normalised events",
+          "kind": "data"
+        }
+      ],
+      "detail": "OpenTelemetry semantic conventions give standard attribute names, so data from different languages and vendors lines up without custom mapping. Change events, such as deploys and config edits, are the single most useful extra signal: most incidents follow a change.",
+      "card": {
+        "title": "One normalised log event",
+        "rows": [
+          {
+            "label": "service.name",
+            "value": "checkout"
+          },
+          {
+            "label": "deployment.env",
+            "value": "prod"
+          },
+          {
+            "label": "service.version",
+            "value": "2.14.1"
+          },
+          {
+            "label": "owner",
+            "value": "payments-team"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Control volume and cost",
+      "narration": "Sample high-volume traces, drop noisy debug logs at the edge, and keep raw data short and aggregates long.",
+      "highlight": [
+        "pipe"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Treat the telemetry schema as a contract: validate attributes in CI, and reject or flag events missing a service name before they pollute the store."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Route all telemetry through one pipeline, apply shared attributes, enrich with ownership and change events, and manage volume.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "OpenTelemetry semantic conventions",
+      "url": "https://opentelemetry.io/docs/specs/semconv/",
+      "publisher": "OpenTelemetry"
+    },
+    {
+      "title": "OpenTelemetry Collector",
+      "url": "https://opentelemetry.io/docs/collector/",
+      "publisher": "OpenTelemetry"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why do shared resource attributes matter for AIOps?",
+      "options": [
+        "They look tidy",
+        "Signals from different tools can be correlated to the same service",
+        "They reduce GPU use",
+        "Required by law"
+      ],
+      "answer": 1,
+      "explanation": "Correlation needs shared names."
+    },
+    {
+      "question": "Which extra signal is especially useful?",
+      "options": [
+        "Weather",
+        "Deploy and config change events",
+        "Office temperature",
+        "Email volume"
+      ],
+      "answer": 1,
+      "explanation": "Changes cause incidents."
+    }
+  ]
+}

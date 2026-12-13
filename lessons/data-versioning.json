@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "data-versioning",
+  "title": "Data Versioning for ML",
+  "track": "AIOps & MLOps",
+  "order": 24,
+  "summary": "Know exactly which data trained which model: snapshot datasets, record hashes and lineage, and reproduce any past model.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "data versioning",
+    "reproducibility",
+    "lineage",
+    "mlops"
+  ],
+  "objectives": [
+    "Use **immutable snapshots**",
+    "Record **lineage**",
+    "Diff **dataset versions**"
+  ],
+  "nodes": [
+    {
+      "id": "raw",
+      "label": "Raw data",
+      "sub": "changes daily",
+      "icon": "📥",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "snap",
+      "label": "Dataset snapshot",
+      "sub": "v2026-11-30",
+      "icon": "📸",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "hash",
+      "label": "Manifest",
+      "sub": "hashes + schema",
+      "icon": "🧾",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "train",
+      "label": "Training run",
+      "icon": "🏋️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "model",
+      "label": "Model v14",
+      "sub": "trained on snapshot",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "raw",
+      "to": "snap"
+    },
+    {
+      "from": "snap",
+      "to": "hash"
+    },
+    {
+      "from": "snap",
+      "to": "train"
+    },
+    {
+      "from": "train",
+      "to": "model"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Why did v14 get worse?",
+      "narration": "Model v14 performs worse than v13. Nobody can tell what data v13 used: the training table has been overwritten every night since.",
+      "highlight": [
+        "model"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Snapshot immutable datasets",
+      "narration": "Training reads from an immutable snapshot, not a live table. Each snapshot gets an ID and a manifest of file hashes and schema.",
+      "keyIdea": "A model is only reproducible if its **data version** is recorded.",
+      "flows": [
+        {
+          "from": "raw",
+          "to": "snap",
+          "label": "freeze 2026-11-30"
+        },
+        {
+          "from": "snap",
+          "to": "hash",
+          "label": "sha256 per file"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Link data to models",
+      "narration": "The training run records the snapshot ID, code commit and parameters. Model v14 points back to exactly what produced it.",
+      "flows": [
+        {
+          "from": "snap",
+          "to": "train",
+          "label": "snapshot id"
+        },
+        {
+          "from": "train",
+          "to": "model",
+          "label": "lineage",
+          "kind": "data"
+        }
+      ],
+      "detail": "Tools such as DVC, lakeFS and Delta Lake time travel make snapshots cheap by storing only changed files. With lineage in place, comparing v13 and v14 becomes a diff of two datasets rather than guesswork.",
+      "card": {
+        "title": "Model v14 lineage",
+        "rows": [
+          {
+            "label": "data",
+            "value": "snap 2026-11-30"
+          },
+          {
+            "label": "code",
+            "value": "commit 8f3a2c1"
+          },
+          {
+            "label": "params",
+            "value": "lr 3e-4, 20 epochs"
+          },
+          {
+            "label": "env",
+            "value": "image ml:1.12"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Compare versions",
+      "narration": "Diff two snapshots: row counts, label balance, new categories, null rates. Most regressions trace back to a data change.",
+      "highlight": [
+        "snap"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Keep retention rules for snapshots that trained production models, even when raw data expires, so audits and rollbacks remain possible."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Train from immutable snapshots with manifests, record lineage from data to model, and diff snapshots to explain regressions.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "DVC documentation",
+      "url": "https://dvc.org/doc",
+      "publisher": "DVC"
+    },
+    {
+      "title": "Delta Lake time travel",
+      "url": "https://docs.delta.io/latest/delta-batch.html#query-an-older-snapshot-of-a-table-time-travel",
+      "publisher": "Delta Lake"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why train from snapshots instead of live tables?",
+      "options": [
+        "It is faster",
+        "So the exact training data can be reproduced later",
+        "Live tables are illegal",
+        "To save GPUs"
+      ],
+      "answer": 1,
+      "explanation": "Reproducibility."
+    },
+    {
+      "question": "What should model lineage include?",
+      "options": [
+        "Only the model name",
+        "Data version, code commit, parameters and environment",
+        "The developer's name only",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Full provenance."
+    }
+  ]
+}
