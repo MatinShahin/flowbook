@@ -1326,3 +1326,5 @@ html { background: var(--bg); }
 /* Diagram key and zoom hint share the bottom edge: the key wraps before it reaches the hint. */
 .legend { max-width: calc(100% - 360px); row-gap: 4px; }
 @media (max-width: 1180px) { .hint { display: none; } .legend { max-width: none; } }
+.zoom button:disabled { opacity: .38; cursor: default; }
+.zoom button:disabled:hover { background: var(--panel-2); }

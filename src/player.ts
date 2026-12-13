@@ -255,7 +255,15 @@ export function renderLesson(root: HTMLElement, lesson: Lesson, startStep: numbe
   }
 
   // ---------- zoom, pan, rotate ----------
-  const applyVB = () => svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  // The reset button is only active when there is something to reset (zoomed, panned or rotated).
+  const btnReset = h('button', { 'aria-label': t('resetView'), title: t('resetView'), onclick: () => resetView() }, icon('fit', 16)) as HTMLButtonElement;
+  const viewIsDefault = () =>
+    Math.abs(vb.x - baseVB.x) < 0.5 && Math.abs(vb.y - baseVB.y) < 0.5 && Math.abs(vb.w - baseVB.w) < 0.5 && (!view3d || angle === ISO_ANGLE);
+  const syncReset = () => { btnReset.disabled = viewIsDefault(); };
+  const applyVB = () => {
+    svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+    syncReset();
+  };
   const toSvg = (cx: number, cy: number): Pt => {
     const m = svg.getScreenCTM();
     if (!m) return { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2 };
@@ -272,13 +280,33 @@ export function renderLesson(root: HTMLElement, lesson: Lesson, startStep: numbe
     vb.h = nw * (baseVB.h / baseVB.w);
     applyVB();
   };
+  let resetAnim = 0;
   const resetView = () => {
     if (view3d && angle !== ISO_ANGLE) {
       angle = ISO_ANGLE;
       rebuild();
+      return;
     }
-    Object.assign(vb, baseVB);
-    applyVB();
+    // Glide back to the starting view so the change is visible (instant with reduced motion).
+    cancelAnimationFrame(resetAnim);
+    const from = { ...vb };
+    if (reduceMotion) {
+      Object.assign(vb, baseVB);
+      applyVB();
+      return;
+    }
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - t0) / 280);
+      const e = 1 - Math.pow(1 - p, 3);
+      vb.x = from.x + (baseVB.x - from.x) * e;
+      vb.y = from.y + (baseVB.y - from.y) * e;
+      vb.w = from.w + (baseVB.w - from.w) * e;
+      vb.h = from.h + (baseVB.h - from.h) * e;
+      applyVB();
+      if (p < 1) resetAnim = requestAnimationFrame(step);
+    };
+    resetAnim = requestAnimationFrame(step);
   };
   let rebuildQueued = false;
   function rebuild() {
@@ -339,7 +367,7 @@ export function renderLesson(root: HTMLElement, lesson: Lesson, startStep: numbe
     opts.embed ? null : btnPresentTop(),
     h('button', { 'aria-label': t('zoomIn'), title: t('zoomIn'), onclick: () => zoomBy(1 / 1.25) }, icon('plus', 16)),
     h('button', { 'aria-label': t('zoomOut'), title: t('zoomOut'), onclick: () => zoomBy(1.25) }, icon('minus', 16)),
-    h('button', { 'aria-label': t('resetView'), title: t('resetView'), onclick: resetView }, icon('fit', 16)),
+    btnReset,
   );
   const hint = h('div', { class: 'hint' });
   const predictBox = h('div', { class: 'predict', hidden: true, role: 'dialog', 'aria-label': 'Predict what happens next' });

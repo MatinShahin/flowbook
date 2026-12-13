@@ -224,3 +224,17 @@ test('certificate: pass a 20-question exam and generate it', async ({ page }) =>
   await expect(page.locator('.continue-card')).toContainText('1 certificate');
   expect(errors).toEqual([]);
 });
+
+test('reset view is only active after zooming, and restores the starting view', async ({ page }) => {
+  await page.goto('/#/l/cache-aside/2');
+  const svg = page.locator('.svg-wrap > svg');
+  const reset = page.getByRole('button', { name: /Reset zoom and position/ });
+  const start = await svg.getAttribute('viewBox');
+  await expect(reset).toBeDisabled();
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(reset).toBeEnabled();
+  expect(await svg.getAttribute('viewBox')).not.toBe(start);
+  await reset.click();
+  await expect(svg).toHaveAttribute('viewBox', start!);
+  await expect(reset).toBeDisabled();
+});

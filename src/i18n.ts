@@ -61,7 +61,7 @@ const en = {
   hint3d: 'drag to rotate · shift-drag to pan · scroll to zoom',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
-  resetView: 'Reset view (0)',
+  resetView: 'Reset zoom and position (0)',
   view3d: 'Switch to 3D view (3)',
   view2d: 'Switch to flat view (3)',
   prev: 'Previous scene',
