@@ -201,6 +201,28 @@
       ],
       "answer": 1,
       "explanation": "Calibrated trust."
+    },
+    {
+      "question": "Why make AI output editable rather than final?",
+      "options": [
+        "It looks modern",
+        "People stay in control and fix mistakes quickly",
+        "It saves tokens",
+        "It is required by HTML"
+      ],
+      "answer": 1,
+      "explanation": "Draft, not decision."
+    },
+    {
+      "question": "When should an AI feature ask for explicit confirmation?",
+      "options": [
+        "Never",
+        "Before consequential actions such as sending or paying",
+        "For every word",
+        "Only on mobile"
+      ],
+      "answer": 1,
+      "explanation": "Consequential actions."
     }
   ]
 }

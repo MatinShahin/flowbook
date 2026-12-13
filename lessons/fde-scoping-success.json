@@ -209,6 +209,17 @@
       ],
       "answer": 1,
       "explanation": "Narrow first release."
+    },
+    {
+      "question": "Why write down what is out of scope?",
+      "options": [
+        "To fill pages",
+        "To prevent unspoken expectations later",
+        "Legal formality only",
+        "It is not useful"
+      ],
+      "answer": 1,
+      "explanation": "Clear boundaries."
     }
   ]
 }

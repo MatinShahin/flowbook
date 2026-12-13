@@ -227,6 +227,28 @@
       ],
       "answer": 1,
       "explanation": "Honest exit."
+    },
+    {
+      "question": "Which four axes help score an AI use case?",
+      "options": [
+        "Colour, font, logo, slogan",
+        "Value, feasibility, data readiness and risk",
+        "Speed, size, cost, brand",
+        "Team, office, budget, vendor"
+      ],
+      "answer": 1,
+      "explanation": "Value, feasibility, data and risk."
+    },
+    {
+      "question": "Why prefer human-in-the-loop use cases first?",
+      "options": [
+        "They are free",
+        "Errors are caught while value is still delivered",
+        "They need no data",
+        "Regulators ban others"
+      ],
+      "answer": 1,
+      "explanation": "Cheap mistakes, real value."
     }
   ]
 }

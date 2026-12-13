@@ -216,6 +216,28 @@
       ],
       "answer": 1,
       "explanation": "Protect against shortcuts."
+    },
+    {
+      "question": "Which is a user-outcome metric for an AI writing assistant?",
+      "options": [
+        "GPU temperature",
+        "Share of drafts used with light edits",
+        "Model parameter count",
+        "Prompt length"
+      ],
+      "answer": 1,
+      "explanation": "What users achieve."
+    },
+    {
+      "question": "A benchmark score rises but usage falls. What should you trust for product decisions?",
+      "options": [
+        "The benchmark",
+        "User outcome metrics",
+        "Neither",
+        "Server logs only"
+      ],
+      "answer": 1,
+      "explanation": "Outcomes beat leading indicators."
     }
   ]
 }

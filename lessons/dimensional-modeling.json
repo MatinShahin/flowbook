@@ -199,6 +199,17 @@
       ],
       "answer": 1,
       "explanation": "Versioned rows."
+    },
+    {
+      "question": "What does \"grain\" mean for a fact table?",
+      "options": [
+        "Its file size",
+        "What one row represents",
+        "Its colour",
+        "The number of columns"
+      ],
+      "answer": 1,
+      "explanation": "Declare the grain first."
     }
   ]
 }

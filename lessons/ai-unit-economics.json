@@ -215,6 +215,28 @@
       ],
       "answer": 1,
       "explanation": "Cost lever."
+    },
+    {
+      "question": "Why look at the usage distribution, not just the average?",
+      "options": [
+        "Averages are illegal",
+        "A small group of heavy users can drive most of the cost",
+        "It is prettier",
+        "To count users"
+      ],
+      "answer": 1,
+      "explanation": "Long tail."
+    },
+    {
+      "question": "Which lever lowers cost per request without changing price?",
+      "options": [
+        "Fair-use tiers",
+        "Caching repeated prompts",
+        "A premium plan",
+        "Marketing"
+      ],
+      "answer": 1,
+      "explanation": "Cost lever."
     }
   ]
 }

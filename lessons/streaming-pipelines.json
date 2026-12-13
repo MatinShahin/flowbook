@@ -204,6 +204,17 @@
       ],
       "answer": 1,
       "explanation": "Exactly-once results."
+    },
+    {
+      "question": "What decides how long a stream processor waits for late events?",
+      "options": [
+        "Random chance",
+        "The watermark and allowed lateness",
+        "Disk size",
+        "The user"
+      ],
+      "answer": 1,
+      "explanation": "Freshness vs completeness."
     }
   ]
 }

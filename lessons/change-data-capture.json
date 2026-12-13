@@ -237,6 +237,17 @@
       ],
       "answer": 1,
       "explanation": "Deletes."
+    },
+    {
+      "question": "Why does a new CDC consumer usually need a snapshot first?",
+      "options": [
+        "To compress data",
+        "The log only holds recent changes, not the full current state",
+        "For security",
+        "It does not"
+      ],
+      "answer": 1,
+      "explanation": "Snapshot, then follow the log."
     }
   ]
 }

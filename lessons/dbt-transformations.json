@@ -206,6 +206,17 @@
       ],
       "answer": 1,
       "explanation": "Layer discipline."
+    },
+    {
+      "question": "Where should business tables that analysts query live?",
+      "options": [
+        "In raw tables",
+        "In mart models built from staging and intermediate layers",
+        "In spreadsheets",
+        "In logs"
+      ],
+      "answer": 1,
+      "explanation": "Marts."
     }
   ]
 }

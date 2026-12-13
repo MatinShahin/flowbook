@@ -203,6 +203,17 @@
       ],
       "answer": 1,
       "explanation": "Reuse learned features."
+    },
+    {
+      "question": "Why start from a pretrained image model?",
+      "options": [
+        "It is required",
+        "It already knows general visual features, so less data is needed",
+        "It is smaller",
+        "It needs no labels at all"
+      ],
+      "answer": 1,
+      "explanation": "Transfer learning."
     }
   ]
 }

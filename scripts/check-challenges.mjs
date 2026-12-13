@@ -11,7 +11,7 @@ const out = join(dir, 'check.mjs');
 // The lab's UI code touches the DOM only when rendering, so a tiny stub is enough here.
 const banner = "globalThis.window ??= { matchMedia: () => ({ matches: false }) }; globalThis.document ??= { createElementNS: () => ({}), createElement: () => ({}) }; globalThis.localStorage ??= { getItem: () => null, setItem() {} };";
 try {
-  await build({ entryPoints: [join(root, 'tests/fixtures/challenge-solutions.ts')], bundle: true, platform: 'node', format: 'esm', outfile: out, banner: { js: banner }, logLevel: 'error' });
+  await build({ entryPoints: [join(root, 'tests/fixtures/challenge-solutions.ts')], bundle: true, platform: 'node', format: 'esm', outfile: out, banner: { js: banner }, logLevel: 'error', external: ['virtual:*'] });
   const { checkAll } = await import(pathToFileURL(out).href);
   const { count, problems } = checkAll();
   if (problems.length) {

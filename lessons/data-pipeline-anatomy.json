@@ -216,6 +216,17 @@
       ],
       "answer": 1,
       "explanation": "Definitions."
+    },
+    {
+      "question": "What does an orchestrator add to a pipeline?",
+      "options": [
+        "Storage",
+        "Ordering, retries and alerts for each step",
+        "Dashboards only",
+        "Encryption"
+      ],
+      "answer": 1,
+      "explanation": "It runs steps reliably."
     }
   ]
 }

@@ -229,6 +229,17 @@
       ],
       "answer": 1,
       "explanation": "Safe isolation."
+    },
+    {
+      "question": "What is data observability most likely to watch?",
+      "options": [
+        "Office temperature",
+        "Freshness, volume and null rates per table",
+        "Employee hours",
+        "Font sizes"
+      ],
+      "answer": 1,
+      "explanation": "Table health signals."
     }
   ]
 }

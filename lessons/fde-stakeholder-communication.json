@@ -218,6 +218,17 @@
       ],
       "answer": 1,
       "explanation": "Credibility."
+    },
+    {
+      "question": "What should a short weekly update include?",
+      "options": [
+        "Only good news",
+        "What shipped, the metric, the top risk and decisions needed",
+        "Every commit",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Progress, risk, asks."
     }
   ]
 }

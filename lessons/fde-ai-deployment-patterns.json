@@ -236,6 +236,17 @@
       ],
       "answer": 1,
       "explanation": "Extraction + review."
+    },
+    {
+      "question": "Which pattern fits answering questions from company documents?",
+      "options": [
+        "Invoice pipeline",
+        "A grounded assistant with search and citations",
+        "A recommender",
+        "A game"
+      ],
+      "answer": 1,
+      "explanation": "Grounded assistant."
     }
   ]
 }

@@ -226,6 +226,17 @@
       ],
       "answer": 1,
       "explanation": "Statistics from test data must not influence training."
+    },
+    {
+      "question": "Which feature is likely to leak the target?",
+      "options": [
+        "Customer age",
+        "Refund issued, when predicting fraud",
+        "Day of the week",
+        "Country"
+      ],
+      "answer": 1,
+      "explanation": "It is only known after the outcome."
     }
   ]
 }

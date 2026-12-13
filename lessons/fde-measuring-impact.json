@@ -204,6 +204,17 @@
       ],
       "answer": 1,
       "explanation": "Objective measurement."
+    },
+    {
+      "question": "Why translate results into money?",
+      "options": [
+        "To impress",
+        "Sponsors compare value against cost when deciding to renew",
+        "It is required by law",
+        "It is easy"
+      ],
+      "answer": 1,
+      "explanation": "Business decision."
     }
   ]
 }

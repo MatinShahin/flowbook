@@ -253,6 +253,17 @@
       ],
       "answer": 1,
       "explanation": "More flags: more caught, more false alarms."
+    },
+    {
+      "question": "Why is accuracy misleading when 1% of cases are positive?",
+      "options": [
+        "It is always wrong",
+        "Predicting \"negative\" every time already scores 99%",
+        "It ignores time",
+        "It needs labels"
+      ],
+      "answer": 1,
+      "explanation": "Imbalanced data."
     }
   ]
 }

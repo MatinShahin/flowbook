@@ -207,6 +207,17 @@
       ],
       "answer": 1,
       "explanation": "Small-file problem."
+    },
+    {
+      "question": "What does time travel in a table format allow?",
+      "options": [
+        "Faster CPUs",
+        "Querying the table as it was at an earlier version",
+        "Deleting history",
+        "Changing time zones"
+      ],
+      "answer": 1,
+      "explanation": "Snapshots."
     }
   ]
 }

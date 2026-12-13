@@ -234,6 +234,17 @@
       ],
       "answer": 1,
       "explanation": "Variance drops when votes are combined."
+    },
+    {
+      "question": "Why does a random forest overfit less than one deep tree?",
+      "options": [
+        "It uses fewer features",
+        "Averaging many varied trees reduces variance",
+        "It is linear",
+        "It skips training"
+      ],
+      "answer": 1,
+      "explanation": "Ensembling."
     }
   ]
 }

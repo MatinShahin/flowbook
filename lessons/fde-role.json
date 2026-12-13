@@ -205,6 +205,17 @@
       ],
       "answer": 1,
       "explanation": "Early reality."
+    },
+    {
+      "question": "Who does a forward deployed engineer bring field lessons back to?",
+      "options": [
+        "Marketing only",
+        "The product team",
+        "Nobody",
+        "The customer's competitors"
+      ],
+      "answer": 1,
+      "explanation": "Feedback loop."
     }
   ]
 }

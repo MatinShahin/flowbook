@@ -212,6 +212,17 @@
       ],
       "answer": 1,
       "explanation": "Idempotency."
+    },
+    {
+      "question": "Why parameterise tasks by their logical date?",
+      "options": [
+        "To slow them",
+        "So reruns and backfills overwrite exactly that date's data",
+        "For naming only",
+        "It is required by SQL"
+      ],
+      "answer": 1,
+      "explanation": "Idempotent backfills."
     }
   ]
 }

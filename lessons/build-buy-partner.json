@@ -218,6 +218,28 @@
       ],
       "answer": 1,
       "explanation": "Avoid lock-in."
+    },
+    {
+      "question": "How should a meeting-summary feature that every vendor offers usually be treated?",
+      "options": [
+        "A differentiator to build",
+        "A commodity to buy",
+        "Something to ignore",
+        "A research project"
+      ],
+      "answer": 1,
+      "explanation": "Commodity capability."
+    },
+    {
+      "question": "What reduces lock-in when building on model APIs?",
+      "options": [
+        "Hard-coding one provider",
+        "A gateway and an evaluation suite that let you switch models",
+        "Avoiding tests",
+        "Long contracts"
+      ],
+      "answer": 1,
+      "explanation": "Abstraction plus evals."
     }
   ]
 }

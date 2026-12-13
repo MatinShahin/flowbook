@@ -240,6 +240,28 @@
       ],
       "answer": 1,
       "explanation": "Fast response."
+    },
+    {
+      "question": "Which use is treated as high-risk under the EU AI Act?",
+      "options": [
+        "Spell checking",
+        "Screening job applicants",
+        "Image cropping",
+        "Music playlists"
+      ],
+      "answer": 1,
+      "explanation": "Hiring is high-risk."
+    },
+    {
+      "question": "What belongs in a launch decision for a sensitive AI feature?",
+      "options": [
+        "Only a marketing date",
+        "Evaluations, documentation and a named owner who can turn it off",
+        "A logo",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Evidence and an owner."
     }
   ]
 }

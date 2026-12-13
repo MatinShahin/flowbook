@@ -270,6 +270,17 @@
       ],
       "answer": 1,
       "explanation": "Otherwise you indirectly fit the test set."
+    },
+    {
+      "question": "When may you look at the test set?",
+      "options": [
+        "After every change",
+        "Once, at the very end",
+        "Before training",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "Final check only."
     }
   ]
 }

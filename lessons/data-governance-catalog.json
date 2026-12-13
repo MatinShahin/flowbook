@@ -212,6 +212,17 @@
       ],
       "answer": 1,
       "explanation": "Consistent, scalable control."
+    },
+    {
+      "question": "What helps analysts trust a table found in the catalog?",
+      "options": [
+        "A long name",
+        "An owner, freshness and certification status",
+        "Many columns",
+        "An old date"
+      ],
+      "answer": 1,
+      "explanation": "Trust signals."
     }
   ]
 }

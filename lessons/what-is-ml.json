@@ -209,6 +209,17 @@
       ],
       "answer": 1,
       "explanation": "No answers given, so it finds structure."
+    },
+    {
+      "question": "What does supervised learning need?",
+      "options": [
+        "No data",
+        "Examples with the correct answers",
+        "Only a GPU",
+        "A rule book"
+      ],
+      "answer": 1,
+      "explanation": "Labelled examples."
     }
   ]
 }

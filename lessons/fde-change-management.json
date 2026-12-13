@@ -238,6 +238,17 @@
       ],
       "answer": 1,
       "explanation": "Feedback."
+    },
+    {
+      "question": "What often makes the biggest difference to adoption?",
+      "options": [
+        "A bigger logo",
+        "Putting the tool inside the system people already use",
+        "Longer manuals",
+        "Mandatory use"
+      ],
+      "answer": 1,
+      "explanation": "Workflow fit."
     }
   ]
 }

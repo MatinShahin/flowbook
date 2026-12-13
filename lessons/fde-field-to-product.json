@@ -204,6 +204,17 @@
       ],
       "answer": 1,
       "explanation": "Clean separation."
+    },
+    {
+      "question": "When should repeated custom code become a product feature?",
+      "options": [
+        "After the first customer",
+        "When the same need has appeared at several customers",
+        "Never",
+        "Before any customer asks"
+      ],
+      "answer": 1,
+      "explanation": "Rule of three."
     }
   ]
 }

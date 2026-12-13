@@ -212,6 +212,17 @@
       ],
       "answer": 1,
       "explanation": "Security alignment."
+    },
+    {
+      "question": "Why connect read-only in the first release?",
+      "options": [
+        "It is faster to type",
+        "It lowers risk and usually speeds up approvals",
+        "Writes are impossible",
+        "Customers forbid reads"
+      ],
+      "answer": 1,
+      "explanation": "Lower risk."
     }
   ]
 }

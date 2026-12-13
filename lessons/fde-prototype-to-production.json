@@ -215,6 +215,17 @@
       ],
       "answer": 1,
       "explanation": "Staged rollout."
+    },
+    {
+      "question": "What is usually missing from a prototype?",
+      "options": [
+        "Colours",
+        "Sign-in, monitoring, support and rollback",
+        "Features",
+        "A name"
+      ],
+      "answer": 1,
+      "explanation": "Production concerns."
     }
   ]
 }
