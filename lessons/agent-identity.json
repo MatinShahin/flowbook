@@ -1,0 +1,242 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "agent-identity",
+  "title": "Agent Identity & Delegated Access",
+  "track": "AI Agents",
+  "order": 25,
+  "summary": "Agents should act with their own identity and narrowly delegated permissions, never with a shared admin key or a user's password.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "agent identity",
+    "oauth",
+    "delegation",
+    "least privilege"
+  ],
+  "objectives": [
+    "Give agents **their own identity**",
+    "Use **delegated, scoped** tokens",
+    "Keep **audit trails**"
+  ],
+  "metrics": [
+    {
+      "id": "blast",
+      "label": "Blast radius"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "sub": "Maya",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "idp",
+      "label": "Identity provider",
+      "sub": "issues tokens",
+      "icon": "🪪",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "agent",
+      "label": "Agent",
+      "sub": "own identity",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "cal",
+      "label": "Calendar API",
+      "sub": "scope: read",
+      "icon": "📅",
+      "kind": "external",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "log",
+      "label": "Audit log",
+      "sub": "agent on behalf of Maya",
+      "icon": "🧾",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "idp"
+    },
+    {
+      "from": "idp",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "cal"
+    },
+    {
+      "from": "cal",
+      "to": "log"
+    },
+    {
+      "from": "user",
+      "to": "agent"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The agent with the admin key",
+      "narration": "A scheduling agent uses one shared admin API key. Logs show \"admin\" did everything, and a prompt injection could read every employee's calendar.",
+      "highlight": [
+        "agent"
+      ],
+      "metrics": {
+        "blast": {
+          "value": "whole company",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Give the agent its own identity",
+      "narration": "Register the agent as a workload identity. Every action is attributable to this agent, not to a person or a shared key.",
+      "keyIdea": "Agents get **their own identity** and **delegated, scoped** access, never borrowed credentials.",
+      "highlight": [
+        "agent",
+        "idp"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Delegate narrowly",
+      "narration": "Maya consents once. The identity provider issues a short-lived token that lets the agent read only Maya's calendar, on her behalf.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "idp",
+          "label": "consent: read my calendar"
+        },
+        {
+          "from": "idp",
+          "to": "agent",
+          "label": "token (1 h, read)",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "blast": {
+          "value": "one calendar, read",
+          "tone": "good"
+        }
+      },
+      "detail": "This is OAuth on-behalf-of delegation. The token carries both identities, the agent and the user, plus scopes and an expiry. If the agent is compromised, the damage is limited to what that token allows for that hour.",
+      "card": {
+        "title": "Delegated token",
+        "rows": [
+          {
+            "label": "subject",
+            "value": "Maya"
+          },
+          {
+            "label": "actor",
+            "value": "scheduling-agent"
+          },
+          {
+            "label": "scope",
+            "value": "calendar.read"
+          },
+          {
+            "label": "expires",
+            "value": "60 min",
+            "bar": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Act and audit",
+      "narration": "The calendar API checks the token and logs both identities. Reviewers can see exactly what the agent did for whom.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "cal",
+          "label": "GET Maya events"
+        },
+        {
+          "from": "cal",
+          "to": "log",
+          "label": "agent for Maya",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Escalate, do not widen",
+      "narration": "When a task needs more access, the agent asks for a new consent or human approval. It never stores passwords or asks for broader standing permissions.",
+      "highlight": [
+        "user"
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Microsoft Entra Agent ID and managed identities give agents their own identities; combine them with Conditional Access and on-behalf-of flows so each agent call is scoped, short-lived and logged."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Give agents their own identities, delegate narrow short-lived scopes on behalf of users, log both identities, and escalate instead of widening access.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 8693: OAuth 2.0 Token Exchange",
+      "url": "https://www.rfc-editor.org/rfc/rfc8693",
+      "publisher": "IETF"
+    },
+    {
+      "title": "Microsoft Entra Agent ID",
+      "url": "https://learn.microsoft.com/en-us/entra/agent-id/",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why avoid a shared admin key for an agent?",
+      "options": [
+        "It is slow",
+        "No attribution and an enormous blast radius",
+        "It costs more",
+        "Keys expire"
+      ],
+      "answer": 1,
+      "explanation": "Attribution and least privilege."
+    },
+    {
+      "question": "What does an on-behalf-of token contain?",
+      "options": [
+        "Only the user password",
+        "Both the user and agent identities, scopes and expiry",
+        "Nothing",
+        "The model weights"
+      ],
+      "answer": 1,
+      "explanation": "Delegated identity."
+    }
+  ]
+}

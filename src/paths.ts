@@ -37,9 +37,11 @@ export const PATHS: PathDef[] = [
     track: 'AI Agents',
     blurb: 'Models that plan, call tools, remember and work in teams, and the guardrails that keep them safe.',
     modules: [
-      { title: 'Agent basics', lessons: ['agent-loop', 'tool-calling', 'react-planning', 'agent-reflection', 'agent-memory'] },
-      { title: 'Protocols and teams', lessons: ['mcp-architecture', 'multi-agent-orchestration', 'agent-handoffs', 'coding-agent', 'computer-use-agent'] },
-      { title: 'Staying in control', lessons: ['guardrails-human-approval', 'agent-sandboxing', 'agent-evaluation'] },
+      { title: 'Agent basics', lessons: ['agent-loop', 'tool-calling', 'react-planning', 'agent-reflection', 'agent-memory', 'agent-memory-pipeline'] },
+      { title: 'Protocols', lessons: ['mcp-architecture', 'mcp-session-lifecycle', 'mcp-tools-resources-prompts', 'a2a-protocol'] },
+      { title: 'Agent teams and long tasks', lessons: ['multi-agent-orchestration', 'agent-routing-fanout', 'agent-handoffs', 'long-running-agents', 'coding-agent', 'computer-use-agent'] },
+      { title: 'Staying in control', lessons: ['guardrails-human-approval', 'agent-identity', 'agent-sandboxing', 'agent-evaluation'] },
+      { title: 'Agents on Azure', lessons: ['azure-openai-foundry', 'azure-ai-search-rag', 'azure-ai-agent-service', 'azure-content-safety', 'production-agent-on-azure'] },
     ],
   },
   {

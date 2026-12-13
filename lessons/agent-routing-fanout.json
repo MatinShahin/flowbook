@@ -1,0 +1,274 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "agent-routing-fanout",
+  "title": "Routing, Fan-Out & Aggregation",
+  "track": "AI Agents",
+  "order": 23,
+  "summary": "Send each request to the right specialist, split big jobs across parallel workers, and merge their answers into one result.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "routing",
+    "parallel agents",
+    "fan-out",
+    "orchestration"
+  ],
+  "objectives": [
+    "Route by **intent**",
+    "Fan out with **isolated contexts**",
+    "Aggregate with **structured output**"
+  ],
+  "metrics": [
+    {
+      "id": "time",
+      "label": "Time to answer"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "req",
+      "label": "Request",
+      "sub": "compare 3 vendors",
+      "icon": "📨",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "router",
+      "label": "Router",
+      "sub": "classify intent",
+      "icon": "🔀",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "w1",
+      "label": "Worker A",
+      "sub": "vendor 1",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "w2",
+      "label": "Worker B",
+      "sub": "vendor 2",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "w3",
+      "label": "Worker C",
+      "sub": "vendor 3",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "agg",
+      "label": "Aggregator",
+      "sub": "merge + check",
+      "icon": "🧩",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "req",
+      "to": "router"
+    },
+    {
+      "from": "router",
+      "to": "w1"
+    },
+    {
+      "from": "router",
+      "to": "w2"
+    },
+    {
+      "from": "router",
+      "to": "w3"
+    },
+    {
+      "from": "w1",
+      "to": "agg"
+    },
+    {
+      "from": "w2",
+      "to": "agg"
+    },
+    {
+      "from": "w3",
+      "to": "agg"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One agent, slow and confused",
+      "narration": "A single agent researches three vendors one after another, mixing up facts between them and taking four minutes.",
+      "highlight": [
+        "req"
+      ],
+      "metrics": {
+        "time": {
+          "value": "4 min",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Route first",
+      "narration": "A cheap, fast model classifies the request and sends it to the right path: a simple FAQ answer, a research workflow, or a human.",
+      "keyIdea": "**Routing** sends each request down the cheapest path that can handle it well.",
+      "flows": [
+        {
+          "from": "req",
+          "to": "router",
+          "label": "request"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Fan out in parallel",
+      "narration": "The research path splits into one worker per vendor. Each has a narrow task and its own clean context.",
+      "flows": [
+        {
+          "from": "router",
+          "to": "w1",
+          "label": "research vendor 1"
+        },
+        {
+          "from": "router",
+          "to": "w2",
+          "label": "research vendor 2"
+        },
+        {
+          "from": "router",
+          "to": "w3",
+          "label": "research vendor 3"
+        }
+      ],
+      "metrics": {
+        "time": {
+          "value": "80 s",
+          "tone": "good"
+        }
+      },
+      "detail": "Isolated contexts are as important as speed: worker A never sees vendor 2's pricing, so it cannot confuse them. Each worker returns a structured summary, which makes aggregation reliable."
+    },
+    {
+      "phase": "action",
+      "title": "Aggregate and check",
+      "narration": "The aggregator merges the three summaries into a comparison table, flags gaps, and can send one worker back if its answer is incomplete.",
+      "flows": [
+        {
+          "from": "w1",
+          "to": "agg",
+          "label": "summary"
+        },
+        {
+          "from": "w2",
+          "to": "agg",
+          "label": "summary"
+        },
+        {
+          "from": "w3",
+          "to": "agg",
+          "label": "summary",
+          "kind": "data"
+        }
+      ],
+      "card": {
+        "title": "Merged result",
+        "rows": [
+          {
+            "label": "Vendor 1",
+            "value": "complete",
+            "bar": 1.0,
+            "tone": "good"
+          },
+          {
+            "label": "Vendor 2",
+            "value": "complete",
+            "bar": 1.0,
+            "tone": "good"
+          },
+          {
+            "label": "Vendor 3",
+            "value": "missing SLA",
+            "bar": 0.6,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Costs and limits",
+      "narration": "Parallel workers multiply token spend and can hit rate limits. Cap the fan-out, set per-worker budgets, and use a structured output schema so merging is deterministic.",
+      "highlight": [
+        "w1",
+        "w2",
+        "w3"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Log the router's decision with every request. Misrouting is a common silent failure, and you can only tune the router if you can see where it sent things."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Route by intent, fan out independent subtasks with isolated contexts, aggregate structured results with checks, and cap cost.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+      "publisher": "Anthropic"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why give each parallel worker its own context?",
+      "options": [
+        "Saves typing",
+        "Prevents mixing up facts between subtasks",
+        "Required by APIs",
+        "Lower latency only"
+      ],
+      "answer": 1,
+      "explanation": "Isolation avoids confusion."
+    },
+    {
+      "question": "What does a router typically use?",
+      "options": [
+        "The largest model",
+        "A fast, cheap classifier",
+        "A database",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Cheap and fast."
+    }
+  ]
+}

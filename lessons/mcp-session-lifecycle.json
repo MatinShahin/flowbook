@@ -1,0 +1,232 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "mcp-session-lifecycle",
+  "title": "MCP Session Lifecycle & Transports",
+  "track": "AI Agents",
+  "order": 20,
+  "summary": "How an MCP client and server meet: transports, the initialize handshake, capability negotiation, and a clean shutdown.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "mcp",
+    "protocol",
+    "json-rpc",
+    "transports"
+  ],
+  "objectives": [
+    "Choose an **MCP transport**",
+    "Trace the **initialize** handshake",
+    "Operate and **shut down** sessions"
+  ],
+  "nodes": [
+    {
+      "id": "host",
+      "label": "Host app",
+      "sub": "chat or IDE",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "client",
+      "label": "MCP client",
+      "sub": "one per server",
+      "icon": "🔌",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "stdio",
+      "label": "stdio",
+      "sub": "local process",
+      "icon": "📟",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "http",
+      "label": "Streamable HTTP",
+      "sub": "remote server",
+      "icon": "🌐",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "server",
+      "label": "MCP server",
+      "sub": "files · tickets",
+      "icon": "🧰",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "host",
+      "to": "client"
+    },
+    {
+      "from": "client",
+      "to": "stdio"
+    },
+    {
+      "from": "client",
+      "to": "http"
+    },
+    {
+      "from": "stdio",
+      "to": "server"
+    },
+    {
+      "from": "http",
+      "to": "server"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Plugging in a new tool",
+      "narration": "A team wants their assistant to read tickets from their tracker. They wrap the tracker API as an MCP server. How does the assistant connect to it safely?",
+      "highlight": [
+        "host",
+        "server"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Pick a transport",
+      "narration": "Local servers run as a child process and talk over **stdio**. Remote servers use **Streamable HTTP**, with normal HTTP authentication. Both carry JSON-RPC messages.",
+      "keyIdea": "The protocol is the same JSON-RPC; only the **transport** changes between local and remote.",
+      "highlight": [
+        "stdio",
+        "http"
+      ],
+      "card": {
+        "title": "Transports",
+        "rows": [
+          {
+            "label": "stdio",
+            "value": "local child process"
+          },
+          {
+            "label": "Streamable HTTP",
+            "value": "remote, OAuth-ready"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Initialize and negotiate",
+      "narration": "The client sends `initialize` with its protocol version and capabilities. The server answers with its own: which of tools, resources and prompts it offers.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "http",
+          "label": "initialize"
+        },
+        {
+          "from": "http",
+          "to": "server",
+          "label": "initialize"
+        },
+        {
+          "from": "server",
+          "to": "http",
+          "label": "capabilities",
+          "kind": "response"
+        },
+        {
+          "from": "http",
+          "to": "client",
+          "label": "capabilities",
+          "kind": "response"
+        }
+      ],
+      "detail": "Negotiation means neither side assumes features. A server that offers only tools simply omits resources, and a client that cannot handle server-initiated sampling says so. After the server replies, the client sends an `initialized` notification and normal operation begins."
+    },
+    {
+      "phase": "action",
+      "title": "Operate",
+      "narration": "The client lists tools and calls them as the model requests. Servers can send notifications when their tool list changes.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "http",
+          "label": "tools/call"
+        },
+        {
+          "from": "http",
+          "to": "server",
+          "label": "get_ticket"
+        },
+        {
+          "from": "server",
+          "to": "http",
+          "label": "result",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Remote MCP servers should use OAuth for authorisation and scope tokens per user. Treat every server as untrusted code: review what it can reach before connecting it to an assistant with real data."
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Shut down cleanly",
+      "narration": "For stdio the client closes the input stream and ends the process; for HTTP it ends the session. Long-running work should be cancellable.",
+      "highlight": [
+        "client"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Choose stdio or Streamable HTTP, initialize with capability negotiation, operate with JSON-RPC calls and notifications, and shut down cleanly.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP specification: Lifecycle",
+      "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle",
+      "publisher": "Model Context Protocol"
+    },
+    {
+      "title": "MCP specification: Transports",
+      "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/transports",
+      "publisher": "Model Context Protocol"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which MCP transport suits a server running on the same machine as a child process?",
+      "options": [
+        "Streamable HTTP",
+        "stdio",
+        "SMTP",
+        "WebRTC"
+      ],
+      "answer": 1,
+      "explanation": "Local process."
+    },
+    {
+      "question": "What happens during initialize?",
+      "options": [
+        "Tools run",
+        "Client and server agree on protocol version and capabilities",
+        "The model is trained",
+        "Logs are deleted"
+      ],
+      "answer": 1,
+      "explanation": "Capability negotiation."
+    }
+  ]
+}

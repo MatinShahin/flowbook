@@ -1,0 +1,302 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "production-agent-on-azure",
+  "title": "A Production Agent on Azure, End to End",
+  "track": "AI Agents",
+  "order": 34,
+  "summary": "Put it all together: gateway, container hosting, agent runtime, search, identity, safety and observability for a real customer-facing agent.",
+  "level": "advanced",
+  "minutes": 6,
+  "tags": [
+    "azure",
+    "reference architecture",
+    "agents",
+    "production"
+  ],
+  "objectives": [
+    "Assemble a **reference architecture**",
+    "Govern with an **AI gateway**",
+    "Operate with **tracing and evals**"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Customers",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "fd",
+      "label": "Front Door + WAF",
+      "icon": "🌍",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "apim",
+      "label": "API Management",
+      "sub": "AI gateway",
+      "icon": "🚪",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "app",
+      "label": "Container Apps",
+      "sub": "agent API",
+      "icon": "📦",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "agent",
+      "label": "Foundry agent",
+      "sub": "model + tools",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "search",
+      "label": "AI Search",
+      "sub": "knowledge",
+      "icon": "🔎",
+      "kind": "store",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "kv",
+      "label": "Entra ID + Key Vault",
+      "sub": "identity",
+      "icon": "🔑",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "obs",
+      "label": "App Insights",
+      "sub": "traces · evals",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "fd"
+    },
+    {
+      "from": "fd",
+      "to": "apim"
+    },
+    {
+      "from": "apim",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "search"
+    },
+    {
+      "from": "app",
+      "to": "kv"
+    },
+    {
+      "from": "agent",
+      "to": "obs"
+    },
+    {
+      "from": "user",
+      "to": "apim",
+      "dashed": true
+    }
+  ],
+  "zones": [
+    {
+      "label": "Private network",
+      "nodes": [
+        "app",
+        "agent",
+        "search",
+        "kv",
+        "obs"
+      ],
+      "tone": "blue"
+    },
+    {
+      "label": "Edge",
+      "nodes": [
+        "fd",
+        "apim"
+      ],
+      "tone": "amber"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "From demo to production",
+      "narration": "A support agent works in a notebook. Now it must serve 50,000 customers safely, within budget, with an on-call team able to debug it.",
+      "highlight": [
+        "user",
+        "agent"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Edge: protect and govern",
+      "narration": "Front Door with a web application firewall absorbs attacks and routes globally. API Management acts as an AI gateway: authentication, per-customer token limits and usage tracking.",
+      "keyIdea": "Put **governance at the edge**: auth, rate limits and token budgets before any model call.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "fd",
+          "label": "HTTPS"
+        },
+        {
+          "from": "fd",
+          "to": "apim",
+          "label": "filtered"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "API Management's AI gateway policies can enforce token limits per subscription, emit token metrics, and load-balance across several model deployments for resilience."
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Compute and agent",
+      "narration": "The agent API runs on Container Apps, scaling to zero at night. It calls the Foundry agent, which grounds answers in AI Search.",
+      "flows": [
+        {
+          "from": "apim",
+          "to": "app",
+          "label": "request"
+        },
+        {
+          "from": "app",
+          "to": "agent",
+          "label": "run"
+        },
+        {
+          "from": "agent",
+          "to": "search",
+          "label": "retrieve",
+          "kind": "data"
+        }
+      ],
+      "detail": "Keeping the API layer separate from the agent runtime means you can version prompts and tools independently of the web code, roll out a new agent version to 5 percent of traffic, and roll back without redeploying the API."
+    },
+    {
+      "phase": "action",
+      "title": "Identity everywhere",
+      "narration": "Every component uses managed identities; secrets that must exist live in Key Vault. No keys in code or config.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "kv",
+          "label": "managed identity"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Observe and evaluate",
+      "narration": "Traces, token costs and user feedback flow to Application Insights. Nightly evaluations replay real conversations against the next agent version.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "obs",
+          "label": "traces + costs",
+          "kind": "data"
+        }
+      ],
+      "card": {
+        "title": "Launch dashboard",
+        "rows": [
+          {
+            "label": "p95 latency",
+            "value": "3.8 s",
+            "bar": 0.6
+          },
+          {
+            "label": "Cost / conversation",
+            "value": "$0.021",
+            "bar": 0.3,
+            "tone": "good"
+          },
+          {
+            "label": "Resolved without human",
+            "value": "64%",
+            "bar": 0.64,
+            "tone": "good"
+          },
+          {
+            "label": "Groundedness",
+            "value": "97%",
+            "bar": 0.97,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Edge protection and an AI gateway, scalable containers, a managed agent grounded in search, identity everywhere, and continuous tracing and evaluation.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Baseline Azure AI Foundry chat reference architecture",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-azure-ai-foundry-chat",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "AI gateway in Azure API Management",
+      "url": "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What role does API Management play here?",
+      "options": [
+        "Stores vectors",
+        "AI gateway: auth, token limits and usage tracking",
+        "Runs the model",
+        "Hosts files"
+      ],
+      "answer": 1,
+      "explanation": "Governance at the edge."
+    },
+    {
+      "question": "Why separate the API layer from the agent runtime?",
+      "options": [
+        "Cheaper storage",
+        "Version and roll out agents independently of web code",
+        "Required by Azure",
+        "Faster DNS"
+      ],
+      "answer": 1,
+      "explanation": "Independent releases."
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-ai-search-rag",
+  "title": "RAG on Azure AI Search",
+  "track": "AI Agents",
+  "order": 31,
+  "summary": "Index enterprise documents with vectors and keywords, filter by permissions, and ground answers with semantic ranking.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "azure ai search",
+    "rag",
+    "hybrid search",
+    "semantic ranker"
+  ],
+  "objectives": [
+    "Build an **indexing pipeline**",
+    "Query **hybrid** with **security filters**",
+    "Use the **semantic ranker**"
+  ],
+  "nodes": [
+    {
+      "id": "blob",
+      "label": "Blob storage",
+      "sub": "PDFs · Office",
+      "icon": "📁",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "indexer",
+      "label": "Indexer + skillset",
+      "sub": "chunk · embed",
+      "icon": "⚙️",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "index",
+      "label": "Search index",
+      "sub": "vectors + text + ACL",
+      "icon": "🗂️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "app",
+      "label": "Chat app",
+      "icon": "💬",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "llm",
+      "label": "Model",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "user",
+      "label": "Employee",
+      "sub": "group: Sales",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 300,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "blob",
+      "to": "indexer"
+    },
+    {
+      "from": "indexer",
+      "to": "index"
+    },
+    {
+      "from": "index",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "llm"
+    },
+    {
+      "from": "user",
+      "to": "app"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Ten thousand policy documents",
+      "narration": "Employees ask HR and sales questions. Answers must come from current documents, and nobody may see a file they are not allowed to open.",
+      "highlight": [
+        "blob",
+        "user"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Index with a pipeline",
+      "narration": "An indexer pulls new files from storage, a skillset cracks them, splits text into chunks and creates embeddings, and the results land in the index with each file's permission groups.",
+      "keyIdea": "Index **permissions alongside content**, so security trimming happens at query time.",
+      "flows": [
+        {
+          "from": "blob",
+          "to": "indexer",
+          "label": "new files"
+        },
+        {
+          "from": "indexer",
+          "to": "index",
+          "label": "chunks + vectors + groups",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Hybrid query with security filter",
+      "narration": "The app runs keyword and vector search together, filtered to the user's groups, then the semantic ranker reorders the top results.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "app",
+          "label": "commission policy?"
+        },
+        {
+          "from": "app",
+          "to": "index",
+          "label": "hybrid + filter group=Sales"
+        },
+        {
+          "from": "index",
+          "to": "app",
+          "label": "top 5 chunks",
+          "kind": "response"
+        }
+      ],
+      "detail": "Hybrid search catches both exact terms like policy codes and paraphrased meaning. The semantic ranker, a cross-encoder, then rescores the best candidates so the chunks sent to the model are the most relevant ones, which reduces hallucinations and tokens.",
+      "card": {
+        "title": "Retrieval quality",
+        "rows": [
+          {
+            "label": "Keyword only",
+            "value": "recall 62%",
+            "bar": 0.62
+          },
+          {
+            "label": "Vector only",
+            "value": "recall 71%",
+            "bar": 0.71
+          },
+          {
+            "label": "Hybrid + ranker",
+            "value": "recall 86%",
+            "bar": 0.86,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Grounded answer with citations",
+      "narration": "The model answers only from the retrieved chunks and cites each source document.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "llm",
+          "label": "question + chunks"
+        },
+        {
+          "from": "llm",
+          "to": "app",
+          "label": "answer + citations",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Use integrated vectorization so indexing and query-time embedding are handled by Azure AI Search, and enable document-level access control so results respect the user's Entra ID permissions."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Index chunks, vectors and permissions with an indexer; query hybrid with security filters and semantic ranking; answer with citations.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RAG in Azure AI Search",
+      "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Hybrid search",
+      "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why store permission groups in the index?",
+      "options": [
+        "Faster indexing",
+        "To filter results so users only see documents they may access",
+        "For billing",
+        "It is required for vectors"
+      ],
+      "answer": 1,
+      "explanation": "Security trimming."
+    },
+    {
+      "question": "What does the semantic ranker do?",
+      "options": [
+        "Creates embeddings",
+        "Re-scores top results for relevance",
+        "Stores files",
+        "Translates text"
+      ],
+      "answer": 1,
+      "explanation": "Reranking."
+    }
+  ]
+}

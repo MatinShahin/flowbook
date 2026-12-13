@@ -1,0 +1,199 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "mcp-tools-resources-prompts",
+  "title": "MCP Tools, Resources & Prompts",
+  "track": "AI Agents",
+  "order": 21,
+  "summary": "The three things an MCP server can offer: tools the model calls, resources the app reads, and prompts the user picks.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "mcp",
+    "tools",
+    "resources",
+    "prompts"
+  ],
+  "objectives": [
+    "Distinguish **tools**, **resources** and **prompts**",
+    "Know who controls each",
+    "Design **safe tool** names"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "model",
+      "label": "Model",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "host",
+      "label": "Host app",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "server",
+      "label": "MCP server",
+      "sub": "docs workspace",
+      "icon": "🧰",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "host"
+    },
+    {
+      "from": "model",
+      "to": "host"
+    },
+    {
+      "from": "host",
+      "to": "server"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Who decides what?",
+      "narration": "A documentation server exposes search, page contents and a \"summarise release notes\" template. Should the model, the app or the user trigger each?",
+      "highlight": [
+        "server"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Tools: model-controlled",
+      "narration": "Tools are actions with typed inputs, like search_docs. The model decides to call them; the host may ask the user to approve.",
+      "keyIdea": "**Tools** are for the model, **resources** for the application, **prompts** for the user.",
+      "flows": [
+        {
+          "from": "model",
+          "to": "host",
+          "label": "call search_docs"
+        },
+        {
+          "from": "host",
+          "to": "server",
+          "label": "tools/call"
+        },
+        {
+          "from": "server",
+          "to": "host",
+          "label": "results",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Resources: application-controlled",
+      "narration": "Resources are readable data identified by URIs, like docs://release/2.4. The host app decides which to load into context, often from a picker.",
+      "flows": [
+        {
+          "from": "host",
+          "to": "server",
+          "label": "resources/read"
+        },
+        {
+          "from": "server",
+          "to": "host",
+          "label": "page text",
+          "kind": "data"
+        }
+      ],
+      "detail": "Separating resources from tools keeps context deliberate. The app can show a list of files to attach, cache them, and subscribe to updates, instead of letting the model fetch arbitrary data whenever it wants."
+    },
+    {
+      "phase": "how",
+      "title": "Prompts: user-controlled",
+      "narration": "Prompts are reusable templates the user chooses, such as a slash command, filled with arguments and sent to the model.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "host",
+          "label": "/release-summary 2.4"
+        },
+        {
+          "from": "host",
+          "to": "server",
+          "label": "prompts/get"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Give tools narrow names and clear descriptions; they are the model's documentation. Mark tools that change data as needing approval, and keep read-only tools separate from write tools."
+      },
+      "card": {
+        "title": "Who triggers it",
+        "rows": [
+          {
+            "label": "Tools",
+            "value": "the model"
+          },
+          {
+            "label": "Resources",
+            "value": "the application"
+          },
+          {
+            "label": "Prompts",
+            "value": "the user"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Tools are model-invoked actions, resources are app-selected data, and prompts are user-chosen templates.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP specification: Server features",
+      "url": "https://modelcontextprotocol.io/specification/2025-06-18/server",
+      "publisher": "Model Context Protocol"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Who typically decides to invoke an MCP tool?",
+      "options": [
+        "The user only",
+        "The model, possibly with user approval",
+        "The server",
+        "The browser"
+      ],
+      "answer": 1,
+      "explanation": "Model-controlled."
+    },
+    {
+      "question": "What is an MCP prompt?",
+      "options": [
+        "A system log",
+        "A reusable template the user selects",
+        "A database",
+        "A transport"
+      ],
+      "answer": 1,
+      "explanation": "User-controlled templates."
+    }
+  ]
+}

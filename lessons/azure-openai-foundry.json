@@ -1,0 +1,250 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-openai-foundry",
+  "title": "Azure AI Foundry & Azure OpenAI",
+  "track": "AI Agents",
+  "order": 30,
+  "summary": "Deploy models inside your own Azure subscription with private networking, quotas, content filters and the identity controls enterprises need.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "azure",
+    "azure openai",
+    "ai foundry",
+    "enterprise ai"
+  ],
+  "objectives": [
+    "Create **deployments** with quotas",
+    "Use **managed identity** and **private endpoints**",
+    "Plan **regions** and throttling"
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "Your app",
+      "sub": "managed identity",
+      "icon": "📱",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "pe",
+      "label": "Private endpoint",
+      "sub": "no public access",
+      "icon": "🔒",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "foundry",
+      "label": "Foundry project",
+      "sub": "deployments",
+      "icon": "🏭",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "model",
+      "label": "Model deployment",
+      "sub": "gpt · others",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "filter",
+      "label": "Content filters",
+      "sub": "in + out",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "mon",
+      "label": "Monitoring",
+      "sub": "tokens · latency",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "pe"
+    },
+    {
+      "from": "pe",
+      "to": "foundry"
+    },
+    {
+      "from": "foundry",
+      "to": "model"
+    },
+    {
+      "from": "foundry",
+      "to": "filter"
+    },
+    {
+      "from": "foundry",
+      "to": "mon"
+    }
+  ],
+  "zones": [
+    {
+      "label": "Your Azure subscription",
+      "nodes": [
+        "pe",
+        "foundry",
+        "model",
+        "filter",
+        "mon"
+      ],
+      "tone": "blue"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Legal says no public APIs",
+      "narration": "A bank wants an internal assistant, but data must stay in its region, never travel the public internet, and every call must be traceable.",
+      "highlight": [
+        "app"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Projects and deployments",
+      "narration": "In Azure AI Foundry you create a project and deploy models into it. Each deployment has a name, a model version, a region and a quota in tokens per minute.",
+      "keyIdea": "You call **your deployment**, in **your subscription**, under **your** network and identity rules.",
+      "highlight": [
+        "foundry",
+        "model"
+      ],
+      "card": {
+        "title": "A deployment",
+        "rows": [
+          {
+            "label": "name",
+            "value": "assistant-prod"
+          },
+          {
+            "label": "region",
+            "value": "Sweden Central"
+          },
+          {
+            "label": "quota",
+            "value": "150k tokens/min",
+            "bar": 0.6
+          },
+          {
+            "label": "type",
+            "value": "standard / provisioned"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Private, keyless access",
+      "narration": "The app uses a managed identity (no API keys) and reaches the service through a private endpoint inside the virtual network.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "pe",
+          "label": "Entra token"
+        },
+        {
+          "from": "pe",
+          "to": "foundry",
+          "label": "private link"
+        },
+        {
+          "from": "foundry",
+          "to": "model",
+          "label": "completion"
+        }
+      ],
+      "detail": "Disabling public network access and API keys removes two of the most common leak paths. Role assignments such as \"Cognitive Services OpenAI User\" control which identities may call which resources."
+    },
+    {
+      "phase": "action",
+      "title": "Filters and monitoring",
+      "narration": "Built-in content filters check prompts and completions. Metrics and logs track token use, latency and throttling per deployment.",
+      "flows": [
+        {
+          "from": "foundry",
+          "to": "filter",
+          "label": "check in/out"
+        },
+        {
+          "from": "foundry",
+          "to": "mon",
+          "label": "metrics",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Choose standard deployments for variable load and provisioned throughput for steady, latency-sensitive traffic; put Azure API Management in front to share quota fairly across teams."
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Quotas and regions",
+      "narration": "Model availability and quota vary by region. Plan capacity early, handle 429 throttling with retries, and consider multiple deployments for failover.",
+      "highlight": [
+        "model"
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Deploy models into a Foundry project, call them keylessly over private endpoints, rely on filters and monitoring, and plan regional quota.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Azure AI Foundry?",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Azure OpenAI: role-based access control",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/role-based-access-control",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How should an Azure app authenticate to Azure OpenAI in production?",
+      "options": [
+        "Hard-coded API key",
+        "Managed identity with Entra ID roles",
+        "Shared password",
+        "No authentication"
+      ],
+      "answer": 1,
+      "explanation": "Keyless identity."
+    },
+    {
+      "question": "What does a private endpoint provide?",
+      "options": [
+        "Faster GPUs",
+        "Access over a private IP inside your virtual network",
+        "Free tokens",
+        "Content filtering"
+      ],
+      "answer": 1,
+      "explanation": "Private connectivity."
+    }
+  ]
+}

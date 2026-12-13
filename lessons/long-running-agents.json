@@ -1,0 +1,220 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "long-running-agents",
+  "title": "Long-Running Agents: Checkpoints & Resumption",
+  "track": "AI Agents",
+  "order": 24,
+  "summary": "Agents that work for hours need durable state, checkpoints, progress notes and safe resumption after crashes or approvals.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "long-running agents",
+    "durable execution",
+    "checkpoints",
+    "workflows"
+  ],
+  "objectives": [
+    "Use **checkpoints**",
+    "Write **progress notes**",
+    "Design **idempotent** agent steps"
+  ],
+  "metrics": [
+    {
+      "id": "done",
+      "label": "Files migrated"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "trigger",
+      "label": "Task",
+      "sub": "migrate 400 files",
+      "icon": "📋",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "agent",
+      "label": "Agent worker",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "ckpt",
+      "label": "Checkpoint store",
+      "sub": "state + progress",
+      "icon": "💾",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "human",
+      "label": "Approver",
+      "sub": "pauses here",
+      "icon": "🧑‍⚖️",
+      "kind": "actor",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "repo",
+      "label": "Repository",
+      "icon": "📁",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "trigger",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "ckpt"
+    },
+    {
+      "from": "agent",
+      "to": "human"
+    },
+    {
+      "from": "agent",
+      "to": "repo"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Three hours in, it crashes",
+      "narration": "An agent migrating 400 files fails at file 312 when its container restarts. With no saved state, it starts again from file 1 and redoes three hours of work.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "repo",
+          "label": "file 312: crash",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "done": {
+          "value": "0 / 400",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Checkpoint after every step",
+      "narration": "After each unit of work the agent saves its plan, completed items and key decisions. A restart loads the checkpoint and continues.",
+      "keyIdea": "Persist **state outside the model**: the context window is not a database.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "ckpt",
+          "label": "saved: 311 done",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Progress notes for the next session",
+      "narration": "Long tasks outlive one context window. The agent writes a short progress file: what is done, what is next, what to watch out for. A fresh session reads it first.",
+      "flows": [
+        {
+          "from": "ckpt",
+          "to": "agent",
+          "label": "resume from 312",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "done": {
+          "value": "312 / 400",
+          "tone": "good"
+        }
+      },
+      "detail": "This is the same habit good engineers have at the end of a day. A concise notes file plus the version history in git lets a new session, or a human, pick up the work without rereading every previous message.",
+      "card": {
+        "title": "progress.md",
+        "lines": [
+          "done: 311 files migrated, tests green",
+          "next: files 312–400 (payments module)",
+          "watch: legacy date parser in utils/"
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Pause for approval",
+      "narration": "Before deleting the old module, the agent stops and waits for a human. The checkpoint means the wait can last hours without holding a process open.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "human",
+          "label": "approve delete?"
+        }
+      ]
+    },
+    {
+      "phase": "watch-out",
+      "title": "Make steps idempotent",
+      "narration": "A step may run twice after a crash. Design each one to be safe to repeat: check before writing, use unique IDs, and commit small changes.",
+      "highlight": [
+        "repo"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Durable workflow engines such as Temporal, Azure Durable Functions or LangGraph checkpointers handle retries, timers and resumption, so the agent code can stay a simple loop."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Checkpoint state outside the model, keep progress notes, pause durably for approvals, and make every step safe to repeat.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Effective harnesses for long-running agents",
+      "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "Durable Functions overview",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why store checkpoints outside the model?",
+      "options": [
+        "Models are slow",
+        "The context window is lost on crash and has limited size",
+        "Cheaper tokens",
+        "Required by law"
+      ],
+      "answer": 1,
+      "explanation": "Durable state."
+    },
+    {
+      "question": "What makes resuming after a crash safe?",
+      "options": [
+        "Bigger servers",
+        "Idempotent steps that can safely run twice",
+        "Deleting logs",
+        "Faster models"
+      ],
+      "answer": 1,
+      "explanation": "Repeatable steps."
+    }
+  ]
+}

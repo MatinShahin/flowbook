@@ -1,0 +1,203 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "a2a-protocol",
+  "title": "Agent-to-Agent (A2A) Communication",
+  "track": "AI Agents",
+  "order": 26,
+  "summary": "How agents built by different teams discover each other, exchange tasks and stream results through an open protocol.",
+  "level": "advanced",
+  "minutes": 4,
+  "tags": [
+    "a2a",
+    "interoperability",
+    "agent cards",
+    "protocols"
+  ],
+  "objectives": [
+    "Discover agents via **cards**",
+    "Follow the **task lifecycle**",
+    "Contrast **A2A** and **MCP**"
+  ],
+  "nodes": [
+    {
+      "id": "travel",
+      "label": "Travel agent",
+      "sub": "client agent",
+      "icon": "✈️",
+      "kind": "model",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "card",
+      "label": "Agent card",
+      "sub": "skills · auth · URL",
+      "icon": "🪪",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "hotel",
+      "label": "Hotel agent",
+      "sub": "remote agent",
+      "icon": "🏨",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "task",
+      "label": "Task",
+      "sub": "submitted → working → done",
+      "icon": "📋",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "travel",
+      "to": "card"
+    },
+    {
+      "from": "travel",
+      "to": "hotel"
+    },
+    {
+      "from": "travel",
+      "to": "task"
+    },
+    {
+      "from": "task",
+      "to": "hotel"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Agents from different companies",
+      "narration": "A travel-planning agent needs a hotel booked. The hotel chain runs its own agent with its own rules. Neither team can see the other's code.",
+      "highlight": [
+        "travel",
+        "hotel"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Discover through an agent card",
+      "narration": "The hotel agent publishes a card at a well-known URL describing its skills, endpoint and authentication.",
+      "keyIdea": "**MCP** connects agents to tools; **A2A** connects agents to other agents.",
+      "flows": [
+        {
+          "from": "travel",
+          "to": "card",
+          "label": "GET agent card"
+        },
+        {
+          "from": "card",
+          "to": "travel",
+          "label": "skills: book_room",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Send a task",
+      "narration": "The travel agent sends a task with a message. The hotel agent works on it and reports state changes, asking for input if it needs a date clarified.",
+      "flows": [
+        {
+          "from": "travel",
+          "to": "task",
+          "label": "book 2 nights"
+        },
+        {
+          "from": "task",
+          "to": "hotel",
+          "label": "submitted"
+        },
+        {
+          "from": "hotel",
+          "to": "travel",
+          "label": "input-required: which dates?",
+          "kind": "response"
+        }
+      ],
+      "detail": "Tasks have a lifecycle: submitted, working, input-required, completed, failed or canceled. Long jobs stream progress or send push notifications instead of holding one request open, and results come back as artifacts such as a booking confirmation.",
+      "card": {
+        "title": "Task states",
+        "rows": [
+          {
+            "label": "submitted",
+            "value": "received"
+          },
+          {
+            "label": "working",
+            "value": "in progress"
+          },
+          {
+            "label": "input-required",
+            "value": "needs answer"
+          },
+          {
+            "label": "completed",
+            "value": "artifact ready",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Opaque by design",
+      "narration": "Each agent keeps its internals private: model, tools and memory. They share only messages and artifacts, which protects business logic and lets each side evolve.",
+      "highlight": [
+        "hotel"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Authenticate every remote agent, validate its outputs like any untrusted input, and set budgets on cross-agent calls; a chatty partner agent can run up cost quickly."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "A2A agents discover each other via cards, exchange tasks with clear states, stream results as artifacts, and keep internals opaque.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "A2A Protocol",
+      "url": "https://a2a-protocol.org/latest/",
+      "publisher": "Linux Foundation A2A project"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does an A2A agent card describe?",
+      "options": [
+        "The model weights",
+        "Skills, endpoint and authentication",
+        "User passwords",
+        "Billing"
+      ],
+      "answer": 1,
+      "explanation": "Discovery metadata."
+    },
+    {
+      "question": "How do MCP and A2A differ?",
+      "options": [
+        "They are identical",
+        "MCP connects agents to tools; A2A connects agents to agents",
+        "A2A is for databases",
+        "MCP is only for email"
+      ],
+      "answer": 1,
+      "explanation": "Complementary protocols."
+    }
+  ]
+}

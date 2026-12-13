@@ -1,0 +1,225 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-ai-agent-service",
+  "title": "Azure AI Foundry Agent Service",
+  "track": "AI Agents",
+  "order": 32,
+  "summary": "A managed runtime for agents: threads, tools, files and tracing, so teams build the agent logic instead of the plumbing.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "azure",
+    "agent service",
+    "managed agents",
+    "foundry"
+  ],
+  "objectives": [
+    "Define a **managed agent**",
+    "Use **threads** and **tools**",
+    "Debug with **tracing**"
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "App",
+      "icon": "📱",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "agent",
+      "label": "Agent definition",
+      "sub": "model + instructions",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "thread",
+      "label": "Threads",
+      "sub": "conversation state",
+      "icon": "🧵",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "tools",
+      "label": "Tools",
+      "sub": "search · code · functions",
+      "icon": "🧰",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "trace",
+      "label": "Tracing",
+      "sub": "every step",
+      "icon": "🔭",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "data",
+      "label": "Your data",
+      "sub": "AI Search · files",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "thread"
+    },
+    {
+      "from": "agent",
+      "to": "tools"
+    },
+    {
+      "from": "agent",
+      "to": "trace"
+    },
+    {
+      "from": "tools",
+      "to": "data"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Plumbing eats the sprint",
+      "narration": "A team building a support agent spends weeks on conversation storage, tool execution, file handling and logging before writing any agent logic.",
+      "highlight": [
+        "app"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Define the agent",
+      "narration": "You define an agent once: model deployment, instructions and the tools it may use. The service stores it and runs it on demand.",
+      "keyIdea": "A managed agent runtime handles **state, tools and tracing**; you own **instructions, tools and evaluation**.",
+      "highlight": [
+        "agent"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Run on a thread",
+      "narration": "Each conversation is a thread. The app adds a message and starts a run; the service manages context and tool calls across turns.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "agent",
+          "label": "run on thread 42"
+        },
+        {
+          "from": "agent",
+          "to": "thread",
+          "label": "load history"
+        },
+        {
+          "from": "agent",
+          "to": "tools",
+          "label": "search knowledge"
+        },
+        {
+          "from": "tools",
+          "to": "data",
+          "label": "query",
+          "kind": "data"
+        }
+      ],
+      "detail": "Built-in tools include file search, code interpreter and grounding with search, alongside your own functions, OpenAPI tools and MCP servers. Because threads are stored by the service, the app stays stateless and can scale out easily."
+    },
+    {
+      "phase": "action",
+      "title": "Trace every step",
+      "narration": "Each run records model calls, tool inputs and outputs, and timings, viewable in the portal and exportable to Application Insights.",
+      "flows": [
+        {
+          "from": "agent",
+          "to": "trace",
+          "label": "spans",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Bring your own storage and virtual network for the agent's threads and files when data residency matters, and use Foundry evaluations on traced runs before each release."
+      },
+      "card": {
+        "title": "One traced run",
+        "rows": [
+          {
+            "label": "Model call",
+            "value": "1.2 s",
+            "bar": 0.4
+          },
+          {
+            "label": "Tool: file search",
+            "value": "0.6 s",
+            "bar": 0.2
+          },
+          {
+            "label": "Model call",
+            "value": "1.4 s",
+            "bar": 0.47
+          },
+          {
+            "label": "Total",
+            "value": "3.2 s"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Define agents with model, instructions and tools; run them on managed threads; trace every step for debugging and evaluation.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Azure AI Foundry Agent Service?",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a thread hold?",
+      "options": [
+        "Model weights",
+        "Conversation state for one session",
+        "Billing data",
+        "Network rules"
+      ],
+      "answer": 1,
+      "explanation": "Conversation history."
+    },
+    {
+      "question": "What does the team still own with a managed agent service?",
+      "options": [
+        "Nothing",
+        "Instructions, tool design and evaluation",
+        "GPU drivers",
+        "Data center cooling"
+      ],
+      "answer": 1,
+      "explanation": "Agent logic and quality."
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "agent-memory-pipeline",
+  "title": "Agent Memory Pipelines",
+  "track": "AI Agents",
+  "order": 22,
+  "summary": "How an agent decides what to remember: extract facts, store them with metadata, retrieve the relevant ones, and forget on purpose.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "agent memory",
+    "long-term memory",
+    "retrieval",
+    "privacy"
+  ],
+  "objectives": [
+    "Design **memory extraction**",
+    "Retrieve by **relevance and recency**",
+    "Apply **retention** and user control"
+  ],
+  "nodes": [
+    {
+      "id": "chat",
+      "label": "Conversation",
+      "icon": "💬",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "extract",
+      "label": "Extractor",
+      "sub": "facts worth keeping",
+      "icon": "🔍",
+      "kind": "model",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "store",
+      "label": "Memory store",
+      "sub": "vectors + metadata",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "retrieve",
+      "label": "Retriever",
+      "sub": "relevant, recent",
+      "icon": "🎯",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "agent",
+      "label": "Agent",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "forget",
+      "label": "Retention policy",
+      "sub": "expire · delete",
+      "icon": "🧹",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "chat",
+      "to": "extract"
+    },
+    {
+      "from": "extract",
+      "to": "store"
+    },
+    {
+      "from": "store",
+      "to": "retrieve"
+    },
+    {
+      "from": "retrieve",
+      "to": "agent"
+    },
+    {
+      "from": "chat",
+      "to": "agent"
+    },
+    {
+      "from": "retrieve",
+      "to": "forget"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Remembering everything is a bug",
+      "narration": "An assistant stores every message forever. Retrieval drowns in noise, old preferences override new ones, and a user's deleted address keeps resurfacing.",
+      "highlight": [
+        "store"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Extract, don't transcribe",
+      "narration": "After a conversation, a small model pulls out durable facts: \"prefers metric units\", \"project deadline is 3 March\". Small talk is dropped.",
+      "keyIdea": "Store **facts with metadata**, not raw transcripts.",
+      "flows": [
+        {
+          "from": "chat",
+          "to": "extract",
+          "label": "transcript"
+        },
+        {
+          "from": "extract",
+          "to": "store",
+          "label": "2 facts",
+          "kind": "data"
+        }
+      ],
+      "card": {
+        "title": "A stored memory",
+        "rows": [
+          {
+            "label": "fact",
+            "value": "prefers metric units"
+          },
+          {
+            "label": "source",
+            "value": "chat 2026-11-02"
+          },
+          {
+            "label": "confidence",
+            "value": "0.9",
+            "bar": 0.9,
+            "tone": "good"
+          },
+          {
+            "label": "expires",
+            "value": "never (preference)"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Retrieve what matters now",
+      "narration": "At the start of a task, the retriever finds memories relevant to the current request, weighted by recency and confidence, and adds only a few to the context.",
+      "flows": [
+        {
+          "from": "store",
+          "to": "retrieve",
+          "label": "search"
+        },
+        {
+          "from": "retrieve",
+          "to": "agent",
+          "label": "3 memories"
+        },
+        {
+          "from": "chat",
+          "to": "agent",
+          "label": "new request"
+        }
+      ],
+      "detail": "Newer facts should beat older ones on the same topic. Many systems update a memory in place when a contradiction is detected (\"moved to Berlin\" replaces \"lives in Lisbon\") instead of keeping both and hoping retrieval picks the right one."
+    },
+    {
+      "phase": "watch-out",
+      "title": "Forget on purpose",
+      "narration": "Memories need expiry and deletion. Temporary facts expire, users can see and delete what is stored, and sensitive data is never extracted in the first place.",
+      "flows": [
+        {
+          "from": "retrieve",
+          "to": "forget",
+          "label": "apply policy"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Show users what the assistant remembers and let them edit or delete it. Memory that cannot be inspected erodes trust quickly and creates privacy risk."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Extract durable facts with metadata, retrieve a few relevant ones per task, resolve contradictions, and expire or delete deliberately.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "MemGPT: Towards LLMs as Operating Systems",
+      "url": "https://arxiv.org/abs/2310.08560",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Generative Agents (Park et al.)",
+      "url": "https://arxiv.org/abs/2304.03442",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why extract facts instead of storing whole transcripts?",
+      "options": [
+        "It is cheaper to type",
+        "Retrieval stays precise and noise stays low",
+        "Transcripts are illegal",
+        "Models cannot read transcripts"
+      ],
+      "answer": 1,
+      "explanation": "Signal over noise."
+    },
+    {
+      "question": "What should happen when a new fact contradicts an old one?",
+      "options": [
+        "Keep both forever",
+        "Update or supersede the old memory",
+        "Delete the user",
+        "Ignore the new one"
+      ],
+      "answer": 1,
+      "explanation": "Resolve contradictions."
+    }
+  ]
+}
