@@ -53,7 +53,7 @@ test('interface chrome uses line icons, not emoji', async ({ page }) => {
     for (const t of texts) expect(t, `emoji found on ${route}: ${t.match(EMOJI)?.[0]}`).not.toMatch(EMOJI);
   }
   await page.goto('/');
-  await expect(page.locator('.topbar-nav a .ico')).toHaveCount(6);
+  await expect(page.locator('.topbar-nav a .ico')).toHaveCount(7);
 });
 
 test('gradient buttons are flat: no drop shadow, gradient starts at the border', async ({ page }) => {
