@@ -8,6 +8,7 @@ export const KINDS = ['actor', 'service', 'model', 'tool', 'store', 'queue', 'ex
 export const FLOW_KINDS = ['request', 'response', 'data', 'error'];
 export const PHASES = ['scenario', 'idea', 'how', 'action', 'techniques', 'watch-out', 'recap'];
 const TONES = ['good', 'bad', 'neutral'];
+export const ZONE_TONES = ['blue', 'green', 'amber', 'violet', 'rose', 'slate'];
 const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 import { FIGURES, figureFor, figureBox, FRAME } from './figure-map.js';
 
@@ -121,6 +122,23 @@ export function validateLesson(l, opts = {}) {
       else if (!Array.isArray(p.options) || p.options.length < 2 || p.options.length > 4 || p.options.some((o) => typeof o !== 'string' || !o || o.length > 60)) err(`${where} predict.options must be 2–4 short answers`);
       else if (!Number.isInteger(p.answer) || p.answer < 0 || p.answer >= p.options.length) err(`${where} predict.answer must be the index of an option`);
     }
+    if (c.detail !== undefined && (typeof c.detail !== 'string' || c.detail.length < 20 || c.detail.length > 650)) err(`${where} detail must be 20–650 characters`);
+    if (c.practice !== undefined && (!c.practice || typeof c.practice.label !== 'string' || !c.practice.label || c.practice.label.length > 28 || typeof c.practice.text !== 'string' || c.practice.text.length < 20 || c.practice.text.length > 320)) err(`${where} practice needs a label (1–28 characters) and text (20–320 characters)`);
+    if (c.card !== undefined) {
+      const cd = c.card;
+      if (!cd || typeof cd.title !== 'string' || !cd.title || cd.title.length > 40) err(`${where} card.title must be 1–40 characters`);
+      else {
+        if (!cd.rows?.length && !cd.lines?.length) err(`${where} card needs rows or lines`);
+        if (cd.rows !== undefined && (!Array.isArray(cd.rows) || cd.rows.length > 5)) err(`${where} card.rows must be up to 5 rows`);
+        (Array.isArray(cd.rows) ? cd.rows : []).forEach((r, k) => {
+          if (!r || typeof r.label !== 'string' || !r.label || r.label.length > 24) err(`${where} card row ${k + 1} label must be 1–24 characters`);
+          if (!r || typeof r.value !== 'string' || r.value.length > 24) err(`${where} card row ${k + 1} value must be a string of at most 24 characters`);
+          if (r?.bar !== undefined && (typeof r.bar !== 'number' || r.bar < 0 || r.bar > 1)) err(`${where} card row ${k + 1} bar must be a number from 0 to 1`);
+          if (r?.tone !== undefined && !TONES.includes(r.tone)) err(`${where} card row ${k + 1} has unknown tone "${r.tone}"`);
+        });
+        if (cd.lines !== undefined && (!Array.isArray(cd.lines) || cd.lines.length > 4 || cd.lines.some((x) => typeof x !== 'string' || x.length > 48))) err(`${where} card.lines must be up to 4 strings of at most 48 characters`);
+      }
+    }
     if (c.changes !== undefined && (!Array.isArray(c.changes) || c.changes.length > 5 || c.changes.some((x) => typeof x !== 'string' || x.length > 90))) err(`${where} changes must be up to 5 strings of at most 90 characters`);
     (c.highlight ?? []).forEach((id) => ref(id, `${where} highlight`));
     (c.flows ?? []).forEach((f, j) => {
@@ -143,6 +161,18 @@ export function validateLesson(l, opts = {}) {
       if (v && typeof v === 'object' && v.tone && !TONES.includes(v.tone)) err(`${where} metric "${k}" has unknown tone "${v.tone}"`);
     }
   };
+
+  // ----- zones -----
+  if (l.zones !== undefined) {
+    if (!Array.isArray(l.zones) || l.zones.length > 4) err('zones must be an array of at most 4 zones');
+    else l.zones.forEach((z, i) => {
+      const zw = `zone ${i + 1}`;
+      if (!z || typeof z.label !== 'string' || !z.label || z.label.length > 32) err(`${zw} label must be 1–32 characters`);
+      if (!z || !Array.isArray(z.nodes) || z.nodes.length < 1) err(`${zw} needs at least one node`);
+      else z.nodes.forEach((id) => ref(id, `${zw}`));
+      if (z?.tone !== undefined && !ZONE_TONES.includes(z.tone)) err(`${zw} tone must be one of ${ZONE_TONES.join(', ')}`);
+    });
+  }
 
   // ----- steps -----
   const steps = Array.isArray(l.steps) ? l.steps : [];

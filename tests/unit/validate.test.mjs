@@ -167,3 +167,22 @@ test('nodeText must target real nodes and respect length limits', () => {
   assert.ok(has(e, /nodeText "a" label/));
 });
 
+
+test('validates zones, scene cards, detail and practice notes', () => {
+  const ok = base();
+  ok.zones = [{ label: 'Edge', nodes: ['a'], tone: 'blue' }];
+  ok.steps[0].card = { title: 'Numbers', rows: [{ label: 'Hit rate', value: '94%', bar: 0.94, tone: 'good' }] };
+  ok.steps[0].detail = 'A deeper explanation that is long enough to pass.';
+  ok.steps[0].practice = { label: 'On Azure', text: 'Something true about running this on Azure.' };
+  assert.deepEqual(validateLesson(ok).errors, []);
+  const bad = JSON.parse(JSON.stringify(ok));
+  bad.zones[0].nodes = ['nope'];
+  bad.zones[0].tone = 'pink';
+  bad.steps[0].card.rows[0].bar = 3;
+  bad.steps[0].practice = { label: '', text: 'x' };
+  const errs = validateLesson(bad).errors.join('\n');
+  assert.match(errs, /zone 1/);
+  assert.match(errs, /tone must be one of/);
+  assert.match(errs, /bar must be a number from 0 to 1/);
+  assert.match(errs, /practice needs a label/);
+});

@@ -108,7 +108,7 @@ for (const [i, l] of lessons.entries()) {
 <p><a class="static-cta" href="./#/l/${l.id}/1">▶ Play the interactive lesson</a> · ${l.minutes} min · ${esc(l.level)}</p>
 ${l.objectives?.length ? `<h2>In this lesson you will</h2><ul>${l.objectives.map((o) => `<li>${rich(o)}</li>`).join('')}</ul>` : ''}
 <h2>Scenes</h2>
-<ol class="static-scenes">${l.steps.map((s, n) => `<li><h3><a href="./#/l/${l.id}/${n + 1}">${esc(s.title)}</a></h3><p>${rich(s.narration)}</p>${s.keyIdea ? `<p><strong>Key idea:</strong> ${rich(s.keyIdea)}</p>` : ''}</li>`).join('\n')}</ol>
+<ol class="static-scenes">${l.steps.map((s, n) => `<li><h3><a href="./#/l/${l.id}/${n + 1}">${esc(s.title)}</a></h3><p>${rich(s.narration)}</p>${s.detail ? `<p>${rich(s.detail)}</p>` : ''}${s.practice ? `<p><strong>${esc(s.practice.label)}:</strong> ${rich(s.practice.text)}</p>` : ''}${s.keyIdea ? `<p><strong>Key idea:</strong> ${rich(s.keyIdea)}</p>` : ''}</li>`).join('\n')}</ol>
 ${l.quiz?.length ? `<p>Ends with a ${l.quiz.length}-question quiz.</p>` : ''}
 ${refs.length ? `<h2>Further reading</h2><ul>${refs.map((r) => `<li><a href="${esc(r.url)}" rel="noopener">${esc(r.title)}</a>${r.publisher ? ` (${esc(r.publisher)})` : ''}</li>`).join('')}</ul>` : ''}
 <p class="static-meta">${l.updated ? `Updated ${esc(l.updated)} · ` : ''}By ${esc(AUTHOR)} · Lesson content CC BY-NC-SA 4.0</p>

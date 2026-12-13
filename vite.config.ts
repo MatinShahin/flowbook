@@ -26,10 +26,10 @@ function lessonIndex(): Plugin {
       readdirSync(LESSON_DIR).forEach((f) => this.addWatchFile(join(LESSON_DIR, f)));
       const all = read();
       if (id === `\0${ids.text}`) {
-        const text = Object.fromEntries(all.map((l) => [l.id, l.steps.map((s: { narration: string }) => plain(s.narration))]));
+        const text = Object.fromEntries(all.map((l) => [l.id, l.steps.map((s: { narration: string; detail?: string }) => plain(s.detail ? `${s.narration} ${s.detail}` : s.narration))]));
         return `export default ${JSON.stringify(text)};`;
       }
-      const meta = all.map(({ nodes, edges, metrics, modes, $schema, steps, ...rest }) => ({
+      const meta = all.map(({ nodes, edges, zones, metrics, modes, $schema, steps, ...rest }) => ({
         ...rest,
         modeLabels: (modes ?? []).map((m: { label: string }) => m.label),
         steps: steps.map((s: { title: string; phase?: string }) => ({ title: s.title, phase: s.phase })),

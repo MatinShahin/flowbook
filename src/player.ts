@@ -140,12 +140,21 @@ export function renderLesson(root: HTMLElement, lesson: Lesson, startStep: numbe
   const vb: Box = { ...baseVB };
 
   // ---------- diagram ----------
+  const zoneLayer = s('g', { class: 'zones' });
   const edgeLayer = s('g');
   const nodeLayer = s('g');
   const packetLayer = s('g');
-  const svg = s('svg', { viewBox: `${FRAME.x} ${FRAME.y} ${FRAME.w} ${FRAME.h}`, class: 'stage-svg', role: 'img', 'aria-label': lesson.title }, edgeLayer, nodeLayer, packetLayer);
+  const svg = s('svg', { viewBox: `${FRAME.x} ${FRAME.y} ${FRAME.w} ${FRAME.h}`, class: 'stage-svg', role: 'img', 'aria-label': lesson.title }, zoneLayer, edgeLayer, nodeLayer, packetLayer);
+
+  /** Plan-space box a node occupies, used to wrap zones around their nodes. */
+  const planBox = (n: LessonNode) => {
+    if (figureFor(n)) return { x0: n.x - 62, y0: n.y - FIG.top - 6, x1: n.x + 62, y1: n.y + FIG.bottom + 6 };
+    const { w, h: ht } = size(n);
+    return { x0: n.x - w / 2, y0: n.y - ht / 2, x1: n.x + w / 2, y1: n.y + ht / 2 };
+  };
 
   function buildScene() {
+    zoneLayer.replaceChildren();
     edgeLayer.replaceChildren();
     nodeLayer.replaceChildren();
     nodeEls.clear();
@@ -159,6 +168,29 @@ export function renderLesson(root: HTMLElement, lesson: Lesson, startStep: numbe
       maxX = Math.max(maxX, p.x);
       maxY = Math.max(maxY, p.y);
     };
+
+    for (const z of lesson.zones ?? []) {
+      const members = z.nodes.map((id) => nodeById.get(id)).filter((n): n is LessonNode => !!n);
+      if (!members.length) continue;
+      const boxes = members.map(planBox);
+      const pad = 20;
+      const x0 = Math.min(...boxes.map((b) => b.x0)) - pad;
+      const y0 = Math.min(...boxes.map((b) => b.y0)) - pad - 14;
+      const x1 = Math.max(...boxes.map((b) => b.x1)) + pad;
+      const y1 = Math.max(...boxes.map((b) => b.y1)) + pad;
+      const g = s('g', { class: `zone tone-${z.tone ?? 'blue'}` });
+      if (view3d) {
+        const pts = [P({ x: x0, y: y0 }), P({ x: x1, y: y0 }), P({ x: x1, y: y1 }), P({ x: x0, y: y1 })];
+        g.append(s('polygon', { class: 'zone-area', points: pts.map((p) => `${p.x},${p.y + ISO_DEPTH}`).join(' ') }));
+        const lab = pts.reduce((a, b) => (b.y < a.y ? b : a));
+        g.append(s('text', { x: lab.x, y: lab.y + ISO_DEPTH - 8, class: 'zone-label', 'text-anchor': 'middle' }, z.label));
+        pts.forEach((p) => grow({ x: p.x, y: p.y + ISO_DEPTH }));
+      } else {
+        g.append(s('rect', { class: 'zone-area', x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 18 }));
+        g.append(s('text', { x: x0 + 14, y: y0 + 16, class: 'zone-label' }, z.label));
+      }
+      zoneLayer.append(g);
+    }
 
     for (const e of lesson.edges) {
       const a = nodeById.get(e.from);
@@ -430,6 +462,9 @@ export function renderLesson(root: HTMLElement, lesson: Lesson, startStep: numbe
   const panelCount = h('span', { class: 'scene-count' });
   const stepTitle = h('h2', { class: 'step-title' });
   const narration = h('p', { class: 'narration', 'aria-live': 'polite' });
+  const detail = h('p', { class: 'narration detail' });
+  const practice = h('div', { class: 'callout practice' });
+  const sceneCard = h('div', { class: 'scene-card', hidden: true });
   const keyIdea = h('div', { class: 'key-idea' });
   const callouts = h('div', { class: 'callouts' });
   const changesBox = h('div', { class: 'changes' });
@@ -453,7 +488,7 @@ export function renderLesson(root: HTMLElement, lesson: Lesson, startStep: numbe
       lesson.reviewedBy?.length ? h('span', { class: 'reviewed' }, icon('shieldCheck', 14), `Reviewed by ${lesson.reviewedBy.join(', ')}`) : null,
       lesson.updated ? h('span', {}, `Updated ${new Date(`${lesson.updated}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`) : null,
       reportLink));
-  const showExplain = () => explain.replaceChildren(h('div', { class: 'stage-meta' }, panelPhase, panelCount), stepTitle, narration, keyIdea, callouts, changesBox, upNext, takeaways, objectives ?? '', sources ?? '');
+  const showExplain = () => explain.replaceChildren(h('div', { class: 'stage-meta' }, panelPhase, panelCount), stepTitle, narration, detail, practice, keyIdea, callouts, changesBox, upNext, takeaways, objectives ?? '', sources ?? '');
   showExplain();
 
   const scenesList = h('ol', { class: 'scenes' }, ...lesson.steps.map((st, i) => {
@@ -522,7 +557,7 @@ export function renderLesson(root: HTMLElement, lesson: Lesson, startStep: numbe
   const shell = h('div', { class: `lesson${sidebarOpen && !opts.embed ? ' with-side' : ''}${opts.embed ? ' embed' : ''}` },
     header,
     opts.embed ? null : renderSidebar(lesson.id),
-    h('main', { class: 'stage' }, stageTop, h('div', { class: 'svg-wrap' }, svg, caption, zoomCtl, legend, hint, predictBox), stepper, controls),
+    h('main', { class: 'stage' }, stageTop, h('div', { class: 'svg-wrap' }, svg, sceneCard, caption, zoomCtl, legend, hint, predictBox), stepper, controls),
     panel);
   sideToggle.addEventListener('click', () => {
     sidebarOpen = !sidebarOpen;
@@ -708,6 +743,11 @@ export function renderLesson(root: HTMLElement, lesson: Lesson, startStep: numbe
     stageTitle.textContent = st.title;
     stepTitle.textContent = st.title;
     narration.replaceChildren(rich(st.narration));
+    detail.replaceChildren(...(st.detail ? [rich(st.detail)] : []));
+    detail.hidden = !st.detail;
+    practice.replaceChildren(...(st.practice ? [h('div', { class: 'callout-label' }, icon('briefcase', 15), st.practice.label), h('p', {}, rich(st.practice.text))] : []));
+    practice.hidden = !st.practice;
+    paintCard(st);
     const kind = st.phase === 'watch-out' ? 'warn' : st.phase === 'techniques' ? 'tip' : 'idea';
     const kidLabel = kind === 'warn' ? [icon('alert', 15), 'Pitfall'] : kind === 'tip' ? [icon('toolbox', 15), 'Pro move'] : [icon('bulb', 15), t('keyIdea')];
     keyIdea.replaceChildren(...(st.keyIdea ? [h('div', { class: 'key-label' }, ...kidLabel), h('p', {}, rich(st.keyIdea))] : []));
@@ -725,6 +765,35 @@ export function renderLesson(root: HTMLElement, lesson: Lesson, startStep: numbe
     void caption.offsetWidth;
     caption.classList.add('show');
     paintMetrics(i);
+  }
+
+  /** The data card pinned to the diagram for this scene, if it has one. */
+  function paintCard(st: StepContent) {
+    const cd = st.card;
+    sceneCard.hidden = !cd || finished;
+    if (!cd) return sceneCard.replaceChildren();
+    // Pin the card to the corner that covers the fewest boxes (plan coordinates, 800 × 450).
+    const corners = [
+      { cls: 'pos-tl', x0: 0, y0: 0, x1: 290, y1: 150 },
+      { cls: 'pos-tr', x0: 470, y0: 0, x1: 750, y1: 150 },
+      { cls: 'pos-bl', x0: 0, y0: 300, x1: 290, y1: 430 },
+    ];
+    const covered = (c: (typeof corners)[number]) => lesson.nodes.reduce((sum, n) => {
+      const b = planBox(n);
+      const ox = Math.max(0, Math.min(b.x1, c.x1) - Math.max(b.x0, c.x0));
+      const oy = Math.max(0, Math.min(b.y1, c.y1) - Math.max(b.y0, c.y0));
+      return sum + ox * oy;
+    }, 0);
+    const best = corners.reduce((a, c) => (covered(c) < covered(a) ? c : a));
+    sceneCard.classList.remove('pos-tl', 'pos-tr', 'pos-bl');
+    sceneCard.classList.add(best.cls);
+    sceneCard.replaceChildren(
+      h('div', { class: 'scene-card-title' }, cd.title),
+      ...(cd.rows ?? []).map((r) => h('div', { class: `scene-card-row${r.tone ? ` tone-${r.tone}` : ''}` },
+        h('span', { class: 'sc-label' }, r.label),
+        r.bar !== undefined ? h('span', { class: 'sc-bar', 'aria-hidden': 'true' }, h('i', { style: `width:${Math.round(r.bar * 100)}%` })) : null,
+        h('span', { class: 'sc-value' }, r.value))),
+      ...(cd.lines?.length ? [h('pre', { class: 'scene-card-code' }, cd.lines.join('\n'))] : []));
   }
 
   /** Bullets for "What changed in this scene": explicit, or worked out from the scene's data. */
@@ -990,6 +1059,7 @@ export function renderLesson(root: HTMLElement, lesson: Lesson, startStep: numbe
     gen++;
     playing = false;
     finished = true;
+    sceneCard.hidden = true;
     stopAudio();
     if (hasSpeech) speechSynthesis.cancel();
     packetLayer.replaceChildren();

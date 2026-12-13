@@ -45,6 +45,24 @@ export interface MetricDef {
   label: string;
 }
 
+/** A named area drawn behind a group of nodes, such as "Your VNet" or "Trust boundary". */
+export interface LessonZone {
+  label: string;
+  /** Node ids inside the zone. The zone is drawn around them. */
+  nodes: string[];
+  tone?: ZoneTone;
+}
+export type ZoneTone = 'blue' | 'green' | 'amber' | 'violet' | 'rose' | 'slate';
+
+/** A small data panel pinned to the diagram for one scene: numbers, bars or a few lines of code. */
+export interface SceneCard {
+  title: string;
+  /** Up to 5 rows. bar (0 to 1) draws a proportional bar; tone colours the value. */
+  rows?: { label: string; value: string; bar?: number; tone?: Tone }[];
+  /** Up to 4 short lines shown in a monospace font (code, a formula, a log line). */
+  lines?: string[];
+}
+
 export interface StepContent {
   title: string;
   /** Read aloud. Wrap words in **double asterisks** to bold them on screen. */
@@ -67,6 +85,12 @@ export interface StepContent {
   watchOut?: string;
   /** "What changed in this scene" bullets. Default: worked out from flows, metrics and node text. */
   changes?: string[];
+  /** A second, deeper paragraph shown in the Explain panel (not read aloud). Supports **bold**. */
+  detail?: string;
+  /** A real-world note, e.g. { label: 'On Azure', text: '…' } or { label: 'In production', … }. */
+  practice?: { label: string; text: string };
+  /** A data card pinned to the diagram for this scene. */
+  card?: SceneCard;
   /** A "predict what happens next" question asked before this scene plays. Default: generated from the diagram for a few scenes. */
   predict?: { question: string; options: string[]; answer: number; explain?: string };
 }
@@ -108,6 +132,8 @@ export interface Lesson {
   modes?: LessonMode[];
   nodes: LessonNode[];
   edges: LessonEdge[];
+  /** Named areas drawn behind groups of nodes. */
+  zones?: LessonZone[];
   steps: Step[];
   quiz?: QuizQuestion[];
   /** Bullets for the "Takeaways" box on the last scene. Default: the lesson's key ideas. */

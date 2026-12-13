@@ -103,13 +103,13 @@
             "type": "number",
             "minimum": 0,
             "maximum": 800,
-            "description": "Centre x in an 800\u00d7450 canvas."
+            "description": "Centre x in an 800×450 canvas."
           },
           "y": {
             "type": "number",
             "minimum": 0,
             "maximum": 450,
-            "description": "Centre y in an 800\u00d7450 canvas."
+            "description": "Centre y in an 800×450 canvas."
           },
           "w": {
             "type": "number",
@@ -333,7 +333,7 @@
         "type": "string"
       },
       "maxItems": 6,
-      "description": "'In this lesson you will\u2026' bullets. Supports **bold**."
+      "description": "'In this lesson you will…' bullets. Supports **bold**."
     },
     "metrics": {
       "type": "array",
@@ -423,6 +423,43 @@
         "type": "string"
       },
       "description": "People who reviewed the lesson for accuracy."
+    },
+    "zones": {
+      "type": "array",
+      "maxItems": 4,
+      "description": "Named areas drawn behind groups of nodes.",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "nodes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "tone": {
+            "enum": [
+              "blue",
+              "green",
+              "amber",
+              "violet",
+              "rose",
+              "slate"
+            ]
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -549,6 +586,91 @@
             "maxLength": 90
           },
           "description": "What changed in this scene. Default: derived from flows, metrics and node text."
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 650,
+          "description": "A second, deeper paragraph shown in the Explain panel (not read aloud). Supports **bold**."
+        },
+        "practice": {
+          "type": "object",
+          "required": [
+            "label",
+            "text"
+          ],
+          "additionalProperties": false,
+          "description": "A real-world note such as On Azure or In production.",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 28
+            },
+            "text": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 320
+            }
+          }
+        },
+        "card": {
+          "type": "object",
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false,
+          "description": "A data card pinned to the diagram for this scene.",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "rows": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "value": {
+                    "type": "string",
+                    "maxLength": 24
+                  },
+                  "bar": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "tone": {
+                    "enum": [
+                      "good",
+                      "bad",
+                      "neutral"
+                    ]
+                  }
+                }
+              }
+            },
+            "lines": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "string",
+                "maxLength": 48
+              }
+            }
+          }
         }
       }
     }

@@ -238,3 +238,16 @@ test('reset view is only active after zooming, and restores the starting view', 
   await expect(svg).toHaveAttribute('viewBox', start!);
   await expect(reset).toBeDisabled();
 });
+
+test('scenes can show a data card, named zones and a deeper explanation', async ({ page }) => {
+  await page.goto('/#/l/lora-fine-tuning/4');
+  await expect(page.locator('.scene-card')).toBeVisible();
+  await expect(page.locator('.scene-card-title')).toContainText('4096');
+  await expect(page.locator('.scene-card-row')).toHaveCount(2);
+  await expect(page.locator('svg .zone .zone-label')).toHaveCount(2);
+  await expect(page.locator('.narration.detail')).toContainText('131,000');
+  await expect(page.locator('.callout.practice')).toContainText('On Azure');
+  // the card disappears on a scene without one
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.scene-card')).toBeHidden();
+});

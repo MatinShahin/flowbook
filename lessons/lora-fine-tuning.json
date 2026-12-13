@@ -123,6 +123,24 @@
       "to": "reg"
     }
   ],
+  "zones": [
+    {
+      "label": "Training job",
+      "nodes": [
+        "data",
+        "trainer",
+        "adapter"
+      ],
+      "tone": "violet"
+    },
+    {
+      "label": "Frozen",
+      "nodes": [
+        "base"
+      ],
+      "tone": "slate"
+    }
+  ],
   "steps": [
     {
       "phase": "scenario",
@@ -148,7 +166,8 @@
       "highlight": [
         "base",
         "data"
-      ]
+      ],
+      "detail": "Prompting is like briefing a temp worker from scratch every morning: the instructions travel with every call and cost tokens every time. Fine-tuning changes the model's own weights so the behaviour is simply there. It is worth it when the task is narrow and repeated thousands of times a day, and the instructions are long or hard to put into words."
     },
     {
       "phase": "how",
@@ -161,7 +180,12 @@
           "label": "prompt → label pairs",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Quality beats quantity. A few thousand clean, consistent examples usually teach a narrow task better than a hundred thousand noisy ones. Hold back a slice, often 10 to 20 percent, as an evaluation set the model never trains on, or you will have no honest way to know whether it learned the task or memorised the answers.",
+      "practice": {
+        "label": "In production",
+        "text": "Version the dataset with the model. When a fine-tuned model misbehaves months later, the first question is always which data it was trained on, and you can only answer it if the exact training set was saved alongside the adapter."
+      }
     },
     {
       "phase": "how",
@@ -180,7 +204,31 @@
           "label": "update A·B (rank 16)",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "A weight matrix in a 7B model can be 4096 by 4096, about 16.8 million numbers. LoRA leaves it untouched and learns two thin matrices, A (4096 by r) and B (r by 4096), whose product is added to the layer's output. With rank r = 16 that is about 131,000 numbers, under 1 percent of the original, so training fits on far smaller GPUs.",
+      "card": {
+        "title": "One 4096 × 4096 layer, rank 16",
+        "rows": [
+          {
+            "label": "Frozen W",
+            "value": "16.8 M",
+            "bar": 1.0
+          },
+          {
+            "label": "Trained A + B",
+            "value": "0.13 M",
+            "bar": 0.008,
+            "tone": "good"
+          }
+        ],
+        "lines": [
+          "h = W·x + (α/r)·B·(A·x)"
+        ]
+      },
+      "practice": {
+        "label": "On Azure",
+        "text": "A single GPU virtual machine is often enough to train a LoRA adapter for a 7B or 8B model, and managed fine-tuning services in Azure AI Foundry handle the training job and hosting for supported models."
+      }
     },
     {
       "phase": "action",
@@ -212,6 +260,27 @@
           "value": "0.8 s",
           "tone": "good"
         }
+      },
+      "card": {
+        "title": "Held-out test set, 400 chats",
+        "rows": [
+          {
+            "label": "Base + long prompt",
+            "value": "71%",
+            "bar": 0.71,
+            "tone": "bad"
+          },
+          {
+            "label": "Base + LoRA",
+            "value": "93%",
+            "bar": 0.93,
+            "tone": "good"
+          },
+          {
+            "label": "Prompt length",
+            "value": "1,900 → 60 tokens"
+          }
+        ]
       }
     },
     {
@@ -225,7 +294,8 @@
           "label": "adapter v3 · 38 MB",
           "kind": "data"
         }
-      ]
+      ],
+      "detail": "Because the base model is shared, a single GPU can hold it once and switch between many small adapters per request: one for support tagging, one for sizing advice, one per business customer. That is far cheaper than hosting a full copy of the model for every task."
     },
     {
       "phase": "watch-out",
