@@ -2,6 +2,28 @@
 
 All notable changes to Flowbook are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-13
+
+### Added
+- **369 lessons across 20 paths** (up from 164 in 15).
+- **New paths**: Cybersecurity (22 lessons: cryptography, PKI, identity, network defence, SOC, offensive security, governance), Architecture and Patterns (11), Data Engineering (9), Forward Deployed Engineering (10) and AI Product and Strategy (6).
+- **Larger existing paths**: AI Agents (MCP lifecycle and primitives, A2A, memory pipelines, routing, long-running agents, agent identity, five Azure AI lessons), Advanced AI (18 on tuning, speech, documents, multimodal RAG, serving internals and AI product engineering), AI Quality and Safety (10), Cloud (Azure) (18), AIOps and MLOps (11), DevOps (13), Algorithms (23), System Design (18), Networking (4), Project Management (11), SDLC and ADLC (6) and three new stories.
+- **Outage drills** in the Blueprint Lab: five turn-based incident simulations with a live system map, dashboard, timeline, scoring and a postmortem.
+- **Deeper explanations**: every lesson now has a longer explanation on its key scene and a note on how it works in production or on Azure.
+- **Scene data cards and diagram zones**: numbers, formulas and configs shown beside the diagram, and named groups such as "Private network" drawn around nodes.
+- Footer buttons for LinkedIn, GitHub, the repository and feedback; a Share feedback button in the header with its own issue form.
+
+### Changed
+- Header navigation: each section has its own colour tile.
+- Path cards: each path's icon sits on a tile in that path's colour, and no two paths share an icon.
+- The reset view button is disabled until there is something to reset, and glides back.
+- Certificate verify page states plainly what it can and cannot check, and verify links point to the site root.
+
+### Fixed
+- Opening a Blueprint Lab design in the Studio showed the default draft when the Studio had been opened earlier in the same visit.
+- Pages without a main landmark now get one.
+- The validator rejects duplicate quiz options.
+
 ## [1.0.0] - 2026-12-11
 
 First public release.

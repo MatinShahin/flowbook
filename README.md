@@ -12,7 +12,7 @@ Learn how software and AI systems work by watching them run.
 [Open Flowbook](https://flowbook-learn.vercel.app/) · [All lessons](https://flowbook-learn.vercel.app/lessons/) · [Write a lesson](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 [![CI](https://github.com/MatinShahin/flowbook/actions/workflows/ci.yml/badge.svg)](https://github.com/MatinShahin/flowbook/actions/workflows/ci.yml)
-![Lessons](https://img.shields.io/badge/lessons-164-3653d6)
+![Lessons](https://img.shields.io/badge/lessons-369-3653d6)
 ![Code: MIT](https://img.shields.io/badge/code-MIT-087247)
 ![Content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-9a5b00)
 
@@ -32,9 +32,9 @@ It's free, it needs no account, and it doesn't track you. The whole project is o
 
 ## What's inside
 
-164 lessons in 15 paths, with 1,151 animated scenes and 350 quiz questions:
+369 lessons in 20 paths, with 2,241 animated scenes and 760 quiz questions:
 
-Machine Learning · LLM Foundations · AI Agents · Advanced AI · AI Quality and Safety · System Design · Networking and APIs · Identity and Security · DevOps · Cloud (Azure) · AIOps and MLOps · Algorithms · SDLC · Project Management · Stories
+Machine Learning · LLM Foundations · AI Agents · Advanced AI · AI Quality and Safety · System Design · Networking and APIs · Identity and Security · Cybersecurity · Architecture and Patterns · DevOps · Cloud (Azure) · AIOps and MLOps · Data Engineering · Forward Deployed Engineering · AI Product and Strategy · Algorithms · SDLC and ADLC · Project Management · Stories
 
 | | |
 | --- | --- |
@@ -48,6 +48,7 @@ Machine Learning · LLM Foundations · AI Agents · Advanced AI · AI Quality an
 - Lessons are grouped into stages (the setup, under the hood, live run, pitfalls, wrap-up) so you always know where you are.
 - Some lessons can be replayed with a different design choice, such as round robin against least connections, or an outbox against a dual write.
 - Narration uses the voices on your device and a pronunciation dictionary for terms like OAuth, k8s and p99. Lessons can also ship recorded audio.
+- Key scenes go deeper with a longer explanation and a note on how it works in production or on Azure. Some scenes add a data card (numbers, formulas, configs) and named zones on the diagram.
 - Every lesson ends with two or three primary sources (RFCs, papers, official docs), the date it was last reviewed, and a link to report a mistake.
 
 ### Practice
@@ -59,6 +60,8 @@ Machine Learning · LLM Foundations · AI Agents · Advanced AI · AI Quality an
 ### Blueprint Lab
 
 Drag users, gateways, caches, queues, databases, models and guardrails onto a canvas. The lab points out single points of failure and missing caches, monitoring or guardrails, and estimates latency, availability and monthly cost. There are eight interview-style challenges with star ratings, and any design can be turned into a lesson draft.
+
+**Outage drills** put you on call: an alert fires, and you investigate, name the root cause and act while customer impact grows. Some fixes help, some do nothing and some make things worse. Each of the five drills ends with a postmortem and a score for time to recover.
 
 ### For teachers and contributors
 

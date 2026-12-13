@@ -57,7 +57,7 @@ test.describe('Interview challenges', () => {
   test('list shows every challenge with stars', async ({ page }) => {
     await page.goto('/#/playground/challenges');
     await expect(page.locator('.ch-card')).toHaveCount(8);
-    await expect(page.locator('.lab-tabs .tab-count')).toHaveText('0/8');
+    await expect(page.locator('.lab-tabs a[href="#/playground/challenges"] .tab-count')).toHaveText('0/8');
   });
 
   test('solving the warm-up ticks requirements live and earns stars and a badge', async ({ page }) => {
@@ -78,7 +78,7 @@ test.describe('Interview challenges', () => {
     await expect(page.locator('.brief-result')).toContainText('Solved');
     await expect(page.locator('.toast.badge')).toContainText('Problem solver');
     await page.goto('/#/playground/challenges');
-    await expect(page.locator('.lab-tabs .tab-count')).toHaveText('1/8');
+    await expect(page.locator('.lab-tabs a[href="#/playground/challenges"] .tab-count')).toHaveText('1/8');
     // the free sketch is untouched by challenge work
     await page.goto('/#/playground');
     await expect(page.locator('.pg-node')).toHaveCount(6);

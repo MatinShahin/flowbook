@@ -151,7 +151,8 @@ test.describe('Home extras', () => {
     const href = (await hit.getAttribute('href'))!;
     const [, id, n] = /#\/l\/([^/]+)\/(\d+)/.exec(href)!;
     const lesson = allLessons.find((l) => l.id === id)!;
-    expect(lesson.steps[Number(n) - 1].narration.toLowerCase()).toContain('idempotent');
+    const st = lesson.steps[Number(n) - 1] as { title: string; narration: string; detail?: string };
+    expect(`${st.title} ${st.narration} ${st.detail ?? ''}`.toLowerCase()).toContain('idempotent');
     await hit.click();
     await expect(page).toHaveURL(new RegExp(`#/l/${id}/${n}$`));
   });

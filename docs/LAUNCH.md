@@ -27,7 +27,7 @@ Post on a Tuesday, Wednesday or Thursday morning, US Eastern time. Launch on one
 >
 > It teaches how software works through diagrams that play themselves. You watch a request hit a cache, miss, fall back to the database, and see the latency change, one scene at a time, with narration.
 >
-> It has 164 free lessons on machine learning, LLMs, agents, RAG, system design, security, DevOps, Azure, algorithms and more. Every lesson cites its sources. There are quizzes, exams, certificates you can verify, and a lab where you design systems and get instant feedback.
+> It has 369 free lessons in 20 paths: machine learning, LLMs, agents, RAG, system design, cybersecurity, DevOps, Azure, data engineering, forward deployed engineering, algorithms and more. Every lesson cites its sources. There are quizzes, exams, certificates you can verify, a lab where you design systems and get instant feedback, and outage drills where you fix a broken system against the clock.
 >
 > No account, no paywall, no tracking. It's open source, and every lesson is a small JSON file anyone can improve.
 >
@@ -69,7 +69,7 @@ Good places: r/learnprogramming, r/cscareerquestions (weekly threads), r/SystemD
 ## Product Hunt
 
 - **Tagline (60 chars max):** Learn system design and AI through animated diagrams
-- **Description:** 164 free lessons that play like a diagram with a narrator: watch requests, tokens and agents move step by step. Quizzes, exams, verifiable certificates and a design lab. Open source, no account.
+- **Description:** 369 free lessons that play like a diagram with a narrator: watch requests, tokens and agents move step by step. Quizzes, exams, verifiable certificates and a design lab. Open source, no account.
 - **Gallery:** the demo GIF, a lesson in 3D, the Blueprint Lab review, a certificate, the home page.
 - **Maker comment:** the story of why you built it, what makes it different, and what you want feedback on.
 
