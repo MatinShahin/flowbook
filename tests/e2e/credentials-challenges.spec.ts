@@ -23,12 +23,15 @@ test.describe('Shareable credentials', () => {
     expect(u.searchParams.get('certUrl')).toContain('#/verify/');
   });
 
-  test('verify page confirms untouched details and rejects edited ones', async ({ page }) => {
+  test('verify page shows the credential honestly and rejects broken links', async ({ page }) => {
     await seedCert(page);
     await page.goto('/#/certification');
     await page.reload();
     await page.locator('.my-cert a', { hasText: 'View' }).click();
-    await expect(page.locator('.verify-badge')).toContainText('Details match');
+    await expect(page.locator('.verify-badge')).toContainText('Meets the certificate rules');
+    await expect(page.locator('.verify-note')).toContainText('cannot confirm who took the exam');
+    // the shared link always uses the site's home address
+    expect(page.url()).toMatch(/^http:\/\/localhost:\d+\/#\/verify\//);
     await expect(page.locator('.verify-page h1')).toContainText('Systems Navigator');
     await expect(page.locator('.verify-frame svg .cert-qr')).toBeAttached();
     await page.goto('/#/verify/not-a-real-credential');

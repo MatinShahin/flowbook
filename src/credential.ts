@@ -1,8 +1,8 @@
 // Shareable credentials: a link that carries the certificate details, a verify page that
-// re-checks them against the certificate ID, a social share card with a QR code, and
+// shows them and checks them against the certificate rules, a social share card with a QR code, and
 // LinkedIn "Add to profile" links. No server: the link itself is the record.
 import { h, s } from './dom';
-import { APP_NAME, BRAND, DEVELOPER, TRACK_ORDER } from './config';
+import { APP_NAME, ASSET_BASE, BRAND, DEVELOPER, TRACK_ORDER } from './config';
 import { topBar, siteFooter, copyText } from './chrome';
 import { certId, certificateSvg, CERT_MIN_QUESTIONS, CERT_MIN_SCORE, type CertData } from './certificate';
 import { encodeQr, qrPath } from './qr';
@@ -41,7 +41,8 @@ export function decodeCredential(payload: string): CertData | null {
 
 export function credentialUrl(cert: CertData) {
   const c = withId(cert);
-  const base = `${location.origin}${location.pathname}`;
+  // Always the site's home address, whichever page the learner is on, so shared links look clean.
+  const base = ASSET_BASE;
   return `${base}#/verify/${encodeCredential(c)}`;
 }
 
@@ -151,7 +152,7 @@ export function shareActions(cert: CertData) {
     status);
 }
 
-/** #/verify/<payload>: shows a shared credential and whether its details match its ID. */
+/** #/verify/<payload>: shows a shared credential and whether it meets the certificate rules. */
 export function renderVerify(root: HTMLElement, payload: string): () => void {
   const c = decodeCredential(payload);
   document.title = c ? `${c.name} · ${credentialTitle(c.tracks)}` : `Credential not found · ${APP_NAME}`;
@@ -164,7 +165,7 @@ export function renderVerify(root: HTMLElement, payload: string): () => void {
     c
       ? h('div', {},
           h('header', { class: 'page-hero compact' },
-            h('div', { class: `verify-badge ${qualifies ? 'ok' : 'bad'}` }, ...(qualifies ? [icon('shieldCheck', 16), 'Details match certificate ID'] : [icon('x', 16), 'These details do not meet the certificate rules'])),
+            h('div', { class: `verify-badge ${qualifies ? 'ok' : 'bad'}` }, ...(qualifies ? [icon('shieldCheck', 16), 'Meets the certificate rules'] : [icon('x', 16), 'These details do not meet the certificate rules'])),
             h('h1', {}, credentialTitle(c.tracks)),
             h('p', { class: 'lede' }, `Awarded to `, h('strong', {}, c.name), ` for scoring ${pct}% on ${c.total} timed questions`, c.tracks.length ? ` in ${c.tracks.join(', ')}` : '', `.`)),
           h('dl', { class: 'verify-facts' },
@@ -173,7 +174,7 @@ export function renderVerify(root: HTMLElement, payload: string): () => void {
             h('div', {}, h('dt', {}, 'Score'), h('dd', {}, `${c.score} / ${c.total} (${pct}%)`)),
             h('div', {}, h('dt', {}, 'Issuer'), h('dd', {}, `${APP_NAME} · ${BRAND.name}`))),
           frame,
-          h('p', { class: 'verify-note' }, `About this check: Flowbook exams run in the learner's browser, with no account. This page confirms that the name, score and date match the certificate ID, so the details have not been edited. It does not prove the exam was supervised.`),
+          h('p', { class: 'verify-note' }, `About this check: Flowbook has no accounts or server, so exams run in the learner's own browser and the details live in this link. This page confirms the score meets the certificate rules (${CERT_MIN_SCORE}% or more on ${CERT_MIN_QUESTIONS}+ questions). It cannot confirm who took the exam, that it was supervised, or that the link was not changed. To cross-check, compare the certificate ID above with the one on the certificate the learner shared with you.`),
           h('div', { class: 'verify-cta' }, h('a', { class: 'btn primary big', href: '#/certification' }, icon('award', 20), 'Earn your own credential'), h('a', { class: 'btn big', href: '#/' }, 'Start learning free')))
       : h('header', { class: 'page-hero compact' },
           h('div', { class: 'verify-badge bad' }, icon('x', 16), 'Not a valid credential link'),
