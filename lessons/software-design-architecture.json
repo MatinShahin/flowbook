@@ -126,7 +126,7 @@
         "rows": [
           {
             "label": "Context",
-            "value": "billing outages block checkout"
+            "value": "billing blocks checkout"
           },
           {
             "label": "Decision",
