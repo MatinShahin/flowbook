@@ -78,7 +78,7 @@ I wanted this to hold up to scrutiny, so the project checks itself:
 
 ## Run it locally
 
-You need Node.js 20 or later.
+You need Node.js 22 or later.
 
 ```bash
 git clone https://github.com/MatinShahin/flowbook.git
