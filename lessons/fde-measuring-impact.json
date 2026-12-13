@@ -1,0 +1,209 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "fde-measuring-impact",
+  "title": "Measuring Impact & ROI",
+  "track": "Forward Deployed Engineering",
+  "order": 7,
+  "summary": "Prove the deployment worked: baseline versus after, attribution, cost of running it, and a one-page impact report the sponsor can forward.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "roi",
+    "impact measurement",
+    "metrics",
+    "fde"
+  ],
+  "objectives": [
+    "Measure against a **baseline**",
+    "Use a **comparison group**",
+    "Report **value vs cost**"
+  ],
+  "nodes": [
+    {
+      "id": "base",
+      "label": "Baseline",
+      "sub": "9 days to settle",
+      "icon": "📏",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "after",
+      "label": "After 8 weeks",
+      "sub": "5.6 days",
+      "icon": "📈",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "control",
+      "label": "Comparison group",
+      "sub": "other region",
+      "icon": "⚖️",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "cost",
+      "label": "Running cost",
+      "sub": "licences + cloud",
+      "icon": "💰",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "report",
+      "label": "Impact report",
+      "sub": "1 page",
+      "icon": "📄",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "base",
+      "to": "after"
+    },
+    {
+      "from": "control",
+      "to": "after"
+    },
+    {
+      "from": "after",
+      "to": "report"
+    },
+    {
+      "from": "cost",
+      "to": "report"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"Did it work?\"",
+      "narration": "The renewal meeting is in a month. The sponsor needs to show the board whether the deployment paid off.",
+      "highlight": [
+        "report"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Compare with a baseline",
+      "narration": "Days to settle a standard claim dropped from 9.0 to 5.6 after eight weeks, measured in the claims system, not by survey.",
+      "keyIdea": "Measure the **agreed metric** from **system data**, against a **baseline** and, ideally, a **comparison group**.",
+      "flows": [
+        {
+          "from": "base",
+          "to": "after",
+          "label": "same metric, same data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Rule out other causes",
+      "narration": "A region that did not get the tool improved from 9.1 to 8.7 days over the same period. Most of the improvement can be attributed to the deployment.",
+      "flows": [
+        {
+          "from": "control",
+          "to": "after",
+          "label": "other region"
+        }
+      ],
+      "detail": "Seasonality, new hires or a policy change can all move a metric. A comparison group, even an imperfect one, separates the tool's effect from background change and makes the result much more credible to finance."
+    },
+    {
+      "phase": "action",
+      "title": "Report value and cost",
+      "narration": "Time saved per claim times claims per year, valued at handler cost, against licences and cloud spend. One page, with the method explained.",
+      "flows": [
+        {
+          "from": "after",
+          "to": "report",
+          "label": "impact"
+        },
+        {
+          "from": "cost",
+          "to": "report",
+          "label": "costs"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Write the impact report so it can be forwarded without you in the room: plain numbers, how they were measured, and what is still uncertain."
+      },
+      "card": {
+        "title": "Impact summary",
+        "rows": [
+          {
+            "label": "Days to settle",
+            "value": "9.0 → 5.6",
+            "tone": "good"
+          },
+          {
+            "label": "Handler hours saved",
+            "value": "6,200 / year",
+            "tone": "good"
+          },
+          {
+            "label": "Value",
+            "value": "€310k / year"
+          },
+          {
+            "label": "Running cost",
+            "value": "€48k / year"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Measure the agreed metric from system data, compare with a baseline and a comparison group, and report value against cost on one page.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Return on investment",
+      "url": "https://en.wikipedia.org/wiki/Return_on_investment",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Difference in differences",
+      "url": "https://en.wikipedia.org/wiki/Difference_in_differences",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why use a comparison group?",
+      "options": [
+        "To double the work",
+        "To separate the tool's effect from background changes",
+        "It is required by law",
+        "For marketing"
+      ],
+      "answer": 1,
+      "explanation": "Attribution."
+    },
+    {
+      "question": "Where should impact numbers come from?",
+      "options": [
+        "Surveys only",
+        "System data for the agreed metric",
+        "Estimates",
+        "The vendor"
+      ],
+      "answer": 1,
+      "explanation": "Objective measurement."
+    }
+  ]
+}

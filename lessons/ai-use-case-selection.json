@@ -1,0 +1,232 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ai-use-case-selection",
+  "title": "Choosing AI Use Cases Worth Building",
+  "track": "AI Product & Strategy",
+  "order": 1,
+  "summary": "Score candidate use cases on value, feasibility, data readiness and risk, and pick the ones that can prove value quickly.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "ai strategy",
+    "use cases",
+    "prioritisation",
+    "product"
+  ],
+  "objectives": [
+    "**Score** use cases",
+    "Prefer **human-in-the-loop** starts",
+    "Set **targets and kill criteria**"
+  ],
+  "nodes": [
+    {
+      "id": "ideas",
+      "label": "40 ideas",
+      "sub": "from workshops",
+      "icon": "💡",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "value",
+      "label": "Value",
+      "sub": "hours · revenue · risk",
+      "icon": "💰",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "feas",
+      "label": "Feasibility",
+      "sub": "data · tech · skills",
+      "icon": "🔧",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "risk",
+      "label": "Risk",
+      "sub": "harm · regulation",
+      "icon": "⚠️",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "pick",
+      "label": "Top 3",
+      "sub": "start here",
+      "icon": "🏆",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "ideas",
+      "to": "value"
+    },
+    {
+      "from": "ideas",
+      "to": "feas"
+    },
+    {
+      "from": "ideas",
+      "to": "risk"
+    },
+    {
+      "from": "value",
+      "to": "pick"
+    },
+    {
+      "from": "feas",
+      "to": "pick"
+    },
+    {
+      "from": "risk",
+      "to": "pick"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Forty ideas, one team",
+      "narration": "An innovation workshop produces 40 AI ideas, from a customer chatbot to automated legal review. The team can build three this year.",
+      "highlight": [
+        "ideas"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Score on four axes",
+      "narration": "Value: what measurable outcome improves and by how much. Feasibility: is the data available, is the tech proven. Data readiness. Risk: harm if wrong, regulatory exposure.",
+      "keyIdea": "Start where **value is clear**, **data is ready**, and **mistakes are cheap**.",
+      "flows": [
+        {
+          "from": "ideas",
+          "to": "value",
+          "label": "score"
+        },
+        {
+          "from": "ideas",
+          "to": "feas",
+          "label": "score"
+        },
+        {
+          "from": "ideas",
+          "to": "risk",
+          "label": "score"
+        }
+      ],
+      "card": {
+        "title": "Top candidates",
+        "rows": [
+          {
+            "label": "Support answer drafts",
+            "value": "high value, low risk",
+            "bar": 0.85,
+            "tone": "good"
+          },
+          {
+            "label": "Invoice extraction",
+            "value": "high value, ready data",
+            "bar": 0.8,
+            "tone": "good"
+          },
+          {
+            "label": "Legal contract approval",
+            "value": "high risk",
+            "bar": 0.35,
+            "tone": "bad"
+          },
+          {
+            "label": "Sales email ideas",
+            "value": "unclear value",
+            "bar": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Prefer human-in-the-loop starts",
+      "narration": "Drafting support answers that agents review beats fully automated legal approval as a first project: the value is real and errors are caught.",
+      "flows": [
+        {
+          "from": "value",
+          "to": "pick",
+          "label": "support drafts"
+        },
+        {
+          "from": "feas",
+          "to": "pick",
+          "label": "invoices"
+        }
+      ],
+      "detail": "Early projects build capability and trust: data pipelines, evaluation habits, security approvals and user confidence. Choosing low-risk, high-frequency tasks first makes later, riskier projects much easier to approve and deliver."
+    },
+    {
+      "phase": "action",
+      "title": "Define success before building",
+      "narration": "Each chosen case gets a baseline, a target metric and a kill criterion: if the pilot does not reach 60 percent of the target in eight weeks, stop.",
+      "flows": [
+        {
+          "from": "risk",
+          "to": "pick",
+          "label": "guardrails"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Publish the scoring openly. Teams accept \"not now\" more easily when they see why, and they can improve their idea's data readiness for the next round."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Score ideas on value, feasibility, data readiness and risk, start with human-in-the-loop wins, and set targets and kill criteria up front.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "NIST AI RMF",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "publisher": "NIST"
+    },
+    {
+      "title": "Cost–benefit analysis",
+      "url": "https://en.wikipedia.org/wiki/Cost%E2%80%93benefit_analysis",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which makes a good first AI project?",
+      "options": [
+        "High risk, unclear value",
+        "Clear value, ready data, errors caught by humans",
+        "The biggest idea",
+        "The most technical"
+      ],
+      "answer": 1,
+      "explanation": "Low-risk wins."
+    },
+    {
+      "question": "What is a kill criterion?",
+      "options": [
+        "A security rule",
+        "A pre-agreed condition for stopping a pilot that is not working",
+        "A bug",
+        "A metric for speed"
+      ],
+      "answer": 1,
+      "explanation": "Honest exit."
+    }
+  ]
+}

@@ -152,6 +152,33 @@ export const PATHS: PathDef[] = [
     ],
   },
   {
+    track: 'Data Engineering',
+    blurb: 'Build the pipelines every analytics and AI system depends on: ingestion, CDC, modelling, transformations, orchestration, quality, streaming and governance.',
+    modules: [
+      { title: 'Pipeline foundations', lessons: ['data-pipeline-anatomy', 'change-data-capture', 'orchestration-dags'] },
+      { title: 'Modelling and transformation', lessons: ['dimensional-modeling', 'dbt-transformations', 'lakehouse-table-formats'] },
+      { title: 'Quality, streaming and governance', lessons: ['data-quality-contracts', 'streaming-pipelines', 'data-governance-catalog'] },
+    ],
+  },
+  {
+    track: 'Forward Deployed Engineering',
+    blurb: 'Work inside a customer\'s world: discover the real problem, integrate with their systems, ship to production, drive adoption and prove the value.',
+    modules: [
+      { title: 'The role and discovery', lessons: ['fde-role', 'fde-discovery', 'fde-scoping-success'] },
+      { title: 'Building in the field', lessons: ['fde-data-integration', 'fde-prototype-to-production', 'fde-ai-deployment-patterns'] },
+      { title: 'Adoption and impact', lessons: ['fde-change-management', 'fde-measuring-impact', 'fde-stakeholder-communication', 'fde-field-to-product'] },
+    ],
+  },
+  {
+    track: 'AI Product & Strategy',
+    blurb: 'Decide what AI to build and how to ship it well: use cases, build or buy, metrics, UX, unit economics and responsible launch.',
+    modules: [
+      { title: 'Choosing what to build', lessons: ['ai-use-case-selection', 'build-buy-partner'] },
+      { title: 'Designing and measuring', lessons: ['ai-product-metrics', 'ai-ux-patterns', 'ai-unit-economics'] },
+      { title: 'Launching responsibly', lessons: ['responsible-ai-launch'] },
+    ],
+  },
+  {
     track: 'Algorithms',
     blurb: 'Data structures and algorithms step by step, with every value visible: from arrays and bits to graphs, trees and dynamic programming.',
     modules: [

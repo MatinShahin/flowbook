@@ -1,0 +1,211 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "dbt-transformations",
+  "title": "SQL Transformations as Code (dbt-style)",
+  "track": "Data Engineering",
+  "order": 4,
+  "summary": "Write transformations as version-controlled SQL models with dependencies, tests and documentation, built in the right order automatically.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "dbt",
+    "sql",
+    "analytics engineering",
+    "data testing"
+  ],
+  "objectives": [
+    "Write **SQL models** with dependencies",
+    "Layer **staging, intermediate, marts**",
+    "Add **data tests**"
+  ],
+  "nodes": [
+    {
+      "id": "raw",
+      "label": "raw.orders",
+      "icon": "📥",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "stg",
+      "label": "stg_orders",
+      "sub": "clean + rename",
+      "icon": "🧹",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "int",
+      "label": "int_order_items",
+      "sub": "join",
+      "icon": "🔗",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "mart",
+      "label": "fct_revenue",
+      "sub": "business table",
+      "icon": "📊",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "tests",
+      "label": "Tests",
+      "sub": "unique · not null · ranges",
+      "icon": "🧪",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "raw",
+      "to": "stg"
+    },
+    {
+      "from": "stg",
+      "to": "int"
+    },
+    {
+      "from": "int",
+      "to": "mart"
+    },
+    {
+      "from": "int",
+      "to": "tests"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A wiki of SQL snippets",
+      "narration": "Revenue logic lives in 14 saved queries across three BI tools. Each has a slightly different filter for refunds.",
+      "highlight": [
+        "mart"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Models as files in Git",
+      "narration": "Each transformation is a SELECT statement in a file. Models reference each other by name, so the tool works out the dependency graph and build order.",
+      "keyIdea": "Treat transformations like **software**: version control, review, tests and docs.",
+      "flows": [
+        {
+          "from": "raw",
+          "to": "stg",
+          "label": "ref"
+        },
+        {
+          "from": "stg",
+          "to": "int",
+          "label": "ref"
+        },
+        {
+          "from": "int",
+          "to": "mart",
+          "label": "ref"
+        }
+      ],
+      "card": {
+        "title": "Layering",
+        "rows": [
+          {
+            "label": "staging",
+            "value": "one per source, cleaned"
+          },
+          {
+            "label": "intermediate",
+            "value": "joins, business logic"
+          },
+          {
+            "label": "marts",
+            "value": "tables people query"
+          },
+          {
+            "label": "Rule",
+            "value": "marts never read raw"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Test the data",
+      "narration": "Tests run after each build: order_id is unique and not null, amounts are positive, every order maps to a customer. A failing test stops bad data reaching dashboards.",
+      "flows": [
+        {
+          "from": "int",
+          "to": "tests",
+          "label": "run tests"
+        }
+      ],
+      "detail": "Data tests catch problems code tests cannot: an upstream system starts sending duplicate rows, or a currency field switches from cents to euros. Running them on every build turns silent data corruption into a visible, fixable failure."
+    },
+    {
+      "phase": "action",
+      "title": "One definition, everywhere",
+      "narration": "fct_revenue becomes the single source for revenue. BI tools read it instead of reimplementing the logic.",
+      "flows": [
+        {
+          "from": "int",
+          "to": "mart",
+          "label": "build"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Review SQL model changes in pull requests with a diff of the affected rows, so reviewers see the data impact, not just the code change."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Write transformations as layered SQL models in Git, let dependencies set build order, test the data on every build, and publish one definition per metric.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "dbt documentation: What is dbt?",
+      "url": "https://docs.getdbt.com/docs/introduction",
+      "publisher": "dbt Labs"
+    },
+    {
+      "title": "dbt",
+      "url": "https://en.wikipedia.org/wiki/Data_build_tool",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What do data tests catch that code tests do not?",
+      "options": [
+        "Syntax errors",
+        "Problems in the data itself, like duplicates or wrong units",
+        "Slow laptops",
+        "Typos in comments"
+      ],
+      "answer": 1,
+      "explanation": "Data quality."
+    },
+    {
+      "question": "Why should marts never read raw tables directly?",
+      "options": [
+        "Speed",
+        "Cleaning and logic belong in earlier layers, keeping one path",
+        "Permissions",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Layer discipline."
+    }
+  ]
+}

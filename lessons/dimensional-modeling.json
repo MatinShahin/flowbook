@@ -1,0 +1,204 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "dimensional-modeling",
+  "title": "Dimensional Modelling: Facts & Dimensions",
+  "track": "Data Engineering",
+  "order": 3,
+  "summary": "Model analytics data as fact tables of events and dimension tables of context, in a star schema that is fast to query and easy to understand.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "star schema",
+    "dimensional modeling",
+    "kimball",
+    "data warehouse"
+  ],
+  "objectives": [
+    "Separate **facts and dimensions**",
+    "Declare the **grain**",
+    "Use **slowly changing dimensions**"
+  ],
+  "nodes": [
+    {
+      "id": "fact",
+      "label": "fact_sales",
+      "sub": "one row per line item",
+      "icon": "📊",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "date",
+      "label": "dim_date",
+      "icon": "📅",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "prod",
+      "label": "dim_product",
+      "icon": "📦",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "cust",
+      "label": "dim_customer",
+      "sub": "SCD type 2",
+      "icon": "🧑",
+      "kind": "store",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "store",
+      "label": "dim_store",
+      "icon": "🏬",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "fact",
+      "to": "date"
+    },
+    {
+      "from": "fact",
+      "to": "prod"
+    },
+    {
+      "from": "fact",
+      "to": "cust"
+    },
+    {
+      "from": "fact",
+      "to": "store"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Forty-table joins",
+      "narration": "Analysts query the operational database directly. A simple \"sales by region by month\" needs joins across 40 normalised tables and runs for minutes.",
+      "highlight": [
+        "fact"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Facts and dimensions",
+      "narration": "Facts are measurable events (a sale: quantity, amount). Dimensions are the context you slice by (date, product, customer, store).",
+      "keyIdea": "A **star schema** puts **facts** in the centre and **dimensions** around them.",
+      "highlight": [
+        "fact",
+        "date",
+        "prod",
+        "cust",
+        "store"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Query the star",
+      "narration": "\"Sales by region by month\" joins the fact table to two dimensions and groups. Simple SQL, fast on columnar warehouses.",
+      "flows": [
+        {
+          "from": "fact",
+          "to": "date",
+          "label": "month"
+        },
+        {
+          "from": "fact",
+          "to": "store",
+          "label": "region"
+        }
+      ],
+      "card": {
+        "title": "Declare the grain first",
+        "rows": [
+          {
+            "label": "Grain",
+            "value": "one row per order line"
+          },
+          {
+            "label": "Measures",
+            "value": "quantity, amount"
+          },
+          {
+            "label": "Keys",
+            "value": "date, product, customer"
+          },
+          {
+            "label": "Avoid",
+            "value": "mixed grains in a fact"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Slowly changing dimensions",
+      "narration": "When a customer moves city, type 2 keeps history: the old row is closed and a new row opened, so past sales stay assigned to the old city.",
+      "flows": [
+        {
+          "from": "fact",
+          "to": "cust",
+          "label": "customer version at sale time"
+        }
+      ],
+      "detail": "Without history, moving a customer rewrites the past: last year's sales suddenly appear in the new region. Type 2 dimensions add valid-from and valid-to dates so every fact joins to the version that was true when the event happened.",
+      "practice": {
+        "label": "In practice",
+        "text": "Declare the grain of every fact table in one sentence before designing it. Most modelling bugs come from mixing levels of detail in one table."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Model events as facts at a declared grain, context as dimensions in a star, and track dimension history with slowly changing dimensions.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Star schema",
+      "url": "https://en.wikipedia.org/wiki/Star_schema",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Slowly changing dimension",
+      "url": "https://en.wikipedia.org/wiki/Slowly_changing_dimension",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which is a fact?",
+      "options": [
+        "Customer name",
+        "A sale with quantity and amount",
+        "Product colour",
+        "Store address"
+      ],
+      "answer": 1,
+      "explanation": "Measurable event."
+    },
+    {
+      "question": "What does an SCD type 2 dimension preserve?",
+      "options": [
+        "Nothing",
+        "History of changes, so past facts keep their original context",
+        "Only the latest value",
+        "Deleted rows only"
+      ],
+      "answer": 1,
+      "explanation": "Versioned rows."
+    }
+  ]
+}

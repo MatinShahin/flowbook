@@ -1,0 +1,223 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "build-buy-partner",
+  "title": "Build, Buy or Partner for AI",
+  "track": "AI Product & Strategy",
+  "order": 2,
+  "summary": "Decide whether to use an off-the-shelf AI product, build on model APIs, or train your own, based on differentiation, data, cost and control.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "build vs buy",
+    "ai strategy",
+    "vendors",
+    "platform"
+  ],
+  "objectives": [
+    "Separate **commodity** from **differentiating**",
+    "Weigh **cost, data and control**",
+    "Plan for **switching**"
+  ],
+  "nodes": [
+    {
+      "id": "need",
+      "label": "Capability",
+      "icon": "🎯",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "buy",
+      "label": "Buy SaaS",
+      "sub": "fastest",
+      "icon": "🛒",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "api",
+      "label": "Build on model APIs",
+      "sub": "flexible",
+      "icon": "🧩",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "train",
+      "label": "Train / fine-tune",
+      "sub": "most control",
+      "icon": "🏋️",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "decide",
+      "label": "Decision",
+      "icon": "⚖️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "need",
+      "to": "buy"
+    },
+    {
+      "from": "need",
+      "to": "api"
+    },
+    {
+      "from": "need",
+      "to": "train"
+    },
+    {
+      "from": "buy",
+      "to": "decide"
+    },
+    {
+      "from": "api",
+      "to": "decide"
+    },
+    {
+      "from": "train",
+      "to": "decide"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Three proposals for one feature",
+      "narration": "For meeting summaries, one team proposes a SaaS tool, another wants to build on a model API, a third wants to fine-tune an open model.",
+      "highlight": [
+        "need"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Is it a differentiator?",
+      "narration": "Meeting notes are commodity: every vendor has them. Buy. Underwriting insight from your claims history is unique: build where it creates advantage.",
+      "keyIdea": "**Buy** commodity capabilities; **build** where your **data and workflow** create advantage.",
+      "flows": [
+        {
+          "from": "need",
+          "to": "buy",
+          "label": "commodity"
+        },
+        {
+          "from": "need",
+          "to": "api",
+          "label": "differentiating"
+        }
+      ],
+      "card": {
+        "title": "Compare options",
+        "rows": [
+          {
+            "label": "Buy SaaS",
+            "value": "weeks, low control"
+          },
+          {
+            "label": "Build on APIs",
+            "value": "months, high control"
+          },
+          {
+            "label": "Train own model",
+            "value": "longest, most control"
+          },
+          {
+            "label": "Lock-in risk",
+            "value": "check exit terms"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Weigh data, cost and control",
+      "narration": "Consider where data may go, total cost at expected volume, how much customisation you need, and how hard it would be to switch later.",
+      "flows": [
+        {
+          "from": "buy",
+          "to": "decide",
+          "label": "cost + terms"
+        },
+        {
+          "from": "api",
+          "to": "decide",
+          "label": "effort + flexibility"
+        },
+        {
+          "from": "train",
+          "to": "decide",
+          "label": "expertise + compute"
+        }
+      ],
+      "detail": "Model APIs change quickly, so building with an abstraction layer, such as a gateway and evaluation suite, lets you switch providers or models as quality and prices shift. Training your own model is rarely the first step; it pays off when you have unique data at scale and a clear quality gap."
+    },
+    {
+      "phase": "action",
+      "title": "Revisit regularly",
+      "narration": "The landscape moves fast. A capability you built last year may now be a commodity worth buying, and the reverse.",
+      "flows": [
+        {
+          "from": "need",
+          "to": "train",
+          "label": "only if unique data + gap"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Run a two-week bake-off with your own data before committing: the vendor demo is not your workload."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Buy commodities, build on APIs where workflow and data differentiate, train only with unique data and a clear gap, and revisit the choice.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Make-or-buy decision",
+      "url": "https://en.wikipedia.org/wiki/Make-or-buy_decision",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "publisher": "Anthropic"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "When should you usually buy rather than build?",
+      "options": [
+        "Always",
+        "For commodity capabilities that do not differentiate you",
+        "Never",
+        "Only for hardware"
+      ],
+      "answer": 1,
+      "explanation": "Commodity."
+    },
+    {
+      "question": "Why build with a gateway and evals?",
+      "options": [
+        "Required by law",
+        "To switch models or providers as the market changes",
+        "It is faster to type",
+        "To avoid testing"
+      ],
+      "answer": 1,
+      "explanation": "Avoid lock-in."
+    }
+  ]
+}

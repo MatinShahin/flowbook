@@ -1,0 +1,220 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "fde-prototype-to-production",
+  "title": "From Prototype to Production",
+  "track": "Forward Deployed Engineering",
+  "order": 5,
+  "summary": "A demo that impresses is not a system people depend on. Add authentication, error handling, monitoring, support and a rollback plan.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "production readiness",
+    "deployment",
+    "reliability",
+    "fde"
+  ],
+  "objectives": [
+    "Apply a **readiness checklist**",
+    "Set up **monitoring and support**",
+    "Launch in **stages**"
+  ],
+  "nodes": [
+    {
+      "id": "demo",
+      "label": "Prototype",
+      "sub": "works on my laptop",
+      "icon": "🧪",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "harden",
+      "label": "Hardening",
+      "sub": "auth · errors · limits",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "obs",
+      "label": "Monitoring",
+      "sub": "usage · errors · cost",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "runbook",
+      "label": "Runbook + support",
+      "sub": "who fixes what",
+      "icon": "📘",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "prod",
+      "label": "Production",
+      "sub": "12 users",
+      "icon": "🚀",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "demo",
+      "to": "harden"
+    },
+    {
+      "from": "harden",
+      "to": "obs"
+    },
+    {
+      "from": "harden",
+      "to": "runbook"
+    },
+    {
+      "from": "obs",
+      "to": "prod"
+    },
+    {
+      "from": "runbook",
+      "to": "prod"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The demo went great",
+      "narration": "The prototype answers policy questions beautifully in the boardroom. On Monday, handlers will rely on it for real claims.",
+      "highlight": [
+        "demo"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Production readiness checklist",
+      "narration": "Single sign-on with the customer's identity, permission checks per user, clear errors and timeouts, rate limits, and no secrets in code.",
+      "keyIdea": "Production means people **depend** on it: it must be **secure**, **observable** and **supportable**.",
+      "flows": [
+        {
+          "from": "demo",
+          "to": "harden",
+          "label": "harden"
+        }
+      ],
+      "card": {
+        "title": "Readiness checklist",
+        "rows": [
+          {
+            "label": "SSO + permissions",
+            "value": "done",
+            "tone": "good"
+          },
+          {
+            "label": "Monitoring + alerts",
+            "value": "done",
+            "tone": "good"
+          },
+          {
+            "label": "Runbook + support path",
+            "value": "done",
+            "tone": "good"
+          },
+          {
+            "label": "Rollback plan",
+            "value": "tested",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "See it and support it",
+      "narration": "Monitoring shows usage, errors, latency and cost. A runbook says how to restart, roll back and who to call. The customer's IT team is trained.",
+      "flows": [
+        {
+          "from": "harden",
+          "to": "obs",
+          "label": "instrument"
+        },
+        {
+          "from": "harden",
+          "to": "runbook",
+          "label": "write"
+        }
+      ],
+      "detail": "The support model matters as much as the code. Who answers when a handler reports a wrong answer at 8 am? Agreeing this before launch, often a shared channel plus a named owner on both sides, prevents a slow erosion of trust in the first weeks."
+    },
+    {
+      "phase": "action",
+      "title": "Launch small, then widen",
+      "narration": "Three users first, then all twelve. Feedback is collected in the tool itself, and fixes ship weekly.",
+      "flows": [
+        {
+          "from": "obs",
+          "to": "prod",
+          "label": "dashboards"
+        },
+        {
+          "from": "runbook",
+          "to": "prod",
+          "label": "support ready"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Agree a \"go-live\" checklist with the customer's IT and security teams early; their sign-off is easier when they helped define the criteria."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Harden with identity, permissions and error handling, add monitoring and a runbook, agree support, and launch to a small group first.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Google SRE: Production readiness reviews",
+      "url": "https://sre.google/sre-book/evolving-sre-engagement-model/",
+      "publisher": "Google SRE"
+    },
+    {
+      "title": "Runbook",
+      "url": "https://en.wikipedia.org/wiki/Runbook",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is missing from most prototypes?",
+      "options": [
+        "Colours",
+        "Authentication, monitoring, error handling and support",
+        "A logo",
+        "Features"
+      ],
+      "answer": 1,
+      "explanation": "Production concerns."
+    },
+    {
+      "question": "Why launch to three users before twelve?",
+      "options": [
+        "To save licences",
+        "To catch issues with lower impact and gather feedback",
+        "Required by law",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Staged rollout."
+    }
+  ]
+}

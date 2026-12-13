@@ -1,0 +1,209 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "streaming-pipelines",
+  "title": "Streaming Pipelines & Windowed Aggregations",
+  "track": "Data Engineering",
+  "order": 7,
+  "summary": "Process events continuously: consume from a stream, aggregate in time windows, handle late events, and write results that update in seconds.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "streaming",
+    "windows",
+    "watermarks",
+    "real-time analytics"
+  ],
+  "objectives": [
+    "Aggregate in **windows**",
+    "Use **watermarks** for late data",
+    "Achieve **exactly-once** results"
+  ],
+  "nodes": [
+    {
+      "id": "events",
+      "label": "Click events",
+      "sub": "20k / s",
+      "icon": "🖱️",
+      "kind": "queue",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "proc",
+      "label": "Stream processor",
+      "sub": "stateful",
+      "icon": "🌊",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "state",
+      "label": "State store",
+      "sub": "window counts",
+      "icon": "🗃️",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "wm",
+      "label": "Watermark",
+      "sub": "late-event cutoff",
+      "icon": "⏱️",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "sink",
+      "label": "Live table",
+      "sub": "per-minute metrics",
+      "icon": "📊",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "events",
+      "to": "proc"
+    },
+    {
+      "from": "proc",
+      "to": "state"
+    },
+    {
+      "from": "proc",
+      "to": "wm"
+    },
+    {
+      "from": "proc",
+      "to": "sink"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Is the campaign working right now?",
+      "narration": "Marketing launched a campaign at 09:00. Hourly batch reports will not show anything useful until lunch.",
+      "highlight": [
+        "events"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Aggregate in windows",
+      "narration": "The processor counts clicks per campaign in one-minute tumbling windows, keeping counts in a state store that survives restarts.",
+      "keyIdea": "Streaming analytics = **windows** over **event time** with **state** and a rule for **late data**.",
+      "flows": [
+        {
+          "from": "events",
+          "to": "proc",
+          "label": "events"
+        },
+        {
+          "from": "proc",
+          "to": "state",
+          "label": "update count"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Watermarks decide when a window is done",
+      "narration": "Events can arrive late. A watermark says \"we have probably seen everything up to 09:05\". Windows before it are finalised and written.",
+      "flows": [
+        {
+          "from": "proc",
+          "to": "wm",
+          "label": "advance to 09:05"
+        },
+        {
+          "from": "proc",
+          "to": "sink",
+          "label": "window 09:04 final",
+          "kind": "data"
+        }
+      ],
+      "detail": "The allowed lateness is a trade-off between freshness and completeness. Two minutes might suit marketing dashboards; billing might wait an hour or reconcile in a later batch. Events later than the watermark go to a side output rather than being silently dropped.",
+      "card": {
+        "title": "Window 09:04–09:05",
+        "rows": [
+          {
+            "label": "On-time events",
+            "value": "18,420"
+          },
+          {
+            "label": "Late, within 2 min",
+            "value": "312"
+          },
+          {
+            "label": "Late, after watermark",
+            "value": "9 (side output)"
+          },
+          {
+            "label": "Published",
+            "value": "09:07"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Exactly-once results",
+      "narration": "Checkpointing state and offsets together, plus idempotent writes to the sink, means a crash and restart do not double-count clicks.",
+      "highlight": [
+        "sink"
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Start with the latency the business truly needs. Many \"real-time\" requests are satisfied by micro-batches every few minutes, which are simpler to operate than true streaming."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Consume events, aggregate per window with durable state, finalise windows by watermark, handle late data explicitly, and write idempotently.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Apache Flink: Timely stream processing",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+      "publisher": "Apache Flink"
+    },
+    {
+      "title": "Streaming 102 (Tyler Akidau)",
+      "url": "https://www.oreilly.com/radar/the-world-beyond-batch-streaming-102/",
+      "publisher": "O'Reilly Radar"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a watermark represent?",
+      "options": [
+        "A logo",
+        "The point in event time up to which data is considered complete",
+        "A security key",
+        "A sink"
+      ],
+      "answer": 1,
+      "explanation": "Completeness estimate."
+    },
+    {
+      "question": "How are double counts avoided after a crash?",
+      "options": [
+        "Restarting fresh",
+        "Checkpointing state with offsets and writing idempotently",
+        "Deleting data",
+        "Using batch only"
+      ],
+      "answer": 1,
+      "explanation": "Exactly-once results."
+    }
+  ]
+}

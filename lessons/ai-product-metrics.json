@@ -1,0 +1,221 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ai-product-metrics",
+  "title": "Metrics for AI Products",
+  "track": "AI Product & Strategy",
+  "order": 3,
+  "summary": "Layer your metrics: model quality, product behaviour, user outcomes and business value, and watch the trade-offs between them.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "product metrics",
+    "ai evaluation",
+    "kpis",
+    "north star"
+  ],
+  "objectives": [
+    "Layer **AI product metrics**",
+    "Choose a **north star** with guardrails",
+    "Link outcomes to **business value**"
+  ],
+  "nodes": [
+    {
+      "id": "model",
+      "label": "Model quality",
+      "sub": "accuracy · groundedness",
+      "icon": "🧠",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "product",
+      "label": "Product behaviour",
+      "sub": "latency · fallback rate",
+      "icon": "⚙️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "user",
+      "label": "User outcomes",
+      "sub": "task success · edits",
+      "icon": "🧑",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "biz",
+      "label": "Business value",
+      "sub": "cost · revenue · NPS",
+      "icon": "💰",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "guard",
+      "label": "Guardrail metrics",
+      "sub": "safety · complaints",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "model",
+      "to": "product"
+    },
+    {
+      "from": "product",
+      "to": "user"
+    },
+    {
+      "from": "user",
+      "to": "biz"
+    },
+    {
+      "from": "user",
+      "to": "guard"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Accuracy up, customers unhappy",
+      "narration": "A writing assistant's benchmark score rises 6 points after a model change. Usage drops: answers became longer and slower, and users edit them more.",
+      "highlight": [
+        "model",
+        "user"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Four layers",
+      "narration": "Model quality (offline evals), product behaviour (latency, fallbacks), user outcomes (task success, edit distance, retention) and business value (cost, revenue).",
+      "keyIdea": "Optimise for **user outcomes**; use model metrics as **leading indicators**, not goals.",
+      "flows": [
+        {
+          "from": "model",
+          "to": "product",
+          "label": "feeds"
+        },
+        {
+          "from": "product",
+          "to": "user",
+          "label": "feeds"
+        },
+        {
+          "from": "user",
+          "to": "biz",
+          "label": "feeds"
+        }
+      ],
+      "card": {
+        "title": "After the model change",
+        "rows": [
+          {
+            "label": "Benchmark score",
+            "value": "+6 pts",
+            "bar": 0.8,
+            "tone": "good"
+          },
+          {
+            "label": "p95 latency",
+            "value": "+1.8 s",
+            "bar": 0.7,
+            "tone": "bad"
+          },
+          {
+            "label": "Drafts used unedited",
+            "value": "−11%",
+            "bar": 0.4,
+            "tone": "bad"
+          },
+          {
+            "label": "Weekly active users",
+            "value": "−7%",
+            "bar": 0.45,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Pick a north star with guardrails",
+      "narration": "North star: drafts accepted with light edits per active user per week. Guardrails: cost per user, safety flags and complaints must not get worse.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "guard",
+          "label": "protect"
+        }
+      ],
+      "detail": "A single north star focuses the team, but optimising it alone invites shortcuts, such as shorter drafts that are accepted but less useful. Guardrail metrics make those shortcuts visible, and qualitative review of samples catches what numbers miss."
+    },
+    {
+      "phase": "action",
+      "title": "Connect to money",
+      "narration": "Translate outcomes into business value: support hours saved, conversion, retention. This is what funds the next quarter of AI work.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "biz",
+          "label": "value"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Instrument edits and acceptances from day one. How users change AI output is the most honest quality signal you will get, and it is free."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Track model, product, user and business layers, pick a user-outcome north star with guardrails, and tie it to business value.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Key performance indicator",
+      "url": "https://en.wikipedia.org/wiki/Key_performance_indicator",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Trustworthy Online Controlled Experiments",
+      "url": "https://experimentguide.com/",
+      "publisher": "experimentguide.com"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which is a user-outcome metric?",
+      "options": [
+        "Benchmark accuracy",
+        "Share of drafts used with light edits",
+        "GPU utilisation",
+        "Model size"
+      ],
+      "answer": 1,
+      "explanation": "What users achieve."
+    },
+    {
+      "question": "Why add guardrail metrics?",
+      "options": [
+        "To make dashboards bigger",
+        "To catch harmful side effects of optimising the main metric",
+        "They replace the north star",
+        "Regulation only"
+      ],
+      "answer": 1,
+      "explanation": "Protect against shortcuts."
+    }
+  ]
+}

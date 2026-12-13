@@ -1,0 +1,212 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "fde-discovery",
+  "title": "Discovery: Finding the Real Problem",
+  "track": "Forward Deployed Engineering",
+  "order": 2,
+  "summary": "Interviews, shadowing and process mapping to find the workflow where software can change an outcome that the customer measures.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "discovery",
+    "user research",
+    "process mapping",
+    "fde"
+  ],
+  "objectives": [
+    "**Shadow** real work",
+    "Build a **timed process map**",
+    "Agree a **target metric**"
+  ],
+  "nodes": [
+    {
+      "id": "exec",
+      "label": "Executive ask",
+      "sub": "\"use AI for claims\"",
+      "icon": "🏛️",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "shadow",
+      "label": "Shadowing",
+      "sub": "two days on the floor",
+      "icon": "👀",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "map",
+      "label": "Process map",
+      "sub": "steps · time · handoffs",
+      "icon": "🗺️",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "pain",
+      "label": "Bottleneck",
+      "sub": "38% time on look-ups",
+      "icon": "🎯",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "metric",
+      "label": "Target metric",
+      "sub": "days to settle",
+      "icon": "📏",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "exec",
+      "to": "map"
+    },
+    {
+      "from": "shadow",
+      "to": "map"
+    },
+    {
+      "from": "map",
+      "to": "pain"
+    },
+    {
+      "from": "pain",
+      "to": "metric"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A solution looking for a problem",
+      "narration": "An insurer's executive wants \"AI for claims\". The team could build a chatbot, a fraud model or a summariser. Which one matters?",
+      "highlight": [
+        "exec"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Watch the work",
+      "narration": "Sit with claims handlers for two days. Time each step, note every system they open, every copy-paste, every wait for someone else.",
+      "keyIdea": "Discovery finds the step where **time, cost or errors** concentrate.",
+      "flows": [
+        {
+          "from": "shadow",
+          "to": "map",
+          "label": "observations"
+        }
+      ],
+      "detail": "People describe their work as it should be; observation shows how it is. Handlers might say claims take \"a few checks\", but watching reveals eleven browser tabs and a daily wait for a scanned document from another office."
+    },
+    {
+      "phase": "action",
+      "title": "Map and measure",
+      "narration": "Draw the process with times per step. The bottleneck is clear: handlers spend 38 percent of their time searching policy documents and past claims.",
+      "flows": [
+        {
+          "from": "exec",
+          "to": "map",
+          "label": "goals"
+        },
+        {
+          "from": "map",
+          "to": "pain",
+          "label": "analysis"
+        }
+      ],
+      "card": {
+        "title": "Claim handling time",
+        "rows": [
+          {
+            "label": "Policy look-ups",
+            "value": "38%",
+            "bar": 0.38,
+            "tone": "bad"
+          },
+          {
+            "label": "Waiting for documents",
+            "value": "22%",
+            "bar": 0.22
+          },
+          {
+            "label": "Data entry",
+            "value": "18%",
+            "bar": 0.18
+          },
+          {
+            "label": "Actual judgement",
+            "value": "22%",
+            "bar": 0.22
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Agree the metric",
+      "narration": "Target: reduce days to settle a standard claim from 9 to 5, measured from the claims system. Everyone agrees what success looks like before building.",
+      "flows": [
+        {
+          "from": "pain",
+          "to": "metric",
+          "label": "baseline 9 days"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Write the discovery findings in a two-page memo with the process map and the chosen metric, and get the sponsor to confirm it. It becomes the yardstick for everything after."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Shadow the real work, map the process with timings, find the bottleneck, and agree a measurable target before building.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Business process mapping",
+      "url": "https://en.wikipedia.org/wiki/Business_process_mapping",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Contextual inquiry",
+      "url": "https://en.wikipedia.org/wiki/Contextual_inquiry",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why shadow users instead of only interviewing them?",
+      "options": [
+        "It is faster",
+        "Observed work often differs from described work",
+        "Interviews are banned",
+        "For photos"
+      ],
+      "answer": 1,
+      "explanation": "Reality vs description."
+    },
+    {
+      "question": "What should discovery end with?",
+      "options": [
+        "A finished product",
+        "A clear bottleneck and an agreed measurable target",
+        "A price list",
+        "A logo"
+      ],
+      "answer": 1,
+      "explanation": "Problem and metric."
+    }
+  ]
+}

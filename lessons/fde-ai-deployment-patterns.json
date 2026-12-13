@@ -1,0 +1,241 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "fde-ai-deployment-patterns",
+  "title": "Deploying AI at a Customer: Patterns",
+  "track": "Forward Deployed Engineering",
+  "order": 10,
+  "summary": "The recurring shapes of enterprise AI deployments: grounded assistants, document processing, agents with approval, and the evaluation set you build with the customer.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "enterprise ai",
+    "deployment patterns",
+    "evaluation",
+    "fde"
+  ],
+  "objectives": [
+    "Recognise **deployment patterns**",
+    "Build a **customer eval set**",
+    "Launch against an **agreed bar**"
+  ],
+  "nodes": [
+    {
+      "id": "need",
+      "label": "Customer need",
+      "icon": "🎯",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "rag",
+      "label": "Grounded assistant",
+      "sub": "search + cite",
+      "icon": "💬",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "doc",
+      "label": "Document pipeline",
+      "sub": "extract + review",
+      "icon": "📄",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "agent",
+      "label": "Agent with approval",
+      "sub": "acts in systems",
+      "icon": "🤖",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "eval",
+      "label": "Customer eval set",
+      "sub": "their cases",
+      "icon": "🧪",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "live",
+      "label": "Live system",
+      "icon": "🚀",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "need",
+      "to": "rag"
+    },
+    {
+      "from": "need",
+      "to": "doc"
+    },
+    {
+      "from": "need",
+      "to": "agent"
+    },
+    {
+      "from": "rag",
+      "to": "eval"
+    },
+    {
+      "from": "doc",
+      "to": "eval"
+    },
+    {
+      "from": "agent",
+      "to": "eval"
+    },
+    {
+      "from": "eval",
+      "to": "live"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Every customer is different, except they are not",
+      "narration": "After a dozen AI deployments, an FDE team notices most fall into a handful of shapes.",
+      "highlight": [
+        "need"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Three common patterns",
+      "narration": "Grounded assistants answer questions from the customer's documents with citations. Document pipelines extract fields with human review. Agents take actions in systems, with approval gates.",
+      "keyIdea": "Recognise the **pattern**, then adapt it; do not start from a blank page each time.",
+      "flows": [
+        {
+          "from": "need",
+          "to": "rag",
+          "label": "questions"
+        },
+        {
+          "from": "need",
+          "to": "doc",
+          "label": "paperwork"
+        },
+        {
+          "from": "need",
+          "to": "agent",
+          "label": "actions"
+        }
+      ],
+      "card": {
+        "title": "Pattern guide",
+        "rows": [
+          {
+            "label": "Grounded assistant",
+            "value": "knowledge work"
+          },
+          {
+            "label": "Document pipeline",
+            "value": "forms, invoices"
+          },
+          {
+            "label": "Agent + approval",
+            "value": "multi-system tasks"
+          },
+          {
+            "label": "Predictive model",
+            "value": "scores, forecasts"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Build the eval set with the customer",
+      "narration": "Experts at the customer label 100 to 300 real cases with correct answers. This set decides when the system is good enough and catches regressions later.",
+      "flows": [
+        {
+          "from": "rag",
+          "to": "eval",
+          "label": "test"
+        },
+        {
+          "from": "doc",
+          "to": "eval",
+          "label": "test"
+        },
+        {
+          "from": "agent",
+          "to": "eval",
+          "label": "test"
+        }
+      ],
+      "detail": "Customer-built evaluation sets change the conversation. Instead of \"the model seems good\", the sponsor sees \"94 percent correct on 250 of your own cases, with these 15 failures explained\". It also gives the customer ownership of the quality bar."
+    },
+    {
+      "phase": "action",
+      "title": "Go live with the bar agreed",
+      "narration": "The system launches when it clears the agreed bar on the customer's set. Production failures become new eval cases.",
+      "flows": [
+        {
+          "from": "eval",
+          "to": "live",
+          "label": "bar cleared"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Keep a reusable starter kit per pattern: reference architecture, security answers, eval templates and runbooks. It cuts weeks from each new deployment."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Match the need to a known pattern, build an eval set with customer experts, launch when it clears the agreed bar, and keep growing the set.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "Azure AI architecture guidance",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Who should label the customer evaluation set?",
+      "options": [
+        "Only the vendor",
+        "Experts at the customer",
+        "Random internet users",
+        "Nobody"
+      ],
+      "answer": 1,
+      "explanation": "Customer ownership."
+    },
+    {
+      "question": "Which pattern fits invoice processing?",
+      "options": [
+        "Grounded assistant",
+        "Document pipeline with human review",
+        "Recommender",
+        "Chatbot only"
+      ],
+      "answer": 1,
+      "explanation": "Extraction + review."
+    }
+  ]
+}

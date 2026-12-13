@@ -1,0 +1,214 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "fde-scoping-success",
+  "title": "Scoping a Deployment & Success Criteria",
+  "track": "Forward Deployed Engineering",
+  "order": 3,
+  "summary": "Turn discovery into a tight first deliverable: one workflow, one user group, clear acceptance criteria, and what is explicitly out of scope.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "scoping",
+    "success criteria",
+    "mvp",
+    "fde"
+  ],
+  "objectives": [
+    "Choose a **thin slice**",
+    "Write **success criteria** with adoption",
+    "Document **exclusions**"
+  ],
+  "nodes": [
+    {
+      "id": "findings",
+      "label": "Discovery findings",
+      "icon": "🔍",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "slice",
+      "label": "Thin slice",
+      "sub": "one workflow, 12 users",
+      "icon": "🍰",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "criteria",
+      "label": "Success criteria",
+      "sub": "agreed + signed",
+      "icon": "✅",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "out",
+      "label": "Out of scope",
+      "sub": "written down",
+      "icon": "🚫",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "plan",
+      "label": "6-week plan",
+      "icon": "🗓️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "findings",
+      "to": "slice"
+    },
+    {
+      "from": "slice",
+      "to": "criteria"
+    },
+    {
+      "from": "slice",
+      "to": "out"
+    },
+    {
+      "from": "criteria",
+      "to": "plan"
+    },
+    {
+      "from": "out",
+      "to": "plan"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Boil the ocean",
+      "narration": "The customer asks for policy search, document reading, fraud scoring and a manager dashboard, all in the first release.",
+      "highlight": [
+        "findings"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "One thin slice",
+      "narration": "Pick one workflow for one user group where the bottleneck was largest: policy look-ups for 12 home-insurance handlers.",
+      "keyIdea": "Scope to a **thin slice** that can be **live and measured** within weeks.",
+      "flows": [
+        {
+          "from": "findings",
+          "to": "slice",
+          "label": "choose"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Success criteria and exclusions",
+      "narration": "Agree measurable criteria and write down what is not included, so nobody is surprised.",
+      "flows": [
+        {
+          "from": "slice",
+          "to": "criteria",
+          "label": "define"
+        },
+        {
+          "from": "slice",
+          "to": "out",
+          "label": "exclude"
+        }
+      ],
+      "detail": "Adoption belongs in the criteria. A tool that is accurate but unused delivers nothing, and measuring weekly active users from the start forces attention on training, workflow fit and trust.",
+      "card": {
+        "title": "Slice 1 criteria",
+        "rows": [
+          {
+            "label": "Look-up time",
+            "value": "−50% vs baseline"
+          },
+          {
+            "label": "Answer accuracy",
+            "value": "≥ 95% on test set"
+          },
+          {
+            "label": "Adoption",
+            "value": "10 of 12 handlers weekly"
+          },
+          {
+            "label": "Out of scope",
+            "value": "fraud, dashboards"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "A short, visible plan",
+      "narration": "Six weeks: access and data in week 1, first version with three users in week 3, all twelve by week 5, measurement in week 6.",
+      "flows": [
+        {
+          "from": "criteria",
+          "to": "plan",
+          "label": "milestones"
+        },
+        {
+          "from": "out",
+          "to": "plan",
+          "label": "boundaries"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Put the success criteria in the statement of work or project charter. When scope pressure arrives, they are the neutral reference both sides agreed to."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Pick a thin slice, agree measurable success including adoption, write exclusions, and plan a short path to live use.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Minimum viable product",
+      "url": "https://en.wikipedia.org/wiki/Minimum_viable_product",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Statement of work",
+      "url": "https://en.wikipedia.org/wiki/Statement_of_work",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why include adoption in success criteria?",
+      "options": [
+        "For vanity",
+        "An accurate tool that nobody uses delivers no value",
+        "Contracts require it",
+        "It is easy"
+      ],
+      "answer": 1,
+      "explanation": "Value needs use."
+    },
+    {
+      "question": "What is a thin slice?",
+      "options": [
+        "A small pizza",
+        "One workflow for one group, live and measurable quickly",
+        "A database partition",
+        "A UI theme"
+      ],
+      "answer": 1,
+      "explanation": "Narrow first release."
+    }
+  ]
+}

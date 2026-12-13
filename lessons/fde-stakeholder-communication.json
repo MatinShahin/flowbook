@@ -1,0 +1,223 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "fde-stakeholder-communication",
+  "title": "Stakeholder Communication in the Field",
+  "track": "Forward Deployed Engineering",
+  "order": 9,
+  "summary": "Write the weekly update, run the demo, say no without losing the room, and escalate early when something blocks the outcome.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "communication",
+    "stakeholders",
+    "consulting",
+    "fde"
+  ],
+  "objectives": [
+    "Write **weekly updates**",
+    "Run **real-data demos**",
+    "**Escalate** early with options"
+  ],
+  "nodes": [
+    {
+      "id": "fde",
+      "label": "FDE",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "weekly",
+      "label": "Weekly update",
+      "sub": "progress · risks · asks",
+      "icon": "📨",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "demo",
+      "label": "Fortnightly demo",
+      "sub": "real data",
+      "icon": "🖥️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "esc",
+      "label": "Escalation",
+      "sub": "blocker + options",
+      "icon": "🚩",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "sponsor",
+      "label": "Sponsor",
+      "icon": "🏛️",
+      "kind": "actor",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "fde",
+      "to": "weekly"
+    },
+    {
+      "from": "fde",
+      "to": "demo"
+    },
+    {
+      "from": "fde",
+      "to": "esc"
+    },
+    {
+      "from": "weekly",
+      "to": "sponsor"
+    },
+    {
+      "from": "demo",
+      "to": "sponsor"
+    },
+    {
+      "from": "esc",
+      "to": "sponsor"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Quiet until it is late",
+      "narration": "An FDE spends three weeks blocked on data access, hoping it will resolve. The sponsor learns about it at the steering meeting, two days before the planned launch.",
+      "highlight": [
+        "fde"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A predictable weekly update",
+      "narration": "Five lines every Friday: what shipped, the metric so far, top risk, decisions needed, next week. Short enough to read on a phone.",
+      "keyIdea": "**No surprises**: share progress, risks and asks on a steady rhythm.",
+      "flows": [
+        {
+          "from": "fde",
+          "to": "weekly",
+          "label": "write"
+        },
+        {
+          "from": "weekly",
+          "to": "sponsor",
+          "label": "Friday"
+        }
+      ],
+      "card": {
+        "title": "Friday update",
+        "rows": [
+          {
+            "label": "Shipped",
+            "value": "policy search for 12"
+          },
+          {
+            "label": "Metric",
+            "value": "6.1 days (from 9.0)"
+          },
+          {
+            "label": "Risk",
+            "value": "scan quality, region B"
+          },
+          {
+            "label": "Ask",
+            "value": "OCR licence approval"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Demo with their data",
+      "narration": "Every two weeks, show the working system on the customer's real cases. Stakeholders react to the product, not to plans.",
+      "flows": [
+        {
+          "from": "fde",
+          "to": "demo",
+          "label": "prepare"
+        },
+        {
+          "from": "demo",
+          "to": "sponsor",
+          "label": "live demo"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Escalate early, with options",
+      "narration": "When blocked for more than a few days, escalate with the impact and two or three options, not just the problem.",
+      "flows": [
+        {
+          "from": "fde",
+          "to": "esc",
+          "label": "blocked 3 days"
+        },
+        {
+          "from": "esc",
+          "to": "sponsor",
+          "label": "impact + options"
+        }
+      ],
+      "detail": "Escalation feels like admitting failure, so people delay it. But sponsors can usually remove blockers in a day that would take an FDE weeks. Framing it as \"here is the impact, here are options, here is what I recommend\" makes it easy for them to act.",
+      "practice": {
+        "label": "In practice",
+        "text": "When saying no to a request, connect it to the agreed success criteria: \"That would delay the claim-time target by three weeks; shall we put it in phase two?\""
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Send short weekly updates, demo on real data, escalate blockers early with options, and anchor scope decisions to agreed criteria.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Stakeholder management",
+      "url": "https://en.wikipedia.org/wiki/Stakeholder_management",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Escalation",
+      "url": "https://en.wikipedia.org/wiki/Escalation",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What makes an escalation effective?",
+      "options": [
+        "Complaining loudly",
+        "Stating impact and offering options with a recommendation",
+        "Waiting longer",
+        "Emailing everyone"
+      ],
+      "answer": 1,
+      "explanation": "Actionable escalation."
+    },
+    {
+      "question": "Why demo with the customer's real data?",
+      "options": [
+        "It is faster",
+        "Stakeholders react to real behaviour and trust it more",
+        "Required by law",
+        "Sample data is banned"
+      ],
+      "answer": 1,
+      "explanation": "Credibility."
+    }
+  ]
+}

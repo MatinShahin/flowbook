@@ -1,0 +1,217 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "fde-data-integration",
+  "title": "Integrating with Customer Data & Systems",
+  "track": "Forward Deployed Engineering",
+  "order": 4,
+  "summary": "Getting access, connecting to legacy systems, mapping messy fields, and keeping data where policy says it must stay.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "data integration",
+    "legacy systems",
+    "etl",
+    "fde"
+  ],
+  "objectives": [
+    "Start **access** early",
+    "Integrate **read-only** in the customer tenant",
+    "Map and report **data quality**"
+  ],
+  "nodes": [
+    {
+      "id": "legacy",
+      "label": "Policy system",
+      "sub": "1998 mainframe",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "docs",
+      "label": "Document store",
+      "sub": "PDF scans",
+      "icon": "📁",
+      "kind": "store",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "conn",
+      "label": "Connectors",
+      "sub": "read-only",
+      "icon": "🔌",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "map",
+      "label": "Mapping layer",
+      "sub": "clean · join",
+      "icon": "🧹",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "app",
+      "label": "Solution",
+      "sub": "in customer tenant",
+      "icon": "🛠️",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "legacy",
+      "to": "conn"
+    },
+    {
+      "from": "docs",
+      "to": "conn"
+    },
+    {
+      "from": "conn",
+      "to": "map"
+    },
+    {
+      "from": "map",
+      "to": "app"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Week one: no access",
+      "narration": "The FDE arrives ready to build. Getting read access to the policy system needs three approvals, and the document store has no API.",
+      "highlight": [
+        "legacy",
+        "docs"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Start access requests on day one",
+      "narration": "Access, network paths and security reviews often take longer than the build. Request them immediately with a clear data-flow diagram.",
+      "keyIdea": "In customer deployments, **access and data** are usually the critical path, not code.",
+      "highlight": [
+        "conn"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Connect read-only, in their tenant",
+      "narration": "Connectors read from the mainframe export and the document store with least-privilege accounts. Everything runs inside the customer's cloud tenant.",
+      "flows": [
+        {
+          "from": "legacy",
+          "to": "conn",
+          "label": "nightly export"
+        },
+        {
+          "from": "docs",
+          "to": "conn",
+          "label": "scan + OCR"
+        }
+      ],
+      "detail": "Running inside the customer's environment answers most security questions up front: data does not leave their boundary, their identity system controls access, and their logs record everything. Read-only access for the first release reduces risk and approval time."
+    },
+    {
+      "phase": "action",
+      "title": "Map messy fields",
+      "narration": "The mapping layer reconciles codes (\"HO3\" means home insurance), joins policies to documents, and flags records that do not match.",
+      "flows": [
+        {
+          "from": "conn",
+          "to": "map",
+          "label": "raw records"
+        },
+        {
+          "from": "map",
+          "to": "app",
+          "label": "clean, joined data",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Share a data-quality report with the customer in week two. It builds trust, explains limits honestly, and often triggers fixes that help their whole organisation."
+      },
+      "card": {
+        "title": "Data issues found",
+        "rows": [
+          {
+            "label": "Unmatched policy IDs",
+            "value": "3.2%",
+            "bar": 0.32,
+            "tone": "bad"
+          },
+          {
+            "label": "Duplicate customers",
+            "value": "1.1%",
+            "bar": 0.11
+          },
+          {
+            "label": "Unreadable scans",
+            "value": "4.5%",
+            "bar": 0.45,
+            "tone": "bad"
+          },
+          {
+            "label": "Clean records",
+            "value": "91%",
+            "bar": 0.91,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Request access on day one, connect read-only inside the customer tenant, map and clean fields, and report data quality openly.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Data integration",
+      "url": "https://en.wikipedia.org/wiki/Data_integration",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Extract, transform, load",
+      "url": "https://en.wikipedia.org/wiki/Extract,_transform,_load",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is often the critical path in a customer deployment?",
+      "options": [
+        "Choosing colours",
+        "Access approvals and data integration",
+        "Writing docs",
+        "Naming"
+      ],
+      "answer": 1,
+      "explanation": "Access and data."
+    },
+    {
+      "question": "Why run inside the customer's tenant?",
+      "options": [
+        "Cheaper hardware",
+        "Data stays in their boundary under their identity and logging",
+        "Faster typing",
+        "Required by Git"
+      ],
+      "answer": 1,
+      "explanation": "Security alignment."
+    }
+  ]
+}

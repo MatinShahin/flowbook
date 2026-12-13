@@ -1,0 +1,220 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ai-unit-economics",
+  "title": "Unit Economics of AI Features",
+  "track": "AI Product & Strategy",
+  "order": 5,
+  "summary": "Work out what each AI interaction costs and earns, how costs scale with usage, and when a feature becomes profitable.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "unit economics",
+    "pricing",
+    "cost",
+    "ai strategy"
+  ],
+  "objectives": [
+    "Compute **cost per request**",
+    "Analyse the **usage distribution**",
+    "Apply **cost and pricing levers**"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Active user",
+      "sub": "30 requests / month",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "cost",
+      "label": "Cost per request",
+      "sub": "tokens + infra",
+      "icon": "💸",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "rev",
+      "label": "Revenue per user",
+      "sub": "plan uplift",
+      "icon": "💶",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "margin",
+      "label": "Margin per user",
+      "icon": "📊",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "levers",
+      "label": "Levers",
+      "sub": "cache · route · limits",
+      "icon": "🎚️",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "cost"
+    },
+    {
+      "from": "user",
+      "to": "rev"
+    },
+    {
+      "from": "cost",
+      "to": "margin"
+    },
+    {
+      "from": "rev",
+      "to": "margin"
+    },
+    {
+      "from": "margin",
+      "to": "levers"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Popular and losing money",
+      "narration": "An AI assistant included in a €10 plan is a hit. Heavy users make 400 requests a month, and each one costs money.",
+      "highlight": [
+        "user"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Cost per request",
+      "narration": "Add up model tokens in and out, retrieval, infrastructure and moderation. Here: about €0.012 per request on average.",
+      "keyIdea": "Know your **cost per request** and your **usage distribution**, not just the average.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "cost",
+          "label": "30 req × €0.012"
+        }
+      ],
+      "card": {
+        "title": "Per user per month",
+        "rows": [
+          {
+            "label": "Median user",
+            "value": "30 req: €0.36",
+            "bar": 0.05,
+            "tone": "good"
+          },
+          {
+            "label": "Heavy user (p95)",
+            "value": "400 req: €4.80",
+            "bar": 0.6
+          },
+          {
+            "label": "Extreme user",
+            "value": "2,000 req: €24",
+            "bar": 1.0,
+            "tone": "bad"
+          },
+          {
+            "label": "Plan uplift",
+            "value": "€3.00"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Compare with revenue",
+      "narration": "The AI justifies a €3 price uplift. The median user is very profitable; the heaviest users cost more than they pay.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "rev",
+          "label": "€3 uplift"
+        },
+        {
+          "from": "cost",
+          "to": "margin",
+          "label": "costs"
+        },
+        {
+          "from": "rev",
+          "to": "margin",
+          "label": "revenue"
+        }
+      ],
+      "detail": "Usage of AI features is usually long-tailed: a small share of users generate most of the cost. Pricing that ignores the tail works at launch and then erodes margins as power users discover the feature."
+    },
+    {
+      "phase": "action",
+      "title": "Pull the levers",
+      "narration": "Cache repeated prompts, route simple requests to smaller models, set fair-use limits or usage-based tiers for heavy users.",
+      "flows": [
+        {
+          "from": "margin",
+          "to": "levers",
+          "label": "optimise"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Model costs per token have fallen quickly over time, but usage tends to rise as features improve. Recheck unit economics every quarter rather than assuming either trend."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Compute cost per request, look at the usage distribution, compare with revenue per user, and use caching, routing and pricing tiers to protect margin.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Unit economics",
+      "url": "https://en.wikipedia.org/wiki/Unit_economics",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Prompt caching",
+      "url": "https://docs.claude.com/en/docs/build-with-claude/prompt-caching",
+      "publisher": "Anthropic docs"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why look beyond the average user?",
+      "options": [
+        "Averages are illegal",
+        "Heavy users in the long tail can drive most of the cost",
+        "It is faster",
+        "For marketing"
+      ],
+      "answer": 1,
+      "explanation": "Long tail."
+    },
+    {
+      "question": "Which lever reduces cost without changing price?",
+      "options": [
+        "Fair-use tiers",
+        "Routing simple requests to smaller models",
+        "Raising prices",
+        "Removing the feature"
+      ],
+      "answer": 1,
+      "explanation": "Cost lever."
+    }
+  ]
+}

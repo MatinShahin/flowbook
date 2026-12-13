@@ -1,0 +1,210 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "fde-role",
+  "title": "What a Forward Deployed Engineer Does",
+  "track": "Forward Deployed Engineering",
+  "order": 1,
+  "summary": "Engineers who work inside a customer's world: discover the real problem, build on their data and systems, ship to production, and feed lessons back to the product.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "forward deployed engineering",
+    "fde",
+    "customer engineering",
+    "consulting"
+  ],
+  "objectives": [
+    "Describe the **FDE role**",
+    "Work on **real data** early",
+    "Feed patterns back to **product**"
+  ],
+  "nodes": [
+    {
+      "id": "cust",
+      "label": "Customer team",
+      "sub": "ops · IT · execs",
+      "icon": "🏢",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "fde",
+      "label": "FDE",
+      "sub": "embedded",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "build",
+      "label": "Working solution",
+      "sub": "on their data",
+      "icon": "🛠️",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "prod",
+      "label": "Product team",
+      "sub": "platform",
+      "icon": "🏭",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "value",
+      "label": "Measured value",
+      "icon": "📈",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "cust",
+      "to": "fde"
+    },
+    {
+      "from": "fde",
+      "to": "build"
+    },
+    {
+      "from": "fde",
+      "to": "prod"
+    },
+    {
+      "from": "build",
+      "to": "value"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The platform is not enough",
+      "narration": "A logistics company buys an AI platform. Six months later it is unused: their data is messy, their systems are old, and nobody connected the tool to real work.",
+      "highlight": [
+        "cust"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Part engineer, part consultant",
+      "narration": "An FDE embeds with the customer, learns how the work really happens, and writes production code that connects the platform to their data and workflows.",
+      "keyIdea": "An FDE owns the **outcome**, not just the code: a working system that people actually use.",
+      "flows": [
+        {
+          "from": "cust",
+          "to": "fde",
+          "label": "shadow operations"
+        }
+      ],
+      "card": {
+        "title": "Where the time goes",
+        "rows": [
+          {
+            "label": "Discovery with users",
+            "value": "25%",
+            "bar": 0.25
+          },
+          {
+            "label": "Data and integration",
+            "value": "35%",
+            "bar": 0.35
+          },
+          {
+            "label": "Building features",
+            "value": "25%",
+            "bar": 0.25
+          },
+          {
+            "label": "Feedback to product",
+            "value": "15%",
+            "bar": 0.15
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Ship on their data",
+      "narration": "The FDE builds against real data and real systems from the first week, so problems show up early instead of in a final demo.",
+      "flows": [
+        {
+          "from": "fde",
+          "to": "build",
+          "label": "deploy v1"
+        },
+        {
+          "from": "build",
+          "to": "value",
+          "label": "hours saved"
+        }
+      ],
+      "detail": "Demos on clean sample data hide the hard parts. Working with the customer's actual records, permissions and legacy APIs surfaces the true blockers, which are usually about data quality, access and process, not models."
+    },
+    {
+      "phase": "action",
+      "title": "Bring lessons home",
+      "narration": "Patterns that repeat across customers, such as a connector or a missing permission model, go back to the product team so the next deployment is faster.",
+      "flows": [
+        {
+          "from": "fde",
+          "to": "prod",
+          "label": "field feedback"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Strong FDEs combine full-stack engineering, data skills, clear writing and comfort talking to executives and front-line staff in the same day."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "FDEs embed with customers, build on real data and systems, own measurable outcomes, and feed repeatable patterns back into the product.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is a forward deployed engineer?",
+      "url": "https://www.palantir.com/careers/",
+      "publisher": "Palantir careers"
+    },
+    {
+      "title": "Solutions architect",
+      "url": "https://en.wikipedia.org/wiki/Solutions_architect",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does an FDE primarily own?",
+      "options": [
+        "Slide decks",
+        "A working outcome in the customer's environment",
+        "Only sales targets",
+        "Internal tools only"
+      ],
+      "answer": 1,
+      "explanation": "Outcome ownership."
+    },
+    {
+      "question": "Why build on real customer data early?",
+      "options": [
+        "It is required by law",
+        "It reveals true blockers like data quality and access",
+        "It is faster to demo",
+        "To avoid testing"
+      ],
+      "answer": 1,
+      "explanation": "Early reality."
+    }
+  ]
+}

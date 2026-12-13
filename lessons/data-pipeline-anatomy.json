@@ -1,0 +1,221 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "data-pipeline-anatomy",
+  "title": "Anatomy of a Data Pipeline",
+  "track": "Data Engineering",
+  "order": 1,
+  "summary": "Sources, ingestion, storage, transformation and serving: the stages every analytics pipeline shares, and where each tends to break.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "data pipeline",
+    "etl",
+    "elt",
+    "data engineering"
+  ],
+  "objectives": [
+    "Name the **five stages**",
+    "Contrast **ETL and ELT**",
+    "Use **orchestration**"
+  ],
+  "nodes": [
+    {
+      "id": "src",
+      "label": "Sources",
+      "sub": "apps · SaaS · files",
+      "icon": "📥",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ingest",
+      "label": "Ingestion",
+      "sub": "batch + stream",
+      "icon": "🚚",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "lake",
+      "label": "Storage",
+      "sub": "lake / warehouse",
+      "icon": "🏞️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "xform",
+      "label": "Transformation",
+      "sub": "SQL models",
+      "icon": "🧮",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "serve",
+      "label": "Serving",
+      "sub": "BI · ML · apps",
+      "icon": "📊",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "orch",
+      "label": "Orchestration",
+      "sub": "schedules · deps",
+      "icon": "🎼",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "src",
+      "to": "ingest"
+    },
+    {
+      "from": "ingest",
+      "to": "lake"
+    },
+    {
+      "from": "lake",
+      "to": "xform"
+    },
+    {
+      "from": "lake",
+      "to": "serve"
+    },
+    {
+      "from": "lake",
+      "to": "orch"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Numbers nobody trusts",
+      "narration": "Sales says revenue was €4.1M, finance says €3.8M. Both pulled data by hand from different systems at different times.",
+      "highlight": [
+        "serve"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Five stages",
+      "narration": "Sources produce data; ingestion moves it; storage keeps it; transformation cleans and models it; serving delivers it to dashboards, models and apps.",
+      "keyIdea": "A pipeline makes data **arrive**, **land**, **get cleaned** and **get used**, the same way every time.",
+      "flows": [
+        {
+          "from": "src",
+          "to": "ingest",
+          "label": "extract"
+        },
+        {
+          "from": "ingest",
+          "to": "lake",
+          "label": "load"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "ELT: load first, transform in place",
+      "narration": "Modern stacks usually load raw data first and transform it inside the warehouse with SQL, keeping raw history for reprocessing.",
+      "flows": [
+        {
+          "from": "lake",
+          "to": "xform",
+          "label": "SQL models"
+        },
+        {
+          "from": "lake",
+          "to": "serve",
+          "label": "curated tables"
+        }
+      ],
+      "detail": "ETL transformed data before loading because storage and compute were expensive. Cheap cloud storage and scalable warehouses flipped this: ELT keeps the raw data, so when a business rule changes you can rebuild every table from history instead of re-extracting from sources.",
+      "card": {
+        "title": "ETL vs ELT",
+        "rows": [
+          {
+            "label": "ETL",
+            "value": "transform before load"
+          },
+          {
+            "label": "ELT",
+            "value": "load raw, then transform"
+          },
+          {
+            "label": "ELT benefit",
+            "value": "rebuild from history"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Orchestrate the steps",
+      "narration": "An orchestrator runs each step in order, retries failures and alerts when something is late or wrong.",
+      "flows": [
+        {
+          "from": "lake",
+          "to": "orch",
+          "label": "DAG run"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Agree one definition of each key metric (revenue, active customer) and compute it once in the pipeline. Most \"numbers disagree\" problems are definition problems."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Pipelines move data through ingestion, storage, transformation and serving, usually as ELT, run by an orchestrator, with shared metric definitions.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Extract, load, transform",
+      "url": "https://en.wikipedia.org/wiki/Extract,_load,_transform",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Data pipeline",
+      "url": "https://en.wikipedia.org/wiki/Data_pipeline",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does ELT do differently from ETL?",
+      "options": [
+        "Skips loading",
+        "Loads raw data first and transforms inside the warehouse",
+        "Never transforms",
+        "Uses no SQL"
+      ],
+      "answer": 1,
+      "explanation": "Load then transform."
+    },
+    {
+      "question": "Why do teams report different revenue numbers?",
+      "options": [
+        "Bad luck",
+        "Different sources, times and definitions",
+        "Too much data",
+        "Slow dashboards"
+      ],
+      "answer": 1,
+      "explanation": "Definitions."
+    }
+  ]
+}

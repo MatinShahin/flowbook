@@ -1,0 +1,243 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "fde-change-management",
+  "title": "Driving Adoption & Change",
+  "track": "Forward Deployed Engineering",
+  "order": 6,
+  "summary": "Software only creates value when people change how they work. Champions, training in the flow of work, and listening to resistance.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "adoption",
+    "change management",
+    "training",
+    "fde"
+  ],
+  "objectives": [
+    "Use **peer champions**",
+    "Train **in the workflow**",
+    "Turn **resistance into fixes**"
+  ],
+  "metrics": [
+    {
+      "id": "use",
+      "label": "Weekly active handlers"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "tool",
+      "label": "New tool",
+      "sub": "live",
+      "icon": "🛠️",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "champ",
+      "label": "Champions",
+      "sub": "2 respected handlers",
+      "icon": "🌟",
+      "kind": "actor",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "train",
+      "label": "Training",
+      "sub": "in the real workflow",
+      "icon": "🎓",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "fb",
+      "label": "Feedback loop",
+      "sub": "weekly fixes",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "use",
+      "label": "Weekly users",
+      "sub": "11 of 12",
+      "icon": "📈",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "tool",
+      "to": "champ"
+    },
+    {
+      "from": "tool",
+      "to": "train"
+    },
+    {
+      "from": "tool",
+      "to": "fb"
+    },
+    {
+      "from": "champ",
+      "to": "use"
+    },
+    {
+      "from": "train",
+      "to": "use"
+    },
+    {
+      "from": "fb",
+      "to": "use"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Live, and ignored",
+      "narration": "The tool launched two weeks ago. Usage is 3 of 12 handlers. The rest say it is \"not for complicated claims\" and keep their old tabs open.",
+      "highlight": [
+        "tool"
+      ],
+      "metrics": {
+        "use": {
+          "value": "3 / 12",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Champions from the team",
+      "narration": "Two respected handlers, not managers, use the tool first, shape it, and show colleagues how it helps with their own cases.",
+      "keyIdea": "People adopt tools that **peers trust** and that fit **their actual work**.",
+      "flows": [
+        {
+          "from": "tool",
+          "to": "champ",
+          "label": "early access"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Train in the flow of work",
+      "narration": "Short sessions using real claims from that morning, not generic slides. Show one task done faster.",
+      "flows": [
+        {
+          "from": "tool",
+          "to": "train",
+          "label": "live claims"
+        }
+      ],
+      "card": {
+        "title": "Why handlers resisted",
+        "rows": [
+          {
+            "label": "Did not trust answers",
+            "value": "show sources"
+          },
+          {
+            "label": "Extra clicks",
+            "value": "embed in claims screen"
+          },
+          {
+            "label": "Complex claims",
+            "value": "add escalation"
+          },
+          {
+            "label": "Fear of metrics",
+            "value": "explain purpose"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Listen and fix weekly",
+      "narration": "Resistance is information. Each objection becomes a fix: sources shown with every answer, a button inside the claims system, an escalation path for complex cases.",
+      "flows": [
+        {
+          "from": "tool",
+          "to": "fb",
+          "label": "objections"
+        },
+        {
+          "from": "fb",
+          "to": "use",
+          "label": "fixes shipped"
+        },
+        {
+          "from": "champ",
+          "to": "use",
+          "label": "peer demos"
+        },
+        {
+          "from": "train",
+          "to": "use",
+          "label": "confidence"
+        }
+      ],
+      "metrics": {
+        "use": {
+          "value": "11 / 12",
+          "tone": "good"
+        }
+      },
+      "detail": "The most powerful single change is often putting the tool where people already work. A separate window is easy to forget; a button inside the system they use all day becomes a habit.",
+      "practice": {
+        "label": "In practice",
+        "text": "Report adoption next to outcome metrics to the sponsor every week. Low adoption is a signal to fix fit and trust, not to mandate usage."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Recruit peer champions, train with real work, treat resistance as feedback, ship fixes weekly, and embed the tool where people already work.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Change management",
+      "url": "https://en.wikipedia.org/wiki/Change_management",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Diffusion of innovations",
+      "url": "https://en.wikipedia.org/wiki/Diffusion_of_innovations",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Who makes the best champions?",
+      "options": [
+        "Only managers",
+        "Respected peers who do the work daily",
+        "External consultants",
+        "IT staff"
+      ],
+      "answer": 1,
+      "explanation": "Peer trust."
+    },
+    {
+      "question": "How should resistance be treated?",
+      "options": [
+        "Ignored",
+        "As information that points to fixes",
+        "Punished",
+        "Escalated to HR"
+      ],
+      "answer": 1,
+      "explanation": "Feedback."
+    }
+  ]
+}

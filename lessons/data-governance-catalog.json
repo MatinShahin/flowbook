@@ -1,0 +1,217 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "data-governance-catalog",
+  "title": "Data Catalogs, Lineage & Governance",
+  "track": "Data Engineering",
+  "order": 8,
+  "summary": "Help people find trustworthy data, see where it came from, and control who may use sensitive fields, without slowing everyone down.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "data governance",
+    "data catalog",
+    "lineage",
+    "access control"
+  ],
+  "objectives": [
+    "Run a **data catalog**",
+    "Use **lineage** for impact analysis",
+    "Apply **tag-based policies**"
+  ],
+  "nodes": [
+    {
+      "id": "analyst",
+      "label": "Analyst",
+      "sub": "\"where is churn data?\"",
+      "icon": "🧑‍💼",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "catalog",
+      "label": "Data catalog",
+      "sub": "search · owners · docs",
+      "icon": "📚",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "lineage",
+      "label": "Lineage graph",
+      "sub": "source → table → report",
+      "icon": "🕸️",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "policy",
+      "label": "Access policies",
+      "sub": "mask PII by role",
+      "icon": "🔐",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "table",
+      "label": "gold.customer_churn",
+      "sub": "certified",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "analyst",
+      "to": "catalog"
+    },
+    {
+      "from": "catalog",
+      "to": "lineage"
+    },
+    {
+      "from": "catalog",
+      "to": "policy"
+    },
+    {
+      "from": "lineage",
+      "to": "table"
+    },
+    {
+      "from": "policy",
+      "to": "table"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Six churn tables",
+      "narration": "An analyst finds six tables with \"churn\" in the name. Two are abandoned, one has a bug, and one contains raw emails she should not see.",
+      "highlight": [
+        "analyst"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A searchable catalog",
+      "narration": "Every dataset has an owner, a description, freshness and a certification badge. Search ranks certified, recently used tables first.",
+      "keyIdea": "Governance should make the **right data easy to find** and the **wrong use hard to do**.",
+      "flows": [
+        {
+          "from": "analyst",
+          "to": "catalog",
+          "label": "search churn"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Lineage shows where it came from",
+      "narration": "The lineage graph traces gold.customer_churn back to its sources and forward to the reports that use it. Before changing a column, owners see what will break.",
+      "flows": [
+        {
+          "from": "catalog",
+          "to": "lineage",
+          "label": "trace"
+        },
+        {
+          "from": "lineage",
+          "to": "table",
+          "label": "upstream: 4 sources"
+        }
+      ],
+      "card": {
+        "title": "gold.customer_churn",
+        "rows": [
+          {
+            "label": "Owner",
+            "value": "growth analytics"
+          },
+          {
+            "label": "Freshness",
+            "value": "daily, 06:00"
+          },
+          {
+            "label": "Status",
+            "value": "certified",
+            "tone": "good"
+          },
+          {
+            "label": "Used by",
+            "value": "12 dashboards, 1 model"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Policies on sensitive fields",
+      "narration": "Columns tagged as personal data are masked unless the user's role allows them. The analyst sees hashed emails; the support lead sees real ones.",
+      "flows": [
+        {
+          "from": "catalog",
+          "to": "policy",
+          "label": "tags"
+        },
+        {
+          "from": "policy",
+          "to": "table",
+          "label": "mask email for analysts"
+        }
+      ],
+      "detail": "Tag-based policies scale far better than per-table permissions: tag a column as PII once, and every engine that respects the catalog applies the same masking rule, whether the query comes from SQL, a notebook or a BI tool.",
+      "practice": {
+        "label": "In practice",
+        "text": "Microsoft Purview, Unity Catalog and similar tools combine catalog, lineage and policy. Start by cataloguing the 20 most-used tables well, rather than everything poorly."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Catalog datasets with owners and certification, trace lineage for impact analysis, and enforce tag-based policies on sensitive fields.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Microsoft Purview?",
+      "url": "https://learn.microsoft.com/en-us/purview/purview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Data lineage",
+      "url": "https://en.wikipedia.org/wiki/Data_lineage",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does lineage help you do before changing a column?",
+      "options": [
+        "Speed up queries",
+        "See which downstream tables and reports would break",
+        "Encrypt data",
+        "Delete history"
+      ],
+      "answer": 1,
+      "explanation": "Impact analysis."
+    },
+    {
+      "question": "Why use tag-based masking policies?",
+      "options": [
+        "They look nice",
+        "Tag once and every engine applies the same rule",
+        "They are faster",
+        "Required by SQL"
+      ],
+      "answer": 1,
+      "explanation": "Consistent, scalable control."
+    }
+  ]
+}

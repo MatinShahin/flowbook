@@ -1,0 +1,234 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "data-quality-contracts",
+  "title": "Data Quality & Data Contracts",
+  "track": "Data Engineering",
+  "order": 6,
+  "summary": "Agree with data producers what they will send, check it on arrival, and stop bad data before it spreads through every downstream table.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "data quality",
+    "data contracts",
+    "schema",
+    "observability"
+  ],
+  "objectives": [
+    "Write **data contracts**",
+    "Validate and **quarantine** on arrival",
+    "Use **data observability**"
+  ],
+  "nodes": [
+    {
+      "id": "prod",
+      "label": "Producer team",
+      "sub": "checkout service",
+      "icon": "🏭",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "contract",
+      "label": "Data contract",
+      "sub": "schema · rules · owner",
+      "icon": "📜",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "check",
+      "label": "Checks at ingestion",
+      "icon": "🔍",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "quar",
+      "label": "Quarantine",
+      "sub": "bad batches",
+      "icon": "🚧",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "lake",
+      "label": "Trusted tables",
+      "icon": "✅",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "mon",
+      "label": "Data observability",
+      "sub": "freshness · volume",
+      "icon": "📈",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "prod",
+      "to": "contract"
+    },
+    {
+      "from": "prod",
+      "to": "check"
+    },
+    {
+      "from": "contract",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "quar"
+    },
+    {
+      "from": "check",
+      "to": "lake"
+    },
+    {
+      "from": "lake",
+      "to": "mon"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A renamed column breaks 30 dashboards",
+      "narration": "The checkout team renames amount to total_amount in a routine release. Revenue dashboards silently show zero for two days.",
+      "flows": [
+        {
+          "from": "prod",
+          "to": "check",
+          "label": "new schema",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A contract with the producer",
+      "narration": "The producing team publishes a contract: fields, types, allowed values, freshness and an owner. Breaking changes need a new version and notice.",
+      "keyIdea": "Data quality starts at the **source**: producers **own** what they publish.",
+      "flows": [
+        {
+          "from": "prod",
+          "to": "contract",
+          "label": "publish v2"
+        }
+      ],
+      "card": {
+        "title": "orders contract v2",
+        "rows": [
+          {
+            "label": "order_id",
+            "value": "string, unique"
+          },
+          {
+            "label": "total_amount",
+            "value": "decimal ≥ 0, EUR"
+          },
+          {
+            "label": "freshness",
+            "value": "< 15 min"
+          },
+          {
+            "label": "owner",
+            "value": "checkout team"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Check on arrival",
+      "narration": "Each batch is validated against the contract. Failing batches go to quarantine with a clear error; good data flows on.",
+      "flows": [
+        {
+          "from": "contract",
+          "to": "check",
+          "label": "rules"
+        },
+        {
+          "from": "check",
+          "to": "quar",
+          "label": "missing field",
+          "kind": "error"
+        },
+        {
+          "from": "check",
+          "to": "lake",
+          "label": "valid batch",
+          "kind": "data"
+        }
+      ],
+      "detail": "Quarantine is kinder than silent failure and safer than loading bad data. Downstream tables keep yesterday's correct values, the producer gets an exact error message, and once fixed the batch can be replayed."
+    },
+    {
+      "phase": "action",
+      "title": "Observe the data",
+      "narration": "Data observability tracks freshness, row volume, null rates and distribution shifts per table, and alerts owners when something looks off.",
+      "flows": [
+        {
+          "from": "lake",
+          "to": "mon",
+          "label": "metrics"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Run contract checks in the producer's CI as well. The cheapest place to catch a breaking schema change is the pull request that introduces it."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Agree contracts with producers, validate on arrival, quarantine bad batches, and monitor freshness, volume and distributions.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Open Data Contract Standard",
+      "url": "https://bitol-io.github.io/open-data-contract-standard/latest/",
+      "publisher": "Bitol"
+    },
+    {
+      "title": "Data quality",
+      "url": "https://en.wikipedia.org/wiki/Data_quality",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Who should own a data contract?",
+      "options": [
+        "The dashboard user",
+        "The team that produces the data",
+        "Nobody",
+        "The CFO"
+      ],
+      "answer": 1,
+      "explanation": "Source ownership."
+    },
+    {
+      "question": "Why quarantine failing batches?",
+      "options": [
+        "To delete them",
+        "Keep bad data out while preserving it for fixing and replay",
+        "To slow pipelines",
+        "For fun"
+      ],
+      "answer": 1,
+      "explanation": "Safe isolation."
+    }
+  ]
+}

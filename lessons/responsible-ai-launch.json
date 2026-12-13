@@ -1,0 +1,245 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "responsible-ai-launch",
+  "title": "Responsible AI Launch Checklist",
+  "track": "AI Product & Strategy",
+  "order": 6,
+  "summary": "Before launch: evaluate quality and fairness, red-team, write a transparency note, plan monitoring and incidents, and decide who can pull the plug.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "responsible ai",
+    "launch",
+    "transparency",
+    "governance"
+  ],
+  "objectives": [
+    "Run **quality and fairness** evals",
+    "Publish a **transparency note**",
+    "Plan **monitoring** and the **off switch**"
+  ],
+  "nodes": [
+    {
+      "id": "feat",
+      "label": "AI feature",
+      "sub": "ready to ship?",
+      "icon": "🚀",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "eval",
+      "label": "Evaluations",
+      "sub": "quality · fairness",
+      "icon": "📏",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "red",
+      "label": "Red team",
+      "icon": "🦹",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "note",
+      "label": "Transparency note",
+      "sub": "what it does, limits",
+      "icon": "📄",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "ops",
+      "label": "Operations plan",
+      "sub": "monitoring · incidents",
+      "icon": "📟",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "go",
+      "label": "Launch decision",
+      "sub": "named owner",
+      "icon": "✅",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "feat",
+      "to": "eval"
+    },
+    {
+      "from": "feat",
+      "to": "red"
+    },
+    {
+      "from": "feat",
+      "to": "note"
+    },
+    {
+      "from": "red",
+      "to": "ops"
+    },
+    {
+      "from": "ops",
+      "to": "go"
+    },
+    {
+      "from": "eval",
+      "to": "ops"
+    },
+    {
+      "from": "note",
+      "to": "ops"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Launch next Tuesday",
+      "narration": "A CV-screening assistant for recruiters is feature-complete. Marketing has a date. What has to be true before it goes live?",
+      "highlight": [
+        "feat"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Evaluate quality and fairness",
+      "narration": "Measure accuracy on representative cases, and compare outcomes across groups such as gender and age where the law and data allow. Investigate any gap before launch.",
+      "keyIdea": "Launch readiness is **evidence**: evals, red-team results, documentation and an **owner** who can stop it.",
+      "flows": [
+        {
+          "from": "feat",
+          "to": "eval",
+          "label": "test sets"
+        }
+      ],
+      "card": {
+        "title": "Launch checklist",
+        "rows": [
+          {
+            "label": "Quality + fairness evals",
+            "value": "passed",
+            "tone": "good"
+          },
+          {
+            "label": "Red-team findings",
+            "value": "2 fixed, 1 accepted"
+          },
+          {
+            "label": "Transparency note",
+            "value": "published",
+            "tone": "good"
+          },
+          {
+            "label": "Kill switch owner",
+            "value": "named",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Red-team and document",
+      "narration": "A red team tries prompt injection, biased prompts and misuse. A transparency note tells users what the system does, what it does not do, and its known limits.",
+      "flows": [
+        {
+          "from": "feat",
+          "to": "red",
+          "label": "attack"
+        },
+        {
+          "from": "feat",
+          "to": "note",
+          "label": "document"
+        }
+      ],
+      "detail": "Hiring tools are high-risk under the EU AI Act, which brings obligations such as human oversight, logging and documentation. Even outside regulated uses, a plain-language transparency note reduces misuse because people understand where the tool should not be trusted."
+    },
+    {
+      "phase": "action",
+      "title": "Plan operations and the off switch",
+      "narration": "Monitoring tracks quality and fairness metrics in production, there is an incident process for harmful outputs, and a named owner can disable the feature immediately.",
+      "flows": [
+        {
+          "from": "red",
+          "to": "ops",
+          "label": "findings"
+        },
+        {
+          "from": "eval",
+          "to": "ops",
+          "label": "baselines"
+        },
+        {
+          "from": "note",
+          "to": "ops",
+          "label": "limits"
+        },
+        {
+          "from": "ops",
+          "to": "go",
+          "label": "ready"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Make the launch review a short, standard meeting with a checklist, not a negotiation. Teams prepare better evidence when they know exactly what will be asked."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Before launch, evaluate quality and fairness, red-team, publish a transparency note, plan monitoring and incidents, and name an owner with a kill switch.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Microsoft Responsible AI Transparency Notes",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/responsible-ai/openai/transparency-note",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "EU AI Act (Regulation (EU) 2024/1689)",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "publisher": "EUR-Lex"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a transparency note explain?",
+      "options": [
+        "The source code",
+        "What the system does, does not do, and its known limits",
+        "Salaries",
+        "Server locations only"
+      ],
+      "answer": 1,
+      "explanation": "Honest limits."
+    },
+    {
+      "question": "Why name an owner with a kill switch?",
+      "options": [
+        "For blame",
+        "So harmful behaviour can be stopped immediately",
+        "Legal paperwork only",
+        "To slow launches"
+      ],
+      "answer": 1,
+      "explanation": "Fast response."
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "lakehouse-table-formats",
+  "title": "Lakehouse Table Formats: Delta, Iceberg & Hudi",
+  "track": "Data Engineering",
+  "order": 9,
+  "summary": "How open table formats add transactions, schema evolution, time travel and fast queries to plain files in object storage.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "delta lake",
+    "iceberg",
+    "hudi",
+    "lakehouse"
+  ],
+  "objectives": [
+    "Explain the **transaction log**",
+    "Use **time travel** and **schema evolution**",
+    "Maintain tables with **compaction**"
+  ],
+  "nodes": [
+    {
+      "id": "writer",
+      "label": "Writers",
+      "sub": "Spark · streaming",
+      "icon": "✍️",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "log",
+      "label": "Transaction log",
+      "sub": "commits + snapshots",
+      "icon": "📒",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "files",
+      "label": "Parquet files",
+      "sub": "object storage",
+      "icon": "🗂️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "readers",
+      "label": "Readers",
+      "sub": "SQL · BI · ML",
+      "icon": "🔎",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "maint",
+      "label": "Maintenance",
+      "sub": "compact · vacuum",
+      "icon": "🧹",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "writer",
+      "to": "log"
+    },
+    {
+      "from": "log",
+      "to": "files"
+    },
+    {
+      "from": "files",
+      "to": "readers"
+    },
+    {
+      "from": "files",
+      "to": "maint"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Files are not a table",
+      "narration": "A job writing Parquet files crashes halfway. Readers see a mix of old and new files, and two jobs writing at once overwrite each other.",
+      "highlight": [
+        "files"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A transaction log over files",
+      "narration": "Each write adds new data files and then atomically commits a log entry listing them. Readers use the latest committed snapshot, never a half-written state.",
+      "keyIdea": "The **log** turns a folder of files into a **table** with **ACID** commits and **snapshots**.",
+      "flows": [
+        {
+          "from": "writer",
+          "to": "log",
+          "label": "commit 128"
+        },
+        {
+          "from": "log",
+          "to": "files",
+          "label": "snapshot 128"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Time travel and schema evolution",
+      "narration": "Old snapshots remain queryable: \"as of yesterday\". Adding a column is a metadata change recorded in the log, with no file rewrite.",
+      "flows": [
+        {
+          "from": "log",
+          "to": "files",
+          "label": "AS OF commit 120"
+        },
+        {
+          "from": "files",
+          "to": "readers",
+          "label": "old snapshot"
+        }
+      ],
+      "detail": "Statistics in the metadata, such as min and max values per file, let engines skip files that cannot match a filter. That data skipping, plus partition pruning, is what makes queries on huge lake tables fast.",
+      "card": {
+        "title": "Features compared",
+        "rows": [
+          {
+            "label": "ACID commits",
+            "value": "Delta, Iceberg, Hudi"
+          },
+          {
+            "label": "Time travel",
+            "value": "all three"
+          },
+          {
+            "label": "Hidden partitioning",
+            "value": "Iceberg"
+          },
+          {
+            "label": "Record-level upserts",
+            "value": "strong in Hudi"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Keep the table healthy",
+      "narration": "Frequent small writes create many tiny files. Compaction merges them; vacuum removes files no longer referenced after the retention period.",
+      "flows": [
+        {
+          "from": "files",
+          "to": "maint",
+          "label": "compact 4,000 → 60 files"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Pick the format your main engines support best: Delta is native to Databricks and Fabric, Iceberg is widely supported across clouds and query engines. Interoperability layers increasingly let one table be read as both."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Open table formats add a transaction log over Parquet files for ACID commits, time travel, schema evolution and data skipping, with regular compaction.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Delta Lake documentation",
+      "url": "https://docs.delta.io/latest/index.html",
+      "publisher": "Delta Lake"
+    },
+    {
+      "title": "Apache Iceberg documentation",
+      "url": "https://iceberg.apache.org/docs/latest/",
+      "publisher": "Apache Iceberg"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What makes a lakehouse write atomic?",
+      "options": [
+        "Writing faster",
+        "Committing a log entry that lists the new files",
+        "Using CSV",
+        "Locking the bucket forever"
+      ],
+      "answer": 1,
+      "explanation": "Transaction log."
+    },
+    {
+      "question": "Why run compaction?",
+      "options": [
+        "To delete data",
+        "To merge many small files for faster reads",
+        "For security",
+        "To add columns"
+      ],
+      "answer": 1,
+      "explanation": "Small-file problem."
+    }
+  ]
+}

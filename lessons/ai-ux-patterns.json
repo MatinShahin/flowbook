@@ -1,0 +1,206 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ai-ux-patterns",
+  "title": "UX Patterns for AI Features",
+  "track": "AI Product & Strategy",
+  "order": 4,
+  "summary": "Design AI features people trust: show sources, express uncertainty, make AI output easy to edit, and keep humans in charge of consequential actions.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "ux",
+    "ai design",
+    "trust",
+    "human in the loop"
+  ],
+  "objectives": [
+    "Design **draft-first** interactions",
+    "Show **sources and uncertainty**",
+    "Confirm **consequential actions**"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "draft",
+      "label": "AI draft",
+      "sub": "editable",
+      "icon": "📝",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "src",
+      "label": "Sources shown",
+      "sub": "click to verify",
+      "icon": "🔗",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "conf",
+      "label": "Uncertainty cue",
+      "sub": "\"check this\"",
+      "icon": "⚠️",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "act",
+      "label": "Confirm action",
+      "sub": "user decides",
+      "icon": "✅",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "draft"
+    },
+    {
+      "from": "draft",
+      "to": "src"
+    },
+    {
+      "from": "draft",
+      "to": "conf"
+    },
+    {
+      "from": "draft",
+      "to": "act"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A magic button nobody trusts",
+      "narration": "A \"reply with AI\" button sends answers straight to customers. After two confident mistakes, the support team stops using it entirely.",
+      "highlight": [
+        "user"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Draft, do not decide",
+      "narration": "The AI produces an editable draft. The person reviews, changes and sends. The tool speeds them up without taking the decision away.",
+      "keyIdea": "Design for **calibrated trust**: easy to **check**, easy to **correct**, clear about **limits**.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "draft",
+          "label": "generate"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Show sources and uncertainty",
+      "narration": "Each claim links to its source document. When retrieval is weak or the answer depends on assumptions, the interface says so plainly.",
+      "flows": [
+        {
+          "from": "draft",
+          "to": "src",
+          "label": "citations"
+        },
+        {
+          "from": "draft",
+          "to": "conf",
+          "label": "low support: flag"
+        }
+      ],
+      "detail": "Over-trust and under-trust are both failures. Citations and uncertainty cues help people check the answers that need checking and move quickly on the rest, which is exactly the behaviour that makes AI assistance safe and fast.",
+      "card": {
+        "title": "Patterns that build trust",
+        "rows": [
+          {
+            "label": "Citations",
+            "value": "verify in one click"
+          },
+          {
+            "label": "Uncertainty cues",
+            "value": "flag weak answers"
+          },
+          {
+            "label": "Editable output",
+            "value": "draft, not decision"
+          },
+          {
+            "label": "Undo",
+            "value": "always available"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Humans confirm consequential actions",
+      "narration": "Sending money, deleting records or emailing customers needs an explicit confirmation that shows exactly what will happen.",
+      "flows": [
+        {
+          "from": "draft",
+          "to": "act",
+          "label": "confirm send"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Collect feedback in context with a single tap (\"helpful\", \"wrong\") and a reason. It is low friction for users and gold for the team."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Offer drafts not decisions, cite sources, flag uncertainty, make output editable and undoable, and confirm consequential actions.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Google PAIR: People + AI Guidebook",
+      "url": "https://pair.withgoogle.com/guidebook/",
+      "publisher": "Google PAIR"
+    },
+    {
+      "title": "Microsoft HAX Toolkit: Guidelines for Human-AI Interaction",
+      "url": "https://www.microsoft.com/en-us/haxtoolkit/ai-guidelines/",
+      "publisher": "Microsoft"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is a trust-building AI UX pattern?",
+      "options": [
+        "Hiding sources",
+        "Showing sources the user can verify",
+        "Auto-sending everything",
+        "Removing undo"
+      ],
+      "answer": 1,
+      "explanation": "Verifiability."
+    },
+    {
+      "question": "Why show uncertainty cues?",
+      "options": [
+        "Decoration",
+        "So users check weak answers and move faster on strong ones",
+        "Legal only",
+        "To slow users down"
+      ],
+      "answer": 1,
+      "explanation": "Calibrated trust."
+    }
+  ]
+}

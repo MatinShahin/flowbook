@@ -1,0 +1,242 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "change-data-capture",
+  "title": "Change Data Capture (CDC)",
+  "track": "Data Engineering",
+  "order": 2,
+  "summary": "Stream every insert, update and delete from a database's log, so downstream systems stay in sync without heavy nightly exports.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "cdc",
+    "debezium",
+    "streaming",
+    "replication"
+  ],
+  "objectives": [
+    "Explain **log-based CDC**",
+    "Stream **change events**",
+    "Handle **snapshots and deletes**"
+  ],
+  "metrics": [
+    {
+      "id": "lag",
+      "label": "Warehouse freshness"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "Orders app",
+      "icon": "📱",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "db",
+      "label": "Orders DB",
+      "sub": "write-ahead log",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "cdc",
+      "label": "CDC connector",
+      "sub": "reads the log",
+      "icon": "🔌",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "stream",
+      "label": "Change stream",
+      "sub": "insert · update · delete",
+      "icon": "📜",
+      "kind": "queue",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "dw",
+      "label": "Warehouse",
+      "icon": "🏛️",
+      "kind": "store",
+      "x": 700,
+      "y": 70
+    },
+    {
+      "id": "search",
+      "label": "Search index",
+      "icon": "🔎",
+      "kind": "store",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "db"
+    },
+    {
+      "from": "db",
+      "to": "cdc"
+    },
+    {
+      "from": "cdc",
+      "to": "stream"
+    },
+    {
+      "from": "stream",
+      "to": "dw"
+    },
+    {
+      "from": "stream",
+      "to": "search"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Nightly dumps, stale by noon",
+      "narration": "Every night a job copies the whole orders table to the warehouse. It takes three hours, loads the database, and by noon the dashboards are already half a day old.",
+      "highlight": [
+        "db"
+      ],
+      "metrics": {
+        "lag": {
+          "value": "up to 24 h",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Read the database's own log",
+      "narration": "Databases already record every change in a write-ahead or binary log. CDC reads that log and emits each change as an event, with no extra queries on the tables.",
+      "keyIdea": "CDC turns the database's **change log** into a **stream of events** other systems can consume.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "db",
+          "label": "UPDATE order 812"
+        },
+        {
+          "from": "db",
+          "to": "cdc",
+          "label": "log entry"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Stream to consumers",
+      "narration": "Each change, with before and after values, goes to a stream. The warehouse and the search index apply it within seconds.",
+      "flows": [
+        {
+          "from": "cdc",
+          "to": "stream",
+          "label": "change event",
+          "kind": "data"
+        },
+        {
+          "from": "stream",
+          "to": "dw",
+          "label": "upsert"
+        },
+        {
+          "from": "stream",
+          "to": "search",
+          "label": "reindex"
+        }
+      ],
+      "metrics": {
+        "lag": {
+          "value": "~5 s",
+          "tone": "good"
+        }
+      },
+      "card": {
+        "title": "A change event",
+        "rows": [
+          {
+            "label": "op",
+            "value": "u (update)"
+          },
+          {
+            "label": "table",
+            "value": "orders"
+          },
+          {
+            "label": "before.status",
+            "value": "paid"
+          },
+          {
+            "label": "after.status",
+            "value": "shipped"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Snapshots, schema changes and deletes",
+      "narration": "A new consumer needs an initial snapshot before following the log. Schema changes must be handled, and deletes must be propagated, not silently missed.",
+      "highlight": [
+        "cdc"
+      ],
+      "detail": "Log-based CDC captures deletes naturally, which query-based approaches (\"select rows changed since last run\") often miss. Ordering is preserved per key, so applying events in order rebuilds the exact current state.",
+      "practice": {
+        "label": "In practice",
+        "text": "Debezium, Azure Data Factory CDC and native database features provide log-based CDC. Combine CDC with the transactional outbox when you want business events rather than raw row changes."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "CDC reads the database log, emits ordered change events with before and after values, and keeps warehouses and indexes fresh within seconds.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Debezium documentation",
+      "url": "https://debezium.io/documentation/",
+      "publisher": "Debezium"
+    },
+    {
+      "title": "Change data capture",
+      "url": "https://en.wikipedia.org/wiki/Change_data_capture",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Where does log-based CDC read changes from?",
+      "options": [
+        "Full table scans",
+        "The database's write-ahead or binary log",
+        "User emails",
+        "Backups"
+      ],
+      "answer": 1,
+      "explanation": "Change log."
+    },
+    {
+      "question": "What does log-based CDC capture that \"changed since\" queries often miss?",
+      "options": [
+        "Inserts",
+        "Deletes",
+        "Column names",
+        "Indexes"
+      ],
+      "answer": 1,
+      "explanation": "Deletes."
+    }
+  ]
+}

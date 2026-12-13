@@ -1,0 +1,209 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "fde-field-to-product",
+  "title": "From Field Work to Product",
+  "track": "Forward Deployed Engineering",
+  "order": 8,
+  "summary": "Turn one-off customer code into reusable product: spot repeated patterns, generalise carefully, and keep a clean line between bespoke and core.",
+  "level": "advanced",
+  "minutes": 4,
+  "tags": [
+    "productisation",
+    "platform",
+    "feedback loop",
+    "fde"
+  ],
+  "objectives": [
+    "Capture **field patterns**",
+    "**Generalise** from real instances",
+    "Separate **bespoke from core**"
+  ],
+  "nodes": [
+    {
+      "id": "c1",
+      "label": "Customer A",
+      "sub": "custom connector",
+      "icon": "🏢",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "c2",
+      "label": "Customer B",
+      "sub": "same need",
+      "icon": "🏢",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "c3",
+      "label": "Customer C",
+      "sub": "same need",
+      "icon": "🏢",
+      "kind": "actor",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "pattern",
+      "label": "Repeated pattern",
+      "sub": "seen 3×",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "core",
+      "label": "Core product",
+      "sub": "reusable feature",
+      "icon": "🏭",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "c1",
+      "to": "pattern"
+    },
+    {
+      "from": "c2",
+      "to": "pattern"
+    },
+    {
+      "from": "c3",
+      "to": "pattern"
+    },
+    {
+      "from": "pattern",
+      "to": "core"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Three copies of the same code",
+      "narration": "Three FDEs at three customers each wrote a connector for the same document system, with three different bugs.",
+      "highlight": [
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Spot the pattern",
+      "narration": "FDEs log what they build in a shared field-notes system. When the same need appears three times, it becomes a product candidate.",
+      "keyIdea": "Build it **bespoke once**, **notice** the second time, **productise** the third.",
+      "flows": [
+        {
+          "from": "c1",
+          "to": "pattern",
+          "label": "field note"
+        },
+        {
+          "from": "c2",
+          "to": "pattern",
+          "label": "field note"
+        },
+        {
+          "from": "c3",
+          "to": "pattern",
+          "label": "field note"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Generalise carefully",
+      "narration": "The product team designs one connector with configuration for the differences, tests it against all three customers' setups, and documents it.",
+      "flows": [
+        {
+          "from": "pattern",
+          "to": "core",
+          "label": "productise"
+        }
+      ],
+      "detail": "Generalising too early creates complex abstractions nobody needs; too late leaves the team maintaining many forks. Three real instances give enough variation to design the right configuration points without guessing.",
+      "card": {
+        "title": "Connector, before and after",
+        "rows": [
+          {
+            "label": "Implementations",
+            "value": "3 → 1",
+            "tone": "good"
+          },
+          {
+            "label": "Setup time",
+            "value": "2 weeks → 1 day",
+            "tone": "good"
+          },
+          {
+            "label": "Known bugs",
+            "value": "7 → 1",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Keep bespoke separate",
+      "narration": "Customer-specific logic lives in a thin, clearly labelled layer on top of the core. Upgrades to the core then reach every customer without breaking their custom parts.",
+      "highlight": [
+        "core"
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Hold a regular field review where FDEs present what they built and why. It is the cheapest product research a company can do."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Log field work, productise patterns seen repeatedly, generalise from real instances, and keep bespoke logic in a thin layer above the core.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Rule of three (programming)",
+      "url": "https://en.wikipedia.org/wiki/Rule_of_three_(computer_programming)",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Product management",
+      "url": "https://en.wikipedia.org/wiki/Product_management",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "When is a field pattern ready to productise?",
+      "options": [
+        "After one customer",
+        "When it has repeated across several customers",
+        "Never",
+        "Before any customer"
+      ],
+      "answer": 1,
+      "explanation": "Rule of three."
+    },
+    {
+      "question": "Where should customer-specific logic live?",
+      "options": [
+        "Mixed into the core",
+        "In a thin, separate layer above the core",
+        "In emails",
+        "Nowhere"
+      ],
+      "answer": 1,
+      "explanation": "Clean separation."
+    }
+  ]
+}

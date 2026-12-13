@@ -1,0 +1,217 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "orchestration-dags",
+  "title": "Orchestration with DAGs",
+  "track": "Data Engineering",
+  "order": 5,
+  "summary": "Schedule and run dependent jobs as a directed acyclic graph: retries, backfills, sensors and alerts when data is late.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "orchestration",
+    "airflow",
+    "dag",
+    "scheduling"
+  ],
+  "objectives": [
+    "Model jobs as a **DAG**",
+    "Use **retries and SLAs**",
+    "Design **idempotent** tasks for backfills"
+  ],
+  "nodes": [
+    {
+      "id": "extract",
+      "label": "extract_orders",
+      "icon": "📥",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "load",
+      "label": "load_to_lake",
+      "icon": "🏞️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "xform",
+      "label": "run_models",
+      "icon": "🧮",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "ml",
+      "label": "refresh_features",
+      "icon": "🧠",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "report",
+      "label": "publish_report",
+      "sub": "07:00 SLA",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "extract",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "xform"
+    },
+    {
+      "from": "load",
+      "to": "ml"
+    },
+    {
+      "from": "xform",
+      "to": "report"
+    },
+    {
+      "from": "ml",
+      "to": "report"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Cron jobs with guesses",
+      "narration": "Five cron jobs run at 01:00, 02:00, 03:00… assuming each finishes in time. One slow night, the report publishes half-loaded data.",
+      "highlight": [
+        "report"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Declare dependencies",
+      "narration": "A DAG states that run_models depends on load_to_lake, which depends on extract_orders. The orchestrator starts each task only when its inputs succeed.",
+      "keyIdea": "Run on **dependencies**, not on **clock guesses**.",
+      "flows": [
+        {
+          "from": "extract",
+          "to": "load",
+          "label": "success"
+        },
+        {
+          "from": "load",
+          "to": "xform",
+          "label": "trigger"
+        },
+        {
+          "from": "load",
+          "to": "ml",
+          "label": "trigger"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Retries and alerts",
+      "narration": "Transient failures retry with backoff. If publish_report has not finished by its 07:00 SLA, the on-call data engineer is paged.",
+      "flows": [
+        {
+          "from": "xform",
+          "to": "report",
+          "label": "wait for both"
+        },
+        {
+          "from": "ml",
+          "to": "report",
+          "label": "wait for both"
+        }
+      ],
+      "card": {
+        "title": "Last night's run",
+        "rows": [
+          {
+            "label": "extract_orders",
+            "value": "01:02 ✓",
+            "tone": "good"
+          },
+          {
+            "label": "load_to_lake",
+            "value": "01:20 ✓ (1 retry)",
+            "tone": "good"
+          },
+          {
+            "label": "run_models",
+            "value": "02:05 ✓",
+            "tone": "good"
+          },
+          {
+            "label": "publish_report",
+            "value": "02:40 ✓",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Backfills and idempotent tasks",
+      "narration": "To fix last month, rerun the DAG for each past date. This only works if tasks are idempotent: rerunning a date overwrites that date's partition instead of appending duplicates.",
+      "highlight": [
+        "load"
+      ],
+      "detail": "Parameterising every task by its logical date, and writing to a partition for that date, is the key design habit. Then backfills, reruns and late-arriving data are all the same operation, and nothing is double-counted.",
+      "practice": {
+        "label": "In practice",
+        "text": "Airflow, Dagster, Azure Data Factory and Fabric pipelines all model work as DAGs. Keep business logic in the tasks' code or SQL, and use the orchestrator only for ordering, retries and visibility."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Model jobs as a DAG of dependencies, retry and alert on SLAs, and make tasks idempotent per date so backfills are safe.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Apache Airflow: DAGs",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html",
+      "publisher": "Apache Airflow"
+    },
+    {
+      "title": "Directed acyclic graph",
+      "url": "https://en.wikipedia.org/wiki/Directed_acyclic_graph",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why are dependency-based runs safer than cron times?",
+      "options": [
+        "Faster CPUs",
+        "Each task starts only after its inputs succeed",
+        "Cron is deprecated",
+        "Fewer logs"
+      ],
+      "answer": 1,
+      "explanation": "No timing guesses."
+    },
+    {
+      "question": "What makes backfills safe?",
+      "options": [
+        "Running at night",
+        "Idempotent tasks that overwrite a date's partition",
+        "More memory",
+        "Deleting history"
+      ],
+      "answer": 1,
+      "explanation": "Idempotency."
+    }
+  ]
+}
