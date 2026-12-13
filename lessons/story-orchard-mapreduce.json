@@ -1,0 +1,268 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "story-orchard-mapreduce",
+  "title": "Parallel Processing: The Apple Orchard Harvest",
+  "track": "Stories",
+  "order": 12,
+  "summary": "Ten pickers, one huge orchard: split the rows, count in parallel, combine the tallies, and cope with a picker who is slow. MapReduce, told in an orchard.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "story",
+    "mapreduce",
+    "parallelism",
+    "stragglers"
+  ],
+  "objectives": [
+    "Map **MapReduce** to a story",
+    "Explain **parallel** speed-up",
+    "Handle **stragglers**"
+  ],
+  "metrics": [
+    {
+      "id": "time",
+      "label": "Time to count"
+    }
+  ],
+  "carrier": "courier",
+  "nodes": [
+    {
+      "id": "farmer",
+      "label": "Farmer",
+      "sub": "needs a count by variety",
+      "icon": "🧑‍🌾",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "p1",
+      "label": "Picker team A",
+      "sub": "rows 1–40",
+      "icon": "🍎",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "p2",
+      "label": "Picker team B",
+      "sub": "rows 41–80",
+      "icon": "🍏",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "p3",
+      "label": "Picker team C",
+      "sub": "rows 81–120",
+      "icon": "🍐",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "barn",
+      "label": "Barn",
+      "sub": "combine tallies",
+      "icon": "🏚️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "report",
+      "label": "Harvest report",
+      "icon": "📋",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "farmer",
+      "to": "p1"
+    },
+    {
+      "from": "farmer",
+      "to": "p2"
+    },
+    {
+      "from": "farmer",
+      "to": "p3"
+    },
+    {
+      "from": "p1",
+      "to": "barn"
+    },
+    {
+      "from": "p2",
+      "to": "barn"
+    },
+    {
+      "from": "p3",
+      "to": "barn"
+    },
+    {
+      "from": "barn",
+      "to": "report"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One farmer, 120 rows",
+      "narration": "Counting every apple by variety alone would take the farmer a week. The buyer wants numbers by tomorrow.",
+      "highlight": [
+        "farmer"
+      ],
+      "metrics": {
+        "time": {
+          "value": "7 days",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Split the work (map)",
+      "narration": "The orchard is divided into blocks of rows. Each team counts its own rows and writes a small tally card: \"Gala 812, Fuji 430\".",
+      "keyIdea": "**Map**: split the data and process pieces in parallel. **Reduce**: combine the partial results.",
+      "flows": [
+        {
+          "from": "farmer",
+          "to": "p1",
+          "label": "rows 1–40"
+        },
+        {
+          "from": "farmer",
+          "to": "p2",
+          "label": "rows 41–80"
+        },
+        {
+          "from": "farmer",
+          "to": "p3",
+          "label": "rows 81–120"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Combine the tallies (reduce)",
+      "narration": "At the barn, all the Gala numbers are added together, then all the Fuji numbers. Three small cards become one report.",
+      "flows": [
+        {
+          "from": "p1",
+          "to": "barn",
+          "label": "tally card"
+        },
+        {
+          "from": "p2",
+          "to": "barn",
+          "label": "tally card"
+        },
+        {
+          "from": "p3",
+          "to": "barn",
+          "label": "tally card"
+        },
+        {
+          "from": "barn",
+          "to": "report",
+          "label": "totals",
+          "kind": "data"
+        }
+      ],
+      "metrics": {
+        "time": {
+          "value": "1 day",
+          "tone": "good"
+        }
+      },
+      "card": {
+        "title": "Combined tally",
+        "rows": [
+          {
+            "label": "Gala",
+            "value": "2,410"
+          },
+          {
+            "label": "Fuji",
+            "value": "1,305"
+          },
+          {
+            "label": "Pink Lady",
+            "value": "880"
+          },
+          {
+            "label": "Total",
+            "value": "4,595 crates"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "The slow team",
+      "narration": "Team C's rows are on a steep hill. Everyone else finishes by noon and waits. The farmer sends a spare team to pick up team C's last rows: whoever finishes first counts.",
+      "flows": [
+        {
+          "from": "farmer",
+          "to": "p3",
+          "label": "send backup",
+          "kind": "error"
+        }
+      ],
+      "detail": "Distributed systems call this a straggler, and the fix, launching a backup copy of a slow task and taking whichever finishes first, is called speculative execution. The rows must be counted once, so only one tally card per row block is accepted.",
+      "practice": {
+        "label": "In practice",
+        "text": "Spark, Hadoop and cloud data warehouses use exactly this split-process-combine pattern, with backup tasks for stragglers."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Split the orchard (map), count in parallel, combine tallies (reduce), and send backups for slow teams (speculative execution).",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "MapReduce: Simplified Data Processing on Large Clusters",
+      "url": "https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/",
+      "publisher": "Google Research"
+    },
+    {
+      "title": "MapReduce",
+      "url": "https://en.wikipedia.org/wiki/MapReduce",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In the story, what is the \"reduce\" step?",
+      "options": [
+        "Picking apples",
+        "Combining tally cards at the barn",
+        "Splitting rows",
+        "Selling apples"
+      ],
+      "answer": 1,
+      "explanation": "Combine partial results."
+    },
+    {
+      "question": "What fixes a slow straggler team?",
+      "options": [
+        "Waiting",
+        "A backup team on the same rows, first finisher counts",
+        "Firing them",
+        "Counting twice"
+      ],
+      "answer": 1,
+      "explanation": "Speculative execution."
+    }
+  ]
+}

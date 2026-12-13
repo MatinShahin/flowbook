@@ -1,0 +1,216 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "software-design-architecture",
+  "title": "Design & Architecture in the SDLC",
+  "track": "SDLC & ADLC",
+  "order": 21,
+  "summary": "Between requirements and code: choose the architecture, record decisions in ADRs, and design interfaces before teams start building in parallel.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "architecture",
+    "adr",
+    "design",
+    "sdlc"
+  ],
+  "objectives": [
+    "Compare **design options**",
+    "Write **ADRs**",
+    "Design **contracts first**"
+  ],
+  "nodes": [
+    {
+      "id": "req",
+      "label": "Requirements",
+      "sub": "incl. NFRs",
+      "icon": "📋",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "options",
+      "label": "Options",
+      "sub": "2–3 designs",
+      "icon": "🔀",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "adr",
+      "label": "ADR",
+      "sub": "decision + why",
+      "icon": "📜",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "api",
+      "label": "Interface contracts",
+      "sub": "OpenAPI · events",
+      "icon": "🔌",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "teams",
+      "label": "Teams build",
+      "sub": "in parallel",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "req",
+      "to": "options"
+    },
+    {
+      "from": "options",
+      "to": "adr"
+    },
+    {
+      "from": "options",
+      "to": "api"
+    },
+    {
+      "from": "adr",
+      "to": "teams"
+    },
+    {
+      "from": "api",
+      "to": "teams"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Why is it built like this?",
+      "narration": "A new engineer asks why the system uses a message queue between ordering and billing. Nobody who made the choice is still on the team.",
+      "highlight": [
+        "teams"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Compare options against requirements",
+      "narration": "For each significant decision, sketch two or three options and compare them against the non-functional requirements: scale, latency, cost, team skills.",
+      "keyIdea": "Architecture is the set of decisions that are **expensive to change**, so make them **deliberately** and **write them down**.",
+      "flows": [
+        {
+          "from": "req",
+          "to": "options",
+          "label": "drivers"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Record an ADR",
+      "narration": "An Architecture Decision Record captures context, the options, the decision and its consequences in one page, stored with the code.",
+      "flows": [
+        {
+          "from": "options",
+          "to": "adr",
+          "label": "decide"
+        }
+      ],
+      "detail": "ADRs are cheap to write and invaluable later. They are never edited to change the decision; a new ADR supersedes the old one. Over time they form a readable history of why the system looks the way it does.",
+      "card": {
+        "title": "ADR-012: queue before billing",
+        "rows": [
+          {
+            "label": "Context",
+            "value": "billing outages block checkout"
+          },
+          {
+            "label": "Decision",
+            "value": "async via Service Bus"
+          },
+          {
+            "label": "Consequence",
+            "value": "eventual consistency"
+          },
+          {
+            "label": "Status",
+            "value": "accepted"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Contracts first, then parallel work",
+      "narration": "Define APIs and event schemas before building. Teams then work in parallel against the contracts, with mocks, and integrate with fewer surprises.",
+      "flows": [
+        {
+          "from": "options",
+          "to": "api",
+          "label": "design"
+        },
+        {
+          "from": "api",
+          "to": "teams",
+          "label": "contracts"
+        },
+        {
+          "from": "adr",
+          "to": "teams",
+          "label": "context"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Review designs in short, written form rather than long meetings. A two-page proposal that people comment on asynchronously gets better feedback from more people."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Compare options against requirements, record decisions as ADRs, and agree interface contracts before parallel building.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Documenting Architecture Decisions (Michael Nygard)",
+      "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
+      "publisher": "Cognitect"
+    },
+    {
+      "title": "ADR GitHub organisation",
+      "url": "https://adr.github.io/",
+      "publisher": "adr.github.io"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does an ADR record?",
+      "options": [
+        "Meeting attendance",
+        "Context, options, decision and consequences",
+        "Test results",
+        "Salaries"
+      ],
+      "answer": 1,
+      "explanation": "Decision history."
+    },
+    {
+      "question": "Why define interface contracts early?",
+      "options": [
+        "For marketing",
+        "Teams can build in parallel and integrate with fewer surprises",
+        "Required by law",
+        "To slow down"
+      ],
+      "answer": 1,
+      "explanation": "Parallel work."
+    }
+  ]
+}

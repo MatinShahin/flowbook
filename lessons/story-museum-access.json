@@ -1,0 +1,237 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "story-museum-access",
+  "title": "Access Control: A Night at the Museum",
+  "track": "Stories",
+  "order": 11,
+  "summary": "Badges, rooms and a guard who checks every door: authentication, role-based access, least privilege and audit logs, told as a museum night shift.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "story",
+    "access control",
+    "rbac",
+    "least privilege"
+  ],
+  "objectives": [
+    "Distinguish **authentication** and **authorisation**",
+    "Apply **roles** and **least privilege**",
+    "Value **audit logs**"
+  ],
+  "metrics": [
+    {
+      "id": "risk",
+      "label": "Rooms a lost key opens"
+    }
+  ],
+  "carrier": "courier",
+  "nodes": [
+    {
+      "id": "staff",
+      "label": "Night staff",
+      "sub": "cleaner · curator",
+      "icon": "🧑‍🔧",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "desk",
+      "label": "Security desk",
+      "sub": "issues badges",
+      "icon": "🪪",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "hall",
+      "label": "Main hall",
+      "sub": "everyone",
+      "icon": "🏛️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "vault",
+      "label": "Gem vault",
+      "sub": "curators only",
+      "icon": "💎",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "log",
+      "label": "Door log",
+      "sub": "every swipe",
+      "icon": "📓",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "staff",
+      "to": "desk"
+    },
+    {
+      "from": "desk",
+      "to": "hall"
+    },
+    {
+      "from": "desk",
+      "to": "vault"
+    },
+    {
+      "from": "hall",
+      "to": "log"
+    },
+    {
+      "from": "vault",
+      "to": "log"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Everyone has the master key",
+      "narration": "For years every night worker carried a master key \"to save time\". One night a display case is opened, and there is no way to know who did it.",
+      "highlight": [
+        "vault"
+      ],
+      "metrics": {
+        "risk": {
+          "value": "every room",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Prove who you are",
+      "narration": "Staff sign in at the security desk with ID and a code. They receive a badge tied to their name: authentication.",
+      "keyIdea": "**Authentication** proves who you are; **authorisation** decides which doors open.",
+      "flows": [
+        {
+          "from": "staff",
+          "to": "desk",
+          "label": "ID + code"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Badges by role",
+      "narration": "The cleaner's badge opens the main halls. The curator's badge also opens the gem vault. Nobody carries more access than their job needs.",
+      "flows": [
+        {
+          "from": "desk",
+          "to": "hall",
+          "label": "cleaner: allowed"
+        },
+        {
+          "from": "desk",
+          "to": "vault",
+          "label": "cleaner: denied",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "risk": {
+          "value": "job rooms only",
+          "tone": "good"
+        }
+      },
+      "card": {
+        "title": "Badge roles",
+        "rows": [
+          {
+            "label": "Cleaner",
+            "value": "halls, corridors"
+          },
+          {
+            "label": "Curator",
+            "value": "+ gem vault"
+          },
+          {
+            "label": "Electrician",
+            "value": "+ plant room, 2 h"
+          },
+          {
+            "label": "Master key",
+            "value": "retired",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Every door keeps a diary",
+      "narration": "Each swipe, allowed or denied, is written in the door log with name and time. If something goes missing, the log shows who entered the vault and when.",
+      "flows": [
+        {
+          "from": "vault",
+          "to": "log",
+          "label": "curator 02:14"
+        },
+        {
+          "from": "hall",
+          "to": "log",
+          "label": "cleaner 01:50"
+        }
+      ],
+      "detail": "The electrician's badge is a nice touch of just-in-time access: it opens the plant room for two hours during a repair and then stops working. Temporary, expiring access is far safer than a permanent key that nobody remembers to take back.",
+      "practice": {
+        "label": "In practice",
+        "text": "Cloud and corporate systems work the same way: role-based access control, short-lived elevated access, and audit logs that are reviewed, not just collected."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Authenticate at the desk, grant access by role and need, use expiring access for special jobs, and log every door.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Role-based access control",
+      "url": "https://en.wikipedia.org/wiki/Role-based_access_control",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Principle of least privilege",
+      "url": "https://en.wikipedia.org/wiki/Principle_of_least_privilege",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "In the story, what is the badge check at each door?",
+      "options": [
+        "Authentication",
+        "Authorisation",
+        "Encryption",
+        "Backup"
+      ],
+      "answer": 1,
+      "explanation": "Which doors open."
+    },
+    {
+      "question": "Why retire the master key?",
+      "options": [
+        "It was heavy",
+        "Least privilege and accountability: no one needs every room",
+        "It was old",
+        "To save money"
+      ],
+      "answer": 1,
+      "explanation": "Least privilege."
+    }
+  ]
+}

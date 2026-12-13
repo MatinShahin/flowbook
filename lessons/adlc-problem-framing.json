@@ -1,0 +1,230 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "adlc-problem-framing",
+  "title": "ADLC: Framing an Agent Problem",
+  "track": "SDLC & ADLC",
+  "order": 22,
+  "summary": "Before building an agent, decide whether you need one: define the task, success metric, autonomy level, risks and the simplest design that could work.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "adlc",
+    "agents",
+    "problem framing",
+    "autonomy"
+  ],
+  "objectives": [
+    "Check **agent fit**",
+    "Set **success metrics** and **autonomy**",
+    "Write an **agent brief**"
+  ],
+  "nodes": [
+    {
+      "id": "task",
+      "label": "Business task",
+      "sub": "triage IT tickets",
+      "icon": "🎫",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "fit",
+      "label": "Fit check",
+      "sub": "rule? workflow? agent?",
+      "icon": "🧭",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "metric",
+      "label": "Success metric",
+      "sub": "correct routing %",
+      "icon": "🎯",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "autonomy",
+      "label": "Autonomy level",
+      "sub": "suggest → act",
+      "icon": "🎚️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "risk",
+      "label": "Risk review",
+      "icon": "⚠️",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "design",
+      "label": "Simplest design",
+      "icon": "📐",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "task",
+      "to": "fit"
+    },
+    {
+      "from": "fit",
+      "to": "metric"
+    },
+    {
+      "from": "fit",
+      "to": "autonomy"
+    },
+    {
+      "from": "fit",
+      "to": "risk"
+    },
+    {
+      "from": "autonomy",
+      "to": "design"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"We need an AI agent\"",
+      "narration": "Leadership wants an agent for IT support. Nobody has said which tickets, what good looks like, or what the agent may actually do.",
+      "highlight": [
+        "task"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Is an agent the right tool?",
+      "narration": "Some tasks are fixed rules (reset password link), some are predictable workflows with an LLM step (classify and route), and only some need open-ended agents that plan and use tools.",
+      "keyIdea": "Use the **simplest** pattern that solves the task: **rules** before **workflows**, workflows before **agents**.",
+      "flows": [
+        {
+          "from": "task",
+          "to": "fit",
+          "label": "analyse"
+        }
+      ],
+      "card": {
+        "title": "Pick the pattern",
+        "rows": [
+          {
+            "label": "Fixed rules",
+            "value": "password reset link"
+          },
+          {
+            "label": "LLM workflow",
+            "value": "classify and route"
+          },
+          {
+            "label": "Agent",
+            "value": "diagnose across tools"
+          },
+          {
+            "label": "Human",
+            "value": "judgement calls"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Define success and autonomy",
+      "narration": "Success: 90 percent of tickets routed correctly, measured on a labelled set. Autonomy starts at \"suggest\" with a human confirming, and grows only with evidence.",
+      "flows": [
+        {
+          "from": "fit",
+          "to": "metric",
+          "label": "target"
+        },
+        {
+          "from": "fit",
+          "to": "autonomy",
+          "label": "start: suggest"
+        }
+      ],
+      "detail": "A ladder of autonomy makes progress safe: observe only, suggest, act with approval, act and report, act silently. Each step up requires evaluation results and incident history that justify it. Many valuable agents never need to go past \"act with approval\"."
+    },
+    {
+      "phase": "action",
+      "title": "Assess risks early",
+      "narration": "What data will it see? What can go wrong if it acts wrongly? Who is affected? These answers set guardrails and which tools it may have.",
+      "flows": [
+        {
+          "from": "fit",
+          "to": "risk",
+          "label": "review"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Write a one-page agent brief before any code: task, users, success metric, autonomy level, tools allowed, data touched, and failure plan. It aligns everyone and becomes the evaluation plan."
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Start with the simplest design",
+      "narration": "The first version is a workflow: classify, look up the knowledge base, suggest a route. Agentic steps are added only where the workflow falls short.",
+      "flows": [
+        {
+          "from": "autonomy",
+          "to": "design",
+          "label": "v1 plan"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Check whether you need an agent, define a measurable success metric and an autonomy level, review risks, and start with the simplest design.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "NIST AI RMF",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "publisher": "NIST"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What should come before building an open-ended agent?",
+      "options": [
+        "Buying GPUs",
+        "Checking if rules or a workflow solve the task",
+        "Writing a press release",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Simplest pattern first."
+    },
+    {
+      "question": "Where should autonomy usually start?",
+      "options": [
+        "Fully autonomous",
+        "Suggest, with a human confirming",
+        "No logging",
+        "Admin rights"
+      ],
+      "answer": 1,
+      "explanation": "Earn trust."
+    }
+  ]
+}

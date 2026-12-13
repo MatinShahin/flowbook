@@ -1,0 +1,238 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "agent-cognitive-architecture",
+  "title": "Agent Cognitive Architecture",
+  "track": "SDLC & ADLC",
+  "order": 23,
+  "summary": "The parts inside an agent: instructions, model, tools, memory, planning loop and guardrails, and how design choices for each shape behaviour.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "agent architecture",
+    "planning",
+    "memory",
+    "tools"
+  ],
+  "objectives": [
+    "Name an agent's **components**",
+    "Bound the **reasoning loop**",
+    "Place **guardrails** around actions"
+  ],
+  "nodes": [
+    {
+      "id": "instr",
+      "label": "Instructions",
+      "sub": "role · rules",
+      "icon": "📜",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "loop",
+      "label": "Reasoning loop",
+      "sub": "plan · act · observe",
+      "icon": "🔁",
+      "kind": "model",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "tools",
+      "label": "Tools",
+      "sub": "typed, scoped",
+      "icon": "🧰",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "mem",
+      "label": "Memory",
+      "sub": "short + long term",
+      "icon": "🧠",
+      "kind": "store",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "guard",
+      "label": "Guardrails",
+      "sub": "checks · approvals",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "out",
+      "label": "Result",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "instr",
+      "to": "loop"
+    },
+    {
+      "from": "loop",
+      "to": "tools"
+    },
+    {
+      "from": "mem",
+      "to": "loop"
+    },
+    {
+      "from": "loop",
+      "to": "guard"
+    },
+    {
+      "from": "guard",
+      "to": "out"
+    },
+    {
+      "from": "tools",
+      "to": "out"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "An agent that wanders",
+      "narration": "An expense-review agent sometimes loops for 40 steps, sometimes approves things it should flag. Nobody can say which part of its design is at fault.",
+      "highlight": [
+        "loop"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Name the parts",
+      "narration": "Instructions set role and rules. The model drives a loop of plan, act, observe. Tools let it act. Memory carries context. Guardrails check inputs, outputs and risky actions.",
+      "keyIdea": "Debug an agent **part by part**: instructions, loop, tools, memory, guardrails.",
+      "highlight": [
+        "instr",
+        "loop",
+        "tools",
+        "mem",
+        "guard"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "The loop with limits",
+      "narration": "Each turn the model decides the next action, calls a tool, reads the result and decides again, until done or a step budget is reached.",
+      "flows": [
+        {
+          "from": "instr",
+          "to": "loop",
+          "label": "rules"
+        },
+        {
+          "from": "mem",
+          "to": "loop",
+          "label": "policy facts"
+        },
+        {
+          "from": "loop",
+          "to": "tools",
+          "label": "get_receipt"
+        },
+        {
+          "from": "tools",
+          "to": "out",
+          "label": "receipt data"
+        }
+      ],
+      "detail": "Step budgets and stop conditions prevent runaway loops. Fewer, well-described tools usually beat many overlapping ones, because each extra tool is another choice the model can get wrong. Explicit planning, such as writing a short plan first, helps on long tasks.",
+      "card": {
+        "title": "Design choices",
+        "rows": [
+          {
+            "label": "Step budget",
+            "value": "12 steps max"
+          },
+          {
+            "label": "Tools",
+            "value": "4, read-only + 1 flag"
+          },
+          {
+            "label": "Memory",
+            "value": "policy + this claim"
+          },
+          {
+            "label": "Approval",
+            "value": "any reject > €500"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Guardrails around actions",
+      "narration": "Before a consequential action, guardrails validate the output and require approval where the policy says so.",
+      "flows": [
+        {
+          "from": "loop",
+          "to": "guard",
+          "label": "reject claim?"
+        },
+        {
+          "from": "guard",
+          "to": "out",
+          "label": "needs approval"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Log each part separately in traces: the instructions version, tool calls, memory retrieved and guardrail decisions. When behaviour changes, you can see which part changed."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "An agent combines instructions, a bounded reasoning loop, scoped tools, memory and guardrails; design and debug each part deliberately.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "ReAct: Synergizing Reasoning and Acting",
+      "url": "https://arxiv.org/abs/2210.03629",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "publisher": "Anthropic"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What prevents an agent looping forever?",
+      "options": [
+        "More tools",
+        "A step budget and stop conditions",
+        "A bigger model",
+        "Longer instructions"
+      ],
+      "answer": 1,
+      "explanation": "Bounded loops."
+    },
+    {
+      "question": "Why prefer fewer, well-described tools?",
+      "options": [
+        "They are cheaper",
+        "Each extra tool is another choice the model can get wrong",
+        "Required by APIs",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Decision clarity."
+    }
+  ]
+}

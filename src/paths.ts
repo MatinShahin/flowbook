@@ -167,10 +167,11 @@ export const PATHS: PathDef[] = [
   },
   {
     track: 'SDLC & ADLC',
-    blurb: 'How software and AI agents are planned, built, tested and improved.',
+    blurb: 'How classic software and AI agents are planned, built, tested, released and operated, side by side.',
     modules: [
-      { title: 'Lifecycles', lessons: ['sdlc-phases', 'agile-sprint', 'agent-development-lifecycle'] },
+      { title: 'The software lifecycle', lessons: ['sdlc-phases', 'requirements-engineering', 'software-design-architecture', 'agile-sprint'] },
       { title: 'Quality habits', lessons: ['code-review', 'testing-pyramid'] },
+      { title: 'The agent lifecycle', lessons: ['agent-development-lifecycle', 'adlc-problem-framing', 'agent-cognitive-architecture', 'agentops', 'sdlc-vs-adlc'] },
     ],
   },
   {
@@ -187,7 +188,7 @@ export const PATHS: PathDef[] = [
   {
     track: 'Stories',
     blurb: 'Whole systems told as short stories with characters you can follow from start to finish.',
-    modules: [{ title: 'Story mode', lessons: ['story-api-journey', 'story-library-cache', 'story-bakery-events', 'story-hotel-auth', 'story-lighthouse-raft', 'story-newsroom-agents', 'story-restaurant-queues', 'story-post-office-dns', 'story-orchestra-kubernetes'] }],
+    modules: [{ title: 'Story mode', lessons: ['story-api-journey', 'story-library-cache', 'story-bakery-events', 'story-hotel-auth', 'story-lighthouse-raft', 'story-newsroom-agents', 'story-restaurant-queues', 'story-post-office-dns', 'story-orchestra-kubernetes', 'story-airport-load-balancing', 'story-museum-access', 'story-orchard-mapreduce'] }],
   },
 ];
 

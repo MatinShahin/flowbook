@@ -1,0 +1,216 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "sdlc-vs-adlc",
+  "title": "SDLC vs ADLC Side by Side",
+  "track": "SDLC & ADLC",
+  "order": 25,
+  "summary": "What stays the same and what changes when the product is an AI agent: requirements become behaviours, tests become evaluations, and release never really ends.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "sdlc",
+    "adlc",
+    "comparison",
+    "agents"
+  ],
+  "objectives": [
+    "Compare **SDLC and ADLC**",
+    "Use **evals** alongside tests",
+    "Close the **production feedback loop**"
+  ],
+  "nodes": [
+    {
+      "id": "req",
+      "label": "Requirements",
+      "sub": "vs behaviours",
+      "icon": "📋",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "build",
+      "label": "Build",
+      "sub": "code vs prompts + tools",
+      "icon": "🔨",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "test",
+      "label": "Test",
+      "sub": "assertions vs evals",
+      "icon": "🧪",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "release",
+      "label": "Release",
+      "sub": "deploy vs canary + gates",
+      "icon": "🚀",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "run",
+      "label": "Operate",
+      "sub": "monitor vs monitor + review",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "req",
+      "to": "build"
+    },
+    {
+      "from": "build",
+      "to": "test"
+    },
+    {
+      "from": "test",
+      "to": "release"
+    },
+    {
+      "from": "release",
+      "to": "run"
+    },
+    {
+      "from": "run",
+      "to": "test"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Same team, new kind of product",
+      "narration": "A team that ships web apps well starts building an agent. Their usual process half works: tests pass, users still hit strange failures.",
+      "highlight": [
+        "req"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Requirements become behaviours",
+      "narration": "Instead of exact outputs, you specify behaviours and limits: \"routes billing questions correctly 90 percent of the time and never promises refunds\".",
+      "keyIdea": "The phases stay; the **artifacts** change: **evals** replace exact tests, **monitoring** feeds back into **evaluation**.",
+      "flows": [
+        {
+          "from": "req",
+          "to": "build",
+          "label": "behaviour spec"
+        }
+      ],
+      "card": {
+        "title": "Side by side",
+        "rows": [
+          {
+            "label": "Spec",
+            "value": "features vs behaviours"
+          },
+          {
+            "label": "Build",
+            "value": "code vs prompts + tools"
+          },
+          {
+            "label": "Test",
+            "value": "pass/fail vs rates"
+          },
+          {
+            "label": "Operate",
+            "value": "errors vs quality drift"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Tests become evaluations",
+      "narration": "Unit tests still cover tools and code. On top, evaluation suites measure success rates on representative cases, because outputs vary.",
+      "flows": [
+        {
+          "from": "build",
+          "to": "test",
+          "label": "eval suite"
+        }
+      ],
+      "detail": "Deterministic tests and evaluations complement each other. Tool functions, parsers and guardrails are ordinary code and deserve ordinary unit tests; the model's choices are judged statistically over many cases."
+    },
+    {
+      "phase": "action",
+      "title": "Release and operate continuously",
+      "narration": "Changes to prompts, models or knowledge are released through gates and canaries. Production traces feed new cases back into the evaluation set.",
+      "flows": [
+        {
+          "from": "test",
+          "to": "release",
+          "label": "gate passed"
+        },
+        {
+          "from": "release",
+          "to": "run",
+          "label": "canary"
+        },
+        {
+          "from": "run",
+          "to": "test",
+          "label": "new eval cases"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Keep your existing engineering discipline (code review, CI, versioning) and add the agent-specific layers rather than replacing it."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "SDLC and ADLC share phases; ADLC specifies behaviours, evaluates with rates, releases through gates, and loops production data back into evals.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "Systems development life cycle",
+      "url": "https://en.wikipedia.org/wiki/Systems_development_life_cycle",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What replaces exact pass/fail tests for agent behaviour?",
+      "options": [
+        "Nothing",
+        "Evaluation suites measuring success rates",
+        "Manual clicking",
+        "Code coverage"
+      ],
+      "answer": 1,
+      "explanation": "Statistical evaluation."
+    },
+    {
+      "question": "Where do new evaluation cases often come from?",
+      "options": [
+        "Random",
+        "Production traces and failures",
+        "Marketing",
+        "Old tests only"
+      ],
+      "answer": 1,
+      "explanation": "Feedback loop."
+    }
+  ]
+}

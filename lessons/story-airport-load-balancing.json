@@ -1,0 +1,262 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "story-airport-load-balancing",
+  "title": "Load Balancing: The Airport Check-In Hall",
+  "track": "Stories",
+  "order": 10,
+  "summary": "An airport hall where travellers are steered to check-in desks: round robin, least queue, health checks and a desk that closes mid-shift.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "story",
+    "load balancing",
+    "health checks",
+    "least connections"
+  ],
+  "objectives": [
+    "Map a **load balancer** to a story",
+    "Compare **round robin** and **least queue**",
+    "Explain **health checks**"
+  ],
+  "metrics": [
+    {
+      "id": "wait",
+      "label": "Average wait"
+    }
+  ],
+  "carrier": "courier",
+  "nodes": [
+    {
+      "id": "trav",
+      "label": "Travellers",
+      "sub": "400 arriving",
+      "icon": "🧳",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "guide",
+      "label": "Floor guide",
+      "sub": "the load balancer",
+      "icon": "🧑‍✈️",
+      "kind": "actor",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "d1",
+      "label": "Desk 1",
+      "sub": "fast agent",
+      "icon": "🛎️",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "d2",
+      "label": "Desk 2",
+      "sub": "trainee",
+      "icon": "🛎️",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "d3",
+      "label": "Desk 3",
+      "sub": "printer jammed",
+      "icon": "🛎️",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "gate",
+      "label": "Departure gates",
+      "icon": "✈️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "trav",
+      "to": "guide"
+    },
+    {
+      "from": "guide",
+      "to": "d1"
+    },
+    {
+      "from": "guide",
+      "to": "d2"
+    },
+    {
+      "from": "guide",
+      "to": "d3"
+    },
+    {
+      "from": "d1",
+      "to": "gate"
+    },
+    {
+      "from": "d2",
+      "to": "gate"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "One queue, three desks",
+      "narration": "Four hundred travellers arrive for morning flights. If everyone queues at the first desk they see, desk 1 overflows while desks 2 and 3 sit idle.",
+      "flows": [
+        {
+          "from": "trav",
+          "to": "guide",
+          "label": "400 people"
+        }
+      ],
+      "metrics": {
+        "wait": {
+          "value": "45 min",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Round robin",
+      "narration": "The floor guide sends travellers to desks in turn: 1, 2, 3, 1, 2, 3. Simple and fair, as long as every desk works at the same speed.",
+      "keyIdea": "A load balancer **spreads work** across servers and **skips** the ones that cannot help.",
+      "flows": [
+        {
+          "from": "guide",
+          "to": "d1",
+          "label": "next"
+        },
+        {
+          "from": "guide",
+          "to": "d2",
+          "label": "next"
+        },
+        {
+          "from": "guide",
+          "to": "d3",
+          "label": "next"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Least queue",
+      "narration": "Desk 2 has a trainee and is slower. The guide starts sending each traveller to the shortest queue instead, so the fast desk takes more people.",
+      "flows": [
+        {
+          "from": "guide",
+          "to": "d1",
+          "label": "shortest queue"
+        },
+        {
+          "from": "d1",
+          "to": "gate",
+          "label": "checked in"
+        }
+      ],
+      "metrics": {
+        "wait": {
+          "value": "14 min",
+          "tone": "good"
+        }
+      },
+      "card": {
+        "title": "Queue lengths",
+        "rows": [
+          {
+            "label": "Desk 1 (fast)",
+            "value": "3 people",
+            "bar": 0.3,
+            "tone": "good"
+          },
+          {
+            "label": "Desk 2 (trainee)",
+            "value": "5 people",
+            "bar": 0.5
+          },
+          {
+            "label": "Desk 3",
+            "value": "4 people",
+            "bar": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "A desk goes unhealthy",
+      "narration": "Desk 3's printer jams. The guide checks each desk every few minutes and stops sending people to desk 3 until it is fixed.",
+      "flows": [
+        {
+          "from": "guide",
+          "to": "d3",
+          "label": "health check: fail",
+          "kind": "error"
+        },
+        {
+          "from": "guide",
+          "to": "d2",
+          "label": "reroute"
+        }
+      ],
+      "detail": "This is exactly what health checks do. The guide does not wait for a traveller to come back angry; it asks each desk \"are you working?\" on a schedule. When desk 3 reports healthy again, it quietly rejoins the rotation.",
+      "practice": {
+        "label": "In practice",
+        "text": "Real load balancers combine these ideas: least connections or weighted routing, active health checks, and draining a server gracefully before maintenance."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "The floor guide is a load balancer: round robin for equal desks, least queue for uneven ones, and health checks to skip broken desks.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Load balancing (computing)",
+      "url": "https://en.wikipedia.org/wiki/Load_balancing_(computing)",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Health probes",
+      "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "When does round robin work poorly?",
+      "options": [
+        "Never",
+        "When servers have different speeds",
+        "With three desks",
+        "In the morning"
+      ],
+      "answer": 1,
+      "explanation": "Uneven capacity."
+    },
+    {
+      "question": "What do health checks do?",
+      "options": [
+        "Speed up desks",
+        "Detect broken servers and stop sending them traffic",
+        "Print boarding passes",
+        "Count travellers"
+      ],
+      "answer": 1,
+      "explanation": "Skip unhealthy."
+    }
+  ]
+}

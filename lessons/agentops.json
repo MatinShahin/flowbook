@@ -1,0 +1,242 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "agentops",
+  "title": "AgentOps: Operating Agents in Production",
+  "track": "SDLC & ADLC",
+  "order": 24,
+  "summary": "Once an agent is live: trace every run, watch cost and success rates, review samples, catch regressions, and handle incidents.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "agentops",
+    "observability",
+    "monitoring",
+    "agents"
+  ],
+  "objectives": [
+    "**Trace** agent runs",
+    "Monitor **outcome and process** metrics",
+    "Run **sample reviews** and alerts"
+  ],
+  "metrics": [
+    {
+      "id": "res",
+      "label": "Resolution rate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "runs",
+      "label": "Agent runs",
+      "sub": "12k / day",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "trace",
+      "label": "Traces",
+      "sub": "steps · tools · tokens",
+      "icon": "🧵",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "dash",
+      "label": "Dashboard",
+      "sub": "success · cost · latency",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "review",
+      "label": "Sample review",
+      "sub": "humans + judges",
+      "icon": "🔍",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "alert",
+      "label": "Alerts",
+      "sub": "drops · spikes",
+      "icon": "🚨",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "runs",
+      "to": "trace"
+    },
+    {
+      "from": "trace",
+      "to": "dash"
+    },
+    {
+      "from": "trace",
+      "to": "review"
+    },
+    {
+      "from": "dash",
+      "to": "alert"
+    },
+    {
+      "from": "review",
+      "to": "alert"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Quietly getting worse",
+      "narration": "A support agent's resolution rate drifts from 68 to 54 percent over three weeks after a knowledge-base change. Nobody notices until complaints arrive.",
+      "highlight": [
+        "runs"
+      ],
+      "metrics": {
+        "res": {
+          "value": "54%",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Trace every run",
+      "narration": "Each run records the prompt version, every model call, tool inputs and outputs, tokens, latency and the final outcome.",
+      "keyIdea": "You cannot operate what you cannot **see**: trace runs, watch **outcomes**, review **samples**.",
+      "flows": [
+        {
+          "from": "runs",
+          "to": "trace",
+          "label": "spans",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Watch outcome metrics",
+      "narration": "Dashboards track success rate, escalations, cost per run, steps per run and latency, sliced by intent and version.",
+      "flows": [
+        {
+          "from": "trace",
+          "to": "dash",
+          "label": "aggregate"
+        }
+      ],
+      "detail": "Process metrics like steps per run often move before outcome metrics do. A jump in steps usually means the agent is struggling to find information, which here pointed straight at the knowledge-base change.",
+      "card": {
+        "title": "This week vs last",
+        "rows": [
+          {
+            "label": "Resolution",
+            "value": "54% (−14)",
+            "bar": 0.54,
+            "tone": "bad"
+          },
+          {
+            "label": "Steps per run",
+            "value": "7.8 (+3.1)",
+            "bar": 0.78,
+            "tone": "bad"
+          },
+          {
+            "label": "Cost per run",
+            "value": "$0.031 (+40%)",
+            "bar": 0.6
+          },
+          {
+            "label": "Escalations",
+            "value": "+22%",
+            "bar": 0.5,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Review samples and alert",
+      "narration": "Each day a sample of runs is graded by an LLM judge and a few by humans. Alerts fire on drops in success or spikes in cost or steps.",
+      "flows": [
+        {
+          "from": "trace",
+          "to": "review",
+          "label": "sample 200"
+        },
+        {
+          "from": "dash",
+          "to": "alert",
+          "label": "resolution −10 pts"
+        },
+        {
+          "from": "review",
+          "to": "alert",
+          "label": "judge score drop"
+        }
+      ],
+      "metrics": {
+        "res": {
+          "value": "alerted day 2",
+          "tone": "good"
+        }
+      },
+      "practice": {
+        "label": "In practice",
+        "text": "Treat prompt, tool and knowledge changes as releases: version them, canary them, and compare metrics before and after, exactly like code deploys."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Trace every run, monitor outcome and process metrics by version, review samples with judges and humans, and alert on drift.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "OpenTelemetry semantic conventions for generative AI",
+      "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+      "publisher": "OpenTelemetry"
+    },
+    {
+      "title": "Azure AI Foundry observability",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which metric often moves before outcomes do?",
+      "options": [
+        "Logo views",
+        "Steps per run",
+        "Office hours",
+        "Team size"
+      ],
+      "answer": 1,
+      "explanation": "Process metric."
+    },
+    {
+      "question": "How should knowledge-base changes be treated?",
+      "options": [
+        "Silently",
+        "As releases with versioning and before/after comparison",
+        "Monthly only",
+        "Never changed"
+      ],
+      "answer": 1,
+      "explanation": "Release discipline."
+    }
+  ]
+}

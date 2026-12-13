@@ -1,0 +1,220 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "requirements-engineering",
+  "title": "Requirements Engineering",
+  "track": "SDLC & ADLC",
+  "order": 20,
+  "summary": "Turn vague wishes into testable requirements: elicit with real users, write user stories with acceptance criteria, and keep them traceable.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "requirements",
+    "user stories",
+    "acceptance criteria",
+    "sdlc"
+  ],
+  "objectives": [
+    "**Elicit** from real work",
+    "Write **user stories** with criteria",
+    "Capture **non-functional** requirements"
+  ],
+  "nodes": [
+    {
+      "id": "users",
+      "label": "Users",
+      "sub": "nurses on night shift",
+      "icon": "🧑‍⚕️",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "elicit",
+      "label": "Elicitation",
+      "sub": "interviews · observation",
+      "icon": "🎤",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "story",
+      "label": "User story",
+      "sub": "as a… I want… so that…",
+      "icon": "📝",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "ac",
+      "label": "Acceptance criteria",
+      "sub": "Given / When / Then",
+      "icon": "✅",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "nfr",
+      "label": "Non-functional",
+      "sub": "speed · access · privacy",
+      "icon": "⚙️",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "test",
+      "label": "Tests",
+      "sub": "traceable",
+      "icon": "🧪",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "elicit"
+    },
+    {
+      "from": "elicit",
+      "to": "story"
+    },
+    {
+      "from": "elicit",
+      "to": "ac"
+    },
+    {
+      "from": "elicit",
+      "to": "nfr"
+    },
+    {
+      "from": "ac",
+      "to": "test"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"Make handover easier\"",
+      "narration": "Hospital management asks for an app to \"make shift handover easier\". Developers build a long form. Nurses never use it: they hand over at the bedside, with gloves on.",
+      "highlight": [
+        "users"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Elicit from the real work",
+      "narration": "Interview and observe the people doing the work. Watching one night shift reveals more than a dozen meetings with managers.",
+      "keyIdea": "Requirements describe a **problem worth solving**, in terms you can **test**.",
+      "flows": [
+        {
+          "from": "users",
+          "to": "elicit",
+          "label": "observe handover"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Stories with acceptance criteria",
+      "narration": "\"As a night nurse, I want to dictate a patient update hands-free, so that I can hand over at the bedside.\" Each story gets Given/When/Then criteria.",
+      "flows": [
+        {
+          "from": "elicit",
+          "to": "story",
+          "label": "user story"
+        },
+        {
+          "from": "elicit",
+          "to": "ac",
+          "label": "criteria"
+        }
+      ],
+      "detail": "Criteria written as Given/When/Then can become automated tests almost word for word. They also force precision: \"fast\" becomes \"within 3 seconds\", and \"easy\" becomes a specific action that a person can perform.",
+      "card": {
+        "title": "Acceptance criterion",
+        "lines": [
+          "Given I am at bed 12 with gloves on",
+          "When I say \"update for bed 12\"",
+          "Then the note is saved within 3 seconds",
+          "And it appears for the day nurse"
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Non-functional requirements",
+      "narration": "How well the system must work: response time, availability, accessibility, privacy rules for patient data. These often drive the architecture more than features do.",
+      "flows": [
+        {
+          "from": "elicit",
+          "to": "nfr",
+          "label": "constraints"
+        }
+      ],
+      "practice": {
+        "label": "In practice",
+        "text": "Link every story to its tests and to the code that implements it. When a regulator or customer asks \"how do you know this works?\", traceability is the answer."
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Trace to tests",
+      "narration": "Each criterion becomes a test. A requirement with no test is a wish; a test with no requirement may be testing the wrong thing.",
+      "flows": [
+        {
+          "from": "ac",
+          "to": "test",
+          "label": "automate"
+        }
+      ]
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Observe real users, write stories with testable acceptance criteria, capture non-functional requirements, and trace them to tests.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Requirements engineering",
+      "url": "https://en.wikipedia.org/wiki/Requirements_engineering",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Given-When-Then",
+      "url": "https://martinfowler.com/bliki/GivenWhenThen.html",
+      "publisher": "martinfowler.com"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What makes an acceptance criterion useful?",
+      "options": [
+        "It is long",
+        "It is specific and testable",
+        "It names the developer",
+        "It uses jargon"
+      ],
+      "answer": 1,
+      "explanation": "Testable precision."
+    },
+    {
+      "question": "Which is a non-functional requirement?",
+      "options": [
+        "Nurse can dictate a note",
+        "Notes save within 3 seconds",
+        "Day nurse sees the note",
+        "User logs in"
+      ],
+      "answer": 1,
+      "explanation": "How well, not what."
+    }
+  ]
+}
