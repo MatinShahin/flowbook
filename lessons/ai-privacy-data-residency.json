@@ -1,0 +1,228 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ai-privacy-data-residency",
+  "title": "Privacy & Data Residency for AI",
+  "track": "AI Quality & Safety",
+  "order": 23,
+  "summary": "Where prompts and outputs travel, who can see them, how long they are kept, and how to keep regulated data in the right region.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "privacy",
+    "gdpr",
+    "data residency",
+    "retention"
+  ],
+  "objectives": [
+    "Map **AI data flows**",
+    "Apply **minimisation**",
+    "Control **residency and retention**"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "EU customer",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "app",
+      "label": "App",
+      "sub": "EU region",
+      "icon": "📱",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "redact",
+      "label": "PII minimiser",
+      "icon": "🧽",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "model",
+      "label": "Model",
+      "sub": "EU deployment",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "logs",
+      "label": "Logs",
+      "sub": "30-day retention",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "redact"
+    },
+    {
+      "from": "redact",
+      "to": "model"
+    },
+    {
+      "from": "app",
+      "to": "model"
+    },
+    {
+      "from": "app",
+      "to": "logs"
+    }
+  ],
+  "zones": [
+    {
+      "label": "EU data boundary",
+      "nodes": [
+        "app",
+        "redact",
+        "model",
+        "logs"
+      ],
+      "tone": "blue"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Can we send this to a model?",
+      "narration": "A European insurer wants to summarise claim calls with an LLM. Legal asks: where does the data go, who sees it, and how long is it kept?",
+      "highlight": [
+        "user"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Map the data flow",
+      "narration": "List every hop: app, model endpoint, logs, monitoring, any human review. Each hop has a location, a retention period and people with access.",
+      "keyIdea": "You cannot protect what you have not **mapped**.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "app",
+          "label": "call audio"
+        },
+        {
+          "from": "app",
+          "to": "model",
+          "label": "transcript"
+        }
+      ],
+      "card": {
+        "title": "Data flow register",
+        "rows": [
+          {
+            "label": "Model endpoint",
+            "value": "EU region"
+          },
+          {
+            "label": "Provider retention",
+            "value": "per contract"
+          },
+          {
+            "label": "App logs",
+            "value": "30 days"
+          },
+          {
+            "label": "Training use",
+            "value": "not permitted",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Minimise before sending",
+      "narration": "Remove or mask what the task does not need: policy numbers, phone numbers, health details. Less data sent means less risk everywhere downstream.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "redact",
+          "label": "raw text"
+        },
+        {
+          "from": "redact",
+          "to": "model",
+          "label": "minimised text"
+        }
+      ],
+      "detail": "Data minimisation is a core GDPR principle and the cheapest control you have. It also shrinks prompts, which cuts cost. Keep a reversible token map inside your boundary if the output needs real values put back."
+    },
+    {
+      "phase": "action",
+      "title": "Control residency and retention",
+      "narration": "Use model deployments in the required region, confirm in the contract that prompts are not used for training, and set short log retention.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "logs",
+          "label": "masked logs",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "On Azure",
+        "text": "Choose Data Zone or regional deployments to keep processing in the EU or US, review the Azure OpenAI data privacy terms, and apply retention policies in Log Analytics."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Map every hop, minimise data before it leaves, pin processing to the right region, confirm no training use, and keep retention short.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "GDPR Article 5: Principles",
+      "url": "https://gdpr-info.eu/art-5-gdpr/",
+      "publisher": "gdpr-info.eu"
+    },
+    {
+      "title": "Data, privacy, and security for Azure OpenAI",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/responsible-ai/openai/data-privacy",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is the first step in assessing AI privacy risk?",
+      "options": [
+        "Buy GPUs",
+        "Map where data flows, is stored and who can access it",
+        "Write prompts",
+        "Disable logs"
+      ],
+      "answer": 1,
+      "explanation": "Data mapping."
+    },
+    {
+      "question": "Why minimise data before sending it to a model?",
+      "options": [
+        "Models need less",
+        "Less personal data reduces risk at every downstream hop",
+        "It is required by HTTP",
+        "Faster GPUs"
+      ],
+      "answer": 1,
+      "explanation": "Minimisation."
+    }
+  ]
+}

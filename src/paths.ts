@@ -58,9 +58,10 @@ export const PATHS: PathDef[] = [
     track: 'AI Quality & Safety',
     blurb: 'Measure whether an AI system is right, grounded and hard to trick before users find out.',
     modules: [
-      { title: 'Measuring quality', lessons: ['eval-gates', 'llm-as-judge', 'rag-evaluation', 'hallucination-grounding'] },
-      { title: 'Attacks and defence', lessons: ['prompt-injection', 'red-teaming', 'pii-redaction'] },
-      { title: 'In production', lessons: ['llm-observability'] },
+      { title: 'Measuring quality', lessons: ['eval-gates', 'probabilistic-testing-passk', 'prompt-regression-testing', 'llm-as-judge', 'human-evaluation', 'rag-evaluation', 'hallucination-grounding'] },
+      { title: 'Attacks and defence', lessons: ['prompt-injection', 'indirect-prompt-injection', 'jailbreak-defense', 'red-teaming', 'model-supply-chain', 'pii-redaction'] },
+      { title: 'In production', lessons: ['llm-observability', 'online-evals-ab'] },
+      { title: 'Governance and privacy', lessons: ['ai-privacy-data-residency', 'ai-governance-frameworks', 'ai-risk-management'] },
     ],
   },
   {

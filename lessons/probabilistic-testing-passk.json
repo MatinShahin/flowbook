@@ -1,0 +1,210 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "probabilistic-testing-passk",
+  "title": "Testing Non-Deterministic Systems: pass@k & pass^k",
+  "track": "AI Quality & Safety",
+  "order": 26,
+  "summary": "One green run proves little for an LLM feature. Run trials, measure success rates, and know the difference between \"ever works\" and \"always works\".",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "evaluation",
+    "pass@k",
+    "reliability",
+    "testing"
+  ],
+  "objectives": [
+    "Measure **success rates**",
+    "Contrast **pass@k** and **pass^k**",
+    "Size tests for **release decisions**"
+  ],
+  "nodes": [
+    {
+      "id": "task",
+      "label": "Test task",
+      "sub": "refund request",
+      "icon": "📋",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "runs",
+      "label": "10 trials",
+      "sub": "same input",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "agent",
+      "label": "Agent",
+      "icon": "🤖",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "grader",
+      "label": "Grader",
+      "sub": "pass / fail",
+      "icon": "✅",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "stats",
+      "label": "Results",
+      "sub": "rates + intervals",
+      "icon": "📊",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "task",
+      "to": "runs"
+    },
+    {
+      "from": "runs",
+      "to": "agent"
+    },
+    {
+      "from": "agent",
+      "to": "grader"
+    },
+    {
+      "from": "grader",
+      "to": "stats"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "It worked when I tried it",
+      "narration": "A developer runs an agent once on a tricky refund case. It succeeds, so they ship. In production it fails on that kind of case three times in ten.",
+      "highlight": [
+        "task"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Run many trials",
+      "narration": "The same input is run many times. The success rate, with a confidence interval, is the real measure, not any single run.",
+      "keyIdea": "For LLM features, a test result is a **rate**, not a boolean.",
+      "flows": [
+        {
+          "from": "task",
+          "to": "runs",
+          "label": "10×"
+        },
+        {
+          "from": "runs",
+          "to": "agent",
+          "label": "trial"
+        },
+        {
+          "from": "agent",
+          "to": "grader",
+          "label": "output"
+        },
+        {
+          "from": "grader",
+          "to": "stats",
+          "label": "7 / 10 pass",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "pass@k vs pass^k",
+      "narration": "pass@k: at least one of k tries succeeds, useful when a person or checker can pick the good one. pass^k: all k tries succeed, what you need when every customer gets one shot.",
+      "highlight": [
+        "stats"
+      ],
+      "detail": "The gap is large and grows with k. An agent with 70 percent per-try success looks great on pass@3 but succeeds three times in a row only about a third of the time. Customer-facing reliability is closer to pass^k thinking.",
+      "card": {
+        "title": "Per-try success 0.7",
+        "rows": [
+          {
+            "label": "pass@1",
+            "value": "70%",
+            "bar": 0.7
+          },
+          {
+            "label": "pass@3",
+            "value": "97%",
+            "bar": 0.97,
+            "tone": "good"
+          },
+          {
+            "label": "pass^3",
+            "value": "34%",
+            "bar": 0.34,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Size tests for the decision",
+      "narration": "Ten trials give wide intervals. For release gates, use enough cases and trials that the interval separates \"good enough\" from \"not yet\".",
+      "highlight": [
+        "runs"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Fix the seed and settings where possible for debugging, but evaluate with production settings. Track rates per scenario type so a drop in one category is not hidden by averages."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Run repeated trials, report rates with intervals, use pass@k for best-of-many and pass^k for consistency, and size tests to the decision.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Evaluating Large Language Models Trained on Code (pass@k)",
+      "url": "https://arxiv.org/abs/2107.03374",
+      "publisher": "arXiv"
+    },
+    {
+      "title": "τ-bench (pass^k)",
+      "url": "https://arxiv.org/abs/2406.12045",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Per-try success is 0.7. What is pass^3 (all three succeed)?",
+      "options": [
+        "70%",
+        "About 34%",
+        "97%",
+        "100%"
+      ],
+      "answer": 1,
+      "explanation": "0.7³ ≈ 0.34."
+    },
+    {
+      "question": "When does pass@k matter most?",
+      "options": [
+        "When every user gets one try",
+        "When a checker or person can pick one good result from several",
+        "Never",
+        "For latency"
+      ],
+      "answer": 1,
+      "explanation": "Best of many."
+    }
+  ]
+}

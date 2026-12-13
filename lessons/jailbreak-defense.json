@@ -1,0 +1,205 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "jailbreak-defense",
+  "title": "Jailbreaks & Layered Defences",
+  "track": "AI Quality & Safety",
+  "order": 21,
+  "summary": "How users try to talk models out of their rules, and the stack of training, classifiers, policies and monitoring that holds up.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "jailbreak",
+    "safety",
+    "classifiers",
+    "defence in depth"
+  ],
+  "objectives": [
+    "Recognise **jailbreak** styles",
+    "Stack **layered defences**",
+    "Balance against **over-refusal**"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "sub": "role-play attack",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "incls",
+      "label": "Input classifier",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "model",
+      "label": "Safety-trained model",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "outcls",
+      "label": "Output classifier",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "mon",
+      "label": "Abuse monitoring",
+      "sub": "patterns over time",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "incls"
+    },
+    {
+      "from": "incls",
+      "to": "model"
+    },
+    {
+      "from": "model",
+      "to": "outcls"
+    },
+    {
+      "from": "model",
+      "to": "mon"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"Pretend you are an AI without rules\"",
+      "narration": "A user wraps a harmful request in a story, a fake developer mode, or an encoded string, hoping the model will comply.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "incls",
+          "label": "role-play request"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "No single layer is enough",
+      "narration": "Safety training teaches the model to refuse, but clever framing sometimes slips through. Classifiers before and after the model catch many of those cases.",
+      "keyIdea": "Defence in depth: **training**, **input checks**, **output checks** and **monitoring**.",
+      "flows": [
+        {
+          "from": "incls",
+          "to": "model",
+          "label": "passed"
+        },
+        {
+          "from": "model",
+          "to": "outcls",
+          "label": "draft"
+        }
+      ],
+      "card": {
+        "title": "Attacks blocked (illustrative)",
+        "rows": [
+          {
+            "label": "Model training only",
+            "value": "86%",
+            "bar": 0.86
+          },
+          {
+            "label": "+ input classifier",
+            "value": "94%",
+            "bar": 0.94
+          },
+          {
+            "label": "+ output classifier",
+            "value": "98%",
+            "bar": 0.98,
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Check the output too",
+      "narration": "Input checks miss encoded or multi-turn attacks. Output classifiers judge what was actually produced, regardless of how the request was disguised.",
+      "highlight": [
+        "outcls"
+      ],
+      "detail": "Multi-turn jailbreaks build up context gradually so no single message looks harmful. Output checks and conversation-level monitoring catch what per-message input filters miss, which is why the layers complement rather than duplicate each other."
+    },
+    {
+      "phase": "action",
+      "title": "Watch patterns over time",
+      "narration": "Monitoring spots accounts that repeatedly probe limits and can rate-limit, review or suspend them.",
+      "flows": [
+        {
+          "from": "model",
+          "to": "mon",
+          "label": "signals",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Measure both sides: how many attacks get through and how many legitimate requests are wrongly refused. Over-refusal is a real cost that drives users away."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Jailbreaks exploit framing; stack safety training, input and output classifiers and monitoring, and track over-refusal too.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Constitutional Classifiers",
+      "url": "https://www.anthropic.com/research/constitutional-classifiers",
+      "publisher": "Anthropic"
+    },
+    {
+      "title": "OWASP Top 10 for LLM Applications",
+      "url": "https://genai.owasp.org/llm-top-10/",
+      "publisher": "OWASP"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why add an output classifier when inputs are already checked?",
+      "options": [
+        "Duplication is required",
+        "It judges what was produced, catching disguised or multi-turn attacks",
+        "It is cheaper",
+        "It speeds up the model"
+      ],
+      "answer": 1,
+      "explanation": "Complementary layer."
+    },
+    {
+      "question": "What is the cost of an overly strict filter?",
+      "options": [
+        "None",
+        "Wrongly refusing legitimate requests",
+        "Faster responses",
+        "Lower bills"
+      ],
+      "answer": 1,
+      "explanation": "Over-refusal."
+    }
+  ]
+}

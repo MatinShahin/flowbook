@@ -1,0 +1,213 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "prompt-regression-testing",
+  "title": "Prompt Regression Testing",
+  "track": "AI Quality & Safety",
+  "order": 27,
+  "summary": "Treat prompts like code: version them, run a test suite on every change, and block releases that make known cases worse.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "prompt testing",
+    "regression",
+    "ci",
+    "evaluation"
+  ],
+  "objectives": [
+    "Version **prompts** like code",
+    "Compare **per case**",
+    "Gate on **must-pass** cases"
+  ],
+  "nodes": [
+    {
+      "id": "pr",
+      "label": "Prompt change",
+      "sub": "v14 → v15",
+      "icon": "✏️",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "suite",
+      "label": "Test suite",
+      "sub": "180 cases",
+      "icon": "🧪",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "runner",
+      "label": "Eval runner",
+      "sub": "both versions",
+      "icon": "⚙️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "diff",
+      "label": "Comparison",
+      "sub": "per case",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "gate",
+      "label": "Merge gate",
+      "icon": "🚦",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "pr",
+      "to": "suite"
+    },
+    {
+      "from": "suite",
+      "to": "runner"
+    },
+    {
+      "from": "runner",
+      "to": "diff"
+    },
+    {
+      "from": "runner",
+      "to": "gate"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A one-word change",
+      "narration": "Someone adds \"be concise\" to a support prompt. Answers get shorter, and refund instructions silently lose the step about keeping the receipt.",
+      "highlight": [
+        "pr"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Version prompts with the code",
+      "narration": "Prompts live in the repository, reviewed like code. Every change runs the same evaluation suite as any code change.",
+      "keyIdea": "A prompt change is a **code change**: test it before it ships.",
+      "flows": [
+        {
+          "from": "pr",
+          "to": "suite",
+          "label": "trigger"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Compare old and new",
+      "narration": "The runner executes both versions on every case. The report shows which cases improved, which regressed, and by how much.",
+      "flows": [
+        {
+          "from": "suite",
+          "to": "runner",
+          "label": "180 cases"
+        },
+        {
+          "from": "runner",
+          "to": "diff",
+          "label": "scores"
+        }
+      ],
+      "card": {
+        "title": "v15 vs v14",
+        "rows": [
+          {
+            "label": "Improved",
+            "value": "22 cases",
+            "bar": 0.12,
+            "tone": "good"
+          },
+          {
+            "label": "Unchanged",
+            "value": "149 cases",
+            "bar": 0.83
+          },
+          {
+            "label": "Regressed",
+            "value": "9 cases",
+            "bar": 0.05,
+            "tone": "bad"
+          },
+          {
+            "label": "Critical regressions",
+            "value": "2",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Gate on critical cases",
+      "narration": "Some cases are must-pass: safety, legal wording, key flows. Any regression there blocks the merge, whatever the average says.",
+      "flows": [
+        {
+          "from": "runner",
+          "to": "gate",
+          "label": "2 critical fails",
+          "kind": "error"
+        }
+      ],
+      "detail": "Averages hide damage. A new prompt can score higher overall while breaking a rare but important case. Tagging must-pass cases and gating on them separately protects the things that matter most.",
+      "practice": {
+        "label": "In production",
+        "text": "Every production bug becomes a new test case. Over months the suite turns into a precise record of what the product must never get wrong again."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Version prompts, run a suite on every change, compare per case, and gate on must-pass cases rather than averages.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "promptfoo documentation",
+      "url": "https://www.promptfoo.dev/docs/intro/",
+      "publisher": "promptfoo"
+    },
+    {
+      "title": "Azure AI Foundry evaluations",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why gate on must-pass cases separately?",
+      "options": [
+        "They run faster",
+        "An improved average can hide a critical regression",
+        "They are cheaper",
+        "Required by Git"
+      ],
+      "answer": 1,
+      "explanation": "Averages hide damage."
+    },
+    {
+      "question": "What should happen to a production bug?",
+      "options": [
+        "Ignore it",
+        "Turn it into a regression test case",
+        "Delete the prompt",
+        "Lower the temperature"
+      ],
+      "answer": 1,
+      "explanation": "Grow the suite."
+    }
+  ]
+}

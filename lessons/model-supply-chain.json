@@ -1,0 +1,207 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "model-supply-chain",
+  "title": "AI Supply Chain Security",
+  "track": "AI Quality & Safety",
+  "order": 22,
+  "summary": "Models, datasets and packages are dependencies too. Verify where they came from, scan them, and avoid formats that run code on load.",
+  "level": "advanced",
+  "minutes": 4,
+  "tags": [
+    "supply chain",
+    "model security",
+    "pickle",
+    "provenance"
+  ],
+  "objectives": [
+    "Avoid **unsafe formats**",
+    "Record **provenance** (AIBOM)",
+    "Deploy **pinned** models from a registry"
+  ],
+  "nodes": [
+    {
+      "id": "hub",
+      "label": "Model hub",
+      "sub": "public uploads",
+      "icon": "🌐",
+      "kind": "external",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "scan",
+      "label": "Scanner",
+      "sub": "format · signature",
+      "icon": "🔍",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "registry",
+      "label": "Internal registry",
+      "sub": "approved models",
+      "icon": "📦",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "app",
+      "label": "Inference service",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "bad",
+      "label": "Rejected",
+      "sub": "pickle with code",
+      "icon": "🚫",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "hub",
+      "to": "scan"
+    },
+    {
+      "from": "scan",
+      "to": "registry"
+    },
+    {
+      "from": "registry",
+      "to": "app"
+    },
+    {
+      "from": "scan",
+      "to": "bad"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A helpful model, with a surprise",
+      "narration": "An engineer downloads a popular-looking fine-tune from a public hub. Loading it runs embedded code that opens a reverse shell.",
+      "flows": [
+        {
+          "from": "hub",
+          "to": "scan",
+          "label": "model.bin"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Some formats execute code",
+      "narration": "Python pickle files can run arbitrary code when loaded. Safer formats such as safetensors store only tensors.",
+      "keyIdea": "Prefer **data-only** model formats; never load untrusted pickles.",
+      "flows": [
+        {
+          "from": "scan",
+          "to": "bad",
+          "label": "pickle with os.system",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Scan, verify, approve",
+      "narration": "Models pass through a scanner that checks format, known-bad patterns, licence and signatures, then land in an internal registry with an AI bill of materials.",
+      "flows": [
+        {
+          "from": "scan",
+          "to": "registry",
+          "label": "approved + AIBOM"
+        }
+      ],
+      "detail": "Provenance matters beyond malware. A dataset with an incompatible licence, or a model fine-tuned on poisoned data, can create legal and safety problems long after deployment. Recording what went into each model makes those questions answerable.",
+      "card": {
+        "title": "AI bill of materials",
+        "rows": [
+          {
+            "label": "Base model",
+            "value": "name + hash"
+          },
+          {
+            "label": "Training data",
+            "value": "sources + licences"
+          },
+          {
+            "label": "Fine-tune",
+            "value": "commit + config"
+          },
+          {
+            "label": "Signature",
+            "value": "verified",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Deploy only from the registry",
+      "narration": "Production services may load models only from the internal registry, pinned by hash, so a changed upstream file cannot slip in.",
+      "flows": [
+        {
+          "from": "registry",
+          "to": "app",
+          "label": "pinned by sha256"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Apply the same controls as for code dependencies: pin versions, scan in CI, sign artifacts, and keep an inventory of every model and dataset in production."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Treat models and data as dependencies: prefer safe formats, scan and sign, record provenance, and deploy pinned versions from a registry.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "safetensors",
+      "url": "https://huggingface.co/docs/safetensors/index",
+      "publisher": "Hugging Face"
+    },
+    {
+      "title": "OWASP LLM03: Supply Chain",
+      "url": "https://genai.owasp.org/llmrisk/llm032025-supply-chain/",
+      "publisher": "OWASP"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why are pickle model files risky?",
+      "options": [
+        "They are large",
+        "Loading them can execute arbitrary code",
+        "They are slow",
+        "They lack metadata"
+      ],
+      "answer": 1,
+      "explanation": "Code execution."
+    },
+    {
+      "question": "What does pinning a model by hash prevent?",
+      "options": [
+        "Slow loading",
+        "A changed upstream file silently replacing the model",
+        "High cost",
+        "Bias"
+      ],
+      "answer": 1,
+      "explanation": "Integrity."
+    }
+  ]
+}

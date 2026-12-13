@@ -1,0 +1,226 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "human-evaluation",
+  "title": "Human Evaluation That Scales",
+  "track": "AI Quality & Safety",
+  "order": 29,
+  "summary": "Write a rubric, train raters, measure their agreement, and use humans where they add the most: calibrating automated judges.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "human evaluation",
+    "rubrics",
+    "inter-rater agreement",
+    "llm judge"
+  ],
+  "objectives": [
+    "Write an **anchored rubric**",
+    "Measure **inter-rater agreement**",
+    "Calibrate **LLM judges** with human labels"
+  ],
+  "metrics": [
+    {
+      "id": "kappa",
+      "label": "Rater agreement"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "samples",
+      "label": "Sampled outputs",
+      "sub": "300 / week",
+      "icon": "📋",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "rubric",
+      "label": "Rubric",
+      "sub": "4 criteria",
+      "icon": "📏",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "raters",
+      "label": "Raters",
+      "sub": "trained experts",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "agree",
+      "label": "Agreement check",
+      "sub": "kappa",
+      "icon": "🤝",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "judge",
+      "label": "LLM judge",
+      "sub": "calibrated",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "samples",
+      "to": "raters"
+    },
+    {
+      "from": "rubric",
+      "to": "raters"
+    },
+    {
+      "from": "raters",
+      "to": "agree"
+    },
+    {
+      "from": "agree",
+      "to": "judge"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "\"Is this answer good?\"",
+      "narration": "Three reviewers rate the same medical-information answer as excellent, acceptable and unsafe. Their scores are useless together.",
+      "highlight": [
+        "raters"
+      ],
+      "metrics": {
+        "kappa": {
+          "value": "0.21",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "A rubric with anchors",
+      "narration": "Break quality into criteria (accuracy, completeness, safety, tone) and describe what each score looks like with real examples.",
+      "keyIdea": "Good human evaluation starts with a **rubric** precise enough that raters **agree**.",
+      "flows": [
+        {
+          "from": "rubric",
+          "to": "raters",
+          "label": "criteria + examples"
+        }
+      ],
+      "card": {
+        "title": "Accuracy criterion",
+        "rows": [
+          {
+            "label": "3",
+            "value": "all claims correct"
+          },
+          {
+            "label": "2",
+            "value": "minor imprecision"
+          },
+          {
+            "label": "1",
+            "value": "one material error"
+          },
+          {
+            "label": "0",
+            "value": "unsafe or wrong"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Measure agreement",
+      "narration": "Raters score an overlapping set. Agreement statistics like Cohen's kappa show whether the rubric works; disagreements become calibration discussions.",
+      "flows": [
+        {
+          "from": "samples",
+          "to": "raters",
+          "label": "overlap set"
+        },
+        {
+          "from": "raters",
+          "to": "agree",
+          "label": "scores"
+        }
+      ],
+      "metrics": {
+        "kappa": {
+          "value": "0.74",
+          "tone": "good"
+        }
+      },
+      "detail": "Kappa corrects for agreement that would happen by chance. Values around 0.6 to 0.8 are generally considered substantial. If agreement stays low after calibration, the criterion itself is usually ambiguous and needs rewriting."
+    },
+    {
+      "phase": "action",
+      "title": "Calibrate automated judges",
+      "narration": "Human scores become the reference for an LLM judge. Once the judge agrees with humans closely enough, it scales the evaluation; humans keep spot-checking.",
+      "flows": [
+        {
+          "from": "agree",
+          "to": "judge",
+          "label": "labelled set",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Spend scarce expert time on the hard and high-risk cases and on building reference sets. Let calibrated automated judges handle the routine volume."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Write an anchored rubric, measure inter-rater agreement, fix ambiguous criteria, and use human labels to calibrate automated judges.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Cohen's kappa",
+      "url": "https://en.wikipedia.org/wiki/Cohen%27s_kappa",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Judging LLM-as-a-Judge",
+      "url": "https://arxiv.org/abs/2306.05685",
+      "publisher": "arXiv"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does Cohen's kappa measure?",
+      "options": [
+        "Speed",
+        "Agreement between raters beyond chance",
+        "Model size",
+        "Cost"
+      ],
+      "answer": 1,
+      "explanation": "Inter-rater agreement."
+    },
+    {
+      "question": "What is the best use of expert raters at scale?",
+      "options": [
+        "Rate everything",
+        "Hard cases and calibrating automated judges",
+        "Writing prompts only",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Leverage expertise."
+    }
+  ]
+}

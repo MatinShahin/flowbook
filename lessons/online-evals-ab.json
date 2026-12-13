@@ -1,0 +1,223 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "online-evals-ab",
+  "title": "Online Evaluation & A/B Tests for AI",
+  "track": "AI Quality & Safety",
+  "order": 28,
+  "summary": "Offline tests say a change looks better; online experiments show whether real users are better off. Combine both.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "a/b testing",
+    "online evaluation",
+    "experiments",
+    "metrics"
+  ],
+  "objectives": [
+    "Run **randomised** experiments",
+    "Choose **outcome** and **guardrail** metrics",
+    "Avoid **peeking**"
+  ],
+  "nodes": [
+    {
+      "id": "users",
+      "label": "Users",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "split",
+      "label": "Traffic split",
+      "sub": "90 / 10",
+      "icon": "🔀",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "a",
+      "label": "Version A",
+      "sub": "current",
+      "icon": "🅰️",
+      "kind": "model",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "b",
+      "label": "Version B",
+      "sub": "candidate",
+      "icon": "🅱️",
+      "kind": "model",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "metrics",
+      "label": "Metrics",
+      "sub": "outcomes + guardrails",
+      "icon": "📊",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "split"
+    },
+    {
+      "from": "split",
+      "to": "a"
+    },
+    {
+      "from": "split",
+      "to": "b"
+    },
+    {
+      "from": "a",
+      "to": "metrics"
+    },
+    {
+      "from": "b",
+      "to": "metrics"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Better offline, worse for users?",
+      "narration": "A new assistant version wins 62 percent of offline judge comparisons. Will customers actually resolve more issues with it?",
+      "highlight": [
+        "b"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Split real traffic",
+      "narration": "Users are randomly assigned to A or B and stay there. Start small for safety, then grow the share.",
+      "keyIdea": "Offline evals **filter** candidates; online tests **decide**.",
+      "flows": [
+        {
+          "from": "users",
+          "to": "split",
+          "label": "session"
+        },
+        {
+          "from": "split",
+          "to": "a",
+          "label": "90%"
+        },
+        {
+          "from": "split",
+          "to": "b",
+          "label": "10%"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Measure outcomes and guardrails",
+      "narration": "The primary metric is an outcome: issues resolved without escalation. Guardrails watch cost, latency, complaints and safety flags.",
+      "flows": [
+        {
+          "from": "a",
+          "to": "metrics",
+          "label": "outcomes"
+        },
+        {
+          "from": "b",
+          "to": "metrics",
+          "label": "outcomes",
+          "kind": "data"
+        }
+      ],
+      "detail": "Decide the metrics and the minimum detectable effect before starting, then run until the planned sample size is reached. Peeking daily and stopping at the first good-looking result inflates false positives.",
+      "card": {
+        "title": "After 2 weeks",
+        "rows": [
+          {
+            "label": "Resolved, A",
+            "value": "58.1%",
+            "bar": 0.58
+          },
+          {
+            "label": "Resolved, B",
+            "value": "61.4%",
+            "bar": 0.61,
+            "tone": "good"
+          },
+          {
+            "label": "Cost / chat, B",
+            "value": "+12%",
+            "bar": 0.4,
+            "tone": "bad"
+          },
+          {
+            "label": "p95 latency, B",
+            "value": "+0.3 s",
+            "bar": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Quick signals between tests",
+      "narration": "Thumbs ratings, edits to AI drafts and retry rates give fast feedback, but they are noisy and biased toward vocal users. Use them to spot problems, not to declare winners.",
+      "highlight": [
+        "metrics"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Log the version with every interaction so you can slice any later metric by version. Keep a long-running holdout group to measure cumulative impact over months."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Filter offline, decide online: randomised splits, outcome metrics, guardrails, pre-planned sample sizes, and version-tagged logs.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Trustworthy Online Controlled Experiments (Kohavi et al.)",
+      "url": "https://experimentguide.com/",
+      "publisher": "experimentguide.com"
+    },
+    {
+      "title": "A/B testing",
+      "url": "https://en.wikipedia.org/wiki/A/B_testing",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why decide the sample size before an A/B test?",
+      "options": [
+        "It is faster",
+        "Stopping early on a good-looking result inflates false positives",
+        "Required by law",
+        "To save storage"
+      ],
+      "answer": 1,
+      "explanation": "Avoid peeking."
+    },
+    {
+      "question": "What is a guardrail metric?",
+      "options": [
+        "The main goal",
+        "A metric that must not get worse, like cost or safety",
+        "A prompt",
+        "A model name"
+      ],
+      "answer": 1,
+      "explanation": "Protects against side effects."
+    }
+  ]
+}

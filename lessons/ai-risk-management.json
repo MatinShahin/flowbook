@@ -1,0 +1,210 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ai-risk-management",
+  "title": "AI Risk Assessment in Practice",
+  "track": "AI Quality & Safety",
+  "order": 25,
+  "summary": "Walk one feature through identifying harms, scoring likelihood and impact, choosing mitigations and setting a review trigger.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "risk assessment",
+    "responsible ai",
+    "impact",
+    "mitigation"
+  ],
+  "objectives": [
+    "Identify **harms** by stakeholder",
+    "Score **likelihood × impact**",
+    "Set **review triggers**"
+  ],
+  "nodes": [
+    {
+      "id": "feat",
+      "label": "Feature",
+      "sub": "loan pre-screen",
+      "icon": "💳",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "harms",
+      "label": "Harm list",
+      "sub": "who could be hurt",
+      "icon": "⚠️",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "score",
+      "label": "Likelihood × impact",
+      "icon": "🎯",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "mit",
+      "label": "Mitigations",
+      "icon": "🧰",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "review",
+      "label": "Review trigger",
+      "sub": "drift · complaints",
+      "icon": "🔔",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "feat",
+      "to": "harms"
+    },
+    {
+      "from": "harms",
+      "to": "score"
+    },
+    {
+      "from": "score",
+      "to": "mit"
+    },
+    {
+      "from": "score",
+      "to": "review"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A model that pre-screens loans",
+      "narration": "A bank wants an AI pre-screen for small business loans. What could go wrong, for whom, and how badly?",
+      "highlight": [
+        "feat"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "List harms by stakeholder",
+      "narration": "Applicants could be unfairly rejected; the bank could break lending law; staff could over-trust the score. Write each harm down with who it affects.",
+      "keyIdea": "Start from **people who could be harmed**, not from the model.",
+      "flows": [
+        {
+          "from": "feat",
+          "to": "harms",
+          "label": "workshop"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Score and prioritise",
+      "narration": "Rate likelihood and impact for each harm. Unfair rejection is likely and severe: it goes to the top.",
+      "flows": [
+        {
+          "from": "harms",
+          "to": "score",
+          "label": "7 harms"
+        }
+      ],
+      "card": {
+        "title": "Top risks",
+        "rows": [
+          {
+            "label": "Unfair rejection",
+            "value": "high × high",
+            "bar": 0.9,
+            "tone": "bad"
+          },
+          {
+            "label": "Over-trust by staff",
+            "value": "medium × high",
+            "bar": 0.65
+          },
+          {
+            "label": "Data leakage",
+            "value": "low × high",
+            "bar": 0.4
+          },
+          {
+            "label": "Outage",
+            "value": "medium × low",
+            "bar": 0.25
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Mitigate and set triggers",
+      "narration": "Mitigations: fairness tests across groups, human decision on every rejection, reason codes for applicants. Review triggers: drift, complaint spikes, a model change.",
+      "flows": [
+        {
+          "from": "score",
+          "to": "mit",
+          "label": "controls"
+        },
+        {
+          "from": "score",
+          "to": "review",
+          "label": "triggers"
+        }
+      ],
+      "detail": "A risk assessment is a living document. Setting explicit triggers, such as \"re-assess if the approval rate for any group shifts by more than 5 points\", turns it from a one-off form into an ongoing control.",
+      "practice": {
+        "label": "In production",
+        "text": "Keep the assessment next to the code and model card, version it, and require sign-off from someone outside the build team for high-impact uses."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "List harms by stakeholder, score likelihood and impact, choose mitigations for the top risks, and define triggers for re-assessment.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "NIST AI RMF Playbook",
+      "url": "https://airc.nist.gov/airmf-resources/playbook/",
+      "publisher": "NIST"
+    },
+    {
+      "title": "Microsoft Responsible AI Standard",
+      "url": "https://www.microsoft.com/en-us/ai/principles-and-approach",
+      "publisher": "Microsoft"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Where should an AI risk assessment start?",
+      "options": [
+        "GPU choice",
+        "Who could be harmed and how",
+        "Prompt length",
+        "Model size"
+      ],
+      "answer": 1,
+      "explanation": "People first."
+    },
+    {
+      "question": "Why define review triggers?",
+      "options": [
+        "For billing",
+        "So the assessment is revisited when conditions change",
+        "To speed up training",
+        "They are optional"
+      ],
+      "answer": 1,
+      "explanation": "Living control."
+    }
+  ]
+}

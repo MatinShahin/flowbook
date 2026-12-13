@@ -1,0 +1,209 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "ai-governance-frameworks",
+  "title": "AI Governance: EU AI Act, NIST AI RMF & ISO 42001",
+  "track": "AI Quality & Safety",
+  "order": 24,
+  "summary": "The main rulebooks for AI systems and how a company turns them into an inventory, risk tiers, controls and evidence.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "ai governance",
+    "eu ai act",
+    "nist ai rmf",
+    "iso 42001"
+  ],
+  "objectives": [
+    "Compare the **main frameworks**",
+    "Build an **AI inventory**",
+    "Map **risk tiers** to controls"
+  ],
+  "nodes": [
+    {
+      "id": "inv",
+      "label": "AI inventory",
+      "sub": "every use case",
+      "icon": "📋",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "tier",
+      "label": "Risk tiering",
+      "sub": "minimal → high",
+      "icon": "⚖️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "ctrl",
+      "label": "Controls",
+      "sub": "tests · oversight · logs",
+      "icon": "🧰",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "evidence",
+      "label": "Evidence",
+      "sub": "audits",
+      "icon": "🗂️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "board",
+      "label": "AI governance board",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "inv",
+      "to": "tier"
+    },
+    {
+      "from": "tier",
+      "to": "ctrl"
+    },
+    {
+      "from": "ctrl",
+      "to": "evidence"
+    },
+    {
+      "from": "tier",
+      "to": "board"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Forty AI features, no overview",
+      "narration": "A company has chatbots, CV screening, fraud scoring and code assistants. A regulator asks which are high-risk. Nobody knows.",
+      "highlight": [
+        "inv"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Know the frameworks",
+      "narration": "The EU AI Act sets legal obligations by risk level. NIST AI RMF is a voluntary framework: govern, map, measure, manage. ISO/IEC 42001 defines a certifiable AI management system.",
+      "keyIdea": "Law sets **what** must be done; frameworks help organise **how**.",
+      "highlight": [
+        "tier"
+      ],
+      "card": {
+        "title": "Three references",
+        "rows": [
+          {
+            "label": "EU AI Act",
+            "value": "law, risk-based"
+          },
+          {
+            "label": "NIST AI RMF",
+            "value": "voluntary framework"
+          },
+          {
+            "label": "ISO/IEC 42001",
+            "value": "certifiable system"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Inventory and tier",
+      "narration": "List every AI use case with owner, purpose and data. Classify by risk: CV screening for hiring is high-risk under the AI Act; a spelling helper is minimal.",
+      "flows": [
+        {
+          "from": "inv",
+          "to": "tier",
+          "label": "40 use cases"
+        },
+        {
+          "from": "tier",
+          "to": "board",
+          "label": "3 high-risk for review"
+        }
+      ],
+      "detail": "High-risk systems under the AI Act carry obligations such as risk management, data governance, technical documentation, logging, human oversight, accuracy and robustness. Some practices, like social scoring by public authorities, are prohibited outright."
+    },
+    {
+      "phase": "action",
+      "title": "Controls and evidence",
+      "narration": "Each tier maps to required controls. Teams attach evidence such as evaluation results, model cards and oversight procedures so audits are a lookup, not a scramble.",
+      "flows": [
+        {
+          "from": "tier",
+          "to": "ctrl",
+          "label": "required controls"
+        },
+        {
+          "from": "ctrl",
+          "to": "evidence",
+          "label": "test reports",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Embed governance in the delivery pipeline: a new AI feature cannot ship until it is in the inventory, tiered and has the controls its tier requires. Policies that live only in documents rarely get followed."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Know the EU AI Act, NIST AI RMF and ISO 42001; inventory every use case, tier by risk, apply controls and keep evidence.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "EU AI Act (Regulation (EU) 2024/1689)",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "publisher": "EUR-Lex"
+    },
+    {
+      "title": "NIST AI Risk Management Framework",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "publisher": "NIST"
+    },
+    {
+      "title": "ISO/IEC 42001",
+      "url": "https://www.iso.org/standard/81230.html",
+      "publisher": "ISO"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which is legally binding in the EU?",
+      "options": [
+        "NIST AI RMF",
+        "The EU AI Act",
+        "A model card",
+        "A blog post"
+      ],
+      "answer": 1,
+      "explanation": "Regulation."
+    },
+    {
+      "question": "What are the NIST AI RMF core functions?",
+      "options": [
+        "Plan, code, test",
+        "Govern, map, measure, manage",
+        "Build, ship, sell",
+        "Train, tune, serve"
+      ],
+      "answer": 1,
+      "explanation": "Four functions."
+    }
+  ]
+}
