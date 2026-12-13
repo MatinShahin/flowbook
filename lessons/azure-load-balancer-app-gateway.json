@@ -1,0 +1,230 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-load-balancer-app-gateway",
+  "title": "Load Balancer vs Application Gateway vs Front Door",
+  "track": "Cloud (Azure)",
+  "order": 30,
+  "summary": "Three ways to spread traffic in Azure: layer 4 inside a region, layer 7 with a WAF in a region, and global layer 7 at the edge.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "azure",
+    "load balancing",
+    "application gateway",
+    "front door"
+  ],
+  "objectives": [
+    "Distinguish **L4** and **L7**",
+    "Pick **regional vs global**",
+    "Lock **origins** behind the edge"
+  ],
+  "nodes": [
+    {
+      "id": "users",
+      "label": "Users worldwide",
+      "icon": "🌍",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "fd",
+      "label": "Front Door",
+      "sub": "global L7 + CDN",
+      "icon": "🌐",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "agw",
+      "label": "Application Gateway",
+      "sub": "regional L7 + WAF",
+      "icon": "🚪",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "lb",
+      "label": "Load Balancer",
+      "sub": "L4 TCP/UDP",
+      "icon": "⚖️",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "web",
+      "label": "Web tier",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "game",
+      "label": "Game servers",
+      "sub": "UDP",
+      "icon": "🎮",
+      "kind": "service",
+      "x": 700,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "fd"
+    },
+    {
+      "from": "fd",
+      "to": "agw"
+    },
+    {
+      "from": "agw",
+      "to": "web"
+    },
+    {
+      "from": "lb",
+      "to": "game"
+    },
+    {
+      "from": "users",
+      "to": "lb",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Which one do we need?",
+      "narration": "An architect sees three load-balancing services and a fourth (Traffic Manager). The team has a global web app and a UDP game backend.",
+      "highlight": [
+        "fd",
+        "agw",
+        "lb"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Layer 4: Load Balancer",
+      "narration": "Azure Load Balancer forwards TCP and UDP by IP and port, with very low latency. It does not look at URLs or cookies.",
+      "keyIdea": "Pick by **layer** (4 or 7) and **scope** (regional or global).",
+      "flows": [
+        {
+          "from": "lb",
+          "to": "game",
+          "label": "UDP 7777"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Layer 7 in a region: Application Gateway",
+      "narration": "Application Gateway understands HTTP: path-based routing, TLS termination, cookie affinity and a web application firewall.",
+      "flows": [
+        {
+          "from": "agw",
+          "to": "web",
+          "label": "/api → api pool"
+        }
+      ],
+      "detail": "Path routing lets one gateway send /images to a storage-backed pool and /api to the app servers. The WAF applies managed rule sets against common web attacks such as SQL injection and cross-site scripting before traffic reaches your code."
+    },
+    {
+      "phase": "how",
+      "title": "Global layer 7: Front Door",
+      "narration": "Front Door terminates connections at edge locations near users, caches content, applies WAF rules and routes to the healthiest region.",
+      "flows": [
+        {
+          "from": "users",
+          "to": "fd",
+          "label": "HTTPS nearest edge"
+        },
+        {
+          "from": "fd",
+          "to": "agw",
+          "label": "healthy region"
+        }
+      ],
+      "card": {
+        "title": "Choose by need",
+        "rows": [
+          {
+            "label": "Load Balancer",
+            "value": "L4, regional"
+          },
+          {
+            "label": "Application Gateway",
+            "value": "L7 + WAF, regional"
+          },
+          {
+            "label": "Front Door",
+            "value": "L7 + CDN, global"
+          },
+          {
+            "label": "Traffic Manager",
+            "value": "DNS-based, global"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Combine them",
+      "narration": "A common layout is Front Door globally, then Application Gateway or a container platform ingress per region, with Load Balancer for internal or non-HTTP traffic.",
+      "highlight": [
+        "fd",
+        "agw"
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Lock backends so they accept traffic only from Front Door (by service tag and the Front Door ID header), otherwise attackers can bypass the edge WAF by hitting origin IPs directly."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Load Balancer for regional L4, Application Gateway for regional L7 with WAF, Front Door for global L7 with caching, often combined.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Load-balancing options",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/load-balancing-overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "What is Azure Front Door?",
+      "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which service routes by URL path within a region and includes a WAF?",
+      "options": [
+        "Load Balancer",
+        "Application Gateway",
+        "DNS",
+        "NSG"
+      ],
+      "answer": 1,
+      "explanation": "Regional L7."
+    },
+    {
+      "question": "Which suits a UDP game server?",
+      "options": [
+        "Front Door",
+        "Azure Load Balancer",
+        "Application Gateway",
+        "CDN only"
+      ],
+      "answer": 1,
+      "explanation": "Layer 4."
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-key-vault",
+  "title": "Azure Key Vault",
+  "track": "Cloud (Azure)",
+  "order": 34,
+  "summary": "Keep secrets, keys and certificates out of code: access through identities, rotation, soft delete and private access.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "key vault",
+    "secrets",
+    "rotation"
+  ],
+  "objectives": [
+    "Store **secrets, keys and certificates**",
+    "Access via **managed identity**",
+    "Rotate, protect and **audit**"
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "App",
+      "sub": "managed identity",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "kv",
+      "label": "Key Vault",
+      "sub": "secrets · keys · certs",
+      "icon": "🔐",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "rot",
+      "label": "Rotation",
+      "sub": "every 90 days",
+      "icon": "🔄",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "log",
+      "label": "Audit log",
+      "sub": "every access",
+      "icon": "🧾",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "repo",
+      "label": "Git repo",
+      "sub": "no secrets",
+      "icon": "📁",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "kv"
+    },
+    {
+      "from": "kv",
+      "to": "rot"
+    },
+    {
+      "from": "kv",
+      "to": "log"
+    },
+    {
+      "from": "repo",
+      "to": "app"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A password in the repo",
+      "narration": "A partner API key sits in appsettings.json in Git. It has been copied to laptops, CI logs and a public fork.",
+      "flows": [
+        {
+          "from": "repo",
+          "to": "app",
+          "label": "key in config",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Store secrets centrally",
+      "narration": "Secrets, encryption keys and TLS certificates live in Key Vault. Apps fetch them at runtime with their managed identity; nothing sensitive goes in code.",
+      "keyIdea": "Code holds a **reference**; the vault holds the **secret**.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "kv",
+          "label": "get secret (Entra token)"
+        },
+        {
+          "from": "kv",
+          "to": "app",
+          "label": "value",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Rotate without redeploys",
+      "narration": "A rotation process creates a new secret version on schedule. Apps read the latest version, so rotation needs no code change.",
+      "flows": [
+        {
+          "from": "kv",
+          "to": "rot",
+          "label": "new version"
+        }
+      ],
+      "detail": "Keys can be HSM-backed so they never leave secure hardware; apps ask the vault to sign or decrypt instead of reading the key. Certificates can auto-renew with integrated certificate authorities.",
+      "card": {
+        "title": "Vault protections",
+        "rows": [
+          {
+            "label": "Access",
+            "value": "RBAC per identity"
+          },
+          {
+            "label": "Soft delete",
+            "value": "90 days"
+          },
+          {
+            "label": "Purge protection",
+            "value": "on",
+            "tone": "good"
+          },
+          {
+            "label": "Network",
+            "value": "private endpoint"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Audit every access",
+      "narration": "Diagnostic logs record which identity read which secret and when, so unusual access can trigger alerts.",
+      "flows": [
+        {
+          "from": "kv",
+          "to": "log",
+          "label": "app-prod read partner-key",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Use one vault per application per environment, enable purge protection so deleted secrets cannot be destroyed immediately, and alert on access by unexpected identities."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Keep secrets, keys and certificates in Key Vault, access them via managed identity, rotate by version, protect against deletion and audit access.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "About Azure Key Vault",
+      "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Soft-delete overview",
+      "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How should an Azure app read a Key Vault secret?",
+      "options": [
+        "With a password in config",
+        "With its managed identity and RBAC",
+        "Anonymously",
+        "Over FTP"
+      ],
+      "answer": 1,
+      "explanation": "Keyless access."
+    },
+    {
+      "question": "What does purge protection prevent?",
+      "options": [
+        "Reading secrets",
+        "Permanently destroying deleted secrets before the retention period ends",
+        "Rotation",
+        "Logging"
+      ],
+      "answer": 1,
+      "explanation": "Recovery safety."
+    }
+  ]
+}

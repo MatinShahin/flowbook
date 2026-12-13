@@ -1,0 +1,213 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-cache-redis",
+  "title": "Azure Managed Redis",
+  "track": "Cloud (Azure)",
+  "order": 27,
+  "summary": "An in-memory store for caching, sessions, rate limits and leaderboards, with tiers, clustering and persistence options.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "redis",
+    "cache",
+    "sessions"
+  ],
+  "objectives": [
+    "Apply **cache-aside**",
+    "Use Redis **data structures**",
+    "Plan **clustering and persistence**"
+  ],
+  "metrics": [
+    {
+      "id": "lat",
+      "label": "Page latency"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "Web app",
+      "sub": "4 instances",
+      "icon": "📱",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "redis",
+      "label": "Redis",
+      "sub": "clustered",
+      "icon": "⚡",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "db",
+      "label": "SQL database",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "uses",
+      "label": "Other uses",
+      "sub": "sessions · limits · boards",
+      "icon": "🧰",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "redis"
+    },
+    {
+      "from": "redis",
+      "to": "db"
+    },
+    {
+      "from": "redis",
+      "to": "uses"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The product page is slow",
+      "narration": "Every product page runs six database queries. At peak the database is at 95 percent CPU and pages take 1.4 seconds.",
+      "flows": [
+        {
+          "from": "redis",
+          "to": "db",
+          "label": "6 queries / page",
+          "kind": "error"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "1.4 s",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Cache-aside",
+      "narration": "The app checks Redis first. On a miss it reads the database and stores the result with a TTL.",
+      "keyIdea": "Redis answers in **sub-millisecond** time because data lives **in memory**.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "redis",
+          "label": "GET product:42"
+        },
+        {
+          "from": "redis",
+          "to": "app",
+          "label": "hit (0.4 ms)",
+          "kind": "response"
+        }
+      ],
+      "metrics": {
+        "lat": {
+          "value": "180 ms",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "More than a cache",
+      "narration": "Shared sessions for all instances, rate-limit counters, leaderboards with sorted sets, and pub/sub notifications.",
+      "flows": [
+        {
+          "from": "redis",
+          "to": "uses",
+          "label": "INCR, ZADD, PUBLISH"
+        }
+      ],
+      "card": {
+        "title": "Common data structures",
+        "rows": [
+          {
+            "label": "Strings",
+            "value": "cached JSON"
+          },
+          {
+            "label": "Hashes",
+            "value": "session fields"
+          },
+          {
+            "label": "Sorted sets",
+            "value": "leaderboards"
+          },
+          {
+            "label": "Streams",
+            "value": "event feeds"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Tiers, clustering, persistence",
+      "narration": "Clustering spreads keys across shards for more memory and throughput. Persistence and geo-replication protect data that must survive restarts.",
+      "highlight": [
+        "redis"
+      ],
+      "detail": "Treat a cache as rebuildable: the app must still work, more slowly, if Redis is empty. When Redis holds data that cannot be rebuilt, such as sessions or counters, enable persistence and high availability, and plan for failover.",
+      "practice": {
+        "label": "In production",
+        "text": "Use Entra ID authentication, private endpoints and TLS, and watch memory, evictions and connection counts; a sudden eviction spike usually means keys without TTLs."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Redis gives in-memory speed for caching, sessions, counters and leaderboards; cluster for scale and persist only what cannot be rebuilt.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Azure Managed Redis overview",
+      "url": "https://learn.microsoft.com/en-us/azure/redis/overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Redis data types",
+      "url": "https://redis.io/docs/latest/develop/data-types/",
+      "publisher": "Redis"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What should happen if the cache is empty?",
+      "options": [
+        "The app fails",
+        "The app still works, reading from the database",
+        "Data is lost forever",
+        "Users log out"
+      ],
+      "answer": 1,
+      "explanation": "Cache is rebuildable."
+    },
+    {
+      "question": "Which Redis structure suits a leaderboard?",
+      "options": [
+        "String",
+        "Sorted set",
+        "List",
+        "Bitmap"
+      ],
+      "answer": 1,
+      "explanation": "Ordered by score."
+    }
+  ]
+}

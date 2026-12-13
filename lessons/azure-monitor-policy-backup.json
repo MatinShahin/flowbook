@@ -1,0 +1,219 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-monitor-policy-backup",
+  "title": "Azure Monitor, Policy & Backup",
+  "track": "Cloud (Azure)",
+  "order": 36,
+  "summary": "Three operational foundations: see what is happening, enforce rules on every resource, and be able to restore when things go wrong.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "azure",
+    "monitor",
+    "policy",
+    "backup"
+  ],
+  "objectives": [
+    "Collect **metrics, logs and alerts**",
+    "Enforce rules with **Policy**",
+    "Protect data with **Backup**"
+  ],
+  "nodes": [
+    {
+      "id": "res",
+      "label": "Resources",
+      "icon": "☁️",
+      "kind": "external",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "mon",
+      "label": "Azure Monitor",
+      "sub": "metrics · logs · alerts",
+      "icon": "📊",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "pol",
+      "label": "Azure Policy",
+      "sub": "audit · deny · fix",
+      "icon": "📜",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "bkp",
+      "label": "Backup vault",
+      "sub": "daily, 30 days",
+      "icon": "💾",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "oncall",
+      "label": "On-call",
+      "icon": "📟",
+      "kind": "actor",
+      "x": 500,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "res",
+      "to": "mon"
+    },
+    {
+      "from": "res",
+      "to": "pol"
+    },
+    {
+      "from": "res",
+      "to": "bkp"
+    },
+    {
+      "from": "mon",
+      "to": "oncall"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Found out from customers",
+      "narration": "An app slowed down for an hour before a customer complained. Meanwhile someone created a VM in an unapproved region, and nobody could restore a deleted file share.",
+      "highlight": [
+        "res"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Monitor: metrics, logs, alerts",
+      "narration": "Platform metrics arrive automatically; diagnostic settings send resource logs to a Log Analytics workspace. Alert rules notify on-call through action groups.",
+      "keyIdea": "**See** it, **govern** it, **restore** it.",
+      "flows": [
+        {
+          "from": "res",
+          "to": "mon",
+          "label": "metrics + logs"
+        },
+        {
+          "from": "mon",
+          "to": "oncall",
+          "label": "p95 > 1 s"
+        }
+      ],
+      "detail": "Application Insights adds request traces, dependencies and exceptions for your code. Log queries in KQL join application and platform data, so one query can show slow requests next to the database CPU at the same minute."
+    },
+    {
+      "phase": "action",
+      "title": "Policy: rules on every resource",
+      "narration": "Azure Policy evaluates every resource: allowed regions, required tags, no public IPs on databases. It can audit, deny or automatically fix.",
+      "flows": [
+        {
+          "from": "res",
+          "to": "pol",
+          "label": "create VM in brazilsouth"
+        },
+        {
+          "from": "pol",
+          "to": "res",
+          "label": "denied: region not allowed",
+          "kind": "error"
+        }
+      ],
+      "card": {
+        "title": "Policy assignments",
+        "rows": [
+          {
+            "label": "Allowed regions",
+            "value": "deny",
+            "tone": "good"
+          },
+          {
+            "label": "Require cost-center tag",
+            "value": "modify"
+          },
+          {
+            "label": "Diagnostic settings",
+            "value": "deploy if missing"
+          },
+          {
+            "label": "Compliance",
+            "value": "94%",
+            "bar": 0.94
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Backup: restore when it matters",
+      "narration": "Backup policies protect VMs, databases and file shares on a schedule, with immutable and soft-deleted backups that ransomware cannot quietly remove.",
+      "flows": [
+        {
+          "from": "res",
+          "to": "bkp",
+          "label": "nightly backup",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Assign policies at management group level so new subscriptions inherit them, and run a restore drill each quarter; a backup that has never been restored is an assumption."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Monitor collects metrics and logs and alerts on-call; Policy enforces rules on every resource; Backup protects data, proven by restore drills.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Azure Monitor overview",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "What is Azure Policy?",
+      "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "What is Azure Backup?",
+      "url": "https://learn.microsoft.com/en-us/azure/backup/backup-overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What can Azure Policy do to non-compliant resources?",
+      "options": [
+        "Nothing",
+        "Audit, deny or automatically remediate them",
+        "Delete subscriptions",
+        "Speed them up"
+      ],
+      "answer": 1,
+      "explanation": "Governance effects."
+    },
+    {
+      "question": "Why run restore drills?",
+      "options": [
+        "For fun",
+        "To prove backups actually restore",
+        "To lower costs",
+        "Required by DNS"
+      ],
+      "answer": 1,
+      "explanation": "Verified recovery."
+    }
+  ]
+}

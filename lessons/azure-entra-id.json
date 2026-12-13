@@ -1,0 +1,224 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-entra-id",
+  "title": "Microsoft Entra ID: Identity for Azure",
+  "track": "Cloud (Azure)",
+  "order": 33,
+  "summary": "Users, groups, app registrations and managed identities, plus Conditional Access and role assignments that decide who can do what.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "azure",
+    "entra id",
+    "rbac",
+    "conditional access"
+  ],
+  "objectives": [
+    "Model **identities** in Entra ID",
+    "Apply **Conditional Access**",
+    "Grant **RBAC** roles at the right scope"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Employee",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "entra",
+      "label": "Entra ID",
+      "sub": "tenant",
+      "icon": "🪪",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "ca",
+      "label": "Conditional Access",
+      "sub": "MFA · device · location",
+      "icon": "🚦",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "rbac",
+      "label": "Azure RBAC",
+      "sub": "role at scope",
+      "icon": "🔑",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "app",
+      "label": "Workload",
+      "sub": "managed identity",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "res",
+      "label": "Azure resources",
+      "icon": "☁️",
+      "kind": "external",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "ca"
+    },
+    {
+      "from": "ca",
+      "to": "entra"
+    },
+    {
+      "from": "app",
+      "to": "entra"
+    },
+    {
+      "from": "entra",
+      "to": "rbac"
+    },
+    {
+      "from": "rbac",
+      "to": "res"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Who can delete production?",
+      "narration": "An audit asks who can change production resources. The answer involves personal accounts, shared admin passwords and a forgotten service principal secret.",
+      "highlight": [
+        "res"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "One directory for people and workloads",
+      "narration": "Entra ID holds users and groups, app registrations for applications, and managed identities for Azure workloads that need no secrets at all.",
+      "keyIdea": "Every caller, **human or workload**, gets an Entra identity; **no shared passwords or stored secrets**.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "entra",
+          "label": "token via managed identity"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Conditional Access at sign-in",
+      "narration": "Policies check each sign-in: require MFA, a compliant device, or block risky locations. Admins get stricter rules than everyone else.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "ca",
+          "label": "sign in"
+        },
+        {
+          "from": "ca",
+          "to": "entra",
+          "label": "MFA ✓ device ✓"
+        }
+      ],
+      "card": {
+        "title": "Policies for admins",
+        "rows": [
+          {
+            "label": "MFA",
+            "value": "phishing-resistant"
+          },
+          {
+            "label": "Device",
+            "value": "compliant only"
+          },
+          {
+            "label": "Sessions",
+            "value": "re-auth every 4 h"
+          },
+          {
+            "label": "Legacy auth",
+            "value": "blocked",
+            "tone": "good"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "RBAC: role at a scope",
+      "narration": "Azure RBAC assigns a role (Reader, Contributor, Owner or custom) to an identity at a scope: management group, subscription, resource group or resource.",
+      "flows": [
+        {
+          "from": "entra",
+          "to": "rbac",
+          "label": "group: web-team"
+        },
+        {
+          "from": "rbac",
+          "to": "res",
+          "label": "Contributor on rg-web"
+        }
+      ],
+      "detail": "Assign roles to groups rather than individuals, at the narrowest scope that works. Privileged Identity Management adds just-in-time elevation, so nobody holds Owner permanently; they activate it for an hour with a reason and approval.",
+      "practice": {
+        "label": "In production",
+        "text": "Review role assignments quarterly with access reviews, remove standing Owner rights with PIM, and alert on new high-privilege assignments."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Entra ID identifies people and workloads, Conditional Access secures sign-ins, and RBAC grants roles at scopes, ideally just in time.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Microsoft Entra ID?",
+      "url": "https://learn.microsoft.com/en-us/entra/fundamentals/whatis",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "What is Azure RBAC?",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is an Azure RBAC assignment made of?",
+      "options": [
+        "A password and a URL",
+        "An identity, a role and a scope",
+        "A VM and a disk",
+        "A subnet"
+      ],
+      "answer": 1,
+      "explanation": "Who, what, where."
+    },
+    {
+      "question": "What does Privileged Identity Management provide?",
+      "options": [
+        "Free licences",
+        "Just-in-time, approved elevation instead of standing admin rights",
+        "Backups",
+        "DNS"
+      ],
+      "answer": 1,
+      "explanation": "JIT access."
+    }
+  ]
+}

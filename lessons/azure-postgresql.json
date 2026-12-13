@@ -1,0 +1,194 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-postgresql",
+  "title": "Azure Database for PostgreSQL",
+  "track": "Cloud (Azure)",
+  "order": 26,
+  "summary": "Managed open-source Postgres: flexible server, zone-redundant high availability, read replicas, and extensions like pgvector.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "postgresql",
+    "pgvector",
+    "high availability"
+  ],
+  "objectives": [
+    "Configure **zone-redundant HA**",
+    "Use **read replicas** wisely",
+    "Store vectors with **pgvector**"
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "App",
+      "icon": "📱",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "primary",
+      "label": "Primary",
+      "sub": "zone 1",
+      "icon": "🐘",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "standby",
+      "label": "Standby",
+      "sub": "zone 2, sync",
+      "icon": "🐘",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "replica",
+      "label": "Read replica",
+      "sub": "reports",
+      "icon": "📖",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "vec",
+      "label": "pgvector",
+      "sub": "embeddings",
+      "icon": "🧭",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "primary"
+    },
+    {
+      "from": "primary",
+      "to": "standby"
+    },
+    {
+      "from": "primary",
+      "to": "replica"
+    },
+    {
+      "from": "primary",
+      "to": "vec"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Open source, managed",
+      "narration": "A team built on Postgres and wants to keep its extensions and tooling, without running backups and failover themselves.",
+      "highlight": [
+        "app"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Zone-redundant HA",
+      "narration": "Flexible server can keep a synchronous standby in another zone. If the primary fails, the standby takes over automatically with no committed data lost.",
+      "keyIdea": "**Synchronous** standby for HA; **asynchronous** replicas for read scale.",
+      "flows": [
+        {
+          "from": "primary",
+          "to": "standby",
+          "label": "sync replication"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Offload reads",
+      "narration": "Heavy reporting queries run on a read replica so they never slow down checkout traffic on the primary.",
+      "flows": [
+        {
+          "from": "app",
+          "to": "primary",
+          "label": "writes"
+        },
+        {
+          "from": "primary",
+          "to": "replica",
+          "label": "async"
+        }
+      ],
+      "detail": "Replicas lag slightly behind the primary, usually by well under a second but more under heavy writes. Use them for reports and search pages, not for reading data a user has just written."
+    },
+    {
+      "phase": "action",
+      "title": "Vectors in the same database",
+      "narration": "The pgvector extension stores embeddings next to normal rows, so similarity search can filter by tenant or date in one SQL query.",
+      "flows": [
+        {
+          "from": "primary",
+          "to": "vec",
+          "label": "ORDER BY embedding <=> $1"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Pick Postgres with pgvector when your vector corpus is modest and needs joins with relational data; move to a dedicated search service when scale or hybrid ranking demands it."
+      },
+      "card": {
+        "title": "One query, both worlds",
+        "lines": [
+          "SELECT id, title FROM docs",
+          "WHERE tenant_id = 42",
+          "ORDER BY embedding <=> $1",
+          "LIMIT 5;"
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Flexible server gives managed Postgres with zone-redundant HA, read replicas for reporting, and extensions such as pgvector.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Azure Database for PostgreSQL flexible server",
+      "url": "https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "pgvector",
+      "url": "https://github.com/pgvector/pgvector",
+      "publisher": "GitHub"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a zone-redundant standby protect against?",
+      "options": [
+        "Slow queries",
+        "Failure of the primary or its zone",
+        "Bad SQL",
+        "High cost"
+      ],
+      "answer": 1,
+      "explanation": "HA."
+    },
+    {
+      "question": "Why not read a just-written value from a replica?",
+      "options": [
+        "Replicas are read-only",
+        "Replication lag may mean it is not there yet",
+        "It is slower",
+        "Security"
+      ],
+      "answer": 1,
+      "explanation": "Async lag."
+    }
+  ]
+}

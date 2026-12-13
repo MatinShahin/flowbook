@@ -1,0 +1,235 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-landing-zone",
+  "title": "Azure Landing Zones",
+  "track": "Cloud (Azure)",
+  "order": 37,
+  "summary": "A ready-made foundation for many teams: management groups, hub networking, shared identity, policy and logging before the first app arrives.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "azure",
+    "landing zone",
+    "management groups",
+    "hub and spoke"
+  ],
+  "objectives": [
+    "Design **management groups**",
+    "Use **hub-and-spoke** networking",
+    "Automate **subscription vending**"
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "label": "Management groups",
+      "sub": "org hierarchy",
+      "icon": "🏛️",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "platform",
+      "label": "Platform subs",
+      "sub": "identity · connectivity · logs",
+      "icon": "🧱",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "hub",
+      "label": "Hub VNet",
+      "sub": "firewall · VPN",
+      "icon": "🛡️",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "lz1",
+      "label": "App landing zone A",
+      "sub": "spoke",
+      "icon": "📦",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "lz2",
+      "label": "App landing zone B",
+      "sub": "spoke",
+      "icon": "📦",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "pol",
+      "label": "Policies",
+      "sub": "inherited",
+      "icon": "📜",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "root",
+      "to": "platform"
+    },
+    {
+      "from": "root",
+      "to": "pol"
+    },
+    {
+      "from": "pol",
+      "to": "lz1"
+    },
+    {
+      "from": "platform",
+      "to": "hub"
+    },
+    {
+      "from": "hub",
+      "to": "lz2"
+    },
+    {
+      "from": "lz1",
+      "to": "lz2"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Every team builds its own cloud",
+      "narration": "Twelve teams each created subscriptions with their own networks, logging and security settings. Connecting them, or auditing them, is now a project in itself.",
+      "highlight": [
+        "lz1",
+        "lz2"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Organise with management groups",
+      "narration": "Management groups form a hierarchy above subscriptions: platform, landing zones (corp, online), sandbox. Policies and roles assigned high up flow down.",
+      "keyIdea": "Build the **foundation once**; teams get **ready, governed** subscriptions.",
+      "flows": [
+        {
+          "from": "root",
+          "to": "pol",
+          "label": "assign at top"
+        },
+        {
+          "from": "pol",
+          "to": "lz1",
+          "label": "inherited rules"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Shared platform services",
+      "narration": "Platform subscriptions hold shared identity, central logging and the connectivity hub with firewall and VPN or ExpressRoute.",
+      "flows": [
+        {
+          "from": "root",
+          "to": "platform",
+          "label": "platform MG"
+        },
+        {
+          "from": "platform",
+          "to": "hub",
+          "label": "connectivity"
+        }
+      ],
+      "detail": "Hub-and-spoke (or Virtual WAN) networking routes spoke traffic through a central firewall, giving one place to inspect and control flows between apps, on-premises and the internet.",
+      "card": {
+        "title": "Design areas",
+        "rows": [
+          {
+            "label": "Billing & tenant",
+            "value": "enrolment"
+          },
+          {
+            "label": "Identity",
+            "value": "Entra + PIM"
+          },
+          {
+            "label": "Network",
+            "value": "hub-and-spoke"
+          },
+          {
+            "label": "Governance",
+            "value": "policy + logs"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Vend subscriptions to teams",
+      "narration": "A new team requests a landing zone. Automation creates a subscription in the right management group, peers its spoke to the hub, and applies tags and budgets.",
+      "flows": [
+        {
+          "from": "hub",
+          "to": "lz2",
+          "label": "peering"
+        },
+        {
+          "from": "lz1",
+          "to": "lz2",
+          "label": "via hub firewall"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Start from the Azure landing zone accelerators (Bicep or Terraform) rather than designing from scratch, and adapt the policy set to your regulatory needs."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Landing zones use management groups, shared platform services, hub networking and inherited policy, then vend governed subscriptions to teams.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is an Azure landing zone?",
+      "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Hub-spoke network topology",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What do management groups provide?",
+      "options": [
+        "VM sizes",
+        "A hierarchy above subscriptions for inherited policy and access",
+        "DNS records",
+        "Backups"
+      ],
+      "answer": 1,
+      "explanation": "Governance hierarchy."
+    },
+    {
+      "question": "What is subscription vending?",
+      "options": [
+        "Selling subscriptions",
+        "Automated creation of governed, connected subscriptions for teams",
+        "A billing report",
+        "A firewall rule"
+      ],
+      "answer": 1,
+      "explanation": "Self-service foundation."
+    }
+  ]
+}

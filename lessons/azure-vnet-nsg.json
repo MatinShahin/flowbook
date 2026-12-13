@@ -1,0 +1,244 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-vnet-nsg",
+  "title": "Virtual Networks, Subnets & NSGs",
+  "track": "Cloud (Azure)",
+  "order": 28,
+  "summary": "Design private address space, split it into subnets by tier, and control traffic between them with network security groups.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "azure",
+    "vnet",
+    "nsg",
+    "network security"
+  ],
+  "objectives": [
+    "Plan **address space**",
+    "Segment with **subnets**",
+    "Control traffic with **NSGs** and **Bastion**"
+  ],
+  "nodes": [
+    {
+      "id": "internet",
+      "label": "Internet",
+      "icon": "🌐",
+      "kind": "external",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "web",
+      "label": "Web subnet",
+      "sub": "10.0.1.0/24",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "appsn",
+      "label": "App subnet",
+      "sub": "10.0.2.0/24",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "data",
+      "label": "Data subnet",
+      "sub": "10.0.3.0/24",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "nsg",
+      "label": "NSG rules",
+      "sub": "allow / deny",
+      "icon": "🧱",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "bastion",
+      "label": "Bastion",
+      "sub": "admin access",
+      "icon": "🛂",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "internet",
+      "to": "web"
+    },
+    {
+      "from": "web",
+      "to": "appsn"
+    },
+    {
+      "from": "appsn",
+      "to": "data"
+    },
+    {
+      "from": "appsn",
+      "to": "nsg"
+    },
+    {
+      "from": "appsn",
+      "to": "bastion"
+    }
+  ],
+  "zones": [
+    {
+      "label": "VNet 10.0.0.0/16",
+      "nodes": [
+        "web",
+        "appsn",
+        "data",
+        "nsg",
+        "bastion"
+      ],
+      "tone": "blue"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Everything can reach everything",
+      "narration": "A three-tier app sits in one flat network. The web servers can connect straight to the database, and RDP is open to the internet.",
+      "flows": [
+        {
+          "from": "internet",
+          "to": "web",
+          "label": "RDP 3389 open",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Plan address space and subnets",
+      "narration": "A virtual network gets a private range like 10.0.0.0/16. Subnets split it by tier so each can have its own rules.",
+      "keyIdea": "Segment by **tier**, then allow only the **flows you need**.",
+      "highlight": [
+        "web",
+        "appsn",
+        "data"
+      ],
+      "detail": "Plan ranges that do not overlap with on-premises networks or other VNets you may peer with later. Overlapping address space is one of the hardest network mistakes to fix after the fact."
+    },
+    {
+      "phase": "action",
+      "title": "NSGs allow only needed flows",
+      "narration": "Network security groups hold ordered allow and deny rules. Web accepts 443 from the internet; app accepts traffic only from web; data only from app.",
+      "flows": [
+        {
+          "from": "internet",
+          "to": "web",
+          "label": "443 ✓"
+        },
+        {
+          "from": "web",
+          "to": "appsn",
+          "label": "8080 ✓"
+        },
+        {
+          "from": "appsn",
+          "to": "data",
+          "label": "1433 ✓"
+        },
+        {
+          "from": "appsn",
+          "to": "nsg",
+          "label": "evaluate rules"
+        }
+      ],
+      "card": {
+        "title": "Data subnet NSG",
+        "rows": [
+          {
+            "label": "100 allow",
+            "value": "app subnet → 1433",
+            "tone": "good"
+          },
+          {
+            "label": "200 deny",
+            "value": "web subnet → any",
+            "tone": "bad"
+          },
+          {
+            "label": "65500 deny",
+            "value": "all inbound",
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Admin access without public ports",
+      "narration": "Azure Bastion gives browser-based RDP and SSH to VMs over TLS. No VM needs a public IP or an open management port.",
+      "flows": [
+        {
+          "from": "appsn",
+          "to": "bastion",
+          "label": "secure session"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Use application security groups to write rules by role (\"web-servers\") instead of IP lists, and enable NSG flow logs or VNet flow logs to see what traffic is actually happening."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Plan non-overlapping address space, segment by tier, allow only required flows with NSGs, and use Bastion instead of public management ports.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Azure Virtual Network?",
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Network security groups",
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why plan VNet ranges that do not overlap with on-premises?",
+      "options": [
+        "Faster DNS",
+        "Overlapping ranges block peering and VPN routing later",
+        "Cheaper",
+        "Required by NSGs"
+      ],
+      "answer": 1,
+      "explanation": "Future connectivity."
+    },
+    {
+      "question": "What does Azure Bastion replace?",
+      "options": [
+        "DNS",
+        "Public IPs and open RDP/SSH ports on VMs",
+        "Load balancers",
+        "Backups"
+      ],
+      "answer": 1,
+      "explanation": "Secure admin access."
+    }
+  ]
+}

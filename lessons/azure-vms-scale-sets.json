@@ -1,0 +1,242 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-vms-scale-sets",
+  "title": "Virtual Machines & Scale Sets",
+  "track": "Cloud (Azure)",
+  "order": 20,
+  "summary": "Choose a VM size, spread instances across availability zones, and let a scale set add and remove identical VMs with demand.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "azure",
+    "virtual machines",
+    "vmss",
+    "availability zones"
+  ],
+  "objectives": [
+    "Choose **VM families**",
+    "Use **availability zones**",
+    "Autoscale with **scale sets**"
+  ],
+  "metrics": [
+    {
+      "id": "vms",
+      "label": "Instances"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "lb",
+      "label": "Load balancer",
+      "icon": "⚖️",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "z1",
+      "label": "VM, zone 1",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "z2",
+      "label": "VM, zone 2",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "z3",
+      "label": "VM, zone 3",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "vmss",
+      "label": "Scale set",
+      "sub": "rules: CPU > 70%",
+      "icon": "📏",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "img",
+      "label": "Image",
+      "sub": "golden image",
+      "icon": "💿",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "lb",
+      "to": "z1"
+    },
+    {
+      "from": "lb",
+      "to": "z2"
+    },
+    {
+      "from": "lb",
+      "to": "z3"
+    },
+    {
+      "from": "z1",
+      "to": "vmss"
+    },
+    {
+      "from": "z2",
+      "to": "vmss"
+    },
+    {
+      "from": "z3",
+      "to": "vmss"
+    },
+    {
+      "from": "vmss",
+      "to": "img"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A legacy app that needs a full OS",
+      "narration": "An order system needs Windows services and a licensed agent. It cannot run in containers yet, and Monday mornings bring three times the usual load.",
+      "highlight": [
+        "lb"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Pick a size family",
+      "narration": "VM sizes come in families: general purpose (D), memory-optimised (E), compute-optimised (F), GPU (N). Choose by the bottleneck, then right-size from real metrics.",
+      "keyIdea": "Pick the **family** by bottleneck, the **size** by measurement.",
+      "highlight": [
+        "z2"
+      ],
+      "card": {
+        "title": "Size families",
+        "rows": [
+          {
+            "label": "D-series",
+            "value": "general purpose"
+          },
+          {
+            "label": "E-series",
+            "value": "memory-heavy"
+          },
+          {
+            "label": "F-series",
+            "value": "CPU-heavy"
+          },
+          {
+            "label": "N-series",
+            "value": "GPU"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Spread across zones",
+      "narration": "Availability zones are separate datacentres in a region. Spreading VMs across three zones keeps the app up if one zone fails.",
+      "flows": [
+        {
+          "from": "lb",
+          "to": "z1",
+          "label": "traffic"
+        },
+        {
+          "from": "lb",
+          "to": "z2",
+          "label": "traffic"
+        },
+        {
+          "from": "lb",
+          "to": "z3",
+          "label": "traffic"
+        }
+      ],
+      "detail": "Zone-redundant deployments typically carry a higher availability SLA than VMs in a single zone. Data must be zone-redundant too, or a zone failure still takes the app down with its disks or database."
+    },
+    {
+      "phase": "action",
+      "title": "Scale out automatically",
+      "narration": "A Virtual Machine Scale Set creates identical VMs from one image and adds or removes them by rules on CPU, queue length or schedule.",
+      "flows": [
+        {
+          "from": "z2",
+          "to": "vmss",
+          "label": "CPU 82%"
+        },
+        {
+          "from": "vmss",
+          "to": "img",
+          "label": "add 2 VMs"
+        }
+      ],
+      "metrics": {
+        "vms": {
+          "value": "3 → 5",
+          "tone": "good"
+        }
+      },
+      "practice": {
+        "label": "In production",
+        "text": "Bake configuration into an image or apply it with cloud-init, so new instances are ready in minutes; use scheduled scale-out before the known Monday peak and metric rules for surprises."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Choose VM families by bottleneck, spread across zones, and use scale sets with images and rules for elastic, identical capacity.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Sizes for virtual machines",
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "What are Virtual Machine Scale Sets?",
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why spread VMs across availability zones?",
+      "options": [
+        "Lower price",
+        "To survive the failure of one datacentre",
+        "Faster disks",
+        "More CPUs"
+      ],
+      "answer": 1,
+      "explanation": "Zone resilience."
+    },
+    {
+      "question": "What does a scale set provide?",
+      "options": [
+        "Backups",
+        "Identical VMs added or removed automatically by rules",
+        "DNS",
+        "Firewalls"
+      ],
+      "answer": 1,
+      "explanation": "Elastic VMs."
+    }
+  ]
+}

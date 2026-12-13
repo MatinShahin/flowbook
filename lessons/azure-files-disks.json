@@ -1,0 +1,211 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-files-disks",
+  "title": "Managed Disks & Azure Files",
+  "track": "Cloud (Azure)",
+  "order": 23,
+  "summary": "Block storage for one VM versus shared file shares for many, the performance tiers, and how redundancy options protect data.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "managed disks",
+    "azure files",
+    "redundancy"
+  ],
+  "objectives": [
+    "Choose **disks** vs **files**",
+    "Pick **performance tiers**",
+    "Understand **redundancy** vs **backup**"
+  ],
+  "nodes": [
+    {
+      "id": "vm",
+      "label": "Database VM",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "disk",
+      "label": "Premium SSD",
+      "sub": "block, one VM",
+      "icon": "💽",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "apps",
+      "label": "App servers",
+      "sub": "4 VMs",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "share",
+      "label": "Azure Files",
+      "sub": "SMB / NFS share",
+      "icon": "📂",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "red",
+      "label": "Redundancy",
+      "sub": "LRS · ZRS · GRS",
+      "icon": "🛡️",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "vm",
+      "to": "disk"
+    },
+    {
+      "from": "apps",
+      "to": "share"
+    },
+    {
+      "from": "disk",
+      "to": "red"
+    },
+    {
+      "from": "share",
+      "to": "red"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Two storage needs",
+      "narration": "A database VM needs fast, low-latency storage. Four app servers need a shared folder for uploaded documents.",
+      "highlight": [
+        "vm",
+        "apps"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Disks: block storage for one VM",
+      "narration": "Managed disks attach to a VM like a local drive. Tiers range from Standard HDD to Premium SSD and Ultra Disk, with IOPS and throughput set by size or configuration.",
+      "keyIdea": "**Disks** for one machine's block storage; **Files** for shares many machines mount.",
+      "flows": [
+        {
+          "from": "vm",
+          "to": "disk",
+          "label": "random I/O"
+        }
+      ],
+      "card": {
+        "title": "Disk tiers",
+        "rows": [
+          {
+            "label": "Standard HDD",
+            "value": "backups, dev",
+            "bar": 0.15
+          },
+          {
+            "label": "Standard SSD",
+            "value": "light workloads",
+            "bar": 0.35
+          },
+          {
+            "label": "Premium SSD",
+            "value": "production DBs",
+            "bar": 0.7
+          },
+          {
+            "label": "Ultra Disk",
+            "value": "extreme IOPS",
+            "bar": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Files: managed shares",
+      "narration": "Azure Files offers SMB and NFS shares that many VMs, containers or on-premises machines can mount at once.",
+      "flows": [
+        {
+          "from": "apps",
+          "to": "share",
+          "label": "mount \\\\docs"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Choose redundancy",
+      "narration": "Locally redundant storage keeps three copies in one datacentre; zone-redundant spreads copies across zones; geo-redundant adds a copy in a paired region.",
+      "flows": [
+        {
+          "from": "disk",
+          "to": "red",
+          "label": "ZRS"
+        },
+        {
+          "from": "share",
+          "to": "red",
+          "label": "GRS"
+        }
+      ],
+      "detail": "Redundancy protects against hardware and site failures, not against mistakes. A deleted file is deleted in every copy, so backups and soft delete are still needed for recovery from human error or ransomware.",
+      "practice": {
+        "label": "In production",
+        "text": "Enable Azure Backup for disks and soft delete for file shares; snapshot before risky changes."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Use managed disks for single-VM block storage, Azure Files for shared mounts, pick redundancy by failure scope, and still keep backups.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Azure managed disk types",
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disks-types",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "What is Azure Files?",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Which suits a folder shared by several VMs?",
+      "options": [
+        "A managed disk",
+        "An Azure Files share",
+        "A VM image",
+        "A queue"
+      ],
+      "answer": 1,
+      "explanation": "Shared mounts."
+    },
+    {
+      "question": "Does geo-redundancy protect against accidental deletion?",
+      "options": [
+        "Yes, always",
+        "No, deletions replicate; backups or soft delete are needed",
+        "Only on Fridays",
+        "Only for disks"
+      ],
+      "answer": 1,
+      "explanation": "Redundancy is not backup."
+    }
+  ]
+}

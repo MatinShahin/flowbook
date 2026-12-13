@@ -1,0 +1,231 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-defender-sentinel",
+  "title": "Defender for Cloud & Microsoft Sentinel",
+  "track": "Cloud (Azure)",
+  "order": 35,
+  "summary": "Find misconfigurations and threats across subscriptions, then collect, correlate and respond to security signals in a cloud SIEM.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "azure",
+    "defender for cloud",
+    "sentinel",
+    "siem"
+  ],
+  "objectives": [
+    "Improve **security posture**",
+    "Correlate in a **SIEM**",
+    "Automate with **playbooks**"
+  ],
+  "nodes": [
+    {
+      "id": "subs",
+      "label": "Subscriptions",
+      "sub": "VMs · SQL · storage",
+      "icon": "☁️",
+      "kind": "external",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "def",
+      "label": "Defender for Cloud",
+      "sub": "posture + threats",
+      "icon": "🛡️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "sent",
+      "label": "Sentinel",
+      "sub": "SIEM + SOAR",
+      "icon": "🔭",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "m365",
+      "label": "Other sources",
+      "sub": "Entra · M365 · firewalls",
+      "icon": "📥",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "play",
+      "label": "Playbook",
+      "sub": "Logic App",
+      "icon": "🤖",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "soc",
+      "label": "SOC analyst",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "subs",
+      "to": "def"
+    },
+    {
+      "from": "def",
+      "to": "sent"
+    },
+    {
+      "from": "m365",
+      "to": "sent"
+    },
+    {
+      "from": "sent",
+      "to": "play"
+    },
+    {
+      "from": "sent",
+      "to": "soc"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Hundreds of resources, one small team",
+      "narration": "A company runs 40 subscriptions. A storage account was made public last week and nobody noticed.",
+      "highlight": [
+        "subs"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Posture: find weak spots",
+      "narration": "Defender for Cloud continuously checks resources against security benchmarks and gives a secure score with prioritised recommendations.",
+      "keyIdea": "**Posture** management prevents incidents; **threat detection** catches the ones that happen.",
+      "flows": [
+        {
+          "from": "subs",
+          "to": "def",
+          "label": "scan config"
+        }
+      ],
+      "card": {
+        "title": "Top recommendations",
+        "rows": [
+          {
+            "label": "Public storage account",
+            "value": "critical",
+            "bar": 1.0,
+            "tone": "bad"
+          },
+          {
+            "label": "MFA for owners",
+            "value": "high",
+            "bar": 0.8,
+            "tone": "bad"
+          },
+          {
+            "label": "Unpatched VMs",
+            "value": "medium",
+            "bar": 0.5
+          },
+          {
+            "label": "Secure score",
+            "value": "61%",
+            "bar": 0.61
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Threat detection to SIEM",
+      "narration": "Defender plans detect threats on servers, databases and storage. Alerts flow to Sentinel with sign-in logs, Microsoft 365 and firewall data.",
+      "flows": [
+        {
+          "from": "def",
+          "to": "sent",
+          "label": "alerts"
+        },
+        {
+          "from": "m365",
+          "to": "sent",
+          "label": "logs",
+          "kind": "data"
+        }
+      ],
+      "detail": "Sentinel correlates signals into incidents: a risky sign-in, then an unusual role assignment, then mass storage downloads become one incident instead of three unrelated alerts. Analytics rules are written in KQL and can be tuned to the environment."
+    },
+    {
+      "phase": "action",
+      "title": "Automate the response",
+      "narration": "Playbooks run automatically on incidents: disable the account, isolate the VM, open a ticket, and notify the on-call analyst.",
+      "flows": [
+        {
+          "from": "sent",
+          "to": "play",
+          "label": "incident"
+        },
+        {
+          "from": "sent",
+          "to": "soc",
+          "label": "investigate"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Start with built-in connectors and analytics rules, measure false positives weekly, and automate only well-understood responses; let humans confirm drastic actions."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Defender for Cloud improves posture and detects threats; Sentinel correlates signals into incidents and automates responses with playbooks.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Microsoft Defender for Cloud?",
+      "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "What is Microsoft Sentinel?",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/overview",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a secure score represent?",
+      "options": [
+        "Billing",
+        "How well resources follow security recommendations",
+        "Network speed",
+        "Uptime"
+      ],
+      "answer": 1,
+      "explanation": "Posture."
+    },
+    {
+      "question": "What does Sentinel add on top of individual alerts?",
+      "options": [
+        "More VMs",
+        "Correlation into incidents plus automated response",
+        "Backups",
+        "DNS"
+      ],
+      "answer": 1,
+      "explanation": "SIEM + SOAR."
+    }
+  ]
+}

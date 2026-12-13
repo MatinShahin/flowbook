@@ -1,0 +1,268 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-cost-management",
+  "title": "Cloud Cost Management (FinOps)",
+  "track": "Cloud (Azure)",
+  "order": 38,
+  "summary": "See where cloud money goes, assign it to owners, and cut waste with right-sizing, reservations, autoscale and budgets.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "azure",
+    "finops",
+    "cost management",
+    "reservations"
+  ],
+  "objectives": [
+    "Allocate cost with **tags**",
+    "Cut **waste** and **commit** wisely",
+    "Use **budgets and anomaly alerts**"
+  ],
+  "metrics": [
+    {
+      "id": "cost",
+      "label": "Monthly cloud cost"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "bill",
+      "label": "Monthly bill",
+      "sub": "$210k",
+      "icon": "🧾",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "tags",
+      "label": "Tags + scopes",
+      "sub": "team · env",
+      "icon": "🏷️",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "advisor",
+      "label": "Advisor",
+      "sub": "right-size · idle",
+      "icon": "💡",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "ri",
+      "label": "Commitments",
+      "sub": "reservations · plans",
+      "icon": "📉",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "budget",
+      "label": "Budgets + alerts",
+      "icon": "🔔",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "teams",
+      "label": "Team owners",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "bill",
+      "to": "tags"
+    },
+    {
+      "from": "tags",
+      "to": "advisor"
+    },
+    {
+      "from": "tags",
+      "to": "ri"
+    },
+    {
+      "from": "tags",
+      "to": "budget"
+    },
+    {
+      "from": "ri",
+      "to": "teams"
+    },
+    {
+      "from": "budget",
+      "to": "teams"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Nobody owns the bill",
+      "narration": "Cloud spend grew 40 percent in six months. Finance asks why; engineering says it is not their budget.",
+      "highlight": [
+        "bill"
+      ],
+      "metrics": {
+        "cost": {
+          "value": "$210k / mo",
+          "tone": "bad"
+        }
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Make cost visible and owned",
+      "narration": "Tag every resource with team and environment, enforced by policy. Cost analysis then shows spend per team, and each team sees its own numbers.",
+      "keyIdea": "**Visibility** and **ownership** come before optimisation.",
+      "flows": [
+        {
+          "from": "bill",
+          "to": "tags",
+          "label": "allocate"
+        }
+      ],
+      "card": {
+        "title": "Spend by team",
+        "rows": [
+          {
+            "label": "Data platform",
+            "value": "$78k",
+            "bar": 0.37
+          },
+          {
+            "label": "Web",
+            "value": "$51k",
+            "bar": 0.24
+          },
+          {
+            "label": "ML",
+            "value": "$46k",
+            "bar": 0.22
+          },
+          {
+            "label": "Untagged",
+            "value": "$35k",
+            "bar": 0.17,
+            "tone": "bad"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Remove waste",
+      "narration": "Advisor finds idle VMs, oversized databases and unattached disks. Dev environments shut down at night and weekends.",
+      "flows": [
+        {
+          "from": "tags",
+          "to": "advisor",
+          "label": "recommendations"
+        }
+      ],
+      "metrics": {
+        "cost": {
+          "value": "$176k / mo",
+          "tone": "neutral"
+        }
+      },
+      "detail": "Right-sizing usually comes first because it lowers the baseline that commitments are bought against. Scheduling non-production resources to run only in working hours can cut their compute cost by more than half."
+    },
+    {
+      "phase": "action",
+      "title": "Commit for steady load",
+      "narration": "Reservations and savings plans trade a one- or three-year commitment for large discounts on steady workloads.",
+      "flows": [
+        {
+          "from": "tags",
+          "to": "ri",
+          "label": "steady baseline"
+        },
+        {
+          "from": "ri",
+          "to": "teams",
+          "label": "savings shared"
+        }
+      ],
+      "metrics": {
+        "cost": {
+          "value": "$142k / mo",
+          "tone": "good"
+        }
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Budgets and alerts",
+      "narration": "Each team gets a budget with alerts at 80 and 100 percent, plus anomaly alerts for sudden spikes.",
+      "flows": [
+        {
+          "from": "tags",
+          "to": "budget",
+          "label": "per team"
+        },
+        {
+          "from": "budget",
+          "to": "teams",
+          "label": "80% reached"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Review cost in the same weekly meeting as reliability and delivery metrics; cost is an engineering metric, not only a finance report."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Tag and allocate cost to owners, remove waste, commit for steady load, and set budgets and anomaly alerts.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Microsoft Cost Management?",
+      "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "FinOps Framework",
+      "url": "https://www.finops.org/framework/",
+      "publisher": "FinOps Foundation"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What comes first in FinOps?",
+      "options": [
+        "Buying reservations",
+        "Making cost visible and assigned to owners",
+        "Deleting everything",
+        "Changing clouds"
+      ],
+      "answer": 1,
+      "explanation": "Visibility and ownership."
+    },
+    {
+      "question": "Why right-size before buying reservations?",
+      "options": [
+        "It is required",
+        "So you do not commit to paying for oversized capacity",
+        "Reservations are free",
+        "For security"
+      ],
+      "answer": 1,
+      "explanation": "Lower baseline first."
+    }
+  ]
+}

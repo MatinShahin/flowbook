@@ -1,0 +1,205 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-data-lake",
+  "title": "Azure Data Lake Storage Gen2",
+  "track": "Cloud (Azure)",
+  "order": 24,
+  "summary": "Object storage with a real folder hierarchy and fine-grained permissions, organised in bronze, silver and gold zones for analytics.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "data lake",
+    "adls gen2",
+    "medallion"
+  ],
+  "objectives": [
+    "Use **hierarchical namespace**",
+    "Organise **medallion** zones",
+    "Secure with **RBAC and ACLs**"
+  ],
+  "nodes": [
+    {
+      "id": "src",
+      "label": "Sources",
+      "sub": "apps · files · IoT",
+      "icon": "📥",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "bronze",
+      "label": "Bronze",
+      "sub": "raw, as received",
+      "icon": "🟫",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "silver",
+      "label": "Silver",
+      "sub": "cleaned, joined",
+      "icon": "⬜",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "gold",
+      "label": "Gold",
+      "sub": "business tables",
+      "icon": "🟨",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "acl",
+      "label": "Access control",
+      "sub": "RBAC + ACLs",
+      "icon": "🔐",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "src",
+      "to": "bronze"
+    },
+    {
+      "from": "bronze",
+      "to": "silver"
+    },
+    {
+      "from": "silver",
+      "to": "gold"
+    },
+    {
+      "from": "silver",
+      "to": "acl"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "A swamp, not a lake",
+      "narration": "Years of CSV exports sit in random containers. Nobody knows which files are current, and everyone has access to everything.",
+      "highlight": [
+        "src"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Hierarchical namespace",
+      "narration": "ADLS Gen2 adds real directories to Blob Storage: renaming or securing a folder is one operation, which analytics engines rely on.",
+      "keyIdea": "A data lake needs **structure** and **permissions**, not just cheap storage.",
+      "highlight": [
+        "bronze"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Bronze, silver, gold",
+      "narration": "Raw data lands untouched in bronze, is cleaned and conformed in silver, and becomes curated business tables in gold.",
+      "flows": [
+        {
+          "from": "src",
+          "to": "bronze",
+          "label": "raw files"
+        },
+        {
+          "from": "bronze",
+          "to": "silver",
+          "label": "clean + dedupe"
+        },
+        {
+          "from": "silver",
+          "to": "gold",
+          "label": "aggregate",
+          "kind": "data"
+        }
+      ],
+      "detail": "Keeping raw bronze data means you can always rebuild silver and gold when logic changes or a bug is found. Storing tables in an open format such as Delta Lake or Parquet adds schema, versioning and efficient reads.",
+      "card": {
+        "title": "Zones",
+        "rows": [
+          {
+            "label": "Bronze",
+            "value": "raw, append-only"
+          },
+          {
+            "label": "Silver",
+            "value": "validated, joined"
+          },
+          {
+            "label": "Gold",
+            "value": "ready for BI and ML"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Secure by folder",
+      "narration": "Azure RBAC grants broad roles; POSIX-style ACLs on folders give each team access only to its areas.",
+      "flows": [
+        {
+          "from": "silver",
+          "to": "acl",
+          "label": "finance: read gold/finance"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Disable shared-key access, use Entra ID identities for every engine, and add lifecycle rules that move old bronze data to cool or archive tiers."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "ADLS Gen2 adds a hierarchy and ACLs to blob storage; organise data in bronze, silver and gold, in open table formats, with folder-level security.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Introduction to Azure Data Lake Storage",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-introduction",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "What is the medallion lakehouse architecture?",
+      "url": "https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why keep raw bronze data?",
+      "options": [
+        "It is required",
+        "You can rebuild later layers when logic changes",
+        "It is faster",
+        "For colour"
+      ],
+      "answer": 1,
+      "explanation": "Reprocessing."
+    },
+    {
+      "question": "What does the hierarchical namespace add?",
+      "options": [
+        "GPUs",
+        "Real directories with atomic operations and ACLs",
+        "Email",
+        "Compute"
+      ],
+      "answer": 1,
+      "explanation": "Folder semantics."
+    }
+  ]
+}

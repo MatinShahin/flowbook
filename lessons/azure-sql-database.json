@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-sql-database",
+  "title": "Azure SQL Database",
+  "track": "Cloud (Azure)",
+  "order": 25,
+  "summary": "A fully managed SQL Server database: service tiers, automatic backups and point-in-time restore, geo-replication, and serverless compute.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "azure",
+    "sql database",
+    "paas",
+    "failover"
+  ],
+  "objectives": [
+    "Pick a **service tier**",
+    "Use **point-in-time restore**",
+    "Configure **failover groups**"
+  ],
+  "nodes": [
+    {
+      "id": "app",
+      "label": "App",
+      "sub": "managed identity",
+      "icon": "📱",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "primary",
+      "label": "Primary DB",
+      "sub": "West Europe",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "backup",
+      "label": "Backups",
+      "sub": "point-in-time",
+      "icon": "💾",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "geo",
+      "label": "Geo-secondary",
+      "sub": "North Europe",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "fog",
+      "label": "Failover group",
+      "sub": "one listener",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "fog"
+    },
+    {
+      "from": "fog",
+      "to": "primary"
+    },
+    {
+      "from": "primary",
+      "to": "backup"
+    },
+    {
+      "from": "primary",
+      "to": "geo"
+    },
+    {
+      "from": "app",
+      "to": "primary"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "No DBA, real money",
+      "narration": "A payments startup needs SQL Server reliability, but has nobody to patch servers, run backups or plan failover.",
+      "highlight": [
+        "app"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Managed by default",
+      "narration": "Azure SQL Database handles patching, high availability inside the region and automatic backups. You choose a tier: vCore or DTU, general purpose, business critical or hyperscale.",
+      "keyIdea": "Azure manages **patching, HA and backups**; you manage **schema, queries and access**.",
+      "highlight": [
+        "primary"
+      ],
+      "card": {
+        "title": "Service tiers",
+        "rows": [
+          {
+            "label": "General Purpose",
+            "value": "balanced, remote storage"
+          },
+          {
+            "label": "Business Critical",
+            "value": "local SSD, read replica"
+          },
+          {
+            "label": "Hyperscale",
+            "value": "up to 128 TB, fast scale"
+          },
+          {
+            "label": "Serverless",
+            "value": "auto-pause when idle"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Restore to a point in time",
+      "narration": "Someone runs a bad UPDATE at 14:03. The team restores a copy of the database as it was at 14:02, then copies the correct rows back.",
+      "flows": [
+        {
+          "from": "primary",
+          "to": "backup",
+          "label": "restore to 14:02",
+          "kind": "data"
+        }
+      ],
+      "detail": "Automatic backups allow point-in-time restore within the retention window, typically 7 days by default and configurable. Long-term retention keeps weekly or monthly backups for years when regulations require it."
+    },
+    {
+      "phase": "action",
+      "title": "Survive a region outage",
+      "narration": "A failover group replicates to another region and gives the app one connection name. On failover, the name points to the new primary.",
+      "flows": [
+        {
+          "from": "primary",
+          "to": "geo",
+          "label": "async replication"
+        },
+        {
+          "from": "app",
+          "to": "fog",
+          "label": "connect via listener"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Use Entra ID authentication with managed identities instead of SQL passwords, enable Microsoft Defender for SQL, and test failover-group failover during a planned window."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Azure SQL manages patching, HA and backups; choose a tier, use point-in-time restore for mistakes, and failover groups for regional outages.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Azure SQL Database?",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/sql-database-paas-overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Failover groups overview",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/failover-group-sql-db",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "How do you recover from a bad UPDATE an hour ago?",
+      "options": [
+        "Reinstall SQL",
+        "Point-in-time restore to a moment before it",
+        "Scale up",
+        "Nothing can be done"
+      ],
+      "answer": 1,
+      "explanation": "PITR."
+    },
+    {
+      "question": "What does a failover group provide?",
+      "options": [
+        "Cheaper storage",
+        "Cross-region replication with a stable connection name",
+        "More CPUs",
+        "Query tuning"
+      ],
+      "answer": 1,
+      "explanation": "Regional DR."
+    }
+  ]
+}

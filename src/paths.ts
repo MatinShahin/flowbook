@@ -126,10 +126,14 @@ export const PATHS: PathDef[] = [
   },
   {
     track: 'Cloud (Azure)',
-    blurb: 'Real cloud architectures: global routing, autoscaling, serverless pipelines and secret-free identity.',
+    blurb: 'Azure from the ground up: compute, storage, databases, networking, identity, security, data platforms, governance and cost.',
     modules: [
-      { title: 'Global and scalable apps', lessons: ['azure-front-door-failover', 'aks-autoscaling'] },
-      { title: 'Data, events and identity', lessons: ['cosmos-partitioning', 'azure-blob-tiers', 'azure-service-bus', 'azure-serverless-pipeline', 'azure-managed-identity', 'azure-private-endpoints'] },
+      { title: 'Compute', lessons: ['azure-vms-scale-sets', 'azure-app-service', 'azure-container-apps', 'aks-autoscaling', 'azure-serverless-pipeline'] },
+      { title: 'Storage and databases', lessons: ['azure-files-disks', 'azure-blob-tiers', 'azure-data-lake', 'azure-sql-database', 'azure-postgresql', 'cosmos-partitioning', 'azure-cache-redis'] },
+      { title: 'Networking and traffic', lessons: ['azure-vnet-nsg', 'azure-private-endpoints', 'azure-load-balancer-app-gateway', 'azure-front-door-failover', 'azure-service-bus'] },
+      { title: 'Identity and security', lessons: ['azure-entra-id', 'azure-managed-identity', 'azure-key-vault', 'azure-defender-sentinel'] },
+      { title: 'Data and analytics', lessons: ['azure-data-factory', 'azure-databricks-fabric'] },
+      { title: 'Governance and operations', lessons: ['azure-monitor-policy-backup', 'azure-landing-zone', 'azure-cost-management'] },
     ],
   },
   {

@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-databricks-fabric",
+  "title": "Lakehouse Analytics: Databricks & Microsoft Fabric",
+  "track": "Cloud (Azure)",
+  "order": 32,
+  "summary": "Process lake data with Spark, store it as Delta tables, and serve one copy to SQL, BI and machine learning.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "azure",
+    "databricks",
+    "fabric",
+    "lakehouse"
+  ],
+  "objectives": [
+    "Explain the **lakehouse**",
+    "Use **Delta** table features",
+    "Serve **SQL, BI and ML** from one copy"
+  ],
+  "nodes": [
+    {
+      "id": "lake",
+      "label": "OneLake / ADLS",
+      "sub": "Delta tables",
+      "icon": "🏞️",
+      "kind": "store",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "spark",
+      "label": "Spark jobs",
+      "sub": "notebooks · pipelines",
+      "icon": "⚡",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "sql",
+      "label": "SQL endpoint",
+      "sub": "analysts",
+      "icon": "🧾",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "bi",
+      "label": "Power BI",
+      "sub": "dashboards",
+      "icon": "📊",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "ml",
+      "label": "ML training",
+      "icon": "🧠",
+      "kind": "model",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "spark",
+      "to": "lake"
+    },
+    {
+      "from": "lake",
+      "to": "sql"
+    },
+    {
+      "from": "lake",
+      "to": "bi"
+    },
+    {
+      "from": "lake",
+      "to": "ml"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Five copies of the same data",
+      "narration": "Data is copied from the lake into a warehouse for SQL, again into BI extracts, and again for data science. Numbers disagree across teams.",
+      "highlight": [
+        "lake"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "One open table format",
+      "narration": "Delta Lake adds transactions, schema enforcement and time travel to Parquet files in the lake. Every engine can read the same tables.",
+      "keyIdea": "A **lakehouse** keeps **one copy** of data in open tables that many engines share.",
+      "highlight": [
+        "lake"
+      ],
+      "card": {
+        "title": "Delta Lake adds",
+        "rows": [
+          {
+            "label": "ACID transactions",
+            "value": "safe concurrent writes"
+          },
+          {
+            "label": "Schema enforcement",
+            "value": "bad rows rejected"
+          },
+          {
+            "label": "Time travel",
+            "value": "query older versions"
+          },
+          {
+            "label": "Optimise",
+            "value": "compact small files"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Transform with Spark",
+      "narration": "Spark jobs clean and join bronze data into silver and gold Delta tables, scaling across a cluster for large volumes.",
+      "flows": [
+        {
+          "from": "spark",
+          "to": "lake",
+          "label": "MERGE INTO gold.sales",
+          "kind": "data"
+        }
+      ],
+      "detail": "Spark splits data into partitions processed in parallel across many workers. Both Azure Databricks and Microsoft Fabric run Spark over Delta tables; Fabric bundles it with warehousing, real-time analytics and Power BI on a shared OneLake."
+    },
+    {
+      "phase": "action",
+      "title": "Serve every audience from the same tables",
+      "narration": "Analysts query with SQL, Power BI reads tables directly, and data scientists train models on the same gold data. Everyone sees the same numbers.",
+      "flows": [
+        {
+          "from": "lake",
+          "to": "sql",
+          "label": "SELECT"
+        },
+        {
+          "from": "lake",
+          "to": "bi",
+          "label": "direct read"
+        },
+        {
+          "from": "lake",
+          "to": "ml",
+          "label": "features"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Use a catalog (Unity Catalog or Fabric's governance) for permissions, lineage and data discovery across all engines, so security is defined once, not per tool."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "A lakehouse stores one copy in Delta tables, transforms with Spark, and serves SQL, BI and ML from the same governed data.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Microsoft Fabric?",
+      "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "What is Azure Databricks?",
+      "url": "https://learn.microsoft.com/en-us/azure/databricks/introduction/",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What problem does a lakehouse address?",
+      "options": [
+        "Slow DNS",
+        "Many inconsistent copies of the same data",
+        "GPU shortage",
+        "Email spam"
+      ],
+      "answer": 1,
+      "explanation": "One copy."
+    },
+    {
+      "question": "What does Delta Lake add to Parquet files?",
+      "options": [
+        "Images",
+        "Transactions, schema enforcement and time travel",
+        "Encryption only",
+        "Compression only"
+      ],
+      "answer": 1,
+      "explanation": "Table features."
+    }
+  ]
+}

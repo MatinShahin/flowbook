@@ -1,0 +1,225 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-data-factory",
+  "title": "Azure Data Factory Pipelines",
+  "track": "Cloud (Azure)",
+  "order": 31,
+  "summary": "Move and transform data on a schedule: linked services, datasets, copy activities, triggers and monitoring.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "data factory",
+    "etl",
+    "pipelines"
+  ],
+  "objectives": [
+    "Name Data Factory **building blocks**",
+    "Copy via **integration runtime**",
+    "Load **incrementally** and **monitor**"
+  ],
+  "nodes": [
+    {
+      "id": "src",
+      "label": "On-prem SQL",
+      "icon": "🏢",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "ir",
+      "label": "Integration runtime",
+      "sub": "self-hosted",
+      "icon": "🔌",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "adf",
+      "label": "Pipeline",
+      "sub": "copy → transform",
+      "icon": "🏭",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "lake",
+      "label": "Data lake",
+      "sub": "bronze",
+      "icon": "🏞️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "trig",
+      "label": "Trigger",
+      "sub": "nightly 02:00",
+      "icon": "⏰",
+      "kind": "tool",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "mon",
+      "label": "Monitor + alerts",
+      "icon": "📊",
+      "kind": "tool",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "src",
+      "to": "ir"
+    },
+    {
+      "from": "ir",
+      "to": "adf"
+    },
+    {
+      "from": "adf",
+      "to": "lake"
+    },
+    {
+      "from": "trig",
+      "to": "adf"
+    },
+    {
+      "from": "adf",
+      "to": "mon"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Nightly exports by hand",
+      "narration": "An analyst exports sales tables from an on-premises database every morning and uploads CSVs. When they are on holiday, the dashboards go stale.",
+      "highlight": [
+        "src"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Building blocks",
+      "narration": "Linked services hold connections, datasets describe the data, activities do the work, and pipelines chain activities together.",
+      "keyIdea": "**Orchestrate** data movement as code-reviewed pipelines, not manual exports.",
+      "highlight": [
+        "adf"
+      ],
+      "card": {
+        "title": "Data Factory parts",
+        "rows": [
+          {
+            "label": "Linked service",
+            "value": "connection"
+          },
+          {
+            "label": "Dataset",
+            "value": "table or folder"
+          },
+          {
+            "label": "Activity",
+            "value": "copy, transform, call"
+          },
+          {
+            "label": "Trigger",
+            "value": "schedule or event"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Copy securely from on-premises",
+      "narration": "A self-hosted integration runtime inside the company network reads the database and sends data out over an outbound connection; no inbound firewall hole is needed.",
+      "flows": [
+        {
+          "from": "trig",
+          "to": "adf",
+          "label": "start 02:00"
+        },
+        {
+          "from": "src",
+          "to": "ir",
+          "label": "read changed rows"
+        },
+        {
+          "from": "ir",
+          "to": "adf",
+          "label": "stream"
+        },
+        {
+          "from": "adf",
+          "to": "lake",
+          "label": "write parquet",
+          "kind": "data"
+        }
+      ],
+      "detail": "Incremental loads copy only rows changed since the last run, using a watermark column such as modified_at or change tracking. That keeps nightly runs short and puts far less load on the source system."
+    },
+    {
+      "phase": "action",
+      "title": "Monitor and alert",
+      "narration": "Every run is logged with rows copied and duration. Alerts fire on failure or when a run copies suspiciously few rows.",
+      "flows": [
+        {
+          "from": "adf",
+          "to": "mon",
+          "label": "run: 1.2 M rows"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Keep pipelines in Git with CI/CD across dev, test and prod factories; parameterise environments instead of editing pipelines in production."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Data Factory chains activities into pipelines, copies securely through integration runtimes, loads incrementally, and is monitored and version-controlled.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Azure Data Factory?",
+      "url": "https://learn.microsoft.com/en-us/azure/data-factory/introduction",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Integration runtime",
+      "url": "https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why use a self-hosted integration runtime?",
+      "options": [
+        "Faster GPUs",
+        "To reach on-premises data via an outbound connection",
+        "Cheaper storage",
+        "For dashboards"
+      ],
+      "answer": 1,
+      "explanation": "Hybrid connectivity."
+    },
+    {
+      "question": "What is an incremental load?",
+      "options": [
+        "Copying everything every night",
+        "Copying only rows changed since the last run",
+        "Deleting old data",
+        "A backup"
+      ],
+      "answer": 1,
+      "explanation": "Watermark-based."
+    }
+  ]
+}

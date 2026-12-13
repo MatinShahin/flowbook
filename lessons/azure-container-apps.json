@@ -1,0 +1,244 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-container-apps",
+  "title": "Azure Container Apps",
+  "track": "Cloud (Azure)",
+  "order": 22,
+  "summary": "Serverless containers with revisions, traffic splitting and event-driven scaling to zero, without managing Kubernetes.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "azure",
+    "container apps",
+    "serverless",
+    "keda"
+  ],
+  "objectives": [
+    "Release with **revisions** and **traffic splits**",
+    "Scale on **events** to zero",
+    "Choose **Container Apps vs AKS**"
+  ],
+  "metrics": [
+    {
+      "id": "rep",
+      "label": "Replicas"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "reg",
+      "label": "Container registry",
+      "icon": "📦",
+      "kind": "store",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "r1",
+      "label": "Revision 1",
+      "sub": "80% traffic",
+      "icon": "🟦",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "r2",
+      "label": "Revision 2",
+      "sub": "20% traffic",
+      "icon": "🟩",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "ingress",
+      "label": "Ingress",
+      "sub": "HTTPS",
+      "icon": "🚪",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "queue",
+      "label": "Service Bus queue",
+      "sub": "scale trigger",
+      "icon": "📥",
+      "kind": "queue",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "users",
+      "label": "Users",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "reg",
+      "to": "r1"
+    },
+    {
+      "from": "reg",
+      "to": "r2"
+    },
+    {
+      "from": "r1",
+      "to": "ingress"
+    },
+    {
+      "from": "r2",
+      "to": "ingress"
+    },
+    {
+      "from": "ingress",
+      "to": "users"
+    },
+    {
+      "from": "queue",
+      "to": "r1"
+    },
+    {
+      "from": "reg",
+      "to": "queue",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Kubernetes is too much",
+      "narration": "A team has five containerised services and two engineers. Running a Kubernetes cluster, its upgrades and its add-ons would take most of their time.",
+      "highlight": [
+        "reg"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Revisions and traffic splits",
+      "narration": "Each deploy creates an immutable revision. Ingress can split traffic between revisions for canary releases.",
+      "keyIdea": "**Revisions** make releases immutable and **traffic splits** make them gradual.",
+      "flows": [
+        {
+          "from": "reg",
+          "to": "r2",
+          "label": "deploy image v2"
+        },
+        {
+          "from": "r1",
+          "to": "ingress",
+          "label": "80%"
+        },
+        {
+          "from": "r2",
+          "to": "ingress",
+          "label": "20%"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Scale on events, down to zero",
+      "narration": "Built-in KEDA scalers add replicas from HTTP load, queue length or other events, and scale to zero when idle so you pay nothing.",
+      "flows": [
+        {
+          "from": "queue",
+          "to": "r1",
+          "label": "1,200 messages"
+        }
+      ],
+      "metrics": {
+        "rep": {
+          "value": "0 → 12",
+          "tone": "good"
+        }
+      },
+      "detail": "Scale-to-zero suits background workers and internal tools with bursty usage. The trade-off is a cold start on the first request after idle, so latency-sensitive APIs often keep a minimum of one replica.",
+      "card": {
+        "title": "Scale rules",
+        "rows": [
+          {
+            "label": "HTTP",
+            "value": "50 concurrent / replica"
+          },
+          {
+            "label": "Service Bus",
+            "value": "100 messages / replica"
+          },
+          {
+            "label": "Min replicas",
+            "value": "0"
+          },
+          {
+            "label": "Max replicas",
+            "value": "30"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Managed environment",
+      "narration": "Apps share an environment with a virtual network, logging and Dapr building blocks for service calls, state and pub/sub if you want them.",
+      "flows": [
+        {
+          "from": "ingress",
+          "to": "users",
+          "label": "HTTPS"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Choose Container Apps for most microservices and event workers; move to AKS when you need full Kubernetes APIs, custom operators or fine-grained node control."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Container Apps runs containers as immutable revisions with traffic splits, event-driven scaling to zero, and a managed environment.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Azure Container Apps overview",
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Set scaling rules",
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What scales Container Apps on queue length?",
+      "options": [
+        "Manual clicks",
+        "Built-in KEDA scale rules",
+        "DNS",
+        "Cron only"
+      ],
+      "answer": 1,
+      "explanation": "Event-driven scaling."
+    },
+    {
+      "question": "What is a revision?",
+      "options": [
+        "A Git commit",
+        "An immutable snapshot of a deployed container app version",
+        "A VM",
+        "A backup"
+      ],
+      "answer": 1,
+      "explanation": "Immutable deploy."
+    }
+  ]
+}

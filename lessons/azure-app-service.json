@@ -1,0 +1,199 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "azure-app-service",
+  "title": "App Service: Web Apps without Servers to Manage",
+  "track": "Cloud (Azure)",
+  "order": 21,
+  "summary": "Run web apps and APIs on a managed platform: plans, deployment slots, autoscale and built-in authentication.",
+  "level": "beginner",
+  "minutes": 4,
+  "tags": [
+    "azure",
+    "app service",
+    "paas",
+    "deployment slots"
+  ],
+  "objectives": [
+    "Understand **plans**",
+    "Release with **slots**",
+    "Use **autoscale** and **built-in auth**"
+  ],
+  "nodes": [
+    {
+      "id": "dev",
+      "label": "CI pipeline",
+      "icon": "🚀",
+      "kind": "tool",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "staging",
+      "label": "Staging slot",
+      "sub": "v2.4 warm",
+      "icon": "🧪",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "prod",
+      "label": "Production slot",
+      "sub": "v2.3",
+      "icon": "🌐",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "plan",
+      "label": "App Service plan",
+      "sub": "3 instances",
+      "icon": "🖥️",
+      "kind": "store",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "users",
+      "label": "Users",
+      "icon": "👥",
+      "kind": "actor",
+      "x": 100,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "dev",
+      "to": "staging"
+    },
+    {
+      "from": "staging",
+      "to": "prod"
+    },
+    {
+      "from": "prod",
+      "to": "plan"
+    },
+    {
+      "from": "users",
+      "to": "prod"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Deploy without downtime",
+      "narration": "A small team runs a booking site. Every deploy causes a minute of errors while the app restarts, and they patch servers by hand.",
+      "highlight": [
+        "prod"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Plans hold the compute",
+      "narration": "Apps run on an App Service plan: the VM size and instance count. Several apps can share a plan; scaling the plan scales them all.",
+      "keyIdea": "The **plan** is the compute; the **app** is your code on it.",
+      "highlight": [
+        "plan"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Deploy to a slot, then swap",
+      "narration": "CI deploys to a staging slot. It warms up and is tested, then a swap makes it production instantly. The old version stays in staging for a fast rollback.",
+      "flows": [
+        {
+          "from": "dev",
+          "to": "staging",
+          "label": "deploy v2.4"
+        },
+        {
+          "from": "staging",
+          "to": "prod",
+          "label": "swap"
+        }
+      ],
+      "detail": "A swap warms the new version on the production instances before routing traffic, so users never hit a cold start. Settings marked as slot-specific, such as a staging database connection, stay with their slot instead of moving.",
+      "card": {
+        "title": "Slots",
+        "rows": [
+          {
+            "label": "production",
+            "value": "v2.4 (after swap)",
+            "tone": "good"
+          },
+          {
+            "label": "staging",
+            "value": "v2.3 (rollback ready)"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Scale and secure",
+      "narration": "Autoscale rules add instances under load. Built-in authentication can put Entra ID or other identity providers in front of the app with no code.",
+      "flows": [
+        {
+          "from": "users",
+          "to": "prod",
+          "label": "sign in"
+        },
+        {
+          "from": "prod",
+          "to": "plan",
+          "label": "scale to 5"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Use health checks so unhealthy instances are replaced, managed identity for database access, and VNet integration plus private endpoints to keep backends off the internet."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Run apps on a plan, deploy to slots and swap for zero downtime, and use autoscale and built-in auth.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "App Service overview",
+      "url": "https://learn.microsoft.com/en-us/azure/app-service/overview",
+      "publisher": "Microsoft Learn"
+    },
+    {
+      "title": "Set up staging environments",
+      "url": "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a deployment slot swap give you?",
+      "options": [
+        "More CPUs",
+        "Zero-downtime release with instant rollback",
+        "Free SSL",
+        "A database"
+      ],
+      "answer": 1,
+      "explanation": "Warm swap."
+    },
+    {
+      "question": "What is an App Service plan?",
+      "options": [
+        "A pricing PDF",
+        "The compute (size and instance count) apps run on",
+        "A deployment script",
+        "A DNS zone"
+      ],
+      "answer": 1,
+      "explanation": "Shared compute."
+    }
+  ]
+}
