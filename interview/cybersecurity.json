@@ -1,0 +1,209 @@
+{
+ "track": "Cybersecurity",
+ "intro": "Questions for security engineering and SOC roles: cryptography, detection, response and governance.",
+ "questions": [
+  {
+   "id": "cy-sym-asym",
+   "level": "junior",
+   "q": "Why does TLS use both asymmetric and symmetric cryptography?",
+   "a": [
+    "Asymmetric cryptography solves key exchange and authentication between strangers, but it is slow. Symmetric encryption is fast for bulk data but needs a shared key.",
+    "TLS uses asymmetric methods (key exchange and certificate signatures) to agree on fresh symmetric keys, then encrypts the session symmetrically."
+   ],
+   "covers": [
+    "Explains strengths of each",
+    "Describes the hybrid handshake"
+   ],
+   "lessons": [
+    "crypto-symmetric-asymmetric",
+    "tls-13-handshake"
+   ],
+   "sources": [
+    {
+     "title": "Hybrid cryptosystem",
+     "url": "https://en.wikipedia.org/wiki/Hybrid_cryptosystem",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "cy-phishing",
+   "level": "junior",
+   "q": "How do you reduce the impact of phishing in a company?",
+   "a": [
+    "Accept that some people will click. Use phishing-resistant MFA (passkeys or security keys) so stolen passwords are not enough, email authentication (SPF, DKIM, DMARC) to reduce spoofing, and link and attachment scanning.",
+    "Make reporting easy and fast, train with realistic simulations without blame, and have a response playbook for compromised accounts."
+   ],
+   "covers": [
+    "Uses phishing-resistant MFA",
+    "Mentions email authentication and filtering",
+    "Covers reporting, training and response"
+   ],
+   "lessons": [
+    "phishing-social-engineering",
+    "email-auth-spf-dkim-dmarc"
+   ],
+   "sources": [
+    {
+     "title": "CISA: Phishing guidance",
+     "url": "https://www.cisa.gov/topics/cyber-threats-and-advisories/phishing",
+     "publisher": "CISA"
+    }
+   ]
+  },
+  {
+   "id": "cy-cvss",
+   "level": "junior",
+   "q": "Is a CVSS 9.8 vulnerability always your top priority?",
+   "a": [
+    "Not always. CVSS measures severity in general, not risk to you. Prioritise by exploitability in the wild (for example the CISA Known Exploited Vulnerabilities list or EPSS scores), whether the affected system is exposed, and what it protects.",
+    "A 7.5 on an internet-facing server that is actively exploited can matter more than a 9.8 on an isolated internal tool."
+   ],
+   "covers": [
+    "Distinguishes severity from risk",
+    "Uses exploitation data and exposure",
+    "Gives a contrasting example"
+   ],
+   "lessons": [
+    "vulnerability-management-cvss"
+   ],
+   "sources": [
+    {
+     "title": "CISA Known Exploited Vulnerabilities",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "publisher": "CISA"
+    }
+   ]
+  },
+  {
+   "id": "cy-ir",
+   "level": "mid",
+   "q": "You find signs of an attacker on a server. What are your first steps?",
+   "a": [
+    "Follow the incident response plan: declare an incident, assign roles, and preserve evidence (memory, logs, disk snapshot) before making changes. Scope the incident: which accounts, hosts and data are involved.",
+    "Contain without tipping off the attacker prematurely: isolate the host, disable compromised credentials, block known indicators. Then eradicate, recover from known-good state, and run a lessons-learned review."
+   ],
+   "covers": [
+    "Follows a plan with roles",
+    "Preserves evidence",
+    "Scopes before containing",
+    "Eradicates, recovers and reviews"
+   ],
+   "lessons": [
+    "incident-response-lifecycle"
+   ],
+   "sources": [
+    {
+     "title": "NIST SP 800-61r3",
+     "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+     "publisher": "NIST"
+    }
+   ]
+  },
+  {
+   "id": "cy-siem",
+   "level": "mid",
+   "q": "The SOC is drowning in alerts. How do you improve detection quality?",
+   "a": [
+    "Measure first: true and false positive rates per rule. Tune or retire noisy rules, add context (asset criticality, user role, threat intel) so alerts are prioritised, and correlate related signals into incidents.",
+    "Map detections to MITRE ATT&CK to find gaps, automate enrichment and routine responses with SOAR playbooks, and test detections with attack simulations."
+   ],
+   "covers": [
+    "Measures alert quality",
+    "Tunes and enriches",
+    "Correlates into incidents",
+    "Uses ATT&CK coverage and automation"
+   ],
+   "lessons": [
+    "siem-soar",
+    "mitre-attack-threat-intel",
+    "aiops-event-correlation"
+   ],
+   "sources": [
+    {
+     "title": "MITRE ATT&CK",
+     "url": "https://attack.mitre.org/",
+     "publisher": "MITRE"
+    }
+   ]
+  },
+  {
+   "id": "cy-ransomware",
+   "level": "mid",
+   "q": "What controls make a company resilient to ransomware?",
+   "a": [
+    "Prevention: patch exposed systems, phishing-resistant MFA, least privilege and no standing admin rights, EDR on endpoints. Limit spread with network segmentation and protected admin paths.",
+    "Recovery: immutable or offline backups that attackers cannot delete, tested restores, and a rehearsed response plan. The goal is that even a successful attack does not force paying."
+   ],
+   "covers": [
+    "Covers prevention controls",
+    "Limits lateral movement",
+    "Requires immutable, tested backups"
+   ],
+   "lessons": [
+    "ransomware-defense",
+    "edr-endpoint",
+    "privileged-access-management"
+   ],
+   "sources": [
+    {
+     "title": "CISA #StopRansomware Guide",
+     "url": "https://www.cisa.gov/stopransomware/ransomware-guide",
+     "publisher": "CISA"
+    }
+   ]
+  },
+  {
+   "id": "cy-pki",
+   "level": "senior",
+   "q": "Your company had an outage from an expired certificate. Design a certificate management program.",
+   "a": [
+    "Inventory every certificate (discovery scans plus CA records), assign an owner and automate issuance and renewal, for example with ACME, so renewal is routine rather than a calendar reminder.",
+    "Monitor expiry and renewal failures with alerts well in advance, shorten lifetimes to force automation, protect private keys in HSMs or managed key vaults, and plan for CA compromise or mass revocation."
+   ],
+   "covers": [
+    "Starts with discovery and ownership",
+    "Automates renewal",
+    "Monitors expiry and failures",
+    "Protects keys and plans for revocation"
+   ],
+   "lessons": [
+    "pki-certificates",
+    "azure-key-vault"
+   ],
+   "sources": [
+    {
+     "title": "RFC 8555: ACME",
+     "url": "https://www.rfc-editor.org/rfc/rfc8555",
+     "publisher": "IETF"
+    }
+   ]
+  },
+  {
+   "id": "cy-third-party",
+   "level": "senior",
+   "q": "How do you manage security risk from 300 SaaS vendors?",
+   "a": [
+    "Tier vendors by the data and access they have. Critical vendors get deeper assessments (certifications, questionnaires, contract clauses, breach notification terms); low-risk ones get a light review.",
+    "Limit what each vendor can access with least-privilege integrations and SSO, monitor continuously (security ratings, breach news), and keep an exit plan for critical ones. Reassess periodically, not only at onboarding."
+   ],
+   "covers": [
+    "Tiers vendors by risk",
+    "Matches assessment depth to tier",
+    "Limits access and monitors continuously",
+    "Plans exit and reassessment"
+   ],
+   "lessons": [
+    "third-party-risk",
+    "security-frameworks-grc"
+   ],
+   "sources": [
+    {
+     "title": "NIST Cybersecurity Framework 2.0",
+     "url": "https://www.nist.gov/cyberframework",
+     "publisher": "NIST"
+    }
+   ]
+  }
+ ]
+}

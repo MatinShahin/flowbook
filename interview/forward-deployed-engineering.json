@@ -1,0 +1,201 @@
+{
+ "track": "Forward Deployed Engineering",
+ "intro": "Questions for forward deployed, solutions and customer engineering roles.",
+ "questions": [
+  {
+   "id": "fd-role",
+   "level": "junior",
+   "q": "What does a forward deployed engineer do that a regular software engineer does not?",
+   "a": [
+    "They work inside a customer's environment and own an outcome there: discovering the real problem, integrating with the customer's data and systems, shipping a production solution and driving adoption.",
+    "They also bring field lessons back to the product team. The role combines engineering with discovery, communication and stakeholder management."
+   ],
+   "covers": [
+    "Describes customer-embedded outcome ownership",
+    "Mentions integration and adoption",
+    "Mentions feedback to product"
+   ],
+   "lessons": [
+    "fde-role"
+   ],
+   "sources": [
+    {
+     "title": "Solutions architect",
+     "url": "https://en.wikipedia.org/wiki/Solutions_architect",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-discovery",
+   "level": "junior",
+   "q": "A customer says \"we want to use AI\". What do you do in the first week?",
+   "a": [
+    "Discover before building: interview and shadow the people doing the work, map the process with timings, and find where time, cost or errors concentrate.",
+    "Agree one measurable target with the sponsor, such as reducing days to settle a claim, and confirm data access early."
+   ],
+   "covers": [
+    "Shadows users and maps the process",
+    "Finds the bottleneck",
+    "Agrees a measurable target and data access"
+   ],
+   "lessons": [
+    "fde-discovery"
+   ],
+   "sources": [
+    {
+     "title": "Contextual inquiry",
+     "url": "https://en.wikipedia.org/wiki/Contextual_inquiry",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-access",
+   "level": "junior",
+   "q": "Why is data access often the critical path in a deployment?",
+   "a": [
+    "Security reviews, approvals and network paths take weeks in large organisations, while the build may take days. Requesting access on day one, with a clear data-flow diagram and read-only scope, saves the most time."
+   ],
+   "covers": [
+    "Names approvals and reviews as slow",
+    "Recommends early, scoped requests"
+   ],
+   "lessons": [
+    "fde-data-integration"
+   ],
+   "sources": [
+    {
+     "title": "Data integration",
+     "url": "https://en.wikipedia.org/wiki/Data_integration",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-scope",
+   "level": "mid",
+   "q": "The customer wants five features in the first release. How do you respond?",
+   "a": [
+    "Propose a thin slice: one workflow for one user group that can be live and measured within weeks, chosen where the bottleneck is biggest. Write success criteria including adoption, and list the other features as later phases.",
+    "Explain the trade-off in their terms: an earlier measurable win and lower risk."
+   ],
+   "covers": [
+    "Proposes a thin slice",
+    "Defines success including adoption",
+    "Documents later phases",
+    "Frames the trade-off for the customer"
+   ],
+   "lessons": [
+    "fde-scoping-success"
+   ],
+   "sources": [
+    {
+     "title": "Minimum viable product",
+     "url": "https://en.wikipedia.org/wiki/Minimum_viable_product",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-adoption",
+   "level": "mid",
+   "q": "Your deployment is live but only 3 of 12 users use it. What do you do?",
+   "a": [
+    "Find out why by talking to non-users. Common reasons: they do not trust the output, it adds clicks, or it does not fit complex cases. Fix those (show sources, embed in their main tool, add escalation), recruit respected peers as champions, and train with real work.",
+    "Track weekly adoption alongside outcomes and report it honestly."
+   ],
+   "covers": [
+    "Investigates reasons with users",
+    "Fixes trust and workflow fit",
+    "Uses champions and in-workflow training",
+    "Tracks adoption"
+   ],
+   "lessons": [
+    "fde-change-management"
+   ],
+   "sources": [
+    {
+     "title": "Diffusion of innovations",
+     "url": "https://en.wikipedia.org/wiki/Diffusion_of_innovations",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-prod",
+   "level": "mid",
+   "q": "What turns a successful prototype into a production deployment?",
+   "a": [
+    "Single sign-on and permissions, error handling and timeouts, monitoring of usage, errors and cost, a runbook and agreed support path, a tested rollback plan, and sign-off from customer IT and security.",
+    "Then a staged rollout to a few users before everyone."
+   ],
+   "covers": [
+    "Security and permissions",
+    "Monitoring and runbooks",
+    "Support and rollback",
+    "Staged rollout"
+   ],
+   "lessons": [
+    "fde-prototype-to-production"
+   ],
+   "sources": [
+    {
+     "title": "Runbook",
+     "url": "https://en.wikipedia.org/wiki/Runbook",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-impact",
+   "level": "senior",
+   "q": "How do you prove the value of a deployment before the renewal meeting?",
+   "a": [
+    "Measure the agreed metric from system data against the baseline, use a comparison group (another region or team) to separate the effect from background change, and translate outcomes into money: hours saved times cost, or revenue protected.",
+    "Subtract running costs and present a one-page report with method and remaining uncertainties that the sponsor can forward."
+   ],
+   "covers": [
+    "Uses system data and a baseline",
+    "Uses a comparison group",
+    "Translates to money net of cost",
+    "Writes a forwardable report"
+   ],
+   "lessons": [
+    "fde-measuring-impact"
+   ],
+   "sources": [
+    {
+     "title": "Difference in differences",
+     "url": "https://en.wikipedia.org/wiki/Difference_in_differences",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-productise",
+   "level": "senior",
+   "q": "You have built similar custom code at three customers. What next?",
+   "a": [
+    "Document the pattern and bring it to product: three real instances show what varies, so the team can design one configurable feature instead of maintaining three forks.",
+    "Keep customer-specific logic in a thin layer above the core so upgrades reach everyone, and measure the reduction in setup time for the next deployment."
+   ],
+   "covers": [
+    "Brings the pattern to product with evidence",
+    "Generalises from real variation",
+    "Keeps bespoke logic separate",
+    "Measures the gain"
+   ],
+   "lessons": [
+    "fde-field-to-product"
+   ],
+   "sources": [
+    {
+     "title": "Rule of three",
+     "url": "https://en.wikipedia.org/wiki/Rule_of_three_(computer_programming)",
+     "publisher": "Wikipedia"
+    }
+   ]
+  }
+ ]
+}

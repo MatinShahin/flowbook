@@ -1,0 +1,205 @@
+{
+ "track": "Architecture & Patterns",
+ "intro": "Questions on structuring systems: monoliths and services, communication, resilience and migration.",
+ "questions": [
+  {
+   "id": "ar-micro",
+   "level": "junior",
+   "q": "When should a team move from a monolith to microservices?",
+   "a": [
+    "When team coordination is the bottleneck: many teams blocked on one release, or parts of the system with very different scaling or reliability needs. Code size alone is not a reason.",
+    "Microservices add network failures, distributed data and operational load. A well-structured modular monolith is often the better step first, with clear boundaries that can later become services."
+   ],
+   "covers": [
+    "Ties the move to organisational bottlenecks",
+    "Names the distributed costs",
+    "Suggests a modular monolith first"
+   ],
+   "lessons": [
+    "microservices-fundamentals",
+    "monolith-layered-hexagonal"
+   ],
+   "sources": [
+    {
+     "title": "Monolith First",
+     "url": "https://martinfowler.com/bliki/MonolithFirst.html",
+     "publisher": "martinfowler.com"
+    }
+   ]
+  },
+  {
+   "id": "ar-sync-async",
+   "level": "junior",
+   "q": "Should service calls be synchronous or asynchronous?",
+   "a": [
+    "Synchronous when the caller needs the answer to continue, such as checking stock before confirming. Asynchronous events for side effects that can happen later, such as emails or analytics.",
+    "Async decouples availability and absorbs spikes but adds eventual consistency, duplicates and harder debugging, so handlers must be idempotent."
+   ],
+   "covers": [
+    "Chooses per interaction",
+    "Gives an example of each",
+    "Names async costs"
+   ],
+   "lessons": [
+    "sync-vs-async-communication"
+   ],
+   "sources": [
+    {
+     "title": "Interservice communication",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/interservice-communication",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "ar-retries",
+   "level": "junior",
+   "q": "Why can retries make an outage worse?",
+   "a": [
+    "If every client retries immediately, a struggling service receives several times its normal load and cannot recover: a retry storm. Retries at several layers multiply.",
+    "Use timeouts, exponential backoff with jitter, retry budgets, and retry only idempotent operations on transient errors, at one layer."
+   ],
+   "covers": [
+    "Explains load amplification",
+    "Mentions multiplied layers",
+    "Lists backoff, jitter and budgets"
+   ],
+   "lessons": [
+    "retries-backoff-jitter"
+   ],
+   "sources": [
+    {
+     "title": "Timeouts, retries, and backoff with jitter",
+     "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+     "publisher": "Amazon Builders' Library"
+    }
+   ]
+  },
+  {
+   "id": "ar-saga",
+   "level": "mid",
+   "q": "How do you keep data consistent across services without distributed transactions?",
+   "a": [
+    "Use a saga: a sequence of local transactions, each publishing an event, with compensating actions to undo earlier steps if a later one fails (refund the payment, release the stock).",
+    "Publish events reliably with the transactional outbox, make every step idempotent, and accept that the system is eventually consistent; design the user experience for pending states."
+   ],
+   "covers": [
+    "Describes sagas with compensation",
+    "Uses the outbox for reliable events",
+    "Mentions idempotency and eventual consistency"
+   ],
+   "lessons": [
+    "saga-orchestration",
+    "transactional-outbox",
+    "two-phase-commit"
+   ],
+   "sources": [
+    {
+     "title": "Pattern: Saga",
+     "url": "https://microservices.io/patterns/data/saga.html",
+     "publisher": "microservices.io"
+    }
+   ]
+  },
+  {
+   "id": "ar-bulkhead",
+   "level": "mid",
+   "q": "One slow dependency takes down your whole API. Which patterns prevent that?",
+   "a": [
+    "Timeouts on every outbound call, bulkheads that give each dependency its own limited pool of threads or connections, and circuit breakers that fail fast after repeated failures.",
+    "Add fallbacks that degrade gracefully, such as cached or default content, so optional features fail quietly while core paths keep working."
+   ],
+   "covers": [
+    "Timeouts everywhere",
+    "Bulkheads per dependency",
+    "Circuit breakers and fallbacks"
+   ],
+   "lessons": [
+    "bulkhead-pattern",
+    "circuit-breaker"
+   ],
+   "sources": [
+    {
+     "title": "Bulkhead pattern",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "ar-event-driven",
+   "level": "mid",
+   "q": "What problems should you expect when adopting event-driven architecture?",
+   "a": [
+    "Harder visibility (nobody sees the whole flow), eventual consistency, duplicate and out-of-order events, and schema changes breaking unknown consumers.",
+    "Mitigate with distributed tracing, an event catalogue with versioned schemas and owners, idempotent consumers, and contract tests between producers and consumers."
+   ],
+   "covers": [
+    "Names visibility, consistency and ordering issues",
+    "Mentions schema evolution",
+    "Proposes tracing, catalogues and idempotency"
+   ],
+   "lessons": [
+    "event-driven-architecture",
+    "pubsub-event-streams"
+   ],
+   "sources": [
+    {
+     "title": "What do you mean by \"Event-Driven\"?",
+     "url": "https://martinfowler.com/articles/201701-event-driven.html",
+     "publisher": "martinfowler.com"
+    }
+   ]
+  },
+  {
+   "id": "ar-strangler",
+   "level": "senior",
+   "q": "You must replace a 15-year-old billing system that the business depends on. How?",
+   "a": [
+    "Avoid a big-bang rewrite. Put a routing facade in front of the legacy system and move one capability at a time to new services (the strangler fig), with the ability to route back if something goes wrong.",
+    "Plan the data carefully: change data capture or dual writes during transition, and reconciliation reports to prove old and new agree. Prioritise capabilities by value and risk, track progress visibly, and set dates to switch off legacy parts so you do not run both forever."
+   ],
+   "covers": [
+    "Uses strangler fig with a facade",
+    "Keeps changes reversible",
+    "Plans data migration and reconciliation",
+    "Sets decommission targets"
+   ],
+   "lessons": [
+    "bff-strangler-fig",
+    "change-data-capture"
+   ],
+   "sources": [
+    {
+     "title": "Strangler Fig Application",
+     "url": "https://martinfowler.com/bliki/StranglerFigApplication.html",
+     "publisher": "martinfowler.com"
+    }
+   ]
+  },
+  {
+   "id": "ar-hexagonal",
+   "level": "senior",
+   "q": "Explain hexagonal architecture and when it pays off.",
+   "a": [
+    "The domain logic sits at the centre and defines ports (interfaces) for what it needs: persistence, messaging, external services. Adapters implement those ports for specific technologies, and dependencies point inwards.",
+    "It pays off when business rules are complex and long-lived, when you need fast tests without infrastructure, or when technology choices may change. For simple CRUD services it can be unnecessary ceremony."
+   ],
+   "covers": [
+    "Describes domain, ports and adapters",
+    "Notes inward dependencies",
+    "Names when it pays off and when it does not"
+   ],
+   "lessons": [
+    "monolith-layered-hexagonal"
+   ],
+   "sources": [
+    {
+     "title": "Hexagonal architecture (Alistair Cockburn)",
+     "url": "https://alistair.cockburn.us/hexagonal-architecture/",
+     "publisher": "Alistair Cockburn"
+    }
+   ]
+  }
+ ]
+}

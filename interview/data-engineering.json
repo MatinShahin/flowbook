@@ -1,0 +1,198 @@
+{
+ "track": "Data Engineering",
+ "intro": "Questions for data engineering roles: pipelines, modelling, quality, streaming and governance.",
+ "questions": [
+  {
+   "id": "de-elt",
+   "level": "junior",
+   "q": "What is the difference between ETL and ELT?",
+   "a": [
+    "ETL transforms data before loading it into the warehouse. ELT loads raw data first and transforms it inside the warehouse or lakehouse with SQL.",
+    "ELT is common today because storage is cheap and warehouses scale; keeping raw data lets you rebuild tables when business logic changes."
+   ],
+   "covers": [
+    "Defines both orders",
+    "Explains why ELT is common now"
+   ],
+   "lessons": [
+    "data-pipeline-anatomy"
+   ],
+   "sources": [
+    {
+     "title": "Extract, load, transform",
+     "url": "https://en.wikipedia.org/wiki/Extract,_load,_transform",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "de-star",
+   "level": "junior",
+   "q": "What is a star schema?",
+   "a": [
+    "A central fact table of measurable events (sales with quantity and amount) joined to dimension tables of context (date, product, customer, store). It is simple to query and fast on analytical engines.",
+    "Always declare the grain of the fact table: what one row represents."
+   ],
+   "covers": [
+    "Defines facts and dimensions",
+    "Mentions grain"
+   ],
+   "lessons": [
+    "dimensional-modeling"
+   ],
+   "sources": [
+    {
+     "title": "Star schema",
+     "url": "https://en.wikipedia.org/wiki/Star_schema",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "de-idempotent",
+   "level": "junior",
+   "q": "Why should pipeline tasks be idempotent?",
+   "a": [
+    "Tasks get retried after failures and rerun for backfills. If rerunning appends duplicates, numbers become wrong. Idempotent tasks, for example overwriting the partition for a given date, give the same result however many times they run."
+   ],
+   "covers": [
+    "Links idempotency to retries and backfills",
+    "Gives the overwrite-partition technique"
+   ],
+   "lessons": [
+    "orchestration-dags"
+   ],
+   "sources": [
+    {
+     "title": "Apache Airflow: Best practices",
+     "url": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html",
+     "publisher": "Apache Airflow"
+    }
+   ]
+  },
+  {
+   "id": "de-cdc",
+   "level": "mid",
+   "q": "How would you keep a warehouse table in sync with a production database within minutes?",
+   "a": [
+    "Use log-based change data capture: read inserts, updates and deletes from the database log and stream them to the warehouse, applying them as upserts and deletes. It avoids heavy full extracts and captures deletes.",
+    "Start with an initial snapshot, handle schema changes, preserve ordering per key, and monitor lag."
+   ],
+   "covers": [
+    "Chooses log-based CDC",
+    "Applies upserts and deletes",
+    "Covers snapshot, schema changes and lag"
+   ],
+   "lessons": [
+    "change-data-capture"
+   ],
+   "sources": [
+    {
+     "title": "Debezium documentation",
+     "url": "https://debezium.io/documentation/",
+     "publisher": "Debezium"
+    }
+   ]
+  },
+  {
+   "id": "de-scd",
+   "level": "mid",
+   "q": "A customer moves city. How do you keep historical reports correct?",
+   "a": [
+    "Use a type 2 slowly changing dimension: close the old customer row with an end date and insert a new row with the new city. Facts join to the version valid at the time of the event, so last year's sales stay in the old city."
+   ],
+   "covers": [
+    "Names SCD type 2",
+    "Explains validity dates and joining by event time"
+   ],
+   "lessons": [
+    "dimensional-modeling"
+   ],
+   "sources": [
+    {
+     "title": "Slowly changing dimension",
+     "url": "https://en.wikipedia.org/wiki/Slowly_changing_dimension",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "de-quality",
+   "level": "mid",
+   "q": "Dashboards showed zero revenue for two days after an upstream change. How do you prevent a repeat?",
+   "a": [
+    "Agree a data contract with the producing team (schema, types, freshness, owner) and validate every batch on arrival, quarantining failures instead of loading them. Add data tests on key tables (not null, unique, ranges, volume) and freshness and volume monitoring with alerts.",
+    "Ideally, the producer's CI checks the contract so breaking changes are caught before release."
+   ],
+   "covers": [
+    "Data contracts with owners",
+    "Validation and quarantine at ingestion",
+    "Tests and observability on key tables",
+    "Producer-side checks"
+   ],
+   "lessons": [
+    "data-quality-contracts",
+    "dbt-transformations"
+   ],
+   "sources": [
+    {
+     "title": "Open Data Contract Standard",
+     "url": "https://bitol-io.github.io/open-data-contract-standard/latest/",
+     "publisher": "Bitol"
+    }
+   ]
+  },
+  {
+   "id": "de-streaming",
+   "level": "senior",
+   "q": "Design a pipeline that shows campaign clicks per minute with correct late data.",
+   "a": [
+    "Consume click events from a stream, aggregate per campaign in one-minute tumbling windows by event time, keep state in a checkpointed state store, and use watermarks to decide when a window is complete, allowing a set lateness.",
+    "Write results idempotently to a serving table; route very late events to a correction path or a batch reconciliation job. Monitor consumer lag and late-event rates."
+   ],
+   "covers": [
+    "Event-time windows with state",
+    "Watermarks and allowed lateness",
+    "Idempotent sinks and late-data path",
+    "Monitoring lag"
+   ],
+   "lessons": [
+    "streaming-pipelines",
+    "batch-vs-stream"
+   ],
+   "sources": [
+    {
+     "title": "Apache Flink: Timely stream processing",
+     "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+     "publisher": "Apache Flink"
+    }
+   ]
+  },
+  {
+   "id": "de-lakehouse",
+   "level": "senior",
+   "q": "Why choose a lakehouse with open table formats over separate lake and warehouse?",
+   "a": [
+    "One copy of data in open formats (Delta, Iceberg) with ACID transactions, schema enforcement and time travel, readable by SQL, BI and ML engines. That removes copies that drift apart and reduces cost.",
+    "Trade-offs: you must run table maintenance (compaction, vacuum), govern access centrally with a catalog, and check that every engine you need supports the format well."
+   ],
+   "covers": [
+    "One copy in open formats with ACID",
+    "Serves several engines",
+    "Names maintenance and governance trade-offs"
+   ],
+   "lessons": [
+    "lakehouse-table-formats",
+    "azure-databricks-fabric",
+    "data-governance-catalog"
+   ],
+   "sources": [
+    {
+     "title": "Delta Lake documentation",
+     "url": "https://docs.delta.io/latest/index.html",
+     "publisher": "Delta Lake"
+    }
+   ]
+  }
+ ]
+}

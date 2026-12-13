@@ -1,0 +1,213 @@
+{
+ "track": "LLM Foundations",
+ "intro": "Questions about how language models work and how to build on them with prompting and retrieval.",
+ "questions": [
+  {
+   "id": "llm-tokens",
+   "level": "junior",
+   "q": "What is a token, and why does it matter for cost and limits?",
+   "a": [
+    "A token is the unit a model reads and writes: often a word, part of a word or a punctuation mark, produced by a tokenizer such as byte-pair encoding. Common words are one token; rare words split into several.",
+    "Context limits, pricing and latency are all counted in tokens, not characters or words. Languages and formats tokenise differently, so the same content can cost more in one language or in verbose JSON."
+   ],
+   "covers": [
+    "Defines tokens as subword units",
+    "Links tokens to context limits and price",
+    "Notes that languages and formats differ"
+   ],
+   "lessons": [
+    "tokenization-bpe",
+    "context-window"
+   ],
+   "sources": [
+    {
+     "title": "Byte pair encoding",
+     "url": "https://en.wikipedia.org/wiki/Byte_pair_encoding",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "llm-temperature",
+   "level": "junior",
+   "q": "What does temperature control, and what value would you use for data extraction?",
+   "a": [
+    "The model produces a score for every possible next token. Temperature rescales those scores before sampling: low values make the most likely token dominate, high values spread probability to less likely tokens.",
+    "For extraction, classification or code, use a low temperature (around 0 to 0.3) for consistent output. Creative writing benefits from higher values. Low temperature does not make wrong answers right; it only makes them consistent."
+   ],
+   "covers": [
+    "Explains rescaling the token distribution",
+    "Recommends low temperature for extraction",
+    "Notes it does not guarantee correctness"
+   ],
+   "lessons": [
+    "temperature-sampling"
+   ],
+   "sources": [
+    {
+     "title": "Softmax function",
+     "url": "https://en.wikipedia.org/wiki/Softmax_function",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "llm-rag-why",
+   "level": "junior",
+   "q": "Why use retrieval-augmented generation instead of just asking the model?",
+   "a": [
+    "A model only knows its training data, which is frozen at a date and does not include your private documents. RAG retrieves relevant passages at question time and puts them in the prompt, so answers use current, specific information.",
+    "It also lets you cite sources, update knowledge by re-indexing instead of retraining, and apply access control by retrieving only documents the user may see."
+   ],
+   "covers": [
+    "Explains frozen training knowledge",
+    "Describes retrieving context at query time",
+    "Mentions citations, freshness or access control"
+   ],
+   "lessons": [
+    "rag-pipeline",
+    "embeddings-vector-search"
+   ],
+   "sources": [
+    {
+     "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+     "url": "https://arxiv.org/abs/2005.11401",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "llm-chunking",
+   "level": "mid",
+   "q": "Your RAG system often retrieves the wrong passages. What do you look at?",
+   "a": [
+    "Start by measuring: build a small set of questions with the passages that should be retrieved, and check recall at k. Then inspect failures.",
+    "Common causes: chunks that cut through sentences or tables, chunks too large to match precisely, missing titles and headings in the chunk text, pure vector search missing exact terms like product codes, and stale or duplicate documents.",
+    "Fixes: structure-aware chunking with overlap, adding metadata, hybrid keyword plus vector search, a reranker on the top candidates, and query rewriting for vague questions."
+   ],
+   "covers": [
+    "Measures retrieval separately with a labelled set",
+    "Names chunking and exact-term issues",
+    "Proposes hybrid search or reranking"
+   ],
+   "lessons": [
+    "chunking-strategies",
+    "hybrid-search-reranking",
+    "rag-evaluation"
+   ],
+   "sources": [
+    {
+     "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+     "url": "https://arxiv.org/abs/2312.10997",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "llm-structured",
+   "level": "mid",
+   "q": "How do you get reliable JSON out of a model for a downstream system?",
+   "a": [
+    "Give a precise schema with field types, allowed values and required fields, and use the API's structured output or tool-calling mode where available, which constrains generation to valid JSON.",
+    "Always validate against the schema in your code. On failure, retry once with the validation error in the prompt, and fall back to a safe path if it still fails. Keep the schema small and flat; deeply nested, optional-heavy schemas fail more often."
+   ],
+   "covers": [
+    "Uses a schema and structured output mode",
+    "Validates in code",
+    "Has a repair retry and fallback"
+   ],
+   "lessons": [
+    "structured-output",
+    "tool-calling"
+   ],
+   "sources": [
+    {
+     "title": "JSON Schema",
+     "url": "https://json-schema.org/",
+     "publisher": "json-schema.org"
+    }
+   ]
+  },
+  {
+   "id": "llm-attention",
+   "level": "mid",
+   "q": "Explain self-attention in a way a backend engineer would understand.",
+   "a": [
+    "Think of each token doing a lookup over all other tokens. It produces a query (\"what am I looking for?\"), and every token offers a key (\"what I contain\") and a value (\"what I pass on\"). Matching the query against all keys gives weights, and the token's new representation is the weighted sum of values.",
+    "Many attention heads run in parallel, each learning different relationships, and layers stack this many times. The cost grows with the square of the sequence length, which is why long contexts are expensive and why the key-value cache exists during generation."
+   ],
+   "covers": [
+    "Describes query, key and value",
+    "Explains weighted mixing of values",
+    "Mentions quadratic cost or the KV cache"
+   ],
+   "lessons": [
+    "attention-mechanism",
+    "kv-cache-pagedattention"
+   ],
+   "sources": [
+    {
+     "title": "Attention Is All You Need",
+     "url": "https://arxiv.org/abs/1706.03762",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "llm-long-context-vs-rag",
+   "level": "senior",
+   "q": "Models now accept a million tokens. Should we drop RAG and paste all documents in?",
+   "a": [
+    "Not as a default. Very long prompts are slow and expensive on every call, quality often drops for facts buried in the middle, and you lose per-user access control and fine-grained citations.",
+    "Long context shines when documents must be read together, such as one large contract or a codebase, especially with prompt caching for the shared prefix. RAG remains better for large, changing corpora and permission-sensitive data.",
+    "The practical answer is to measure both on your questions: retrieval with a moderate context against long context, comparing accuracy, latency and cost."
+   ],
+   "covers": [
+    "Names cost, latency and lost-in-the-middle",
+    "Mentions access control or citations",
+    "Identifies where long context fits",
+    "Proposes measuring both"
+   ],
+   "lessons": [
+    "long-context-architecture",
+    "rag-pipeline",
+    "prompt-caching"
+   ],
+   "sources": [
+    {
+     "title": "Lost in the Middle: How Language Models Use Long Contexts",
+     "url": "https://arxiv.org/abs/2307.03172",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "llm-hallucination",
+   "level": "senior",
+   "q": "How would you reduce hallucinations in a customer-facing assistant?",
+   "a": [
+    "Ground answers in retrieved sources and instruct the model to answer only from them, with citations. Allow and reward abstaining: \"I do not have that information\" is better than a fluent guess.",
+    "Measure groundedness with automated checks on a labelled set and in production sampling, improve retrieval when answers lack support, and use structured outputs or tools for facts that must be exact, such as prices or account data.",
+    "For high-stakes answers, route uncertain cases to a human, and show sources in the UI so users can verify."
+   ],
+   "covers": [
+    "Uses grounding with citations",
+    "Allows abstention",
+    "Measures groundedness",
+    "Uses tools or humans for high-stakes facts"
+   ],
+   "lessons": [
+    "hallucination-grounding",
+    "rag-evaluation",
+    "azure-content-safety"
+   ],
+   "sources": [
+    {
+     "title": "A Survey on Hallucination in Large Language Models",
+     "url": "https://arxiv.org/abs/2311.05232",
+     "publisher": "arXiv"
+    }
+   ]
+  }
+ ]
+}

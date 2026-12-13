@@ -1,0 +1,197 @@
+{
+ "track": "SDLC & ADLC",
+ "intro": "Questions on how software and AI agents are planned, built, tested, released and operated.",
+ "questions": [
+  {
+   "id": "sl-requirements",
+   "level": "junior",
+   "q": "What makes a requirement good?",
+   "a": [
+    "It describes a user need in testable terms, with acceptance criteria such as Given/When/Then, and includes how well the system must work (performance, availability, accessibility, privacy), not only what it does.",
+    "It is small enough to deliver and verify, and traceable to tests."
+   ],
+   "covers": [
+    "Testable with acceptance criteria",
+    "Includes non-functional requirements",
+    "Small and traceable"
+   ],
+   "lessons": [
+    "requirements-engineering"
+   ],
+   "sources": [
+    {
+     "title": "Given When Then",
+     "url": "https://martinfowler.com/bliki/GivenWhenThen.html",
+     "publisher": "martinfowler.com"
+    }
+   ]
+  },
+  {
+   "id": "sl-pyramid",
+   "level": "junior",
+   "q": "What is the testing pyramid?",
+   "a": [
+    "Many fast unit tests at the base, fewer integration tests in the middle, and a small number of slow end-to-end tests at the top. It keeps feedback fast and the suite reliable while still testing the whole system."
+   ],
+   "covers": [
+    "Describes the three layers and their proportions",
+    "Explains speed and reliability"
+   ],
+   "lessons": [
+    "testing-pyramid"
+   ],
+   "sources": [
+    {
+     "title": "The Practical Test Pyramid",
+     "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+     "publisher": "martinfowler.com"
+    }
+   ]
+  },
+  {
+   "id": "sl-review",
+   "level": "junior",
+   "q": "What makes code review effective?",
+   "a": [
+    "Small, well-described changes, automation for style and tests so humans focus on design, correctness and risk, and quick turnaround. Reviewers ask questions rather than impose preferences, and authors explain the why."
+   ],
+   "covers": [
+    "Small PRs with context",
+    "Automates style checks",
+    "Focuses humans on design and risk"
+   ],
+   "lessons": [
+    "code-review"
+   ],
+   "sources": [
+    {
+     "title": "Google engineering practices: code review",
+     "url": "https://google.github.io/eng-practices/review/",
+     "publisher": "Google"
+    }
+   ]
+  },
+  {
+   "id": "sl-adr",
+   "level": "mid",
+   "q": "Why write architecture decision records?",
+   "a": [
+    "They capture the context, options, decision and consequences of significant choices in a short document stored with the code. New team members understand why the system looks as it does, and the team avoids re-arguing settled decisions or repeating rejected options."
+   ],
+   "covers": [
+    "Describes ADR contents",
+    "Explains onboarding and decision history value"
+   ],
+   "lessons": [
+    "software-design-architecture"
+   ],
+   "sources": [
+    {
+     "title": "Documenting Architecture Decisions",
+     "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
+     "publisher": "Michael Nygard"
+    }
+   ]
+  },
+  {
+   "id": "sl-adlc-diff",
+   "level": "mid",
+   "q": "How does developing an AI agent differ from developing a normal service?",
+   "a": [
+    "Requirements become behaviours with acceptable rates, tests become evaluation suites measured statistically, and prompts, tools and models are versioned and released like code.",
+    "Operations add quality monitoring, sample reviews and feeding production failures back into evaluations. Autonomy is increased gradually as evidence accumulates."
+   ],
+   "covers": [
+    "Behaviours and rates instead of exact specs",
+    "Evaluation suites alongside tests",
+    "Versioned prompts and quality monitoring",
+    "Gradual autonomy"
+   ],
+   "lessons": [
+    "sdlc-vs-adlc",
+    "agentops"
+   ],
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "sl-agile",
+   "level": "mid",
+   "q": "What is a sprint goal and why does it matter?",
+   "a": [
+    "A one-sentence outcome the sprint aims to deliver, such as \"customers can reset their password without calling support\". It lets the team make trade-offs during the sprint while staying aligned, instead of treating the backlog as a fixed list of tickets."
+   ],
+   "covers": [
+    "Defines an outcome-focused goal",
+    "Explains its role in trade-offs"
+   ],
+   "lessons": [
+    "agile-sprint"
+   ],
+   "sources": [
+    {
+     "title": "The Scrum Guide",
+     "url": "https://scrumguides.org/scrum-guide.html",
+     "publisher": "scrumguides.org"
+    }
+   ]
+  },
+  {
+   "id": "sl-agentops",
+   "level": "senior",
+   "q": "An agent's success rate dropped quietly over three weeks. How should the team have caught it, and how do they fix it now?",
+   "a": [
+    "Trace every run, monitor outcome and process metrics such as success, escalations and steps per run by version, and review graded samples daily with alerts on drops. A jump in steps per run often comes first.",
+    "Now: compare traces before and after the drop, look for changed prompts, tools, models or knowledge sources, reproduce failing cases in the evaluation suite, fix, and add those cases as regressions. Treat future knowledge changes as releases."
+   ],
+   "covers": [
+    "Tracing and metrics by version",
+    "Sample reviews with alerts",
+    "Diagnoses via changes and traces",
+    "Adds regression cases"
+   ],
+   "lessons": [
+    "agentops",
+    "llm-observability",
+    "prompt-regression-testing"
+   ],
+   "sources": [
+    {
+     "title": "OpenTelemetry semantic conventions for GenAI",
+     "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+     "publisher": "OpenTelemetry"
+    }
+   ]
+  },
+  {
+   "id": "sl-delivery-metrics",
+   "level": "senior",
+   "q": "How do you measure whether an engineering team delivers well?",
+   "a": [
+    "Use delivery metrics such as the DORA measures: deployment frequency, lead time for changes, change failure rate and time to restore service. Combine them with reliability (SLOs) and developer experience surveys.",
+    "Use metrics to find bottlenecks, not to rank individuals, and look at trends over time."
+   ],
+   "covers": [
+    "Names the DORA metrics",
+    "Adds reliability and developer experience",
+    "Warns against misuse"
+   ],
+   "lessons": [
+    "ci-cd-pipeline",
+    "slo-error-budget"
+   ],
+   "sources": [
+    {
+     "title": "DORA research",
+     "url": "https://dora.dev/research/",
+     "publisher": "DORA"
+    }
+   ]
+  }
+ ]
+}

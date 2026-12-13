@@ -1,0 +1,214 @@
+{
+ "track": "AI Quality & Safety",
+ "intro": "Questions on evaluating AI systems, defending them against attacks and governing them responsibly.",
+ "questions": [
+  {
+   "id": "qs-eval-basics",
+   "level": "junior",
+   "q": "Why is testing an LLM feature different from testing normal code?",
+   "a": [
+    "Outputs vary between runs and there are many acceptable answers, so a single exact assertion does not work. You evaluate on a set of representative cases and measure pass rates and scores.",
+    "Deterministic parts, such as parsers, tools and guardrails, still get ordinary unit tests. The model's behaviour is judged statistically, with code checks, LLM judges and human review."
+   ],
+   "covers": [
+    "Explains non-determinism and many valid answers",
+    "Uses evaluation sets and rates",
+    "Keeps unit tests for deterministic parts"
+   ],
+   "lessons": [
+    "eval-gates",
+    "probabilistic-testing-passk"
+   ],
+   "sources": [
+    {
+     "title": "OpenAI Evals",
+     "url": "https://github.com/openai/evals",
+     "publisher": "GitHub"
+    }
+   ]
+  },
+  {
+   "id": "qs-judge",
+   "level": "junior",
+   "q": "What are the risks of using an LLM as a judge?",
+   "a": [
+    "Judges can prefer longer answers, the first option shown, or text in their own style, and they can be confidently wrong on facts.",
+    "Mitigate with a clear rubric, randomised order in comparisons, a different model from the one being judged, and calibration against human labels before trusting the scores."
+   ],
+   "covers": [
+    "Names verbosity, position or self-preference bias",
+    "Uses rubrics and randomised order",
+    "Calibrates against humans"
+   ],
+   "lessons": [
+    "llm-as-judge",
+    "human-evaluation"
+   ],
+   "sources": [
+    {
+     "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+     "url": "https://arxiv.org/abs/2306.05685",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "qs-injection-types",
+   "level": "junior",
+   "q": "What is the difference between direct and indirect prompt injection?",
+   "a": [
+    "Direct injection comes from the user typing instructions to override the system, such as \"ignore previous instructions\". Indirect injection hides instructions in content the model reads, like a web page, email or document.",
+    "Indirect injection is more dangerous for agents because the user may be innocent and the attack arrives through data the agent was asked to process."
+   ],
+   "covers": [
+    "Defines both correctly",
+    "Explains why indirect is riskier for agents"
+   ],
+   "lessons": [
+    "prompt-injection",
+    "indirect-prompt-injection"
+   ],
+   "sources": [
+    {
+     "title": "Not what you've signed up for: Indirect Prompt Injection",
+     "url": "https://arxiv.org/abs/2302.12173",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "qs-passk",
+   "level": "mid",
+   "q": "An agent succeeds 80% of the time per attempt. Is that good enough for a customer-facing task?",
+   "a": [
+    "It depends on how users experience it. If each customer gets one attempt, 20 percent fail. If a task needs three successful steps in a row, success drops to about 51 percent (0.8 cubed).",
+    "Report pass^k for consistency-critical tasks and pass@k only when a human or checker can pick the best of several attempts. Pair the rate with what happens on failure: a safe fallback or human handoff changes the risk."
+   ],
+   "covers": [
+    "Computes compounding over repeated or chained attempts",
+    "Distinguishes pass@k and pass^k",
+    "Considers fallbacks on failure"
+   ],
+   "lessons": [
+    "probabilistic-testing-passk",
+    "deterministic-fallbacks"
+   ],
+   "sources": [
+    {
+     "title": "τ-bench",
+     "url": "https://arxiv.org/abs/2406.12045",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "qs-regression",
+   "level": "mid",
+   "q": "How do you stop a prompt change from silently breaking things?",
+   "a": [
+    "Version prompts with the code and run an evaluation suite on every change, comparing old and new per case. Tag must-pass cases (safety, legal wording, key flows) and block merges on any regression there, regardless of the average.",
+    "Grow the suite from production failures, and release prompt changes behind canaries with online metrics."
+   ],
+   "covers": [
+    "Versions prompts and runs evals in CI",
+    "Compares per case and gates on must-pass cases",
+    "Grows the suite from production"
+   ],
+   "lessons": [
+    "prompt-regression-testing",
+    "eval-gates"
+   ],
+   "sources": [
+    {
+     "title": "promptfoo documentation",
+     "url": "https://www.promptfoo.dev/docs/intro/",
+     "publisher": "promptfoo"
+    }
+   ]
+  },
+  {
+   "id": "qs-privacy",
+   "level": "mid",
+   "q": "Legal asks whether customer data can be sent to an LLM provider. What do you find out and do?",
+   "a": [
+    "Map the data flow: what data, which endpoint and region, provider retention, whether data is used for training, who can access logs, and any human review. Check contracts and data processing terms.",
+    "Minimise what is sent (redact or mask personal data the task does not need), use regional deployments, set short retention on your own logs, and document it so legal can approve with evidence."
+   ],
+   "covers": [
+    "Maps data flow, region and retention",
+    "Checks training use and contracts",
+    "Minimises and redacts data",
+    "Documents for approval"
+   ],
+   "lessons": [
+    "ai-privacy-data-residency",
+    "pii-redaction"
+   ],
+   "sources": [
+    {
+     "title": "GDPR Article 5",
+     "url": "https://gdpr-info.eu/art-5-gdpr/",
+     "publisher": "gdpr-info.eu"
+    }
+   ]
+  },
+  {
+   "id": "qs-governance",
+   "level": "senior",
+   "q": "Your company has 40 AI use cases and the EU AI Act applies. Where do you start?",
+   "a": [
+    "Build an inventory of every use case with owner, purpose, data and users. Classify each by risk under the Act: prohibited practices, high-risk uses such as hiring or credit decisions, limited-risk uses with transparency duties, and minimal risk.",
+    "For high-risk systems, put in place risk management, data governance, technical documentation, logging, human oversight and accuracy testing. Embed the checks into the delivery process so new use cases are tiered before launch, using frameworks such as NIST AI RMF or ISO/IEC 42001 to organise the work."
+   ],
+   "covers": [
+    "Starts with an inventory",
+    "Classifies by AI Act risk tiers",
+    "Lists high-risk obligations",
+    "Embeds governance in delivery"
+   ],
+   "lessons": [
+    "ai-governance-frameworks",
+    "ai-risk-management"
+   ],
+   "sources": [
+    {
+     "title": "EU AI Act",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "publisher": "EUR-Lex"
+    },
+    {
+     "title": "NIST AI RMF",
+     "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+     "publisher": "NIST"
+    }
+   ]
+  },
+  {
+   "id": "qs-redteam",
+   "level": "senior",
+   "q": "Plan a red-team exercise for a new AI assistant before launch.",
+   "a": [
+    "Start from a threat model: who might misuse it, what harms matter most for this product (data leakage, harmful advice, injection through documents, abusive content), and what tools it can call.",
+    "Combine hand-crafted attacks by people who know the domain with automated attack generation at scale. Score findings by severity, fix the important ones, and accept or mitigate the rest with a named owner.",
+    "Turn successful attacks into regression tests and repeat the exercise after major model, prompt or tool changes."
+   ],
+   "covers": [
+    "Begins with a product-specific threat model",
+    "Mixes manual and automated attacks",
+    "Triages by severity with owners",
+    "Adds regressions and repeats"
+   ],
+   "lessons": [
+    "red-teaming",
+    "jailbreak-defense"
+   ],
+   "sources": [
+    {
+     "title": "Microsoft AI Red Team",
+     "url": "https://learn.microsoft.com/en-us/security/ai-red-team/",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  }
+ ]
+}

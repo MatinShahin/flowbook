@@ -44,3 +44,14 @@ test('every lesson shows further reading, an updated date and a report link', as
   await src.locator('.report-link').dispatchEvent('click');
   await expect(src.locator('.report-link')).toHaveAttribute('href', /issues\/new\?title=Correction/);
 });
+
+test('interview and glossary have real addresses that open the app page', async ({ page }) => {
+  await page.goto('/interview/cybersecurity/');
+  await expect(page.locator('.iv-q').first()).toBeVisible();
+  await expect(page).toHaveTitle(/Cybersecurity interview questions/);
+  await page.goto('/glossary/');
+  await expect(page.locator('.gl-search')).toBeVisible();
+  const sitemap = await (await page.request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain('/interview/system-design/');
+  expect(sitemap).toContain('/glossary/');
+});

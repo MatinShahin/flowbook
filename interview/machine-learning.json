@@ -1,0 +1,220 @@
+{
+ "track": "Machine Learning",
+ "intro": "Core ML questions asked in data science and ML engineering interviews: fitting, evaluating and debugging models.",
+ "questions": [
+  {
+   "id": "ml-overfitting",
+   "level": "junior",
+   "q": "Your model scores 99% on training data and 71% on the test set. What is happening and what do you try first?",
+   "a": [
+    "The model is overfitting: it has learned details and noise specific to the training set that do not generalise. The gap between training and test performance is the signal.",
+    "First checks: make sure the test set is truly separate (no leakage, no duplicates across splits). Then reduce capacity or add regularisation: fewer features, shallower trees, L2 penalties, dropout, early stopping. More training data, or data augmentation, often helps most.",
+    "Use a validation set or cross-validation to tune these choices, and touch the test set only once at the end, otherwise you overfit to it too."
+   ],
+   "covers": [
+    "Names overfitting and the train/test gap",
+    "Checks for leakage before tuning",
+    "Lists regularisation or more data as fixes",
+    "Keeps the test set for a final check only"
+   ],
+   "lessons": [
+    "overfitting-train-test"
+   ],
+   "sources": [
+    {
+     "title": "Overfitting",
+     "url": "https://en.wikipedia.org/wiki/Overfitting",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-precision-recall",
+   "level": "junior",
+   "q": "When would you optimise for recall rather than precision?",
+   "a": [
+    "Recall is the share of real positives you catch; precision is the share of your positive predictions that are right. You favour recall when missing a positive is expensive, such as fraud, disease screening or security alerts, and a human can review false alarms.",
+    "You favour precision when acting on a false positive is costly, such as blocking a real customer's card or sending a spam label on an important email.",
+    "In practice you pick the decision threshold from the costs of each error, and report both numbers, or the precision-recall curve, rather than accuracy alone, especially on imbalanced data."
+   ],
+   "covers": [
+    "Defines both metrics correctly",
+    "Ties the choice to the cost of each error type",
+    "Mentions the threshold as the lever",
+    "Warns that accuracy misleads on imbalanced data"
+   ],
+   "lessons": [
+    "classification-metrics"
+   ],
+   "sources": [
+    {
+     "title": "Precision and recall",
+     "url": "https://en.wikipedia.org/wiki/Precision_and_recall",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-gradient-descent",
+   "level": "junior",
+   "q": "Explain gradient descent and what the learning rate does.",
+   "a": [
+    "Gradient descent minimises a loss function by repeatedly moving the model's parameters a small step in the direction that reduces the loss fastest, which is the negative gradient.",
+    "The learning rate sets the step size. Too large and the loss oscillates or diverges; too small and training is slow or stalls. Mini-batch variants estimate the gradient from a sample of data each step, which is faster and adds helpful noise.",
+    "Optimisers such as Adam adapt the step per parameter, and schedules such as warm-up and decay change the rate over training."
+   ],
+   "covers": [
+    "Describes stepping against the gradient",
+    "Explains both failure modes of the learning rate",
+    "Mentions mini-batches or adaptive optimisers"
+   ],
+   "lessons": [
+    "linear-regression-gradient-descent",
+    "neural-network-backprop"
+   ],
+   "sources": [
+    {
+     "title": "Gradient descent",
+     "url": "https://en.wikipedia.org/wiki/Gradient_descent",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-leakage",
+   "level": "mid",
+   "q": "What is data leakage? Give two realistic examples.",
+   "a": [
+    "Leakage is when information that would not be available at prediction time gets into training, so offline metrics look great and production performance collapses.",
+    "Example one: a churn model uses \"number of support calls in the month\" computed over the whole month, including days after the prediction date. Example two: normalising or imputing using statistics from the full dataset before splitting, so test-set information leaks into training.",
+    "Prevent it with time-based splits, point-in-time feature computation, fitting preprocessing only on training folds, and a sceptical review of any feature that seems too good."
+   ],
+   "covers": [
+    "Defines leakage as future or test information in training",
+    "Gives a temporal example",
+    "Gives a preprocessing example",
+    "Names prevention steps such as time splits"
+   ],
+   "lessons": [
+    "feature-engineering",
+    "feature-store"
+   ],
+   "sources": [
+    {
+     "title": "Leakage (machine learning)",
+     "url": "https://en.wikipedia.org/wiki/Leakage_(machine_learning)",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-imbalanced",
+   "level": "mid",
+   "q": "Only 0.5% of transactions are fraud. How do you train and evaluate a model?",
+   "a": [
+    "Accuracy is useless here: predicting \"not fraud\" always scores 99.5%. Evaluate with precision, recall, PR-AUC and the business cost at a chosen threshold.",
+    "For training, use class weights or resampling (undersample the majority, oversample or synthesise the minority) on the training split only. Tree ensembles with class weights are a strong baseline.",
+    "Split by time to mimic production, calibrate probabilities if they drive decisions, and monitor because fraud patterns drift quickly."
+   ],
+   "covers": [
+    "Rejects accuracy as the metric",
+    "Uses PR-AUC or cost-based evaluation",
+    "Applies weighting or resampling to training data only",
+    "Mentions time splits or drift"
+   ],
+   "lessons": [
+    "classification-metrics",
+    "data-drift"
+   ],
+   "sources": [
+    {
+     "title": "Precision and recall",
+     "url": "https://en.wikipedia.org/wiki/Precision_and_recall",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-trees-vs-nn",
+   "level": "mid",
+   "q": "For a tabular dataset with 50 columns and 200,000 rows, would you start with gradient-boosted trees or a neural network?",
+   "a": [
+    "Start with gradient-boosted trees. On tabular data they are usually as good or better than neural networks, need little preprocessing, handle mixed types and missing values, and train quickly.",
+    "They also give feature importance for explanation. A neural network makes more sense with very large data, unstructured inputs like text or images, or when you need learned embeddings shared with other models.",
+    "Either way, begin with a simple baseline and a fixed validation set so improvements are real."
+   ],
+   "covers": [
+    "Recommends boosted trees for tabular data",
+    "Gives reasons: little preprocessing, speed, strong accuracy",
+    "Names when neural networks win"
+   ],
+   "lessons": [
+    "decision-trees-forests",
+    "neural-network-backprop"
+   ],
+   "sources": [
+    {
+     "title": "Why do tree-based models still outperform deep learning on tabular data?",
+     "url": "https://arxiv.org/abs/2207.08815",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "ml-production-drop",
+   "level": "senior",
+   "q": "A model that tested well loses 10 points of accuracy a month after launch. How do you investigate?",
+   "a": [
+    "Separate the possible causes. Data drift: the input distribution changed (new customer segment, new device). Concept drift: the relationship changed (new fraud tactics). Pipeline bugs: a feature is computed differently in serving than in training, or an upstream column changed units.",
+    "Compare feature distributions between training data and recent production data, check the feature pipeline for training-serving skew, and slice performance by segment and time to see where the drop concentrates.",
+    "Fixes follow the cause: repair the pipeline, retrain on recent data, or add features. Then add monitoring on input distributions and delayed labels, and a retraining trigger, so the next drift is caught early."
+   ],
+   "covers": [
+    "Distinguishes data drift, concept drift and pipeline bugs",
+    "Checks training-serving skew",
+    "Slices performance to localise the drop",
+    "Proposes monitoring and retraining triggers"
+   ],
+   "lessons": [
+    "data-drift",
+    "mlops-lifecycle",
+    "feature-store"
+   ],
+   "sources": [
+    {
+     "title": "Concept drift",
+     "url": "https://en.wikipedia.org/wiki/Concept_drift",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-recsys-design",
+   "level": "senior",
+   "q": "Design a product recommendation system for an online shop with 2 million products.",
+   "a": [
+    "Use two stages. Candidate retrieval quickly narrows 2 million products to a few hundred per user, using embeddings from collaborative filtering, co-purchase graphs and popular items. Ranking then scores those candidates with a richer model using user, item and context features.",
+    "Handle cold start with content features and popularity, add business rules (stock, diversity, no repeats), and log impressions and clicks as training data.",
+    "Evaluate offline with ranking metrics such as recall at k and NDCG, then decide with online A/B tests on clicks, conversion and revenue, watching for feedback loops that only recommend what was already popular."
+   ],
+   "covers": [
+    "Splits retrieval and ranking",
+    "Addresses cold start",
+    "Uses offline ranking metrics and online A/B tests",
+    "Mentions feedback loops or business rules"
+   ],
+   "lessons": [
+    "recommender-systems",
+    "embeddings-vector-search",
+    "online-evals-ab"
+   ],
+   "sources": [
+    {
+     "title": "Recommender system",
+     "url": "https://en.wikipedia.org/wiki/Recommender_system",
+     "publisher": "Wikipedia"
+    }
+   ]
+  }
+ ]
+}

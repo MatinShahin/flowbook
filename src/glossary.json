@@ -1,0 +1,1287 @@
+[
+{
+"term": "A/B test",
+"def": "An experiment that randomly splits users between two versions and compares an outcome metric to decide which is better.",
+"lesson": "online-evals-ab"
+},
+{
+"term": "Acceptance criteria",
+"def": "Specific, testable conditions a feature must meet to be considered done, often written as Given/When/Then.",
+"lesson": "requirements-engineering"
+},
+{
+"term": "Access token",
+"def": "A short-lived credential a client presents to an API to prove it is allowed to call it.",
+"lesson": "oauth-pkce"
+},
+{
+"term": "ACID",
+"def": "Atomicity, consistency, isolation and durability: the guarantees that make database transactions all-or-nothing and safe under concurrency.",
+"lesson": "two-phase-commit"
+},
+{
+"term": "Adapter (LoRA)",
+"def": "A small set of trainable weights added to a frozen model so it can be fine-tuned cheaply.",
+"lesson": "lora-fine-tuning"
+},
+{
+"term": "ADR",
+"def": "Architecture decision record: a short document capturing the context, options, decision and consequences of an important design choice.",
+"lesson": "software-design-architecture"
+},
+{
+"term": "Agent",
+"def": "An AI system that decides its own next steps toward a goal, calling tools and observing results in a loop.",
+"lesson": "agent-loop"
+},
+{
+"term": "Agent card",
+"def": "A published description of an agent's skills, endpoint and authentication, used for discovery in the A2A protocol.",
+"lesson": "a2a-protocol"
+},
+{
+"term": "Alert fatigue",
+"def": "When on-call engineers receive so many alerts, many unimportant, that they start missing the ones that matter.",
+"lesson": "aiops-event-correlation"
+},
+{
+"term": "Amortised cost",
+"def": "The average cost of an operation over a long sequence, even if a few individual operations are expensive.",
+"lesson": "dynamic-arrays"
+},
+{
+"term": "API gateway",
+"def": "A single entry point in front of services that handles authentication, rate limiting and routing.",
+"lesson": "service-discovery-gateway"
+},
+{
+"term": "Attention",
+"def": "The mechanism that lets each token in a transformer weigh and combine information from every other token.",
+"lesson": "attention-mechanism"
+},
+{
+"term": "Autoscaling",
+"def": "Automatically adding or removing capacity based on load metrics such as CPU or queue length.",
+"lesson": "aks-autoscaling"
+},
+{
+"term": "Availability",
+"def": "The share of time a system works for its users, often expressed in nines such as 99.9 percent.",
+"lesson": "availability-nines"
+},
+{
+"term": "Backfill",
+"def": "Rerunning a pipeline for past dates to fill in or correct historical data.",
+"lesson": "orchestration-dags"
+},
+{
+"term": "Backoff",
+"def": "Waiting longer between successive retries so a struggling service gets time to recover.",
+"lesson": "retries-backoff-jitter"
+},
+{
+"term": "Backpressure",
+"def": "Signalling upstream to slow down when a component cannot keep up, instead of letting queues grow without limit.",
+"lesson": "backpressure-load-shedding"
+},
+{
+"term": "Backtracking",
+"def": "Building a solution one choice at a time and undoing choices that cannot lead to a valid answer.",
+"lesson": "backtracking"
+},
+{
+"term": "Barge-in",
+"def": "A user interrupting a voice agent mid-sentence, which should make the agent stop speaking and listen.",
+"lesson": "realtime-voice-agents"
+},
+{
+"term": "Batch inference",
+"def": "Running a model over many records at once on a schedule, rather than per request.",
+"lesson": "model-serving-batch-realtime"
+},
+{
+"term": "BFF",
+"def": "Backend for frontend: a thin backend shaped for one specific client, such as the mobile app.",
+"lesson": "bff-strangler-fig"
+},
+{
+"term": "Big O",
+"def": "Notation describing how an algorithm's work grows as its input grows, ignoring constant factors.",
+"lesson": "big-o-complexity"
+},
+{
+"term": "Binary search",
+"def": "Finding an item in sorted data by repeatedly halving the search range.",
+"lesson": "binary-search"
+},
+{
+"term": "Bloom filter",
+"def": "A compact structure that answers \"definitely not present\" or \"probably present\" for set membership.",
+"lesson": "bloom-filter"
+},
+{
+"term": "Blue-green deployment",
+"def": "Running the new version beside the old one and switching all traffic at once, with instant switch-back.",
+"lesson": "blue-green-deployment"
+},
+{
+"term": "BPE",
+"def": "Byte-pair encoding: a tokenization method that builds a vocabulary of frequent character sequences.",
+"lesson": "tokenization-bpe"
+},
+{
+"term": "Bulkhead",
+"def": "Isolating resources per dependency so one failing dependency cannot exhaust shared capacity.",
+"lesson": "bulkhead-pattern"
+},
+{
+"term": "Cache hit rate",
+"def": "The share of requests answered from the cache without reaching the slower source.",
+"lesson": "cache-aside"
+},
+{
+"term": "Cache stampede",
+"def": "Many requests missing the cache at once, often when a hot key expires, and overloading the database.",
+"lesson": "cache-stampede-invalidation"
+},
+{
+"term": "Cache-aside",
+"def": "A caching pattern where the application checks the cache, and on a miss reads the database and fills the cache.",
+"lesson": "cache-aside"
+},
+{
+"term": "Canary release",
+"def": "Sending a small share of real traffic to a new version and watching metrics before rolling out further.",
+"lesson": "canary-release"
+},
+{
+"term": "CAP theorem",
+"def": "During a network partition, a distributed system must choose between consistency and availability.",
+"lesson": "consistency-models"
+},
+{
+"term": "CDC",
+"def": "Change data capture: streaming inserts, updates and deletes from a database's log to other systems.",
+"lesson": "change-data-capture"
+},
+{
+"term": "CDN",
+"def": "Content delivery network: servers near users that cache and serve content to cut latency.",
+"lesson": "cdn-edge-caching"
+},
+{
+"term": "Certificate authority",
+"def": "A trusted organisation that signs certificates binding names to public keys.",
+"lesson": "pki-certificates"
+},
+{
+"term": "Chaos engineering",
+"def": "Deliberately injecting failures in a controlled way to test that a system stays healthy.",
+"lesson": "chaos-engineering"
+},
+{
+"term": "Chunking",
+"def": "Splitting documents into smaller passages so they can be embedded and retrieved precisely.",
+"lesson": "chunking-strategies"
+},
+{
+"term": "CI/CD",
+"def": "Continuous integration and delivery: automatically building, testing and releasing every change.",
+"lesson": "ci-cd-pipeline"
+},
+{
+"term": "Circuit breaker",
+"def": "A switch that stops calling a failing dependency for a while and fails fast instead of waiting.",
+"lesson": "circuit-breaker"
+},
+{
+"term": "Collaborative filtering",
+"def": "Recommending items based on what similar users liked, without understanding the items themselves.",
+"lesson": "recommender-systems"
+},
+{
+"term": "Compensating action",
+"def": "A step that undoes an earlier step in a saga, such as refunding a payment.",
+"lesson": "saga-orchestration"
+},
+{
+"term": "Concept drift",
+"def": "When the relationship between inputs and the target changes, so a model's learned patterns become wrong.",
+"lesson": "data-drift"
+},
+{
+"term": "Conditional Access",
+"def": "Microsoft Entra policies that decide at sign-in whether to allow access, require MFA or block it.",
+"lesson": "azure-entra-id"
+},
+{
+"term": "Confusion matrix",
+"def": "A table counting true positives, false positives, true negatives and false negatives.",
+"lesson": "classification-metrics"
+},
+{
+"term": "Consistent hashing",
+"def": "Placing servers and keys on a ring so adding a server moves only a small share of keys.",
+"lesson": "consistent-hashing"
+},
+{
+"term": "Container",
+"def": "A packaged application with its dependencies, isolated from others while sharing the host kernel.",
+"lesson": "containers-vs-vms"
+},
+{
+"term": "Context engineering",
+"def": "Deciding what instructions, facts and tool results go into a model's context for each call.",
+"lesson": "context-engineering"
+},
+{
+"term": "Context window",
+"def": "The maximum amount of text, measured in tokens, a model can consider at once.",
+"lesson": "context-window"
+},
+{
+"term": "Continuous batching",
+"def": "Adding and removing sequences from a GPU batch at every generation step to keep the hardware busy.",
+"lesson": "continuous-batching"
+},
+{
+"term": "Continuous training",
+"def": "Automatically retraining a model when new data arrives or drift is detected.",
+"lesson": "ml-cicd-ct"
+},
+{
+"term": "CORS",
+"def": "Cross-origin resource sharing: the browser mechanism that lets a server allow requests from other origins.",
+"lesson": "cors-preflight"
+},
+{
+"term": "CQRS",
+"def": "Separating the model that handles writes from the models that serve reads.",
+"lesson": "cqrs-event-sourcing"
+},
+{
+"term": "Critical path",
+"def": "The longest chain of dependent tasks in a schedule; any delay on it delays the whole project.",
+"lesson": "critical-path"
+},
+{
+"term": "CSRF",
+"def": "Cross-site request forgery: tricking a browser into sending an authenticated request the user did not intend.",
+"lesson": "csrf"
+},
+{
+"term": "CVSS",
+"def": "Common Vulnerability Scoring System: a standard 0 to 10 severity score for vulnerabilities.",
+"lesson": "vulnerability-management-cvss"
+},
+{
+"term": "DAG",
+"def": "Directed acyclic graph: tasks with dependencies and no cycles, used to order pipeline steps.",
+"lesson": "orchestration-dags"
+},
+{
+"term": "Data contract",
+"def": "An agreement from a data producer about schema, quality and freshness of the data it publishes.",
+"lesson": "data-quality-contracts"
+},
+{
+"term": "Data drift",
+"def": "When the distribution of a model's input data changes from what it was trained on.",
+"lesson": "data-drift"
+},
+{
+"term": "Data lake",
+"def": "Storage that keeps large volumes of raw and processed data as files, usually in object storage.",
+"lesson": "azure-data-lake"
+},
+{
+"term": "Data leakage",
+"def": "Information unavailable at prediction time leaking into training, making offline results look too good.",
+"lesson": "feature-engineering"
+},
+{
+"term": "Dead-letter queue",
+"def": "A queue where messages that repeatedly fail processing are moved for inspection.",
+"lesson": "azure-service-bus"
+},
+{
+"term": "Decision tree",
+"def": "A model that predicts by asking a sequence of yes or no questions about the input features.",
+"lesson": "decision-trees-forests"
+},
+{
+"term": "Defence in depth",
+"def": "Layering several independent security controls so one failure does not expose everything.",
+"lesson": "jailbreak-defense"
+},
+{
+"term": "Delta Lake",
+"def": "An open table format that adds transactions, schema enforcement and time travel to files in a data lake.",
+"lesson": "lakehouse-table-formats"
+},
+{
+"term": "Deployment slot",
+"def": "A separate live copy of an App Service app used to stage and swap releases with no downtime.",
+"lesson": "azure-app-service"
+},
+{
+"term": "Diffusion model",
+"def": "A generative model that creates images by gradually removing noise from random input.",
+"lesson": "diffusion-models"
+},
+{
+"term": "Dimension table",
+"def": "A table of descriptive context, such as product or customer, used to slice facts in a star schema.",
+"lesson": "dimensional-modeling"
+},
+{
+"term": "Distillation",
+"def": "Training a small student model to imitate a larger teacher model's outputs.",
+"lesson": "knowledge-distillation"
+},
+{
+"term": "DKIM",
+"def": "DomainKeys Identified Mail: a signature that proves an email was sent by the domain and not altered.",
+"lesson": "email-auth-spf-dkim-dmarc"
+},
+{
+"term": "DMARC",
+"def": "A DNS policy telling receivers what to do with mail that fails SPF and DKIM checks.",
+"lesson": "email-auth-spf-dkim-dmarc"
+},
+{
+"term": "DNS",
+"def": "The Domain Name System, which translates names like example.com into IP addresses.",
+"lesson": "dns-resolution"
+},
+{
+"term": "Docker layer",
+"def": "A cached, read-only filesystem step in a container image, created by one build instruction.",
+"lesson": "docker-image-layers"
+},
+{
+"term": "DPO",
+"def": "Direct preference optimisation: training a model directly on pairs of preferred and rejected answers.",
+"lesson": "rlhf-dpo"
+},
+{
+"term": "Drift (infrastructure)",
+"def": "Real infrastructure differing from what is declared in code because of manual changes.",
+"lesson": "terraform-state-drift"
+},
+{
+"term": "Dynamic programming",
+"def": "Solving problems by combining stored answers to overlapping smaller subproblems.",
+"lesson": "dynamic-programming"
+},
+{
+"term": "Earned value",
+"def": "The budgeted value of the work actually completed, used to measure schedule and cost performance.",
+"lesson": "earned-value"
+},
+{
+"term": "Edit distance",
+"def": "The minimum number of insertions, deletions and substitutions to turn one string into another.",
+"lesson": "dp-grid-interval"
+},
+{
+"term": "EDR",
+"def": "Endpoint detection and response: software that monitors devices for threats and can isolate them.",
+"lesson": "edr-endpoint"
+},
+{
+"term": "Embedding",
+"def": "A list of numbers representing meaning, so similar texts or images have nearby vectors.",
+"lesson": "embeddings-vector-search"
+},
+{
+"term": "Erasure coding",
+"def": "Splitting data into chunks plus parity so it can be rebuilt after losing some chunks.",
+"lesson": "object-storage-design"
+},
+{
+"term": "Error budget",
+"def": "The amount of unreliability an SLO allows over a period, used to balance releases against stability.",
+"lesson": "slo-error-budget"
+},
+{
+"term": "ETag",
+"def": "An HTTP header identifying a version of a resource, used to check whether a cached copy is still valid.",
+"lesson": "http-status-headers-caching"
+},
+{
+"term": "Evaluation set",
+"def": "A fixed collection of test cases used to measure model or agent quality consistently.",
+"lesson": "eval-gates"
+},
+{
+"term": "Event sourcing",
+"def": "Storing every change as an immutable event and deriving current state by replaying them.",
+"lesson": "cqrs-event-sourcing"
+},
+{
+"term": "Event-driven architecture",
+"def": "Services publish facts about what happened, and other services react without direct calls.",
+"lesson": "event-driven-architecture"
+},
+{
+"term": "Eventual consistency",
+"def": "Replicas may briefly disagree but converge to the same value if writes stop.",
+"lesson": "consistency-models"
+},
+{
+"term": "Exponential backoff",
+"def": "Doubling the wait between retries, usually with a cap and random jitter.",
+"lesson": "retries-backoff-jitter"
+},
+{
+"term": "Fact table",
+"def": "A table of measurable events, such as sales, at the centre of a star schema.",
+"lesson": "dimensional-modeling"
+},
+{
+"term": "Fan-out",
+"def": "Sending one piece of work to many recipients or workers in parallel.",
+"lesson": "agent-routing-fanout"
+},
+{
+"term": "Feature flag",
+"def": "A switch that turns code paths on or off at runtime without deploying.",
+"lesson": "feature-flags"
+},
+{
+"term": "Feature store",
+"def": "A system that defines and serves model features consistently for training and production.",
+"lesson": "feature-store"
+},
+{
+"term": "Fencing token",
+"def": "An increasing number attached to a lock lease so stale holders cannot overwrite newer work.",
+"lesson": "distributed-locks"
+},
+{
+"term": "Few-shot prompting",
+"def": "Including a few worked examples in a prompt to show the model the expected format and behaviour.",
+"lesson": "prompt-engineering"
+},
+{
+"term": "Fine-tuning",
+"def": "Further training a pretrained model on specific data to change its behaviour.",
+"lesson": "full-fine-tuning"
+},
+{
+"term": "Firewall",
+"def": "A control that allows or blocks network traffic according to rules.",
+"lesson": "firewall-waf"
+},
+{
+"term": "Forward deployed engineer",
+"def": "An engineer embedded with a customer who builds and ships solutions in the customer's environment.",
+"lesson": "fde-role"
+},
+{
+"term": "Front Door",
+"def": "Azure's global edge service for routing, caching and protecting web traffic.",
+"lesson": "azure-front-door-failover"
+},
+{
+"term": "Garbage in, garbage out",
+"def": "The principle that a model trained on poor data produces poor results.",
+"lesson": "what-is-ml"
+},
+{
+"term": "GitOps",
+"def": "Managing infrastructure by declaring desired state in Git and letting an agent reconcile the system to it.",
+"lesson": "gitops-reconcile"
+},
+{
+"term": "Golden path",
+"def": "An opinionated, supported way to build a common kind of service, offered by a platform team.",
+"lesson": "platform-engineering-idp"
+},
+{
+"term": "Gradient descent",
+"def": "Training by repeatedly adjusting parameters in the direction that reduces the loss.",
+"lesson": "linear-regression-gradient-descent"
+},
+{
+"term": "GraphQL",
+"def": "An API query language where clients ask for exactly the fields they need in one request.",
+"lesson": "graphql-vs-rest"
+},
+{
+"term": "Groundedness",
+"def": "Whether every claim in a generated answer is supported by the provided sources.",
+"lesson": "hallucination-grounding"
+},
+{
+"term": "gRPC",
+"def": "A remote procedure call framework using Protocol Buffers over HTTP/2.",
+"lesson": "grpc-protobuf"
+},
+{
+"term": "Guardrail",
+"def": "A check around an AI system that blocks unsafe inputs, outputs or actions.",
+"lesson": "guardrails-human-approval"
+},
+{
+"term": "Hallucination",
+"def": "A fluent, confident model output that is not supported by facts or sources.",
+"lesson": "hallucination-grounding"
+},
+{
+"term": "Hash table",
+"def": "A structure that maps keys to array slots with a hash function for fast lookups.",
+"lesson": "hash-table"
+},
+{
+"term": "Health check",
+"def": "A regular probe that tells a load balancer or orchestrator whether an instance can serve traffic.",
+"lesson": "load-balancing"
+},
+{
+"term": "Heap",
+"def": "A tree where every parent is smaller (or larger) than its children, giving fast access to the minimum.",
+"lesson": "heap-priority-queue"
+},
+{
+"term": "Hexagonal architecture",
+"def": "Putting domain logic at the centre with ports, and plugging technologies in through adapters.",
+"lesson": "monolith-layered-hexagonal"
+},
+{
+"term": "HIPAA",
+"def": "The US law that protects health information and sets security rules for those who handle it.",
+"lesson": "hipaa-compliance-architecture"
+},
+{
+"term": "Horizontal scaling",
+"def": "Adding more machines to share load, rather than making one machine bigger.",
+"lesson": "scaling-up-vs-out"
+},
+{
+"term": "Hot key",
+"def": "A single key that receives far more traffic than others, overloading its shard or cache node.",
+"lesson": "database-sharding"
+},
+{
+"term": "HTTP/3",
+"def": "The version of HTTP that runs over QUIC instead of TCP.",
+"lesson": "http-versions"
+},
+{
+"term": "Hybrid search",
+"def": "Combining keyword search with vector search and merging the results.",
+"lesson": "hybrid-search-reranking"
+},
+{
+"term": "IaC",
+"def": "Infrastructure as code: declaring servers, networks and services in version-controlled files.",
+"lesson": "terraform-plan-apply"
+},
+{
+"term": "Idempotency",
+"def": "The property that doing an operation twice has the same effect as doing it once.",
+"lesson": "payment-idempotency"
+},
+{
+"term": "Idempotency key",
+"def": "A unique key sent with a request so the server can recognise and ignore retries.",
+"lesson": "payment-idempotency"
+},
+{
+"term": "IDS / IPS",
+"def": "Intrusion detection and prevention systems that spot, and can block, malicious network traffic.",
+"lesson": "ids-ips-ndr"
+},
+{
+"term": "Incident commander",
+"def": "The person who coordinates an incident response: roles, decisions and communication.",
+"lesson": "incident-management-postmortems"
+},
+{
+"term": "Ingress",
+"def": "The Kubernetes object, and controller, that routes external HTTP traffic to services.",
+"lesson": "k8s-services-ingress"
+},
+{
+"term": "Inverted index",
+"def": "A map from each word to the documents containing it, used by search engines.",
+"lesson": "inverted-index-search"
+},
+{
+"term": "JWT",
+"def": "JSON Web Token: a signed token carrying claims such as user identity and expiry.",
+"lesson": "jwt-validation"
+},
+{
+"term": "k-means",
+"def": "A clustering algorithm that groups points around k centres by repeated assignment and update.",
+"lesson": "k-means-clustering"
+},
+{
+"term": "Kafka partition",
+"def": "An ordered, append-only log that is one slice of a Kafka topic.",
+"lesson": "kafka-partitions"
+},
+{
+"term": "Kanban",
+"def": "A visual flow method with columns for work stages and limits on work in progress.",
+"lesson": "kanban-wip"
+},
+{
+"term": "Key Vault",
+"def": "Azure's service for storing secrets, encryption keys and certificates.",
+"lesson": "azure-key-vault"
+},
+{
+"term": "Kill switch",
+"def": "A control that lets a named owner disable a feature immediately if it causes harm.",
+"lesson": "responsible-ai-launch"
+},
+{
+"term": "KV cache",
+"def": "Stored keys and values of earlier tokens, reused so generation does not recompute them.",
+"lesson": "kv-cache-pagedattention"
+},
+{
+"term": "Lakehouse",
+"def": "An architecture keeping one copy of data in open table formats for SQL, BI and ML.",
+"lesson": "azure-databricks-fabric"
+},
+{
+"term": "Landing zone",
+"def": "A pre-built cloud foundation of subscriptions, networking, identity and policy for many teams.",
+"lesson": "azure-landing-zone"
+},
+{
+"term": "Latency percentile",
+"def": "A latency value below which a given share of requests fall, such as p99.",
+"lesson": "latency-percentiles"
+},
+{
+"term": "Lead time",
+"def": "The time from a change being committed to it running in production.",
+"lesson": "ci-cd-pipeline"
+},
+{
+"term": "Lease",
+"def": "A lock that expires automatically after a set time unless renewed.",
+"lesson": "distributed-locks"
+},
+{
+"term": "Least privilege",
+"def": "Giving every identity only the permissions it needs, and nothing more.",
+"lesson": "cloud-iam"
+},
+{
+"term": "LLM-as-a-judge",
+"def": "Using a language model with a rubric to grade the outputs of another model.",
+"lesson": "llm-as-judge"
+},
+{
+"term": "Load balancer",
+"def": "A component that spreads incoming requests across several servers.",
+"lesson": "load-balancing"
+},
+{
+"term": "Load shedding",
+"def": "Deliberately rejecting some requests during overload to keep the rest working.",
+"lesson": "backpressure-load-shedding"
+},
+{
+"term": "LoRA",
+"def": "Low-rank adaptation: fine-tuning by training small matrices beside frozen model weights.",
+"lesson": "lora-fine-tuning"
+},
+{
+"term": "LRU",
+"def": "Least recently used: an eviction policy that removes the item unused for the longest time.",
+"lesson": "lru-cache"
+},
+{
+"term": "LSM tree",
+"def": "A storage structure that buffers writes in memory and flushes sorted files, favouring write speed.",
+"lesson": "btree-vs-lsm"
+},
+{
+"term": "Managed identity",
+"def": "An Azure-managed identity for a resource that lets it get tokens without stored secrets.",
+"lesson": "azure-managed-identity"
+},
+{
+"term": "MapReduce",
+"def": "Processing data by mapping over pieces in parallel and reducing the partial results.",
+"lesson": "story-orchard-mapreduce"
+},
+{
+"term": "MCP",
+"def": "Model Context Protocol: an open standard for connecting AI applications to tools and data.",
+"lesson": "mcp-architecture"
+},
+{
+"term": "Memoisation",
+"def": "Caching the results of function calls so repeated calls return instantly.",
+"lesson": "dynamic-programming"
+},
+{
+"term": "Microservices",
+"def": "An architecture of small, independently deployable services organised around business capabilities.",
+"lesson": "microservices-fundamentals"
+},
+{
+"term": "MITRE ATT&CK",
+"def": "A public knowledge base of attacker tactics and techniques used to plan detections.",
+"lesson": "mitre-attack-threat-intel"
+},
+{
+"term": "Mixture of experts",
+"def": "A model where a router activates only a few expert sub-networks for each token.",
+"lesson": "mixture-of-experts"
+},
+{
+"term": "Model registry",
+"def": "A catalogue of model versions with metadata, stages and approvals.",
+"lesson": "model-registry"
+},
+{
+"term": "mTLS",
+"def": "Mutual TLS: both sides of a connection present certificates and verify each other.",
+"lesson": "zero-trust-mtls"
+},
+{
+"term": "Multi-factor authentication",
+"def": "Proving identity with more than one kind of evidence, such as a password plus a device.",
+"lesson": "phishing-social-engineering"
+},
+{
+"term": "NAT",
+"def": "Network address translation, letting many private devices share one public IP address.",
+"lesson": "nat-ip-routing"
+},
+{
+"term": "NSG",
+"def": "Network security group: Azure rules that allow or deny traffic to subnets and network interfaces.",
+"lesson": "azure-vnet-nsg"
+},
+{
+"term": "OAuth 2.0",
+"def": "A framework for granting apps limited access to resources on a user's behalf.",
+"lesson": "oauth-pkce"
+},
+{
+"term": "Object storage",
+"def": "Storage for files as objects with keys and metadata, built for massive scale.",
+"lesson": "object-storage-design"
+},
+{
+"term": "Observability",
+"def": "Understanding a system's internal state from its metrics, logs and traces.",
+"lesson": "observability-traces"
+},
+{
+"term": "OCR",
+"def": "Optical character recognition: turning images of text into machine-readable text.",
+"lesson": "document-ai-ocr"
+},
+{
+"term": "OpenTelemetry",
+"def": "An open standard and toolkit for collecting traces, metrics and logs.",
+"lesson": "aiops-ingestion-normalization"
+},
+{
+"term": "Outbox pattern",
+"def": "Writing an event to a table in the same transaction as the data change, then publishing it.",
+"lesson": "transactional-outbox"
+},
+{
+"term": "Overfitting",
+"def": "When a model learns training data too closely and performs poorly on new data.",
+"lesson": "overfitting-train-test"
+},
+{
+"term": "p99",
+"def": "The 99th percentile latency: 99 percent of requests are faster than this value.",
+"lesson": "latency-percentiles"
+},
+{
+"term": "PagedAttention",
+"def": "Managing the KV cache in fixed-size blocks, like virtual memory, to avoid waste.",
+"lesson": "kv-cache-pagedattention"
+},
+{
+"term": "Partition key",
+"def": "The field that decides which partition or shard stores each item.",
+"lesson": "cosmos-partitioning"
+},
+{
+"term": "pass@k",
+"def": "The chance that at least one of k attempts succeeds.",
+"lesson": "probabilistic-testing-passk"
+},
+{
+"term": "Passkey",
+"def": "A phishing-resistant credential based on a key pair stored on the user's device.",
+"lesson": "webauthn-passkeys"
+},
+{
+"term": "Penetration test",
+"def": "An authorised simulated attack to find exploitable weaknesses.",
+"lesson": "penetration-testing"
+},
+{
+"term": "PII",
+"def": "Personally identifiable information, such as names, emails and phone numbers.",
+"lesson": "pii-redaction"
+},
+{
+"term": "PKCE",
+"def": "Proof Key for Code Exchange: protects the OAuth authorisation code flow against stolen codes.",
+"lesson": "oauth-pkce"
+},
+{
+"term": "PKI",
+"def": "Public key infrastructure: the certificates, authorities and processes that establish trust online.",
+"lesson": "pki-certificates"
+},
+{
+"term": "Postmortem",
+"def": "A written review after an incident covering what happened, why, and what will change.",
+"lesson": "incident-management-postmortems"
+},
+{
+"term": "Precision",
+"def": "Of all items predicted positive, the share that really are positive.",
+"lesson": "classification-metrics"
+},
+{
+"term": "Prefill",
+"def": "The first phase of LLM inference, processing the whole prompt in parallel.",
+"lesson": "llm-inference-serving"
+},
+{
+"term": "Prefix sum",
+"def": "A running total array that answers any range sum in constant time.",
+"lesson": "prefix-sums"
+},
+{
+"term": "Private endpoint",
+"def": "A private IP address in your network that connects to a cloud service.",
+"lesson": "azure-private-endpoints"
+},
+{
+"term": "Prompt caching",
+"def": "Reusing the model's work on a repeated prompt prefix to cut latency and cost.",
+"lesson": "prompt-caching"
+},
+{
+"term": "Prompt injection",
+"def": "Text that tries to override an AI system's instructions, directly or hidden in content it reads.",
+"lesson": "prompt-injection"
+},
+{
+"term": "Pub/sub",
+"def": "Publishing messages to a topic that delivers a copy to every subscriber.",
+"lesson": "pubsub-event-streams"
+},
+{
+"term": "QLoRA",
+"def": "Fine-tuning LoRA adapters on top of a base model loaded in 4-bit precision.",
+"lesson": "qlora-peft"
+},
+{
+"term": "Quantization",
+"def": "Storing model numbers in fewer bits to save memory and speed up inference.",
+"lesson": "quantization"
+},
+{
+"term": "QUIC",
+"def": "A transport protocol over UDP with built-in encryption and independent streams.",
+"lesson": "udp-ports-quic"
+},
+{
+"term": "Quorum",
+"def": "The minimum number of replicas that must agree for a read or write to succeed.",
+"lesson": "replication-quorum"
+},
+{
+"term": "RACI",
+"def": "A matrix of who is Responsible, Accountable, Consulted and Informed for each task.",
+"lesson": "raci-stakeholders"
+},
+{
+"term": "Raft",
+"def": "A consensus algorithm that elects a leader and replicates an ordered log by majority.",
+"lesson": "raft-consensus"
+},
+{
+"term": "RAG",
+"def": "Retrieval-augmented generation: retrieving relevant documents and giving them to a model to answer.",
+"lesson": "rag-pipeline"
+},
+{
+"term": "Ransomware",
+"def": "Malware that encrypts or steals data and demands payment.",
+"lesson": "ransomware-defense"
+},
+{
+"term": "Rate limiting",
+"def": "Capping how many requests a client may make in a period.",
+"lesson": "token-bucket-rate-limit"
+},
+{
+"term": "RBAC",
+"def": "Role-based access control: granting permissions through roles assigned to identities.",
+"lesson": "story-museum-access"
+},
+{
+"term": "ReAct",
+"def": "An agent pattern that alternates reasoning steps with tool actions and observations.",
+"lesson": "react-planning"
+},
+{
+"term": "Read replica",
+"def": "A copy of a database that serves reads, updated asynchronously from the primary.",
+"lesson": "azure-postgresql"
+},
+{
+"term": "Recall",
+"def": "Of all real positives, the share the model found.",
+"lesson": "classification-metrics"
+},
+{
+"term": "Red teaming",
+"def": "Systematically attacking a system to find weaknesses before real attackers do.",
+"lesson": "red-teaming"
+},
+{
+"term": "Reranker",
+"def": "A model that reorders search candidates by relevance to the query.",
+"lesson": "hybrid-search-reranking"
+},
+{
+"term": "Retry storm",
+"def": "Synchronised retries that multiply load and keep a struggling service down.",
+"lesson": "retries-backoff-jitter"
+},
+{
+"term": "RLHF",
+"def": "Reinforcement learning from human feedback: tuning a model with human preference data.",
+"lesson": "rlhf-dpo"
+},
+{
+"term": "Root cause analysis",
+"def": "Investigating an incident to find the underlying cause rather than the symptoms.",
+"lesson": "aiops-root-cause-analysis"
+},
+{
+"term": "RPO",
+"def": "Recovery point objective: the maximum acceptable data loss, measured in time.",
+"lesson": "multi-region-dr"
+},
+{
+"term": "RTO",
+"def": "Recovery time objective: the maximum acceptable time to restore service.",
+"lesson": "multi-region-dr"
+},
+{
+"term": "Saga",
+"def": "A sequence of local transactions with compensating actions, used instead of distributed transactions.",
+"lesson": "saga-orchestration"
+},
+{
+"term": "Salt",
+"def": "Random data added to each password before hashing so identical passwords hash differently.",
+"lesson": "password-hashing"
+},
+{
+"term": "Sandbox",
+"def": "An isolated environment that limits what code or an agent can access.",
+"lesson": "agent-sandboxing"
+},
+{
+"term": "SBOM",
+"def": "Software bill of materials: a list of every component in a piece of software.",
+"lesson": "supply-chain-sbom"
+},
+{
+"term": "Scope creep",
+"def": "Uncontrolled growth of project scope without matching changes to time or budget.",
+"lesson": "scope-creep"
+},
+{
+"term": "Semantic cache",
+"def": "A cache that returns stored answers for questions with similar meaning.",
+"lesson": "semantic-cache-routing"
+},
+{
+"term": "Service mesh",
+"def": "A layer of proxies beside every service that handles traffic, security and telemetry.",
+"lesson": "service-mesh"
+},
+{
+"term": "Shadow mode",
+"def": "Running a new model on live traffic without using its predictions, to compare safely.",
+"lesson": "shadow-model-rollout"
+},
+{
+"term": "Sharding",
+"def": "Splitting data across several databases by a key so each holds a part.",
+"lesson": "database-sharding"
+},
+{
+"term": "SIEM",
+"def": "Security information and event management: collects and correlates security logs and alerts.",
+"lesson": "siem-soar"
+},
+{
+"term": "Single point of failure",
+"def": "A component whose failure stops the whole system.",
+"lesson": "availability-nines"
+},
+{
+"term": "Sliding window",
+"def": "A technique that moves a range over data with two pointers to solve problems in linear time.",
+"lesson": "sliding-window"
+},
+{
+"term": "SLO",
+"def": "Service level objective: a target for a reliability measure, such as 99.9 percent success.",
+"lesson": "slo-error-budget"
+},
+{
+"term": "Slowly changing dimension",
+"def": "A dimension that keeps history when attributes change, so past facts keep their context.",
+"lesson": "dimensional-modeling"
+},
+{
+"term": "SOAR",
+"def": "Security orchestration, automation and response: playbooks that automate security responses.",
+"lesson": "siem-soar"
+},
+{
+"term": "SONiC",
+"def": "An open-source network operating system that runs switch functions as containers.",
+"lesson": "open-networking-sonic"
+},
+{
+"term": "Speculative decoding",
+"def": "Speeding up generation by letting a small model draft tokens that a large model verifies.",
+"lesson": "speculative-decoding"
+},
+{
+"term": "SPF",
+"def": "Sender Policy Framework: a DNS record listing servers allowed to send mail for a domain.",
+"lesson": "email-auth-spf-dkim-dmarc"
+},
+{
+"term": "SQL injection",
+"def": "An attack where input is treated as SQL code because a query was built by joining strings.",
+"lesson": "sql-injection"
+},
+{
+"term": "SSRF",
+"def": "Server-side request forgery: tricking a server into making requests to internal targets.",
+"lesson": "ssrf"
+},
+{
+"term": "Star schema",
+"def": "A data model with a central fact table joined to surrounding dimension tables.",
+"lesson": "dimensional-modeling"
+},
+{
+"term": "Strangler fig",
+"def": "Replacing a legacy system gradually by routing one feature at a time to new code.",
+"lesson": "bff-strangler-fig"
+},
+{
+"term": "Structured output",
+"def": "Model output constrained to a schema, such as valid JSON with specified fields.",
+"lesson": "structured-output"
+},
+{
+"term": "Synthetic data",
+"def": "Artificially generated data used to train or test models.",
+"lesson": "synthetic-data-generation"
+},
+{
+"term": "System prompt",
+"def": "Instructions given to a model that set its role, rules and context for a conversation.",
+"lesson": "prompt-engineering"
+},
+{
+"term": "Task vector",
+"def": "The difference between fine-tuned and base model weights, used in model merging.",
+"lesson": "model-merging"
+},
+{
+"term": "Technical debt",
+"def": "The future cost of shortcuts taken now in code or design.",
+"lesson": "code-review"
+},
+{
+"term": "Temperature",
+"def": "A setting that controls how random a model's token choices are.",
+"lesson": "temperature-sampling"
+},
+{
+"term": "Terraform state",
+"def": "The file mapping Terraform resources in code to real infrastructure IDs.",
+"lesson": "terraform-state-drift"
+},
+{
+"term": "Testing pyramid",
+"def": "Many fast unit tests, fewer integration tests and few end-to-end tests.",
+"lesson": "testing-pyramid"
+},
+{
+"term": "Thin slice",
+"def": "A narrow first release covering one workflow for one group, live and measurable quickly.",
+"lesson": "fde-scoping-success"
+},
+{
+"term": "Three-point estimate",
+"def": "An estimate from optimistic, most likely and pessimistic values.",
+"lesson": "estimating-techniques"
+},
+{
+"term": "Throughput",
+"def": "How much work a system completes per unit of time, such as requests per second.",
+"lesson": "latency-percentiles"
+},
+{
+"term": "Time to first token",
+"def": "The delay between sending a prompt and receiving the first generated token.",
+"lesson": "llm-inference-serving"
+},
+{
+"term": "TLS",
+"def": "Transport Layer Security: the protocol that encrypts and authenticates connections like HTTPS.",
+"lesson": "tls-13-handshake"
+},
+{
+"term": "Token",
+"def": "The unit of text a language model reads and writes, often part of a word.",
+"lesson": "tokenization-bpe"
+},
+{
+"term": "Token bucket",
+"def": "A rate-limiting algorithm that refills tokens at a steady rate and spends one per request.",
+"lesson": "token-bucket-rate-limit"
+},
+{
+"term": "Tool calling",
+"def": "A model returning a structured request to run a function, which the application executes.",
+"lesson": "tool-calling"
+},
+{
+"term": "Topological sort",
+"def": "Ordering tasks so every task comes after the tasks it depends on.",
+"lesson": "topological-sort"
+},
+{
+"term": "Trace",
+"def": "The record of one request's path across services, with timing for each step.",
+"lesson": "observability-traces"
+},
+{
+"term": "Transformer",
+"def": "The neural network architecture behind modern language models, built on attention.",
+"lesson": "how-llm-generates"
+},
+{
+"term": "Trie",
+"def": "A tree of characters where words sharing a prefix share a path, used for autocomplete.",
+"lesson": "trie-autocomplete"
+},
+{
+"term": "TTL",
+"def": "Time to live: how long a cached value or DNS record remains valid.",
+"lesson": "cache-aside"
+},
+{
+"term": "Two-phase commit",
+"def": "A protocol where participants prepare and vote before all commit or abort together.",
+"lesson": "two-phase-commit"
+},
+{
+"term": "UDP",
+"def": "A simple transport protocol that sends independent datagrams without delivery guarantees.",
+"lesson": "udp-ports-quic"
+},
+{
+"term": "Union-find",
+"def": "A structure that tracks which elements belong to the same group and merges groups quickly.",
+"lesson": "union-find"
+},
+{
+"term": "Unit economics",
+"def": "The revenue and cost of a single unit, such as one user or one request.",
+"lesson": "ai-unit-economics"
+},
+{
+"term": "Vector database",
+"def": "A store that indexes embeddings for fast nearest-neighbour search.",
+"lesson": "embeddings-vector-search"
+},
+{
+"term": "Vertical scaling",
+"def": "Making one machine bigger, with more CPU or memory, to handle more load.",
+"lesson": "scaling-up-vs-out"
+},
+{
+"term": "Virtual network",
+"def": "A private, isolated network in the cloud where resources communicate.",
+"lesson": "azure-vnet-nsg"
+},
+{
+"term": "WAF",
+"def": "Web application firewall: filters HTTP traffic for attacks such as SQL injection.",
+"lesson": "firewall-waf"
+},
+{
+"term": "Watermark",
+"def": "In stream processing, an estimate of how far event time has progressed, used to close windows.",
+"lesson": "streaming-pipelines"
+},
+{
+"term": "WBS",
+"def": "Work breakdown structure: the hierarchical decomposition of a project's deliverables.",
+"lesson": "scope-wbs"
+},
+{
+"term": "Webhook",
+"def": "An HTTP callback a service sends to notify another system of an event.",
+"lesson": "webhooks-delivery"
+},
+{
+"term": "WebSocket",
+"def": "A protocol for a persistent two-way connection between browser and server.",
+"lesson": "realtime-polling-websockets"
+},
+{
+"term": "Window function (streaming)",
+"def": "Grouping streaming events into time ranges such as one-minute buckets.",
+"lesson": "streaming-pipelines"
+},
+{
+"term": "WIP limit",
+"def": "A cap on how many items can be in a workflow stage at once.",
+"lesson": "kanban-wip"
+},
+{
+"term": "Write-ahead log",
+"def": "A log where a database records changes before applying them, for durability and recovery.",
+"lesson": "write-ahead-log"
+},
+{
+"term": "XSS",
+"def": "Cross-site scripting: injecting scripts into pages that other users' browsers run.",
+"lesson": "xss"
+},
+{
+"term": "Zero trust",
+"def": "A security model where no request is trusted by network location; every call is verified.",
+"lesson": "zero-trust-mtls"
+}
+]

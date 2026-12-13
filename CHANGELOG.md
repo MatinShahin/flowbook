@@ -5,6 +5,10 @@ All notable changes to Flowbook are listed here. The format follows [Keep a Chan
 ## [1.1.0] - 2026-12-13
 
 ### Added
+- **Interview prep**: 152 questions in 19 fields with written answers, a strong-answer checklist, sources, links to lessons, a level filter, "I know this" tracking and a timed mock interview with self-scoring that leads into the field's exam.
+- **Glossary** of 257 terms, searchable with A to Z jumps, each linked to a lesson.
+- **Ctrl K search** across pages, lessons, glossary terms and interview questions.
+- Pre-rendered pages for interview prep (with FAQ structured data) and the glossary; the sitemap now lists 393 URLs.
 - **369 lessons across 20 paths** (up from 164 in 15).
 - **New paths**: Cybersecurity (22 lessons: cryptography, PKI, identity, network defence, SOC, offensive security, governance), Architecture and Patterns (11), Data Engineering (9), Forward Deployed Engineering (10) and AI Product and Strategy (6).
 - **Larger existing paths**: AI Agents (MCP lifecycle and primitives, A2A, memory pipelines, routing, long-running agents, agent identity, five Azure AI lessons), Advanced AI (18 on tuning, speech, documents, multimodal RAG, serving internals and AI product engineering), AI Quality and Safety (10), Cloud (Azure) (18), AIOps and MLOps (11), DevOps (13), Algorithms (23), System Design (18), Networking (4), Project Management (11), SDLC and ADLC (6) and three new stories.

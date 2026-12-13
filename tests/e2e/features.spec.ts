@@ -252,3 +252,65 @@ test('scenes can show a data card, named zones and a deeper explanation', async 
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('.scene-card')).toBeHidden();
 });
+
+test.describe('Interview prep, glossary and search', () => {
+  test('hub lists every field and a field page opens answers with lessons and sources', async ({ page }) => {
+    await page.goto('/#/interview');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Prepare for the interview');
+    await expect(page.locator('[data-field]')).toHaveCount(19);
+    await page.locator('[data-field="system-design"]').click();
+    await expect(page.locator('.iv-q')).toHaveCount(8);
+    await page.getByRole('button', { name: /Senior \(/ }).click();
+    await expect(page.locator('.iv-q')).toHaveCount(2);
+    const q = page.locator('.iv-q').first();
+    await q.locator('summary').click();
+    await expect(q.locator('.iv-covers li').first()).toBeVisible();
+    await expect(q.locator('.iv-see a').first()).toHaveAttribute('href', /#\/l\//);
+    await q.locator('[data-known]').click();
+    await expect(page.locator('.iv-q.known')).toHaveCount(1);
+    await expect(page.locator('a[href^="#/test/exam/System%20Design"]')).toBeVisible();
+  });
+
+  test('a mock interview scores the ticked checklist items', async ({ page }) => {
+    await page.goto('/#/interview/devops/mock');
+    await page.getByRole('button', { name: '3', exact: true }).click();
+    await page.locator('[data-start]').click();
+    for (let i = 0; i < 3; i++) {
+      await expect(page.locator('.iv-timer')).toBeVisible();
+      await page.locator('[data-reveal]').click();
+      if (i === 0) await page.locator('.iv-check input').first().check();
+      await page.locator('[data-next]').click();
+    }
+    await expect(page.locator('.iv-result h2')).toContainText('% of key points covered');
+    await expect(page.locator('.iv-result-list li')).toHaveCount(3);
+    await page.goto('/#/interview');
+    await expect(page.locator('[data-field="devops"] .iv-best')).toBeVisible();
+  });
+
+  test('glossary searches, links to lessons and opens a single term', async ({ page }) => {
+    await page.goto('/#/glossary');
+    const total = await page.locator('.gl-group dt').count();
+    expect(total).toBeGreaterThan(200);
+    await page.fill('.gl-search', 'stampede');
+    await expect(page.locator('.gl-group dt')).toHaveText(['Cache stampede']);
+    await expect(page.locator('.gl-see').first()).toHaveAttribute('href', '#/l/cache-stampede-invalidation/1');
+    await page.goto('/#/glossary/raft');
+    await expect(page.locator('dt.focus')).toHaveText('Raft');
+  });
+
+  test('Ctrl+K searches lessons, terms and questions and opens the choice', async ({ page }) => {
+    await page.goto('/');
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('.pal')).toBeVisible();
+    await page.keyboard.type('raft');
+    await expect(page.locator('.pal-kind.k-term').first()).toBeVisible();
+    await expect(page.locator('.pal-kind.k-lesson').first()).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.pal')).toHaveCount(0);
+    await expect(page).toHaveURL(/#\/(l|glossary)\//);
+    await page.locator('.search-btn').click();
+    await expect(page.locator('.pal')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.pal')).toHaveCount(0);
+  });
+});

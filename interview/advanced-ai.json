@@ -1,0 +1,211 @@
+{
+ "track": "Advanced AI",
+ "intro": "Deeper questions on fine-tuning, serving efficiency, multimodal systems and AI product engineering.",
+ "questions": [
+  {
+   "id": "ad-ft-vs-rag",
+   "level": "junior",
+   "q": "Fine-tuning or RAG: which would you use to make a model answer questions about company policies?",
+   "a": [
+    "RAG. Policies change and must be cited, and retrieval updates knowledge by re-indexing. Fine-tuning is better at changing style, format or behaviour than at reliably storing facts.",
+    "Fine-tuning can complement RAG, for example teaching a consistent answer format, but it is not the first tool for knowledge."
+   ],
+   "covers": [
+    "Chooses RAG for changing factual knowledge",
+    "Explains what fine-tuning is good at"
+   ],
+   "lessons": [
+    "rag-pipeline",
+    "lora-fine-tuning"
+   ],
+   "sources": [
+    {
+     "title": "Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs",
+     "url": "https://arxiv.org/abs/2312.05934",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "ad-lora",
+   "level": "junior",
+   "q": "What is LoRA and why is it popular?",
+   "a": [
+    "LoRA freezes the base model and trains small low-rank matrices added to some layers. Only a tiny fraction of parameters is trained, so it needs far less memory and produces small adapter files.",
+    "One base model can serve many adapters, and QLoRA goes further by loading the frozen base in 4-bit so large models fit on a single GPU."
+   ],
+   "covers": [
+    "Describes frozen base plus low-rank adapters",
+    "Explains memory and storage savings",
+    "Mentions multi-adapter serving or QLoRA"
+   ],
+   "lessons": [
+    "lora-fine-tuning",
+    "qlora-peft"
+   ],
+   "sources": [
+    {
+     "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+     "url": "https://arxiv.org/abs/2106.09685",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "ad-quant",
+   "level": "junior",
+   "q": "What does quantising a model do, and what is the trade-off?",
+   "a": [
+    "It stores weights (and sometimes activations or the KV cache) in fewer bits, such as 8 or 4 instead of 16. The model uses less memory and generates faster because less data moves per token.",
+    "The trade-off is some accuracy loss, usually small for 8-bit and larger for aggressive 4-bit on sensitive tasks, so evaluate on your own workload."
+   ],
+   "covers": [
+    "Explains fewer bits per number",
+    "Names memory and speed gains",
+    "Notes accuracy risk and the need to evaluate"
+   ],
+   "lessons": [
+    "quantization"
+   ],
+   "sources": [
+    {
+     "title": "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale",
+     "url": "https://arxiv.org/abs/2208.07339",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "ad-serving",
+   "level": "mid",
+   "q": "Your LLM service has a fine p50 latency but terrible p99 under load. What do you check?",
+   "a": [
+    "Separate time to first token and time per output token. A bad p99 TTFT usually means queueing or long prompt prefills blocking others; a bad per-token time means batches too large or memory pressure.",
+    "Check batching (continuous batching, chunked prefill), KV cache memory and evictions, request length distribution, and autoscaling lag. Cap max tokens, use prefix caching for shared prompts, and add capacity or route long requests separately."
+   ],
+   "covers": [
+    "Splits TTFT and per-token latency",
+    "Checks batching and prefill blocking",
+    "Checks KV cache memory",
+    "Proposes concrete mitigations"
+   ],
+   "lessons": [
+    "llm-inference-serving",
+    "continuous-batching",
+    "kv-cache-pagedattention"
+   ],
+   "sources": [
+    {
+     "title": "Efficient Memory Management for LLM Serving with PagedAttention",
+     "url": "https://arxiv.org/abs/2309.06180",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "ad-cost",
+   "level": "mid",
+   "q": "Your AI feature costs too much. List the levers in order of what you would try.",
+   "a": [
+    "First measure cost per successful task and where tokens go. Then: trim prompts and retrieved context, cap output length, use prompt caching for stable prefixes, and add a semantic or exact cache for repeated questions.",
+    "Next, route easy requests to smaller models, batch offline work through a batch API, and consider fine-tuning or distilling a small model for a narrow high-volume task. Guard every change with evaluations so quality does not slip."
+   ],
+   "covers": [
+    "Measures cost per outcome first",
+    "Lists prompt, caching and output levers",
+    "Mentions routing and batching",
+    "Protects quality with evals"
+   ],
+   "lessons": [
+    "llm-cost-engineering",
+    "semantic-cache-routing",
+    "prompt-caching"
+   ],
+   "sources": [
+    {
+     "title": "Prompt caching",
+     "url": "https://docs.claude.com/en/docs/build-with-claude/prompt-caching",
+     "publisher": "Anthropic docs"
+    }
+   ]
+  },
+  {
+   "id": "ad-voice",
+   "level": "mid",
+   "q": "What makes a real-time voice agent feel natural?",
+   "a": [
+    "Latency under about a second from the end of the user's turn to the first audio, which requires streaming input and output end to end. Good turn detection, so the agent neither interrupts nor waits too long.",
+    "Barge-in: the agent stops speaking immediately when the user talks. Filling tool-call gaps with short spoken acknowledgements, and handling names and numbers carefully."
+   ],
+   "covers": [
+    "Names a sub-second latency budget and streaming",
+    "Explains turn detection and barge-in",
+    "Mentions filling tool gaps"
+   ],
+   "lessons": [
+    "realtime-voice-agents",
+    "speech-stt-tts"
+   ],
+   "sources": [
+    {
+     "title": "WebRTC API",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API",
+     "publisher": "MDN"
+    }
+   ]
+  },
+  {
+   "id": "ad-gateway",
+   "level": "senior",
+   "q": "Design an internal LLM platform used by 20 product teams.",
+   "a": [
+    "Put an LLM gateway in front of all model providers: central credentials, per-team quotas and token budgets, logging, cost attribution and failover between deployments or providers.",
+    "Add shared services teams would otherwise rebuild: prompt and evaluation tooling, a retrieval service, safety filters, tracing, and a model catalogue with approved models per data classification.",
+    "Keep teams fast with self-service onboarding and SDKs, and govern through the gateway rather than reviews: policies, rate limits and audit logs apply automatically."
+   ],
+   "covers": [
+    "Central gateway with quotas and cost attribution",
+    "Failover and approved model catalogue",
+    "Shared evaluation, retrieval, safety and tracing",
+    "Self-service with governance built in"
+   ],
+   "lessons": [
+    "llm-gateway",
+    "llm-observability",
+    "production-agent-on-azure"
+   ],
+   "sources": [
+    {
+     "title": "AI gateway in Azure API Management",
+     "url": "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "ad-context",
+   "level": "senior",
+   "q": "A long-running coding agent gets worse after many steps. What is likely happening and how do you fix it?",
+   "a": [
+    "Context degradation: the window fills with raw tool output, old file contents and failed attempts, diluting instructions and relevant facts.",
+    "Fixes: summarise or trim tool results before adding them, compact older turns into progress notes, keep stable instructions at the start, use sub-agents for side investigations so only their conclusions return, and persist state and plans outside the model so a fresh session can resume."
+   ],
+   "covers": [
+    "Identifies context pollution",
+    "Compresses tool output and compacts history",
+    "Uses sub-agents or external state"
+   ],
+   "lessons": [
+    "context-engineering",
+    "long-running-agents"
+   ],
+   "sources": [
+    {
+     "title": "Effective context engineering for AI agents",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "publisher": "Anthropic"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,201 @@
+{
+ "track": "Project Management",
+ "intro": "Questions for project and delivery management roles: planning, control, risk and people.",
+ "questions": [
+  {
+   "id": "pm-triple",
+   "level": "junior",
+   "q": "The sponsor adds scope but keeps the deadline. What do you do?",
+   "a": [
+    "Make the trade-off explicit: scope, time, cost and quality are linked. Assess the impact through change control and offer options: add people or budget, drop other scope, or move the date. Quality should not be the hidden variable."
+   ],
+   "covers": [
+    "Uses change control",
+    "Presents options with impact",
+    "Protects quality"
+   ],
+   "lessons": [
+    "scope-creep",
+    "change-control"
+   ],
+   "sources": [
+    {
+     "title": "Project management triangle",
+     "url": "https://en.wikipedia.org/wiki/Project_management_triangle",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "pm-wbs",
+   "level": "junior",
+   "q": "What is a work breakdown structure?",
+   "a": [
+    "A hierarchical decomposition of the whole deliverable into smaller pieces, down to work packages that can be estimated, assigned to one owner and finished in a short period. It covers 100 percent of the scope and is the basis for estimates, schedule and budget."
+   ],
+   "covers": [
+    "Decomposes deliverables",
+    "Stops at ownable work packages",
+    "Mentions the 100 percent rule"
+   ],
+   "lessons": [
+    "scope-wbs"
+   ],
+   "sources": [
+    {
+     "title": "Work breakdown structure",
+     "url": "https://en.wikipedia.org/wiki/Work_breakdown_structure",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "pm-critical",
+   "level": "junior",
+   "q": "What is the critical path?",
+   "a": [
+    "The longest chain of dependent tasks through the schedule. Tasks on it have no slack, so any delay there delays the project end date. Managers focus attention and resources on critical tasks and recheck the path when estimates change."
+   ],
+   "covers": [
+    "Defines the longest dependent chain",
+    "Explains zero slack",
+    "Mentions focusing and rechecking"
+   ],
+   "lessons": [
+    "critical-path"
+   ],
+   "sources": [
+    {
+     "title": "Critical path method",
+     "url": "https://en.wikipedia.org/wiki/Critical_path_method",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "pm-estimate",
+   "level": "mid",
+   "q": "How do you give an estimate when there is a lot of uncertainty?",
+   "a": [
+    "Give a range with assumptions, not one number. Use three-point estimates (optimistic, most likely, pessimistic), bottom-up from work packages, and compare with similar past work.",
+    "Revisit the estimate as uncertainty shrinks and track estimate versus actual to calibrate future ranges."
+   ],
+   "covers": [
+    "Communicates ranges and assumptions",
+    "Uses three-point or bottom-up methods",
+    "Re-estimates and calibrates"
+   ],
+   "lessons": [
+    "estimating-techniques"
+   ],
+   "sources": [
+    {
+     "title": "Three-point estimation",
+     "url": "https://en.wikipedia.org/wiki/Three-point_estimation",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "pm-evm",
+   "level": "mid",
+   "q": "CPI is 0.8 and SPI is 1.05. What does that tell you?",
+   "a": [
+    "The project is slightly ahead of schedule but over budget: every unit of money spent produces only 0.8 units of planned work. If nothing changes, the final cost will be roughly the budget divided by 0.8, about 25 percent over.",
+    "Investigate the cause (scope changes, rates, rework) and decide corrective actions with the sponsor."
+   ],
+   "covers": [
+    "Interprets both indexes correctly",
+    "Projects the cost overrun",
+    "Proposes investigation and action"
+   ],
+   "lessons": [
+    "earned-value"
+   ],
+   "sources": [
+    {
+     "title": "Earned value management",
+     "url": "https://en.wikipedia.org/wiki/Earned_value_management",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "pm-risk",
+   "level": "mid",
+   "q": "Your key developer might leave mid-project. How do you handle the risk?",
+   "a": [
+    "Record it in the risk register with owner, probability, impact and trigger. Mitigate: pair others with them, document critical knowledge, spread ownership of key components, and prepare a contingency (contractor or adjusted scope).",
+    "Review it regularly and act on early signs."
+   ],
+   "covers": [
+    "Registers with owner and trigger",
+    "Mitigates with knowledge sharing",
+    "Prepares contingency",
+    "Reviews regularly"
+   ],
+   "lessons": [
+    "risk-register",
+    "risk-responses"
+   ],
+   "sources": [
+    {
+     "title": "Risk management",
+     "url": "https://en.wikipedia.org/wiki/Risk_management",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "pm-status",
+   "level": "senior",
+   "q": "How do you report a project in trouble to executives?",
+   "a": [
+    "Early and plainly: a short summary with status, the cause, the impact on dates or cost, and two or three options with your recommendation and the decision you need. Avoid green-until-red reporting.",
+    "Back it with data, such as earned value or burn-up charts, and follow up with the agreed actions."
+   ],
+   "covers": [
+    "Reports early and honestly",
+    "Provides options and a recommendation",
+    "Requests a specific decision",
+    "Uses data"
+   ],
+   "lessons": [
+    "communication-planning",
+    "earned-value"
+   ],
+   "sources": [
+    {
+     "title": "Status report",
+     "url": "https://en.wikipedia.org/wiki/Status_report",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "pm-closure",
+   "level": "senior",
+   "q": "What does a well-closed project look like?",
+   "a": [
+    "Formal acceptance against agreed criteria, a planned handover to operations with runbooks and training, contracts and budget closed, people released with recognition, and documents archived.",
+    "Lessons learned turned into concrete process changes, and benefits measured months later against the business case."
+   ],
+   "covers": [
+    "Formal acceptance and handover",
+    "Releases resources",
+    "Actionable lessons learned",
+    "Benefits measured afterwards"
+   ],
+   "lessons": [
+    "project-closure"
+   ],
+   "sources": [
+    {
+     "title": "Lessons learned",
+     "url": "https://en.wikipedia.org/wiki/Lessons_learned",
+     "publisher": "Wikipedia"
+    }
+   ]
+  }
+ ]
+}

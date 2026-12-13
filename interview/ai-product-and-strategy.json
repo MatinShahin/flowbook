@@ -1,0 +1,206 @@
+{
+ "track": "AI Product & Strategy",
+ "intro": "Questions for AI product managers and technical leads: choosing, designing, measuring and launching AI features.",
+ "questions": [
+  {
+   "id": "ap-usecase",
+   "level": "junior",
+   "q": "How would you pick the first AI use case for a company?",
+   "a": [
+    "Score candidates on value (a measurable outcome), feasibility (data ready, proven technology), and risk (harm if wrong). Start where value is clear, data is available and a human reviews outputs, such as drafting support replies.",
+    "Define a baseline, target and a stop condition before building."
+   ],
+   "covers": [
+    "Scores value, feasibility and risk",
+    "Prefers human-in-the-loop starts",
+    "Sets baseline, target and stop condition"
+   ],
+   "lessons": [
+    "ai-use-case-selection"
+   ],
+   "sources": [
+    {
+     "title": "NIST AI RMF",
+     "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+     "publisher": "NIST"
+    }
+   ]
+  },
+  {
+   "id": "ap-metrics",
+   "level": "junior",
+   "q": "Which metrics would you track for an AI writing assistant?",
+   "a": [
+    "User outcomes first: share of drafts used with light edits, task completion time, retention. Product behaviour: latency, fallback and error rates. Business: cost per active user and its impact on revenue or support load.",
+    "Model-quality scores from offline evaluations are leading indicators, not goals. Add guardrails such as safety flags and complaints."
+   ],
+   "covers": [
+    "Leads with user outcomes",
+    "Includes latency and cost",
+    "Treats model scores as leading indicators",
+    "Adds guardrail metrics"
+   ],
+   "lessons": [
+    "ai-product-metrics"
+   ],
+   "sources": [
+    {
+     "title": "Key performance indicator",
+     "url": "https://en.wikipedia.org/wiki/Key_performance_indicator",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ap-ux",
+   "level": "junior",
+   "q": "How do you design an AI feature that users trust appropriately?",
+   "a": [
+    "Offer drafts rather than final decisions, show sources so users can check, flag uncertainty when support is weak, make output easy to edit and undo, and require confirmation for consequential actions.",
+    "The goal is calibrated trust: users check what needs checking and move quickly on the rest."
+   ],
+   "covers": [
+    "Draft-first and editable",
+    "Sources and uncertainty cues",
+    "Confirmation for consequential actions"
+   ],
+   "lessons": [
+    "ai-ux-patterns"
+   ],
+   "sources": [
+    {
+     "title": "Microsoft Guidelines for Human-AI Interaction",
+     "url": "https://www.microsoft.com/en-us/haxtoolkit/ai-guidelines/",
+     "publisher": "Microsoft"
+    }
+   ]
+  },
+  {
+   "id": "ap-buy-build",
+   "level": "mid",
+   "q": "Should we build our own meeting-summary feature or buy a tool?",
+   "a": [
+    "Buy, unless meeting summaries are central to your product's differentiation. It is a commodity capability, vendors iterate fast, and building means owning quality, security and maintenance.",
+    "Build on model APIs where your own data and workflow create advantage. Check data handling terms and exit options either way, and run a short bake-off on your own meetings."
+   ],
+   "covers": [
+    "Buys commodities, builds differentiators",
+    "Checks data terms and exit",
+    "Tests with own data"
+   ],
+   "lessons": [
+    "build-buy-partner"
+   ],
+   "sources": [
+    {
+     "title": "Make-or-buy decision",
+     "url": "https://en.wikipedia.org/wiki/Make-or-buy_decision",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ap-economics",
+   "level": "mid",
+   "q": "An AI feature included in a flat subscription is losing money on heavy users. What do you do?",
+   "a": [
+    "Analyse the usage distribution: median users may be very profitable while a small tail drives most cost. Reduce cost with caching, routing to smaller models and output limits, then adjust pricing: fair-use limits, usage-based tiers or a premium plan for heavy users.",
+    "Recheck unit economics regularly as model prices and usage both change."
+   ],
+   "covers": [
+    "Looks at the long tail, not averages",
+    "Applies cost levers",
+    "Adjusts pricing structure",
+    "Rechecks regularly"
+   ],
+   "lessons": [
+    "ai-unit-economics",
+    "llm-cost-engineering"
+   ],
+   "sources": [
+    {
+     "title": "Unit economics",
+     "url": "https://en.wikipedia.org/wiki/Unit_economics",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ap-ab",
+   "level": "mid",
+   "q": "Offline evaluations say the new model is better. Do you ship it to everyone?",
+   "a": [
+    "Not yet. Run an online experiment: randomly assign users, measure an outcome metric decided in advance with guardrails (cost, latency, complaints), and run until the planned sample size. Offline wins do not always translate into user value, for example if responses got longer and slower."
+   ],
+   "covers": [
+    "Requires an online experiment",
+    "Pre-defines outcome and guardrails",
+    "Avoids stopping early"
+   ],
+   "lessons": [
+    "online-evals-ab"
+   ],
+   "sources": [
+    {
+     "title": "Trustworthy Online Controlled Experiments",
+     "url": "https://experimentguide.com/",
+     "publisher": "experimentguide.com"
+    }
+   ]
+  },
+  {
+   "id": "ap-launch",
+   "level": "senior",
+   "q": "What must be true before launching an AI feature used in hiring decisions?",
+   "a": [
+    "It is high-risk under the EU AI Act and similar rules, so: quality and fairness evaluations across groups, documented data governance, human oversight on every decision, logging, a transparency note for users, a risk assessment with mitigations and a named owner who can disable it.",
+    "Monitor fairness and quality in production and reassess after any model or data change."
+   ],
+   "covers": [
+    "Recognises high-risk status",
+    "Fairness evaluation and human oversight",
+    "Documentation, transparency and logging",
+    "Production monitoring and kill switch"
+   ],
+   "lessons": [
+    "responsible-ai-launch",
+    "ai-governance-frameworks",
+    "ai-risk-management"
+   ],
+   "sources": [
+    {
+     "title": "EU AI Act",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "publisher": "EUR-Lex"
+    }
+   ]
+  },
+  {
+   "id": "ap-strategy",
+   "level": "senior",
+   "q": "Leadership asks for an AI strategy for the next year. What does a good one contain?",
+   "a": [
+    "A short list of prioritised use cases tied to business goals with target metrics, the platform foundations they share (data access, an LLM gateway, evaluation tooling, security and governance), the skills and team model, and the budget with expected returns.",
+    "It should state what will not be done, include stop criteria for pilots, and plan regular review because model capabilities and prices move quickly."
+   ],
+   "covers": [
+    "Prioritised use cases with metrics",
+    "Shared platform and governance",
+    "People, budget and returns",
+    "Explicit exclusions and review cadence"
+   ],
+   "lessons": [
+    "ai-use-case-selection",
+    "llm-gateway",
+    "ai-governance-frameworks"
+   ],
+   "sources": [
+    {
+     "title": "Microsoft Cloud Adoption Framework: AI",
+     "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/scenarios/ai/",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  }
+ ]
+}

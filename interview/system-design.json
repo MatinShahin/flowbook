@@ -1,0 +1,215 @@
+{
+ "track": "System Design",
+ "intro": "Classic system design interview questions: scaling, caching, data, messaging and reliability.",
+ "questions": [
+  {
+   "id": "sd-lb-health",
+   "level": "junior",
+   "q": "A backend crashes in the middle of the day. How does the load balancer notice, and how fast?",
+   "a": [
+    "Active health checks probe each backend on a schedule, for example every 5 seconds, and remove it after a few consecutive failures. With 3 failures required, up to about 15 seconds of requests can still reach the dead server.",
+    "Passive checks watch real traffic and eject a backend after a run of errors or connection resets, which is faster but costs a few real requests. Good setups use both, test real dependencies in the health endpoint, and cap how much of the pool can be removed at once."
+   ],
+   "covers": [
+    "Explains active probes and the detection delay",
+    "Explains passive checks from real traffic",
+    "Mentions meaningful health endpoints or ejection limits"
+   ],
+   "lessons": [
+    "load-balancing",
+    "story-airport-load-balancing"
+   ],
+   "sources": [
+    {
+     "title": "Envoy: Health checking",
+     "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/health_checking",
+     "publisher": "Envoy project"
+    }
+   ]
+  },
+  {
+   "id": "sd-cache-aside",
+   "level": "junior",
+   "q": "Explain cache-aside and its main consistency problem.",
+   "a": [
+    "The application checks the cache first; on a miss it reads the database and stores the result with a TTL. Writes go to the database, and the cached entry is deleted or updated.",
+    "Between a write and the cache update, readers can see stale data, and races can write an old value back after invalidation. TTLs cap staleness; versioned values or delete-after-write reduce races."
+   ],
+   "covers": [
+    "Describes read path and miss handling",
+    "Names staleness and race conditions",
+    "Mentions TTL as a safety net"
+   ],
+   "lessons": [
+    "cache-aside",
+    "cache-stampede-invalidation"
+   ],
+   "sources": [
+    {
+     "title": "Redis caching patterns",
+     "url": "https://redis.io/solutions/caching/",
+     "publisher": "Redis"
+    }
+   ]
+  },
+  {
+   "id": "sd-estimate",
+   "level": "junior",
+   "q": "Estimate the storage needed for a photo app with 10 million daily users who upload 0.2 photos each per day.",
+   "a": [
+    "10 million times 0.2 is 2 million photos a day. At about 2 MB each that is roughly 4 TB per day, around 1.5 PB per year before replication or thumbnails.",
+    "Replicated three times, or erasure-coded with about 50 percent overhead, the raw capacity grows accordingly. These numbers point to object storage with lifecycle tiers, not a database, and a CDN for serving."
+   ],
+   "covers": [
+    "Computes daily and yearly volume correctly",
+    "Accounts for replication or overhead",
+    "Draws design conclusions from the numbers"
+   ],
+   "lessons": [
+    "back-of-envelope-estimation",
+    "object-storage-design"
+   ],
+   "sources": [
+    {
+     "title": "Latency numbers every programmer should know",
+     "url": "https://gist.github.com/jboner/2841832",
+     "publisher": "Jonas Bonér"
+    }
+   ]
+  },
+  {
+   "id": "sd-shard-key",
+   "level": "mid",
+   "q": "How do you choose a shard key for a multi-tenant SaaS database?",
+   "a": [
+    "Pick a key that spreads load evenly and keeps data you query together on one shard. Tenant ID is the usual choice: most queries are per tenant, so they stay on one shard.",
+    "Watch for very large tenants that become hot shards; give them dedicated shards or split them by a secondary key. Plan resharding from the start with many small logical shards or consistent hashing, and move cross-tenant analytics to a separate store."
+   ],
+   "covers": [
+    "Balances even load and query locality",
+    "Chooses tenant ID with reasoning",
+    "Handles hot tenants",
+    "Plans resharding and analytics separately"
+   ],
+   "lessons": [
+    "database-sharding",
+    "consistent-hashing",
+    "cosmos-partitioning"
+   ],
+   "sources": [
+    {
+     "title": "Sharding pattern",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "sd-exactly-once",
+   "level": "mid",
+   "q": "Can a message queue give you exactly-once processing?",
+   "a": [
+    "End to end, not by itself. Networks and crashes force a choice between possibly losing messages (at-most-once) or possibly repeating them (at-least-once). Most systems choose at-least-once.",
+    "You get exactly-once effects by making processing idempotent: deduplicate by message ID, use upserts or conditional writes, or commit the processing result and the consumer offset in one transaction."
+   ],
+   "covers": [
+    "Explains at-most-once versus at-least-once",
+    "Achieves exactly-once effects via idempotency",
+    "Gives a concrete deduplication technique"
+   ],
+   "lessons": [
+    "delivery-guarantees",
+    "payment-idempotency",
+    "transactional-outbox"
+   ],
+   "sources": [
+    {
+     "title": "Kafka: Message delivery semantics",
+     "url": "https://kafka.apache.org/documentation/#semantics",
+     "publisher": "Apache Kafka"
+    }
+   ]
+  },
+  {
+   "id": "sd-rate-limit",
+   "level": "mid",
+   "q": "Design a rate limiter for a public API with many servers.",
+   "a": [
+    "Use a token bucket per client key: it allows short bursts up to the bucket size and a steady rate after. Keep counters in a shared fast store such as Redis with atomic operations, so all servers enforce the same limit.",
+    "Return 429 with Retry-After and remaining-quota headers. Decide what happens if the store is down (fail open for availability or closed for protection), and add a coarse local limit as a backstop."
+   ],
+   "covers": [
+    "Chooses token bucket or similar with burst reasoning",
+    "Shares state across servers atomically",
+    "Returns 429 with Retry-After",
+    "Plans for limiter store failure"
+   ],
+   "lessons": [
+    "token-bucket-rate-limit"
+   ],
+   "sources": [
+    {
+     "title": "RFC 6585: Additional HTTP Status Codes (429)",
+     "url": "https://www.rfc-editor.org/rfc/rfc6585",
+     "publisher": "IETF"
+    }
+   ]
+  },
+  {
+   "id": "sd-news-feed",
+   "level": "senior",
+   "q": "Design the home feed for a social network with 300 million users.",
+   "a": [
+    "Fan-out on write precomputes each follower's feed when someone posts, making reads fast. For accounts with millions of followers that is too expensive, so use a hybrid: push posts from normal accounts, pull celebrity posts at read time and merge.",
+    "Store feeds as lists of post IDs in a cache, hydrate post details on read, rank with a lightweight model, and paginate with cursors. Handle deletes and privacy changes by filtering at read time.",
+    "Discuss scale: write amplification, cache memory, ranking latency, and graceful degradation to a chronological feed if ranking is slow."
+   ],
+   "covers": [
+    "Compares push and pull, chooses a hybrid",
+    "Stores ID lists and hydrates on read",
+    "Covers ranking and cursor pagination",
+    "Discusses scale and degradation"
+   ],
+   "lessons": [
+    "news-feed",
+    "cache-aside",
+    "api-pagination"
+   ],
+   "sources": [
+    {
+     "title": "News feed",
+     "url": "https://en.wikipedia.org/wiki/News_feed",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "sd-multiregion",
+   "level": "senior",
+   "q": "Your service must survive the loss of a whole cloud region. Walk through the design.",
+   "a": [
+    "Start from RPO and RTO agreed with the business. Choose a strategy that meets them: warm standby with asynchronous replication for minutes of RTO and seconds of RPO, or active-active for near-zero RTO with harder consistency.",
+    "Replicate data (database geo-replication, object storage replication), route traffic with health-based global routing, keep infrastructure as code so the other region matches, and store secrets and configuration in both.",
+    "Rehearse failover and failback regularly, because untested disaster recovery usually fails on details like DNS TTLs, quotas or missing secrets."
+   ],
+   "covers": [
+    "Starts from RPO and RTO",
+    "Chooses a strategy and explains replication trade-offs",
+    "Covers routing, infrastructure as code and config",
+    "Insists on rehearsals"
+   ],
+   "lessons": [
+    "multi-region-dr",
+    "availability-nines",
+    "consistency-models"
+   ],
+   "sources": [
+    {
+     "title": "Disaster recovery overview",
+     "url": "https://learn.microsoft.com/en-us/azure/reliability/disaster-recovery-overview",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  }
+ ]
+}

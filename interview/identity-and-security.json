@@ -1,0 +1,203 @@
+{
+ "track": "Identity & Security",
+ "intro": "Questions on authentication, authorisation and the most common web vulnerabilities.",
+ "questions": [
+  {
+   "id": "is-hash",
+   "level": "junior",
+   "q": "How should passwords be stored?",
+   "a": [
+    "Never in plain text or with fast hashes like SHA-256. Use a slow, memory-hard password hashing function such as Argon2id, scrypt or bcrypt, with a unique random salt per password and a tuned cost.",
+    "Rehash with stronger parameters when users log in, and add rate limiting and breached-password checks."
+   ],
+   "covers": [
+    "Rejects fast hashes",
+    "Names Argon2id, scrypt or bcrypt with salts",
+    "Mentions rehashing or rate limiting"
+   ],
+   "lessons": [
+    "password-hashing"
+   ],
+   "sources": [
+    {
+     "title": "Password Storage Cheat Sheet",
+     "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+     "publisher": "OWASP"
+    }
+   ]
+  },
+  {
+   "id": "is-authn-authz",
+   "level": "junior",
+   "q": "What is the difference between authentication and authorisation?",
+   "a": [
+    "Authentication proves who someone is: a password, passkey or single sign-on. Authorisation decides what that identity may do: read this record, approve that payment.",
+    "They fail differently. Strong login with missing authorisation checks still lets a valid user access other people's data."
+   ],
+   "covers": [
+    "Defines both correctly",
+    "Gives an example of each",
+    "Notes authorisation failures with valid logins"
+   ],
+   "lessons": [
+    "story-hotel-auth",
+    "story-museum-access"
+   ],
+   "sources": [
+    {
+     "title": "Authentication",
+     "url": "https://en.wikipedia.org/wiki/Authentication",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "is-xss",
+   "level": "junior",
+   "q": "What is cross-site scripting and how do you prevent it?",
+   "a": [
+    "XSS happens when untrusted input is rendered as code in another user's browser, letting an attacker run scripts with that user's session.",
+    "Prevent it by escaping output for its context (HTML, attribute, JavaScript, URL) with the framework's defaults, sanitising any HTML you must allow, avoiding dangerous APIs like innerHTML with user data, and adding a Content Security Policy."
+   ],
+   "covers": [
+    "Defines XSS",
+    "Uses context-aware output encoding",
+    "Mentions sanitising and CSP"
+   ],
+   "lessons": [
+    "xss"
+   ],
+   "sources": [
+    {
+     "title": "XSS Prevention Cheat Sheet",
+     "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+     "publisher": "OWASP"
+    }
+   ]
+  },
+  {
+   "id": "is-jwt",
+   "level": "mid",
+   "q": "What must a service check when it receives a JWT?",
+   "a": [
+    "Verify the signature with the issuer's published key and the expected algorithm only (never accept \"none\" or let the token choose). Check issuer, audience, expiry and not-before, and any required scopes or roles.",
+    "Keep access tokens short-lived, because a JWT cannot be revoked by itself; use refresh tokens or a revocation list for sessions that must end immediately."
+   ],
+   "covers": [
+    "Verifies signature with a pinned algorithm",
+    "Checks issuer, audience and expiry",
+    "Addresses revocation and lifetime"
+   ],
+   "lessons": [
+    "jwt-validation",
+    "sessions-vs-tokens"
+   ],
+   "sources": [
+    {
+     "title": "RFC 8725: JWT Best Current Practices",
+     "url": "https://www.rfc-editor.org/rfc/rfc8725",
+     "publisher": "IETF"
+    }
+   ]
+  },
+  {
+   "id": "is-oauth",
+   "level": "mid",
+   "q": "Why do single-page and mobile apps use the authorisation code flow with PKCE?",
+   "a": [
+    "These apps cannot keep a client secret. PKCE binds the authorisation code to the app instance: the app sends a hash of a random verifier at the start and must present the verifier to exchange the code, so a stolen code is useless.",
+    "The older implicit flow returned tokens in the URL, where they leaked through history and logs, and is no longer recommended."
+   ],
+   "covers": [
+    "Explains public clients without secrets",
+    "Describes verifier and challenge",
+    "Explains why implicit flow is deprecated"
+   ],
+   "lessons": [
+    "oauth-pkce"
+   ],
+   "sources": [
+    {
+     "title": "RFC 7636: PKCE",
+     "url": "https://www.rfc-editor.org/rfc/rfc7636",
+     "publisher": "IETF"
+    }
+   ]
+  },
+  {
+   "id": "is-ssrf",
+   "level": "mid",
+   "q": "Your service fetches URLs that users submit for link previews. What can go wrong?",
+   "a": [
+    "Server-side request forgery: an attacker submits internal addresses, such as the cloud metadata endpoint or admin services, and your server fetches them from inside the network.",
+    "Defend with an allow-list where possible, block private, loopback and link-local ranges after DNS resolution (and on redirects), use a separate egress proxy with no internal access, and require tokens on metadata endpoints."
+   ],
+   "covers": [
+    "Names SSRF and internal targets",
+    "Validates after DNS and on redirects",
+    "Isolates egress"
+   ],
+   "lessons": [
+    "ssrf"
+   ],
+   "sources": [
+    {
+     "title": "SSRF Prevention Cheat Sheet",
+     "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+     "publisher": "OWASP"
+    }
+   ]
+  },
+  {
+   "id": "is-passkeys",
+   "level": "senior",
+   "q": "Make the case for moving a consumer app to passkeys. What are the pitfalls?",
+   "a": [
+    "Passkeys use public-key credentials bound to the site, so they resist phishing and there is no shared secret to leak from your database. Sign-in is faster with biometrics, and support costs for password resets drop.",
+    "Pitfalls: account recovery becomes the weak point, users with several devices or shared computers need good flows, and enterprise or older platforms may lag. Roll out alongside existing sign-in, allow several passkeys per account, and design recovery carefully."
+   ],
+   "covers": [
+    "Explains phishing resistance and no shared secret",
+    "Mentions user experience and cost benefits",
+    "Covers recovery and device pitfalls",
+    "Proposes gradual rollout"
+   ],
+   "lessons": [
+    "webauthn-passkeys"
+   ],
+   "sources": [
+    {
+     "title": "passkeys.dev",
+     "url": "https://passkeys.dev/",
+     "publisher": "FIDO Alliance and W3C community"
+    }
+   ]
+  },
+  {
+   "id": "is-zero-trust",
+   "level": "senior",
+   "q": "What does zero trust mean for service-to-service traffic inside a data centre?",
+   "a": [
+    "No call is trusted because it comes from the internal network. Each service has a strong identity, typically a short-lived certificate, and calls are mutually authenticated with mTLS and authorised by policy (service A may call service B's read endpoint).",
+    "Automate identity issuance and rotation through a mesh or identity platform, log every decision, and segment the network as defence in depth rather than as the main control."
+   ],
+   "covers": [
+    "Rejects network location as trust",
+    "Uses workload identity and mTLS",
+    "Adds per-call authorisation policy",
+    "Automates certificate rotation"
+   ],
+   "lessons": [
+    "zero-trust-mtls",
+    "service-mesh"
+   ],
+   "sources": [
+    {
+     "title": "NIST SP 800-207: Zero Trust Architecture",
+     "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+     "publisher": "NIST"
+    }
+   ]
+  }
+ ]
+}

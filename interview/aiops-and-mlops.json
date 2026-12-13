@@ -1,0 +1,209 @@
+{
+ "track": "AIOps & MLOps",
+ "intro": "Questions on running models in production and using machine learning to help run systems.",
+ "questions": [
+  {
+   "id": "mo-lifecycle",
+   "level": "junior",
+   "q": "What extra things does MLOps manage compared with normal DevOps?",
+   "a": [
+    "Data and models as well as code: versioned datasets, experiment tracking, model registry, training pipelines, and monitoring for drift and model quality, not only uptime.",
+    "Releases depend on evaluation results, and models can decay without any code change, so retraining becomes part of operations."
+   ],
+   "covers": [
+    "Names data, experiments and registry",
+    "Mentions drift and quality monitoring",
+    "Notes decay without code changes"
+   ],
+   "lessons": [
+    "mlops-lifecycle",
+    "model-registry"
+   ],
+   "sources": [
+    {
+     "title": "MLOps: Continuous delivery and automation pipelines",
+     "url": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+     "publisher": "Google Cloud"
+    }
+   ]
+  },
+  {
+   "id": "mo-batch-online",
+   "level": "junior",
+   "q": "When do you serve a model in batch, and when in real time?",
+   "a": [
+    "Batch when predictions can be computed ahead of time for all entities, such as daily churn scores; it is cheap and simple. Real time when the input only exists at request time, such as scoring a card payment.",
+    "Hybrids are common: precompute heavy features in batch and combine them with fresh signals online."
+   ],
+   "covers": [
+    "Explains batch fit",
+    "Explains real-time fit",
+    "Mentions hybrid approaches"
+   ],
+   "lessons": [
+    "model-serving-batch-realtime"
+   ],
+   "sources": [
+    {
+     "title": "Azure ML endpoints",
+     "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-endpoints",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "mo-tracking",
+   "level": "junior",
+   "q": "Why track experiments, and what do you record?",
+   "a": [
+    "So results are reproducible and comparable. Record parameters, metrics per epoch, data version, code commit, environment and artifacts such as the model file and plots.",
+    "Without it, the best model often cannot be rebuilt or explained."
+   ],
+   "covers": [
+    "States reproducibility and comparison",
+    "Lists the key items to record"
+   ],
+   "lessons": [
+    "experiment-tracking",
+    "data-versioning"
+   ],
+   "sources": [
+    {
+     "title": "MLflow Tracking",
+     "url": "https://mlflow.org/docs/latest/ml/tracking/",
+     "publisher": "MLflow"
+    }
+   ]
+  },
+  {
+   "id": "mo-drift",
+   "level": "mid",
+   "q": "How do you monitor a model when true labels arrive weeks later?",
+   "a": [
+    "Monitor what you can see now: input feature distributions against training (for example with population stability or distance metrics), prediction distribution and confidence, and data quality issues. These are early warnings.",
+    "When labels arrive, compute real performance by segment and compare with the baseline. Use proxy signals in between, such as user overrides or complaints."
+   ],
+   "covers": [
+    "Uses input and prediction drift as early signals",
+    "Computes real metrics when labels arrive",
+    "Uses proxies"
+   ],
+   "lessons": [
+    "data-drift",
+    "anomaly-detection"
+   ],
+   "sources": [
+    {
+     "title": "Concept drift",
+     "url": "https://en.wikipedia.org/wiki/Concept_drift",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "mo-rollout",
+   "level": "mid",
+   "q": "How would you safely replace a fraud model in production?",
+   "a": [
+    "Run the new model in shadow mode on live traffic, logging its decisions without acting on them, and compare with the current model on the same requests. Then canary it on a small share with guardrail metrics, and ramp up.",
+    "Keep the old model registered and ready for instant rollback via an alias switch."
+   ],
+   "covers": [
+    "Shadow mode first",
+    "Canary with guardrails",
+    "Registry alias rollback"
+   ],
+   "lessons": [
+    "shadow-model-rollout",
+    "model-registry",
+    "canary-release"
+   ],
+   "sources": [
+    {
+     "title": "Azure ML safe rollout",
+     "url": "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-safely-rollout-online-endpoints",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "mo-alert-noise",
+   "level": "mid",
+   "q": "How can AIOps reduce alert noise for on-call engineers?",
+   "a": [
+    "Normalise and enrich alerts with service ownership and recent changes, deduplicate repeats, and group alerts by time and dependency topology so downstream symptoms join one incident with a probable cause.",
+    "Measure compression and grouping accuracy, and let engineers correct groupings to improve the system."
+   ],
+   "covers": [
+    "Normalise, enrich and deduplicate",
+    "Group by topology",
+    "Measure and learn from corrections"
+   ],
+   "lessons": [
+    "aiops-event-correlation",
+    "aiops-ingestion-normalization"
+   ],
+   "sources": [
+    {
+     "title": "Monitoring Distributed Systems",
+     "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+     "publisher": "Google SRE"
+    }
+   ]
+  },
+  {
+   "id": "mo-ct",
+   "level": "senior",
+   "q": "Design a continuous training pipeline for a demand forecasting model.",
+   "a": [
+    "Triggers: schedule, new data volume and drift alerts. Steps: validate incoming data against expectations, build features with point-in-time correctness, train, and evaluate against the production model on a fixed backtest window and per-segment checks.",
+    "Only if it passes the gate, register and deploy via canary. Version the pipeline, data snapshots and models together, and alert when validation stops a run."
+   ],
+   "covers": [
+    "Multiple triggers",
+    "Data validation before training",
+    "Evaluation gate against production",
+    "Versioning and gated deployment"
+   ],
+   "lessons": [
+    "ml-cicd-ct",
+    "data-versioning",
+    "aiops-capacity-forecast"
+   ],
+   "sources": [
+    {
+     "title": "TFX: Data validation",
+     "url": "https://www.tensorflow.org/tfx/guide/tfdv",
+     "publisher": "TensorFlow"
+    }
+   ]
+  },
+  {
+   "id": "mo-rca-agent",
+   "level": "senior",
+   "q": "Would you let an AI agent remediate incidents automatically?",
+   "a": [
+    "For investigation, yes: an agent with read-only access can gather recent changes, logs and metrics and propose a likely cause in minutes. For remediation, only for narrow, reversible, well-understood actions such as restarting a stuck worker, with logging and limits.",
+    "Anything with broad blast radius, like rollbacks across services or data changes, should be proposed for human approval. Track how often its suggestions are right before expanding autonomy."
+   ],
+   "covers": [
+    "Read-only investigation first",
+    "Auto-remediate only reversible narrow actions",
+    "Human approval for broad changes",
+    "Earns trust with measured accuracy"
+   ],
+   "lessons": [
+    "aiops-root-cause-analysis",
+    "aiops-alert-to-fix",
+    "ai-assisted-devops"
+   ],
+   "sources": [
+    {
+     "title": "Effective Troubleshooting",
+     "url": "https://sre.google/sre-book/effective-troubleshooting/",
+     "publisher": "Google SRE"
+    }
+   ]
+  }
+ ]
+}

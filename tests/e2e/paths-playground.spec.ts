@@ -32,7 +32,7 @@ test.describe('Learning paths and modules', () => {
     await expect(tile.locator('.tile-blurb')).not.toBeEmpty();
     await expect(tile.locator('.tile-meta')).toContainText(/\d+ modules · \d+ lessons/);
     await expect(page.locator('.module-head').first()).toBeAttached();
-    await expect(page.locator('.explore-card')).toHaveCount(6);
+    await expect(page.locator('.explore-card')).toHaveCount(8);
     await page.locator('.explore-card[href="#/playground"]').click();
     await expect(page.locator('.pg-canvas')).toBeVisible();
   });

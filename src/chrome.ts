@@ -59,16 +59,17 @@ export function applyTheme() {
 }
 
 // ---------- top navigation ----------
-export type NavId = 'learn' | 'stories' | 'playground' | 'certification' | 'test' | 'studio';
+export type NavId = 'learn' | 'stories' | 'playground' | 'certification' | 'test' | 'studio' | 'interview' | 'glossary';
 const NAV: [NavId, string, string][] = [
   ['learn', '#/', 'Learn'],
   ['stories', '#/track/Stories', 'Stories'],
+  ['interview', '#/interview', 'Interview'],
   ['playground', '#/playground', 'Blueprint Lab'],
   ['test', '#/test', 'Practice'],
   ['certification', '#/certification', 'Credentials'],
   ['studio', '#/studio', 'Studio'],
 ];
-const NAV_ICON: Record<NavId, string> = { learn: 'compass', stories: 'book', playground: 'blueprint', certification: 'award', test: 'target', studio: 'wrench' };
+const NAV_ICON: Record<NavId, string> = { learn: 'compass', stories: 'book', playground: 'blueprint', certification: 'award', test: 'target', studio: 'wrench', interview: 'chat', glossary: 'book' };
 
 /** The site-wide top bar: logo, page links and the customise / theme buttons. */
 /** A "Skip to content" link: the first stop for keyboard users. Moves focus to the page's main heading. */
@@ -93,6 +94,7 @@ export function topBar(active: NavId) {
     h('nav', { class: 'topbar-nav pill-nav', 'aria-label': 'Main' },
       ...NAV.map(([id, href, label]) => h('a', { href, class: id === active ? 'on' : '', 'aria-current': id === active ? 'page' : null, 'data-nav': id, title: label }, h('span', { class: 'nav-glyph', 'aria-hidden': 'true' }, icon(NAV_ICON[id], 15)), label))),
     h('div', { class: 'topbar-actions' },
+      h('button', { class: 'icon-btn search-btn', title: 'Search (Ctrl K)', 'aria-label': 'Search (Ctrl K)', onclick: () => { void import('./palette').then((m) => m.openPalette()); } }, icon('search')),
       h('button', { class: 'icon-btn', title: t('shortcuts'), 'aria-label': t('shortcuts'), onclick: () => openShortcuts() }, icon('keyboard')),
       customiseButton(),
       themeButton(),
@@ -244,7 +246,7 @@ export function siteFooter() {
             [FEEDBACK_URL, 'feedback', 'Share feedback', 'fb'],
           ] as [string, string, string, string][]).filter(([href]) => !!href).map(([href, ic, label, tone]) =>
             h('a', { class: `social-btn tone-${tone}`, href, target: '_blank', rel: 'noopener', role: 'listitem', 'aria-label': label, title: label }, icon(ic, 18))))),
-      col('Learn', h('a', { href: '#/' }, 'Learning paths'), h('a', { href: '#/track/Stories' }, 'Story mode'), h('a', { href: '#/test' }, 'Practice arena'), h('a', { href: '#/certification' }, 'Credentials')),
+      col('Learn', h('a', { href: '#/' }, 'Learning paths'), h('a', { href: '#/interview' }, 'Interview prep'), h('a', { href: '#/glossary' }, 'Glossary'), h('a', { href: '#/track/Stories' }, 'Story mode'), h('a', { href: '#/test' }, 'Practice arena'), h('a', { href: '#/certification' }, 'Credentials')),
       col('Build', h('a', { href: '#/playground' }, 'Blueprint Lab'), h('a', { href: '#/playground/challenges' }, 'Interview challenges'), h('a', { href: '#/playground/outages' }, 'Outage drills'), h('a', { href: '#/studio' }, 'Lesson Studio'), ext(`${REPO_URL}/blob/main/CONTRIBUTING.md`, 'Contribute a lesson')),
       col('Project', h('a', { href: '#/about' }, 'About'), ext(REPO_URL, 'GitHub'), ext(`${REPO_URL}/blob/main/docs/CURRICULUM.md`, 'Roadmap'), ext(`${REPO_URL}/issues/new?template=lesson-request.md`, 'Suggest a topic'), ext(FEEDBACK_URL, 'Share feedback'), h('a', { href: '#', onclick: (e: Event) => { e.preventDefault(); openShortcuts(); } }, t('shortcuts')))),
     h('div', { class: 'footer-bottom' },

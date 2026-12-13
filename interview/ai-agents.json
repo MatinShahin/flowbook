@@ -1,0 +1,213 @@
+{
+ "track": "AI Agents",
+ "intro": "Questions for roles building agents: loops, tools, protocols, memory, safety and evaluation.",
+ "questions": [
+  {
+   "id": "ag-what",
+   "level": "junior",
+   "q": "What makes a system an agent rather than a chatbot?",
+   "a": [
+    "An agent decides its own next steps to reach a goal: it plans, calls tools, observes results and repeats until done. A chatbot answers each message without acting in other systems.",
+    "The loop, tool use and some autonomy are the defining parts. That also means agents need step limits, permissions and evaluation of whole trajectories, not just single answers."
+   ],
+   "covers": [
+    "Describes the plan, act, observe loop",
+    "Mentions tool use and autonomy",
+    "Notes the extra controls needed"
+   ],
+   "lessons": [
+    "agent-loop",
+    "tool-calling"
+   ],
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "ag-tool-design",
+   "level": "junior",
+   "q": "How do you design a good tool for an agent?",
+   "a": [
+    "Give it a clear name, a description written like documentation for a new colleague, and a typed input schema. Keep each tool focused on one job, and return concise, structured results with clear error messages the model can act on.",
+    "Separate read-only tools from tools that change data, and require approval for consequential actions."
+   ],
+   "covers": [
+    "Clear name, description and schema",
+    "Focused scope and concise results",
+    "Separates read and write, with approvals"
+   ],
+   "lessons": [
+    "tool-calling",
+    "mcp-tools-resources-prompts"
+   ],
+   "sources": [
+    {
+     "title": "Writing effective tools for agents",
+     "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "ag-mcp",
+   "level": "junior",
+   "q": "What is the Model Context Protocol for?",
+   "a": [
+    "MCP is an open protocol that lets AI applications connect to external tools and data through a standard interface. A server exposes tools, resources and prompts; any compatible client can use it without custom integration code.",
+    "It runs locally over stdio or remotely over HTTP, and the client and server negotiate capabilities when they connect."
+   ],
+   "covers": [
+    "Describes a standard tool and data interface",
+    "Names tools, resources and prompts",
+    "Mentions transports or capability negotiation"
+   ],
+   "lessons": [
+    "mcp-architecture",
+    "mcp-session-lifecycle"
+   ],
+   "sources": [
+    {
+     "title": "Model Context Protocol",
+     "url": "https://modelcontextprotocol.io/",
+     "publisher": "Model Context Protocol"
+    }
+   ]
+  },
+  {
+   "id": "ag-workflow-vs-agent",
+   "level": "mid",
+   "q": "When would you build a fixed workflow instead of an autonomous agent?",
+   "a": [
+    "When the steps are known and stable, a workflow with LLM calls at fixed points is cheaper, faster, easier to test and more predictable. Classification, extraction and routing pipelines usually fit here.",
+    "Agents are worth their cost when the path depends on what is discovered along the way, such as debugging, research or tasks spanning several systems. Start with the simplest pattern and add autonomy only where the workflow falls short."
+   ],
+   "covers": [
+    "Prefers workflows for known steps",
+    "Lists cost and predictability benefits",
+    "Names tasks that need agents"
+   ],
+   "lessons": [
+    "adlc-problem-framing",
+    "agent-loop"
+   ],
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "ag-memory",
+   "level": "mid",
+   "q": "How would you add long-term memory to an assistant without making it worse?",
+   "a": [
+    "Store extracted facts, not raw transcripts: a small model pulls durable facts with metadata (source, date, confidence). At each task, retrieve a few relevant memories by similarity and recency.",
+    "Resolve contradictions by updating facts, expire temporary ones, never extract sensitive data, and let users see and delete what is stored. Measure whether memory improves task success, because irrelevant memories can distract the model."
+   ],
+   "covers": [
+    "Extracts facts with metadata",
+    "Retrieves selectively",
+    "Handles contradictions and expiry",
+    "Gives users control"
+   ],
+   "lessons": [
+    "agent-memory",
+    "agent-memory-pipeline"
+   ],
+   "sources": [
+    {
+     "title": "MemGPT: Towards LLMs as Operating Systems",
+     "url": "https://arxiv.org/abs/2310.08560",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "ag-eval",
+   "level": "mid",
+   "q": "How do you evaluate an agent?",
+   "a": [
+    "Build a suite of realistic tasks with checkable outcomes, such as tests passing or a record in the right state. Run each task several times, because results vary, and report success rates.",
+    "Grade the trajectory too: number of steps, tool errors, cost and any unsafe action. Use code-based checks where possible and LLM judges with rubrics where not, calibrated against human labels. Rerun the suite on every prompt, tool or model change."
+   ],
+   "covers": [
+    "Uses realistic tasks with checkable outcomes",
+    "Runs repeated trials and reports rates",
+    "Grades trajectory, cost and safety",
+    "Reruns on every change"
+   ],
+   "lessons": [
+    "agent-evaluation",
+    "probabilistic-testing-passk"
+   ],
+   "sources": [
+    {
+     "title": "τ-bench: A Benchmark for Tool-Agent-User Interaction",
+     "url": "https://arxiv.org/abs/2406.12045",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "ag-injection",
+   "level": "senior",
+   "q": "An email agent reads incoming mail and can send replies. How do you protect it from prompt injection?",
+   "a": [
+    "Assume some injected instructions will get through, and limit the damage. The dangerous combination is reading untrusted content, holding private data and being able to send data out. Remove or gate one of those.",
+    "Concretely: least-privilege tools, no ability to forward arbitrary content to new recipients without approval, show the user exactly what will be sent, filter retrieved content with injection classifiers, and keep untrusted text clearly delimited.",
+    "Red-team with crafted emails and turn every successful attack into a regression test."
+   ],
+   "covers": [
+    "Assumes injection can succeed",
+    "Breaks the untrusted input, private data, exfiltration combination",
+    "Uses approvals and least privilege",
+    "Red-teams continuously"
+   ],
+   "lessons": [
+    "indirect-prompt-injection",
+    "guardrails-human-approval",
+    "agent-sandboxing"
+   ],
+   "sources": [
+    {
+     "title": "OWASP Top 10 for LLM Applications",
+     "url": "https://genai.owasp.org/llm-top-10/",
+     "publisher": "OWASP"
+    }
+   ]
+  },
+  {
+   "id": "ag-multi",
+   "level": "senior",
+   "q": "When is a multi-agent architecture worth it, and what goes wrong?",
+   "a": [
+    "It helps when subtasks are independent and can run in parallel with separate contexts, such as researching several companies, or when roles need very different tools and permissions.",
+    "Costs: token spend multiplies, coordination fails at handoffs, errors compound across agents, and debugging is harder. Mitigate with a clear orchestrator, structured outputs between agents, budgets per worker and traces that show the whole run.",
+    "If one agent with good tools can do the task, prefer it."
+   ],
+   "covers": [
+    "Names parallel, independent subtasks as the fit",
+    "Lists cost, handoff and debugging problems",
+    "Proposes orchestration, structured outputs and budgets"
+   ],
+   "lessons": [
+    "multi-agent-orchestration",
+    "agent-routing-fanout",
+    "agent-handoffs"
+   ],
+   "sources": [
+    {
+     "title": "How we built our multi-agent research system",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "publisher": "Anthropic"
+    }
+   ]
+  }
+ ]
+}

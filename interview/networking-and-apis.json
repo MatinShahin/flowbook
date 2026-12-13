@@ -1,0 +1,207 @@
+{
+ "track": "Networking & APIs",
+ "intro": "Questions on how requests travel the network and how to design APIs that last.",
+ "questions": [
+  {
+   "id": "nw-url",
+   "level": "junior",
+   "q": "What happens when you type a URL and press Enter?",
+   "a": [
+    "The browser resolves the domain through DNS (often from cache), opens a TCP connection or a QUIC connection, and performs a TLS handshake to verify the certificate and agree on keys.",
+    "It sends an HTTP request, the server (often behind a CDN and load balancer) responds, and the browser parses HTML, fetches CSS, JavaScript and images, and renders the page."
+   ],
+   "covers": [
+    "Covers DNS, connection and TLS",
+    "Covers the HTTP request and response",
+    "Mentions CDN, load balancer or rendering"
+   ],
+   "lessons": [
+    "dns-resolution",
+    "tcp-handshake",
+    "tls-13-handshake",
+    "story-api-journey"
+   ],
+   "sources": [
+    {
+     "title": "An overview of HTTP",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+     "publisher": "MDN"
+    }
+   ]
+  },
+  {
+   "id": "nw-tcp-udp",
+   "level": "junior",
+   "q": "When would you choose UDP over TCP?",
+   "a": [
+    "TCP gives a reliable, ordered byte stream with retransmission and congestion control, at the cost of a handshake and head-of-line blocking. UDP sends independent datagrams with no delivery guarantee.",
+    "UDP suits real-time traffic where late data is useless, such as games, voice and video, and protocols that build their own reliability, such as QUIC and DNS for small queries."
+   ],
+   "covers": [
+    "Contrasts reliability and ordering",
+    "Gives real-time use cases",
+    "Mentions QUIC or DNS"
+   ],
+   "lessons": [
+    "udp-ports-quic",
+    "tcp-reliability-congestion"
+   ],
+   "sources": [
+    {
+     "title": "RFC 768: User Datagram Protocol",
+     "url": "https://www.rfc-editor.org/rfc/rfc768",
+     "publisher": "IETF"
+    }
+   ]
+  },
+  {
+   "id": "nw-status",
+   "level": "junior",
+   "q": "Which HTTP status codes would you return for: invalid input, not logged in, logged in but not allowed, and rate limited?",
+   "a": [
+    "400 Bad Request for invalid input (or 422 if the syntax is fine but the content fails validation). 401 Unauthorized when authentication is missing or invalid. 403 Forbidden when the user is known but lacks permission. 429 Too Many Requests for rate limits, with Retry-After.",
+    "Consistent codes let clients, caches and monitoring react correctly; never return 200 with an error inside the body."
+   ],
+   "covers": [
+    "Gives 400 or 422, 401, 403 and 429 correctly",
+    "Explains why correct codes matter"
+   ],
+   "lessons": [
+    "http-status-headers-caching"
+   ],
+   "sources": [
+    {
+     "title": "HTTP response status codes",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status",
+     "publisher": "MDN"
+    }
+   ]
+  },
+  {
+   "id": "nw-pagination",
+   "level": "mid",
+   "q": "Offset or cursor pagination for an activity feed API?",
+   "a": [
+    "Cursor. Offsets get slow on deep pages and items shift when new rows are inserted, causing duplicates or gaps. A cursor encodes the last seen sort key (for example timestamp plus ID), and the next page asks for rows after it, which is stable and uses an index.",
+    "Keep offset pagination only where users need to jump to page numbers on small, stable lists."
+   ],
+   "covers": [
+    "Chooses cursors with reasons",
+    "Explains performance and shifting rows",
+    "Describes building the cursor from a sort key"
+   ],
+   "lessons": [
+    "api-pagination"
+   ],
+   "sources": [
+    {
+     "title": "Slack API: Pagination",
+     "url": "https://api.slack.com/docs/pagination",
+     "publisher": "Slack"
+    }
+   ]
+  },
+  {
+   "id": "nw-webhooks",
+   "level": "mid",
+   "q": "How do you deliver webhooks reliably and securely?",
+   "a": [
+    "Sign each payload with an HMAC and a timestamp so receivers can verify origin and reject replays. Retry failed deliveries with exponential backoff and a cap, include a unique event ID for deduplication, and offer a dead-letter view and manual replay.",
+    "Receivers should acknowledge fast and process asynchronously, and handle duplicates and out-of-order events."
+   ],
+   "covers": [
+    "Signs payloads with timestamp",
+    "Retries with backoff and event IDs",
+    "Advises fast acknowledgement and idempotent receivers"
+   ],
+   "lessons": [
+    "webhooks-delivery",
+    "retries-backoff-jitter"
+   ],
+   "sources": [
+    {
+     "title": "Stripe: Webhook signatures",
+     "url": "https://docs.stripe.com/webhooks",
+     "publisher": "Stripe docs"
+    }
+   ]
+  },
+  {
+   "id": "nw-grpc",
+   "level": "mid",
+   "q": "When would you choose gRPC over REST?",
+   "a": [
+    "For internal service-to-service calls that need low latency, strong typed contracts across languages, and streaming. gRPC uses Protocol Buffers over HTTP/2 with generated clients.",
+    "REST with JSON remains better for public APIs, browsers without a proxy, caching through HTTP intermediaries and easy debugging. Many systems use gRPC internally and REST or GraphQL at the edge."
+   ],
+   "covers": [
+    "Names typed contracts, performance and streaming",
+    "Explains REST advantages for public APIs",
+    "Mentions a mixed approach"
+   ],
+   "lessons": [
+    "grpc-protobuf",
+    "rest-api-design",
+    "graphql-vs-rest"
+   ],
+   "sources": [
+    {
+     "title": "gRPC: Introduction",
+     "url": "https://grpc.io/docs/what-is-grpc/introduction/",
+     "publisher": "gRPC"
+    }
+   ]
+  },
+  {
+   "id": "nw-api-versioning",
+   "level": "senior",
+   "q": "How do you evolve a public API without breaking customers?",
+   "a": [
+    "Prefer additive, backward-compatible changes: new optional fields, new endpoints, tolerant readers that ignore unknown fields. Never repurpose a field.",
+    "For breaking changes, introduce a new version (in the path, a header or date-based versions), run both side by side, announce deprecation with timelines and Sunset headers, measure who still calls the old version, and contact them before removal.",
+    "Contract tests and an OpenAPI description in CI catch accidental breaking changes before release."
+   ],
+   "covers": [
+    "Favours additive changes",
+    "Describes versioning and deprecation process",
+    "Uses usage data before removal",
+    "Adds contract tests"
+   ],
+   "lessons": [
+    "rest-api-design"
+   ],
+   "sources": [
+    {
+     "title": "RFC 8594: The Sunset HTTP Header Field",
+     "url": "https://www.rfc-editor.org/rfc/rfc8594",
+     "publisher": "IETF"
+    }
+   ]
+  },
+  {
+   "id": "nw-bola",
+   "level": "senior",
+   "q": "A security review finds users can read other users' orders by changing the ID in the URL. How do you fix it properly?",
+   "a": [
+    "That is broken object-level authorisation. Fix the endpoint by checking ownership on every object access, ideally in the data query itself (where order ID and owner match) or in a central authorisation layer, not only in the UI.",
+    "Then fix the class of bug: add automated tests that attempt cross-user access for every endpoint, use non-guessable IDs as defence in depth (not as the fix), and log and alert on bursts of 403 responses."
+   ],
+   "covers": [
+    "Names BOLA",
+    "Checks ownership per object server-side",
+    "Adds cross-user tests for all endpoints",
+    "Treats random IDs only as extra defence"
+   ],
+   "lessons": [
+    "api-security"
+   ],
+   "sources": [
+    {
+     "title": "OWASP API Security Top 10",
+     "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+     "publisher": "OWASP"
+    }
+   ]
+  }
+ ]
+}

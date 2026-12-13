@@ -1,0 +1,206 @@
+{
+ "track": "Algorithms",
+ "intro": "Coding interview fundamentals: complexity, data structures, graphs and problem-solving techniques.",
+ "questions": [
+  {
+   "id": "al-bigo",
+   "level": "junior",
+   "q": "What is the time complexity of checking whether an array has duplicates, and how can you improve it?",
+   "a": [
+    "Comparing every pair is O(n squared). Sorting first and checking neighbours is O(n log n). Using a hash set and checking membership as you go is O(n) time with O(n) extra memory.",
+    "The right choice depends on memory limits and whether the array can be modified."
+   ],
+   "covers": [
+    "Gives the brute-force bound",
+    "Offers sorting and hashing improvements",
+    "Mentions the memory trade-off"
+   ],
+   "lessons": [
+    "big-o-complexity",
+    "hash-table"
+   ],
+   "sources": [
+    {
+     "title": "Big O notation",
+     "url": "https://en.wikipedia.org/wiki/Big_O_notation",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-hash",
+   "level": "junior",
+   "q": "How does a hash table give average O(1) lookups, and when does that fail?",
+   "a": [
+    "A hash function maps the key to a bucket index, so lookup jumps straight to the right place. Collisions are handled by chaining or probing, and the table resizes to keep the load factor low.",
+    "It degrades with a poor hash function, many collisions (including deliberate collision attacks) or a very high load factor, approaching O(n) in the worst case."
+   ],
+   "covers": [
+    "Explains hashing to buckets",
+    "Mentions collisions and resizing",
+    "Names worst-case causes"
+   ],
+   "lessons": [
+    "hash-table"
+   ],
+   "sources": [
+    {
+     "title": "Hash table",
+     "url": "https://en.wikipedia.org/wiki/Hash_table",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-bfs-dfs",
+   "level": "junior",
+   "q": "When would you use BFS rather than DFS?",
+   "a": [
+    "BFS explores level by level with a queue, so it finds the shortest path in an unweighted graph and suits \"minimum number of steps\" problems. DFS goes deep with a stack or recursion and suits cycle detection, topological ordering and exploring all paths.",
+    "Both are O(V + E) and need a visited set."
+   ],
+   "covers": [
+    "BFS for shortest unweighted paths",
+    "DFS for cycles and ordering",
+    "Mentions visited set and complexity"
+   ],
+   "lessons": [
+    "graph-bfs-dfs",
+    "topological-sort"
+   ],
+   "sources": [
+    {
+     "title": "Breadth-first search",
+     "url": "https://en.wikipedia.org/wiki/Breadth-first_search",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-window",
+   "level": "mid",
+   "q": "Find the longest substring without repeating characters. Describe your approach.",
+   "a": [
+    "Use a sliding window with two pointers and a map from character to its last index. Extend the right pointer; when a repeated character is inside the window, move the left pointer just past its previous position. Track the maximum window length.",
+    "Each character enters and leaves the window at most once, so the time is O(n)."
+   ],
+   "covers": [
+    "Uses a sliding window",
+    "Uses a last-seen map to jump the left pointer",
+    "Justifies O(n)"
+   ],
+   "lessons": [
+    "sliding-window",
+    "two-pointers"
+   ],
+   "sources": [
+    {
+     "title": "Sliding window technique (related)",
+     "url": "https://en.wikipedia.org/wiki/Sliding_window_protocol",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-dijkstra",
+   "level": "mid",
+   "q": "Explain Dijkstra's algorithm and its limitation.",
+   "a": [
+    "Maintain the best known distance to each node, starting with 0 at the source. Repeatedly take the unfinished node with the smallest distance from a priority queue and relax its outgoing edges. With a binary heap it runs in O((V + E) log V).",
+    "It requires non-negative edge weights; with negative edges, use Bellman–Ford."
+   ],
+   "covers": [
+    "Describes priority-queue expansion and relaxation",
+    "Gives complexity",
+    "States the non-negative weights requirement"
+   ],
+   "lessons": [
+    "dijkstra-shortest-path",
+    "bellman-ford"
+   ],
+   "sources": [
+    {
+     "title": "Dijkstra's algorithm",
+     "url": "https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-lru",
+   "level": "mid",
+   "q": "Design an LRU cache with O(1) get and put.",
+   "a": [
+    "Combine a hash map from key to node with a doubly linked list ordered by recent use. Get moves the node to the front. Put inserts at the front and, when over capacity, removes the tail node and its map entry.",
+    "All operations are constant time because the map finds nodes and the list relinks them without searching."
+   ],
+   "covers": [
+    "Uses a hash map plus doubly linked list",
+    "Explains get, put and eviction",
+    "Justifies O(1)"
+   ],
+   "lessons": [
+    "lru-cache",
+    "linked-lists"
+   ],
+   "sources": [
+    {
+     "title": "Cache replacement policies",
+     "url": "https://en.wikipedia.org/wiki/Cache_replacement_policies",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-dp",
+   "level": "senior",
+   "q": "How do you recognise and solve a dynamic programming problem?",
+   "a": [
+    "Look for optimal substructure (the best answer is built from best answers to smaller problems) and overlapping subproblems (the same smaller problems recur). Define the state precisely, write the recurrence, set base cases, and choose top-down memoisation or a bottom-up table.",
+    "Then optimise memory by keeping only the rows needed, and reconstruct the solution by tracing back choices."
+   ],
+   "covers": [
+    "Names optimal substructure and overlapping subproblems",
+    "Defines state, recurrence and base cases",
+    "Mentions memory optimisation and traceback"
+   ],
+   "lessons": [
+    "dynamic-programming",
+    "knapsack-lcs",
+    "dp-grid-interval"
+   ],
+   "sources": [
+    {
+     "title": "Dynamic programming",
+     "url": "https://en.wikipedia.org/wiki/Dynamic_programming",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-greedy",
+   "level": "senior",
+   "q": "How do you know whether a greedy algorithm is correct?",
+   "a": [
+    "Prove it, usually with an exchange argument: take any optimal solution and show you can swap in the greedy choice without making it worse, or show the greedy choice stays ahead at every step.",
+    "If no proof is found, test against brute force on small random inputs. A single counter-example, like coins of 1, 3 and 4 for an amount of 6, shows greedy is wrong and points to dynamic programming."
+   ],
+   "covers": [
+    "Uses exchange or stays-ahead proofs",
+    "Tests against brute force",
+    "Gives a counter-example"
+   ],
+   "lessons": [
+    "greedy-algorithms",
+    "minimum-spanning-tree"
+   ],
+   "sources": [
+    {
+     "title": "Greedy algorithm",
+     "url": "https://en.wikipedia.org/wiki/Greedy_algorithm",
+     "publisher": "Wikipedia"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,213 @@
+{
+ "track": "Cloud (Azure)",
+ "intro": "Azure architecture questions: compute choices, networking, identity, data, reliability and cost.",
+ "questions": [
+  {
+   "id": "az-compute",
+   "level": "junior",
+   "q": "How do you choose between App Service, Container Apps, AKS and Functions?",
+   "a": [
+    "App Service for traditional web apps and APIs with minimal operations. Functions for event-driven, short pieces of code that scale to zero. Container Apps for containerised microservices and workers with event scaling, without managing Kubernetes. AKS when you need full Kubernetes control, custom operators or specific node setups.",
+    "Choose the most managed option that meets your requirements, because each step toward AKS adds operational work."
+   ],
+   "covers": [
+    "Matches each service to its use case",
+    "Prefers the most managed fit"
+   ],
+   "lessons": [
+    "azure-app-service",
+    "azure-container-apps",
+    "aks-autoscaling",
+    "azure-serverless-pipeline"
+   ],
+   "sources": [
+    {
+     "title": "Choose an Azure compute service",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-managed-identity",
+   "level": "junior",
+   "q": "What is a managed identity and why use it?",
+   "a": [
+    "An identity in Entra ID that Azure creates and rotates for a resource. The app gets tokens from a local endpoint and uses them to access Key Vault, Storage, SQL and other services, so no secrets live in code or configuration.",
+    "Grant it roles at the narrowest scope with Azure RBAC."
+   ],
+   "covers": [
+    "Defines it as an Azure-managed identity",
+    "Explains secret-free token access",
+    "Mentions least-privilege roles"
+   ],
+   "lessons": [
+    "azure-managed-identity",
+    "azure-entra-id"
+   ],
+   "sources": [
+    {
+     "title": "Managed identities for Azure resources",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-redundancy",
+   "level": "junior",
+   "q": "What is the difference between LRS, ZRS and GRS storage?",
+   "a": [
+    "LRS keeps three copies in one datacentre. ZRS spreads copies across availability zones in a region, surviving a zone failure. GRS adds asynchronous copies in a paired region, surviving a regional outage, with some data loss possible at failover.",
+    "None of them protect against accidental deletion or ransomware; use soft delete, versioning and backups for that."
+   ],
+   "covers": [
+    "Defines all three correctly",
+    "Links each to a failure scope",
+    "Notes redundancy is not backup"
+   ],
+   "lessons": [
+    "azure-files-disks",
+    "azure-blob-tiers"
+   ],
+   "sources": [
+    {
+     "title": "Azure Storage redundancy",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-private",
+   "level": "mid",
+   "q": "How do you keep traffic between an app and Azure SQL off the public internet?",
+   "a": [
+    "Add a private endpoint for the SQL server in the virtual network, link the private DNS zone so the server name resolves to the private IP, integrate the app with the VNet, and disable public network access on SQL.",
+    "Authenticate with the app's managed identity, and verify name resolution from the app, since DNS misconfiguration is the most common failure."
+   ],
+   "covers": [
+    "Uses private endpoint and private DNS",
+    "Integrates the app with the VNet",
+    "Disables public access",
+    "Checks DNS and uses managed identity"
+   ],
+   "lessons": [
+    "azure-private-endpoints",
+    "azure-vnet-nsg",
+    "azure-sql-database"
+   ],
+   "sources": [
+    {
+     "title": "What is a private endpoint?",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-global",
+   "level": "mid",
+   "q": "Design a web app on Azure that stays up if one region fails.",
+   "a": [
+    "Deploy the app to two regions, put Azure Front Door in front for global routing with health probes and a WAF, and replicate data: Azure SQL failover groups or Cosmos DB multi-region, and geo-redundant storage.",
+    "Keep infrastructure as code for both regions, store configuration and secrets in each region, and test failover regularly."
+   ],
+   "covers": [
+    "Two regions behind Front Door",
+    "Data replication strategy",
+    "Infrastructure as code and tested failover"
+   ],
+   "lessons": [
+    "azure-front-door-failover",
+    "multi-region-dr",
+    "azure-sql-database"
+   ],
+   "sources": [
+    {
+     "title": "Highly available multi-region web application",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/web-apps/app-service/architectures/multi-region",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-cost",
+   "level": "mid",
+   "q": "Your Azure bill grew 40 percent. How do you bring it under control?",
+   "a": [
+    "Make cost visible and owned: enforce tags with Azure Policy, use Cost Management views per team, and set budgets with alerts. Remove waste first using Advisor: idle resources, oversized SKUs, unattached disks, dev environments running at night.",
+    "Then commit for steady load with reservations or savings plans, and use autoscale for variable load."
+   ],
+   "covers": [
+    "Tags and ownership first",
+    "Removes waste with Advisor",
+    "Commits only after right-sizing",
+    "Budgets and alerts"
+   ],
+   "lessons": [
+    "azure-cost-management"
+   ],
+   "sources": [
+    {
+     "title": "FinOps Framework",
+     "url": "https://www.finops.org/framework/",
+     "publisher": "FinOps Foundation"
+    }
+   ]
+  },
+  {
+   "id": "az-landing",
+   "level": "senior",
+   "q": "What is an Azure landing zone and why would an enterprise need one?",
+   "a": [
+    "A pre-built foundation for many teams: management groups that carry policy and access down to subscriptions, platform subscriptions for identity, logging and connectivity (often hub-and-spoke with a central firewall), and automated vending of governed subscriptions to application teams.",
+    "Without it, each team builds its own networking, logging and security, making connectivity, audits and incident response much harder."
+   ],
+   "covers": [
+    "Describes management groups and inherited policy",
+    "Platform subscriptions and hub networking",
+    "Subscription vending",
+    "Explains the problem it solves"
+   ],
+   "lessons": [
+    "azure-landing-zone",
+    "azure-monitor-policy-backup"
+   ],
+   "sources": [
+    {
+     "title": "Azure landing zones",
+     "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-ai-arch",
+   "level": "senior",
+   "q": "Design a secure, production chat assistant over company documents on Azure.",
+   "a": [
+    "Documents in Blob Storage indexed by Azure AI Search (chunking, vectors, permissions per document). The API runs on Container Apps with managed identity, calls an Azure OpenAI deployment through API Management as an AI gateway (auth, token limits, logging), and returns answers with citations.",
+    "Private endpoints for Search, OpenAI and Storage, content safety filters and prompt shields, Application Insights tracing with evaluation runs, and Entra ID sign-in with document-level security trimming."
+   ],
+   "covers": [
+    "Indexing with permissions in AI Search",
+    "Compute with managed identity and an AI gateway",
+    "Private networking and safety filters",
+    "Observability and evaluations"
+   ],
+   "lessons": [
+    "production-agent-on-azure",
+    "azure-ai-search-rag",
+    "azure-openai-foundry"
+   ],
+   "sources": [
+    {
+     "title": "Baseline Azure AI Foundry chat reference architecture",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-azure-ai-foundry-chat",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  }
+ ]
+}

@@ -2,6 +2,7 @@ import './styles.css';
 import { lessons, loadLesson } from './lessons';
 import { renderHome } from './home';
 import { applyTheme, openCustomise } from './chrome';
+import { installPalette } from './palette';
 
 // Pages other than the home page are separate chunks, loaded on first visit.
 const pages = {
@@ -12,6 +13,8 @@ const pages = {
   credential: () => import('./credential'),
   playground: () => import('./playground'),
   about: () => import('./about'),
+  interview: () => import('./interview'),
+  glossary: () => import('./glossary'),
 };
 
 const app = document.getElementById('app')!;
@@ -61,6 +64,11 @@ async function route() {
     const m = location.pathname.match(/\/lessons\/([a-z0-9-]+)\/?$/);
     if (m) parts.push('l', m[1]);
     else if (/\/about\/?$/.test(location.pathname)) parts.push('about');
+    else if (/\/glossary\/?$/.test(location.pathname)) parts.push('glossary');
+    else {
+      const iv = location.pathname.match(/\/interview(?:\/([a-z0-9-]+))?\/?$/);
+      if (iv) parts.push('interview', ...(iv[1] ? [iv[1]] : []));
+    }
   }
   const step = (parseInt(parts[2] ?? parts[1] ?? '1', 10) || 1) - 1;
   window.scrollTo(0, 0);
@@ -91,6 +99,18 @@ async function route() {
     const { renderExam } = await pages.exam();
     if (stale()) return;
     cleanup = renderExam(app, preset);
+    return;
+  }
+  if (parts[0] === 'interview') {
+    const { renderInterview } = await pages.interview();
+    if (stale()) return;
+    cleanup = renderInterview(app, parts[1], parts[2]);
+    return;
+  }
+  if (parts[0] === 'glossary') {
+    const { renderGlossary } = await pages.glossary();
+    if (stale()) return;
+    cleanup = renderGlossary(app, parts[1]);
     return;
   }
   if (parts[0] === 'about') {
@@ -148,4 +168,5 @@ window.addEventListener('keydown', (e) => {
   if (tg instanceof HTMLInputElement || tg instanceof HTMLTextAreaElement || tg instanceof HTMLSelectElement || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'c' || e.key === 'C') openCustomise();
 });
+installPalette();
 route();

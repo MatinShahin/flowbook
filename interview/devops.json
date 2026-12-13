@@ -1,0 +1,207 @@
+{
+ "track": "DevOps",
+ "intro": "Questions for DevOps, SRE and platform roles: delivery pipelines, infrastructure as code, Kubernetes and operations.",
+ "questions": [
+  {
+   "id": "dv-cicd",
+   "level": "junior",
+   "q": "Describe a good CI/CD pipeline for a web service.",
+   "a": [
+    "On every pull request: build, unit tests, linting, security scans and a preview environment if possible. After merge: build one immutable artifact, deploy it to staging, run integration and smoke tests, then promote the same artifact to production.",
+    "Production releases are gradual (canary or blue-green) with automatic rollback on bad metrics, and every deploy is traceable to a commit."
+   ],
+   "covers": [
+    "Checks on pull requests",
+    "Build once, promote the same artifact",
+    "Gradual release with rollback"
+   ],
+   "lessons": [
+    "ci-cd-pipeline",
+    "artifacts-environments",
+    "canary-release"
+   ],
+   "sources": [
+    {
+     "title": "DORA research",
+     "url": "https://dora.dev/research/",
+     "publisher": "DORA"
+    }
+   ]
+  },
+  {
+   "id": "dv-container-vm",
+   "level": "junior",
+   "q": "What is the difference between a container and a virtual machine?",
+   "a": [
+    "A VM virtualises hardware and runs its own guest operating system, giving strong isolation at the cost of memory and boot time. A container shares the host kernel and isolates processes with namespaces and cgroups, so it starts in about a second and packs densely.",
+    "Containers package an app with its dependencies consistently; VMs or sandboxed runtimes are preferred for untrusted workloads."
+   ],
+   "covers": [
+    "Explains guest OS versus shared kernel",
+    "Compares isolation, speed and density",
+    "Notes where each fits"
+   ],
+   "lessons": [
+    "containers-vs-vms",
+    "docker-image-layers"
+   ],
+   "sources": [
+    {
+     "title": "Docker overview",
+     "url": "https://docs.docker.com/get-started/docker-overview/",
+     "publisher": "Docker docs"
+    }
+   ]
+  },
+  {
+   "id": "dv-k8s-probes",
+   "level": "junior",
+   "q": "What are readiness and liveness probes in Kubernetes?",
+   "a": [
+    "A readiness probe says whether a pod can receive traffic; failing it removes the pod from Service endpoints without restarting it. A liveness probe says whether the container is stuck; failing it makes Kubernetes restart the container.",
+    "Misconfigured liveness probes that check dependencies can cause restart storms during an outage, so keep them simple."
+   ],
+   "covers": [
+    "Defines readiness correctly",
+    "Defines liveness correctly",
+    "Warns about dependency checks in liveness"
+   ],
+   "lessons": [
+    "kubernetes-fundamentals",
+    "k8s-services-ingress"
+   ],
+   "sources": [
+    {
+     "title": "Liveness, readiness and startup probes",
+     "url": "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/",
+     "publisher": "Kubernetes docs"
+    }
+   ]
+  },
+  {
+   "id": "dv-terraform-state",
+   "level": "mid",
+   "q": "Why does Terraform state matter, and how should a team store it?",
+   "a": [
+    "State maps resources in code to real resource IDs, so Terraform knows what to create, change or destroy. Losing or corrupting it leads to duplicates or accidental deletions.",
+    "Store it in a remote backend with locking and versioning, restrict access (it can contain secrets), split it per environment and component, and apply only from a pipeline using a reviewed plan. Detect drift with scheduled plans."
+   ],
+   "covers": [
+    "Explains the mapping role of state",
+    "Remote, locked, versioned and restricted",
+    "Applies from pipelines and detects drift"
+   ],
+   "lessons": [
+    "terraform-state-drift",
+    "terraform-plan-apply"
+   ],
+   "sources": [
+    {
+     "title": "Terraform: State",
+     "url": "https://developer.hashicorp.com/terraform/language/state",
+     "publisher": "HashiCorp"
+    }
+   ]
+  },
+  {
+   "id": "dv-slo",
+   "level": "mid",
+   "q": "What is an error budget and how does it change team decisions?",
+   "a": [
+    "An SLO such as 99.9 percent of requests succeed in 30 days leaves a 0.1 percent error budget. While budget remains, the team ships features and takes reasonable risks; when it runs out, priority shifts to reliability work and risky releases pause.",
+    "It turns reliability arguments into an agreed, measurable rule between product and engineering."
+   ],
+   "covers": [
+    "Derives the budget from an SLO",
+    "Explains spending and running out",
+    "Frames it as a shared decision rule"
+   ],
+   "lessons": [
+    "slo-error-budget"
+   ],
+   "sources": [
+    {
+     "title": "Embracing Risk",
+     "url": "https://sre.google/sre-book/embracing-risk/",
+     "publisher": "Google SRE"
+    }
+   ]
+  },
+  {
+   "id": "dv-secrets",
+   "level": "mid",
+   "q": "How should applications get database credentials?",
+   "a": [
+    "Not from code or committed config. Fetch them at runtime from a secrets manager using the workload's identity, or better, use identity-based access with no password at all (managed identity or IAM database auth).",
+    "Where passwords remain, prefer dynamic, short-lived credentials, rotate automatically, scan repositories for leaks and audit access."
+   ],
+   "covers": [
+    "Rejects secrets in code",
+    "Uses a secrets manager with workload identity",
+    "Prefers dynamic or passwordless access"
+   ],
+   "lessons": [
+    "secrets-management",
+    "azure-managed-identity"
+   ],
+   "sources": [
+    {
+     "title": "Secrets Management Cheat Sheet",
+     "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+     "publisher": "OWASP"
+    }
+   ]
+  },
+  {
+   "id": "dv-incident",
+   "level": "senior",
+   "q": "You are incident commander for a major outage. What do you do in the first 15 minutes?",
+   "a": [
+    "Declare the incident with a severity, open a channel and call, assign roles (responders, communications lead, scribe), and set an update cadence. Establish impact: who is affected and how badly.",
+    "Steer toward mitigation, not root cause: ask what changed recently and whether a rollback, failover or feature flag can stop the bleeding. Keep decisions logged in a timeline. You coordinate; you do not debug yourself."
+   ],
+   "covers": [
+    "Declares and assigns roles",
+    "Establishes impact and update cadence",
+    "Prioritises mitigation and recent changes",
+    "Coordinates rather than debugs"
+   ],
+   "lessons": [
+    "incident-management-postmortems",
+    "aiops-root-cause-analysis"
+   ],
+   "sources": [
+    {
+     "title": "Managing Incidents",
+     "url": "https://sre.google/sre-book/managing-incidents/",
+     "publisher": "Google SRE"
+    }
+   ]
+  },
+  {
+   "id": "dv-platform",
+   "level": "senior",
+   "q": "Developers wait three weeks for new environments. How would a platform team fix this?",
+   "a": [
+    "Treat developers as customers: map the request flow and find the slowest steps. Offer golden-path templates (service, pipeline, infrastructure, observability) through self-service automation, with security and policy built in rather than reviewed by ticket.",
+    "Measure lead time to a first deploy and developer satisfaction, start with the most painful workflow, and keep escape hatches for unusual needs."
+   ],
+   "covers": [
+    "Starts from developer workflow research",
+    "Golden paths with self-service",
+    "Builds guardrails into the path",
+    "Measures outcomes"
+   ],
+   "lessons": [
+    "platform-engineering-idp"
+   ],
+   "sources": [
+    {
+     "title": "CNCF Platforms White Paper",
+     "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
+     "publisher": "CNCF"
+    }
+   ]
+  }
+ ]
+}
