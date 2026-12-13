@@ -203,7 +203,7 @@
       "explanation": "Cheap combine."
     },
     {
-      "question": "T(n) = 2T(n/2) + O(n) solves to…",
+      "question": "What does T(n) = 2T(n/2) + O(n) solve to?",
       "options": [
         "O(n)",
         "O(n log n)",

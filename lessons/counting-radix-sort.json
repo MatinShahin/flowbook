@@ -122,7 +122,7 @@
         }
       ],
       "card": {
-        "title": "Counts → start positions",
+        "title": "Counts and start positions",
         "rows": [
           {
             "label": "age 0: 612k",

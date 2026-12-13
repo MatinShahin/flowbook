@@ -87,7 +87,7 @@
     {
       "phase": "scenario",
       "title": "Cron jobs with guesses",
-      "narration": "Five cron jobs run at 01:00, 02:00, 03:00… assuming each finishes in time. One slow night, the report publishes half-loaded data.",
+      "narration": "Five cron jobs run at 01:00, 02:00, and 03:00, assuming each finishes in time. One slow night, the report publishes half-loaded data.",
       "highlight": [
         "report"
       ]

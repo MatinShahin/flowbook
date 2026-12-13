@@ -252,7 +252,7 @@
         "Use many topics"
       ],
       "answer": 1,
-      "explanation": "Same key → same partition → ordered."
+      "explanation": "The same key always goes to the same partition, which keeps its messages in order."
     },
     {
       "question": "A group has 3 partitions and 5 consumers. How many consumers are busy?",

@@ -95,7 +95,7 @@
     {
       "phase": "scenario",
       "title": "Sorted input, slow tree",
-      "narration": "Inserting 10, 20, 30, 40… into a plain BST builds a straight line. Searching is now O(n), no better than a list.",
+      "narration": "Inserting 10, 20, 30, 40 and so on into a plain BST builds a straight line. Searching is now O(n), no better than a list.",
       "flows": [
         {
           "from": "a",

@@ -170,7 +170,7 @@
   "updated": "2026-12-10",
   "quiz": [
     {
-      "question": "In 0/1 knapsack, each cell chooses between…",
+      "question": "In 0/1 knapsack, what does each cell choose between?",
       "options": [
         "Sorting and searching",
         "Skipping or taking the current item",

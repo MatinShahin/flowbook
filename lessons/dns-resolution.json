@@ -251,7 +251,7 @@
   "updated": "2026-12-10",
   "quiz": [
     {
-      "question": "Who walks the root → TLD → authoritative chain?",
+      "question": "Who walks the chain from root to TLD to authoritative server?",
       "options": [
         "The browser",
         "The recursive resolver",

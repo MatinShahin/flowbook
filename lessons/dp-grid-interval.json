@@ -47,7 +47,7 @@
     {
       "id": "edit",
       "label": "Edit distance",
-      "sub": "kitten → sitting",
+      "sub": "kitten to sitting",
       "icon": "✏️",
       "kind": "tool",
       "x": 500,
@@ -122,7 +122,7 @@
       ],
       "detail": "Spell checkers, DNA alignment and fuzzy search all use edit distance. Only the previous row is needed at any time, so memory can drop from O(n × m) to O(min(n, m)) when you only need the distance and not the edits.",
       "card": {
-        "title": "kitten → sitting",
+        "title": "kitten to sitting",
         "rows": [
           {
             "label": "k → s",
@@ -182,7 +182,7 @@
   "updated": "2026-12-10",
   "quiz": [
     {
-      "question": "Moving only right or down, a cell's best cost depends on…",
+      "question": "Moving only right or down, which cells does a cell's best cost depend on?",
       "options": [
         "All cells",
         "The cell above and the cell to the left",

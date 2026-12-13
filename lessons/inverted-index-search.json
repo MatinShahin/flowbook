@@ -202,7 +202,7 @@
         "Pages to URLs"
       ],
       "answer": 1,
-      "explanation": "Term → posting list."
+      "explanation": "Each term maps to its posting list."
     },
     {
       "question": "Why use the same analyzer for indexing and queries?",

@@ -211,7 +211,7 @@
       "explanation": "About 43 minutes."
     },
     {
-      "question": "Three required dependencies at 99.9% each give about…",
+      "question": "Three required dependencies at 99.9% each give roughly what overall availability?",
       "options": [
         "99.9%",
         "99.7%",

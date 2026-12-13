@@ -127,7 +127,7 @@
     {
       "phase": "action",
       "title": "A negative edge improves things",
-      "narration": "Edge B → A costs −3. Round 2 finds S → B → A = 2, better than 4, and the improvement flows on to C and T.",
+      "narration": "The edge from B to A costs −3. Round 2 finds the path S, B, A with total 2, better than 4, and the improvement flows on to C and T.",
       "flows": [
         {
           "from": "b",
