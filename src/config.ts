@@ -49,7 +49,7 @@ export const TRACK_EMOJI: Record<string, string> = {
   'LLM Foundations': '🧠',
   'AI Agents': '🤖',
   'Advanced AI': '🚀',
-  'AI Quality & Safety': '🛡️',
+  'AI Quality & Safety': '🧪',
   'System Design': '🏗️',
   'Networking & APIs': '🌐',
   'Identity & Security': '🔐',

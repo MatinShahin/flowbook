@@ -1382,3 +1382,9 @@ html { background: var(--bg); }
 }
 .scene-card.pos-tr { left: auto; right: 58px; }
 .scene-card.pos-bl { top: auto; bottom: 40px; }
+
+/* Path cards: each track's emoji sits on a soft tile in that track's own colour, ringed by the card surface. */
+.track-tile .tile-icon { background: hsl(var(--h, 230) 80% 89%); border: 3px solid var(--panel); box-shadow: 0 1px 0 hsl(var(--h, 230) 60% 85%) inset, 0 6px 14px -10px hsl(var(--h, 230) 60% 30% / .55); border-radius: 16px; }
+:root[data-theme='dark'] .track-tile .tile-icon { background: hsl(var(--h, 230) 38% 22%); box-shadow: 0 6px 14px -10px rgb(0 0 0 / .7); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .track-tile .tile-icon { background: hsl(var(--h, 230) 38% 22%); box-shadow: 0 6px 14px -10px rgb(0 0 0 / .7); } }
+.track-tile:hover .tile-icon { background: hsl(var(--h, 230) 82% 84%); }
