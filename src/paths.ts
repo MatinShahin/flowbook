@@ -1,0 +1,195 @@
+// Learning paths: each track is split into numbered modules, in teaching order.
+// A lesson whose id is not listed here lands in a final "More lessons" module of its track,
+// so adding a lesson file never breaks the course outline.
+import type { LessonMeta } from './types';
+
+export interface ModuleDef {
+  title: string;
+  lessons: string[];
+}
+
+export interface PathDef {
+  track: string;
+  blurb: string;
+  modules: ModuleDef[];
+}
+
+export const PATHS: PathDef[] = [
+  {
+    track: 'Machine Learning',
+    blurb: 'How machines learn from data: training, gradient descent, overfitting, metrics, trees, clustering and neural networks.',
+    modules: [
+      { title: 'Learning from data', lessons: ['what-is-ml', 'linear-regression-gradient-descent', 'overfitting-train-test', 'classification-metrics'] },
+      { title: 'Classic algorithms', lessons: ['decision-trees-forests', 'k-means-clustering', 'feature-engineering'] },
+      { title: 'Deep learning and applications', lessons: ['neural-network-backprop', 'cnn-image-classification', 'recommender-systems'] },
+    ],
+  },
+  {
+    track: 'LLM Foundations',
+    blurb: 'What a language model actually does with your words: tokens, context, embeddings and retrieval.',
+    modules: [
+      { title: 'Inside the model', lessons: ['tokenization-bpe', 'how-llm-generates', 'attention-mechanism', 'temperature-sampling', 'context-window'] },
+      { title: 'Talking to models', lessons: ['prompt-engineering', 'structured-output'] },
+      { title: 'Knowledge and retrieval', lessons: ['embeddings-vector-search', 'rag-pipeline', 'chunking-strategies', 'hybrid-search-reranking'] },
+    ],
+  },
+  {
+    track: 'AI Agents',
+    blurb: 'Models that plan, call tools, remember and work in teams, and the guardrails that keep them safe.',
+    modules: [
+      { title: 'Agent basics', lessons: ['agent-loop', 'tool-calling', 'react-planning', 'agent-reflection', 'agent-memory'] },
+      { title: 'Protocols and teams', lessons: ['mcp-architecture', 'multi-agent-orchestration', 'agent-handoffs', 'coding-agent', 'computer-use-agent'] },
+      { title: 'Staying in control', lessons: ['guardrails-human-approval', 'agent-sandboxing', 'agent-evaluation'] },
+    ],
+  },
+  {
+    track: 'Advanced AI',
+    blurb: 'Tuning models to your data and serving them fast and cheaply in production.',
+    modules: [
+      { title: 'Training and tuning', lessons: ['lora-fine-tuning', 'rlhf-dpo', 'knowledge-distillation', 'mixture-of-experts'] },
+      { title: 'Beyond text', lessons: ['multimodal-vision', 'diffusion-models'] },
+      { title: 'Serving at scale', lessons: ['llm-inference-serving', 'quantization', 'speculative-decoding', 'prompt-caching', 'semantic-cache-routing'] },
+    ],
+  },
+  {
+    track: 'AI Quality & Safety',
+    blurb: 'Measure whether an AI system is right, grounded and hard to trick before users find out.',
+    modules: [
+      { title: 'Measuring quality', lessons: ['eval-gates', 'llm-as-judge', 'rag-evaluation', 'hallucination-grounding'] },
+      { title: 'Attacks and defence', lessons: ['prompt-injection', 'red-teaming', 'pii-redaction'] },
+      { title: 'In production', lessons: ['llm-observability'] },
+    ],
+  },
+  {
+    track: 'System Design',
+    blurb: 'The building blocks behind apps that serve millions: caches, queues, replicas and failure handling.',
+    modules: [
+      { title: 'Scaling reads', lessons: ['load-balancing', 'cache-aside', 'cdn-edge-caching', 'consistent-hashing', 'bloom-filter'] },
+      { title: 'Storing data', lessons: ['write-ahead-log', 'replication-quorum', 'btree-vs-lsm', 'inverted-index-search', 'url-shortener'] },
+      { title: 'Messaging and events', lessons: ['kafka-partitions', 'delivery-guarantees', 'transactional-outbox', 'saga-orchestration', 'cqrs-event-sourcing'] },
+      { title: 'Staying up under stress', lessons: ['circuit-breaker', 'token-bucket-rate-limit', 'backpressure-load-shedding', 'distributed-locks', 'payment-idempotency'] },
+      { title: 'Case studies', lessons: ['chat-system', 'news-feed', 'notification-system', 'video-streaming'] },
+    ],
+  },
+  {
+    track: 'Networking & APIs',
+    blurb: 'Follow a request from DNS to TCP, TLS and HTTP, then design APIs that are pleasant to use.',
+    modules: [
+      { title: 'Making a connection', lessons: ['nat-ip-routing', 'dns-resolution', 'tcp-handshake', 'tls-13-handshake'] },
+      { title: 'APIs on the wire', lessons: ['http-versions', 'rest-api-design', 'api-pagination', 'graphql-vs-rest', 'grpc-protobuf', 'webhooks-delivery', 'realtime-polling-websockets'] },
+    ],
+  },
+  {
+    track: 'Identity & Security',
+    blurb: 'Who are you, what may you do, and how attackers try to bend those answers.',
+    modules: [
+      { title: 'Identity', lessons: ['password-hashing', 'sessions-vs-tokens', 'oauth-pkce', 'jwt-validation', 'webauthn-passkeys'] },
+      { title: 'Web attacks and defences', lessons: ['sql-injection', 'xss', 'csrf', 'ssrf', 'cors-preflight'] },
+      { title: 'Architecture', lessons: ['zero-trust-mtls'] },
+    ],
+  },
+  {
+    track: 'DevOps',
+    blurb: 'From a commit to a safe release, and keeping it healthy once it runs.',
+    modules: [
+      { title: 'Code to release', lessons: ['git-branching', 'ci-cd-pipeline', 'containers-vs-vms', 'docker-image-layers', 'supply-chain-sbom', 'feature-flags', 'canary-release'] },
+      { title: 'Infrastructure as code', lessons: ['terraform-plan-apply', 'gitops-reconcile', 'kubernetes-scheduling', 'k8s-services-ingress', 'service-mesh'] },
+      { title: 'Running in production', lessons: ['observability-traces', 'slo-error-budget', 'chaos-engineering'] },
+    ],
+  },
+  {
+    track: 'Cloud (Azure)',
+    blurb: 'Real cloud architectures: global routing, autoscaling, serverless pipelines and secret-free identity.',
+    modules: [
+      { title: 'Global and scalable apps', lessons: ['azure-front-door-failover', 'aks-autoscaling'] },
+      { title: 'Data, events and identity', lessons: ['cosmos-partitioning', 'azure-blob-tiers', 'azure-service-bus', 'azure-serverless-pipeline', 'azure-managed-identity', 'azure-private-endpoints'] },
+    ],
+  },
+  {
+    track: 'AIOps & MLOps',
+    blurb: 'Ship models like software and let machines help run the machines.',
+    modules: [
+      { title: 'Models in production', lessons: ['mlops-lifecycle', 'feature-store', 'shadow-model-rollout', 'data-drift'] },
+      { title: 'AI for operations', lessons: ['anomaly-detection', 'aiops-alert-to-fix'] },
+    ],
+  },
+  {
+    track: 'Algorithms',
+    blurb: 'Classic data structures and algorithms, step by step, with every value visible.',
+    modules: [
+      { title: 'Searching and structures', lessons: ['big-o-complexity', 'binary-search', 'hash-table', 'bst-search', 'heap-priority-queue', 'trie-autocomplete', 'lru-cache'] },
+      { title: 'Graphs', lessons: ['graph-bfs-dfs', 'dijkstra-shortest-path', 'topological-sort', 'union-find'] },
+      { title: 'Sorting', lessons: ['merge-sort', 'quick-sort'] },
+      { title: 'Techniques', lessons: ['recursion-call-stack', 'sliding-window', 'dynamic-programming'] },
+    ],
+  },
+  {
+    track: 'SDLC & ADLC',
+    blurb: 'How software and AI agents are planned, built, tested and improved.',
+    modules: [
+      { title: 'Lifecycles', lessons: ['sdlc-phases', 'agile-sprint', 'agent-development-lifecycle'] },
+      { title: 'Quality habits', lessons: ['code-review', 'testing-pyramid'] },
+    ],
+  },
+  {
+    track: 'Project Management',
+    blurb: 'Plan the work, track the money and steer through risk and change.',
+    modules: [
+      { title: 'Planning and control', lessons: ['critical-path', 'earned-value', 'risk-register', 'change-control'] },
+      { title: 'People and flow', lessons: ['raci-stakeholders', 'kanban-wip'] },
+    ],
+  },
+  {
+    track: 'Stories',
+    blurb: 'Whole systems told as short stories with characters you can follow from start to finish.',
+    modules: [{ title: 'Story mode', lessons: ['story-api-journey', 'story-library-cache', 'story-bakery-events', 'story-hotel-auth', 'story-lighthouse-raft', 'story-newsroom-agents', 'story-restaurant-queues', 'story-post-office-dns', 'story-orchestra-kubernetes'] }],
+  },
+];
+
+export interface ModuleView {
+  /** 1-based number within the track. */
+  n: number;
+  title: string;
+  lessons: LessonMeta[];
+}
+
+export interface PathView {
+  track: string;
+  blurb: string;
+  modules: ModuleView[];
+  lessons: LessonMeta[];
+}
+
+/** Groups lessons into paths and modules, in teaching order. Unknown tracks and lessons are kept. */
+export function buildPaths(all: LessonMeta[]): PathView[] {
+  const byId = new Map(all.map((l) => [l.id, l] as const));
+  const used = new Set<string>();
+  const views: PathView[] = [];
+  const tracks = [...PATHS.map((p) => p.track), ...[...new Set(all.map((l) => l.track))].filter((t) => !PATHS.some((p) => p.track === t)).sort()];
+  for (const track of tracks) {
+    const def = PATHS.find((p) => p.track === track);
+    const modules: ModuleView[] = [];
+    for (const m of def?.modules ?? []) {
+      const ls = m.lessons.map((id) => byId.get(id)).filter((l): l is LessonMeta => !!l && l.track === track);
+      ls.forEach((l) => used.add(l.id));
+      if (ls.length) modules.push({ n: modules.length + 1, title: m.title, lessons: ls });
+    }
+    const rest = all.filter((l) => l.track === track && !used.has(l.id));
+    rest.forEach((l) => used.add(l.id));
+    if (rest.length) modules.push({ n: modules.length + 1, title: modules.length ? 'More lessons' : track, lessons: rest });
+    if (!modules.length) continue;
+    views.push({ track, blurb: def?.blurb ?? '', modules, lessons: modules.flatMap((m) => m.lessons) });
+  }
+  return views;
+}
+
+/** Where a lesson sits: its track, module and position. */
+export function locate(paths: PathView[], id: string) {
+  for (const p of paths) {
+    for (const m of p.modules) {
+      const i = m.lessons.findIndex((l) => l.id === id);
+      if (i >= 0) return { path: p, module: m, index: i };
+    }
+  }
+  return undefined;
+}

@@ -1,0 +1,556 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MatinShahin/flowbook/schema/lesson.schema.json",
+  "title": "Flowbook lesson",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "track",
+    "summary",
+    "level",
+    "minutes",
+    "nodes",
+    "edges",
+    "steps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Must match the file name."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 80
+    },
+    "track": {
+      "type": "string",
+      "description": "Group shown on the home page, e.g. 'System Design'."
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Position within its track."
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "level": {
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ]
+    },
+    "minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "sub": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "icon": {
+            "type": "string",
+            "description": "A single emoji."
+          },
+          "kind": {
+            "enum": [
+              "actor",
+              "service",
+              "model",
+              "tool",
+              "store",
+              "queue",
+              "external"
+            ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 800,
+            "description": "Centre x in an 800\u00d7450 canvas."
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 450,
+            "description": "Centre y in an 800\u00d7450 canvas."
+          },
+          "w": {
+            "type": "number",
+            "minimum": 60,
+            "maximum": 300
+          },
+          "h": {
+            "type": "number",
+            "minimum": 40,
+            "maximum": 160
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "dashed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "narration"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "narration": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 420
+          },
+          "highlight": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "flows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "kind": {
+                  "enum": [
+                    "request",
+                    "response",
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "keyIdea": {
+            "type": "string",
+            "maxLength": 220
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "value"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "tone": {
+                      "enum": [
+                        "good",
+                        "bad",
+                        "neutral"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "phase": {
+            "type": "string",
+            "description": "scenario | idea | how | action | techniques | watch-out | recap (or any label)"
+          },
+          "variants": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/content"
+            }
+          },
+          "nodeText": {
+            "type": "object",
+            "description": "Change node label/sub from this step on.",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 24
+                },
+                "sub": {
+                  "type": "string",
+                  "maxLength": 30
+                }
+              }
+            }
+          },
+          "tip": {
+            "type": "string",
+            "maxLength": 220,
+            "description": "A practical tip, shown in a green box."
+          },
+          "watchOut": {
+            "type": "string",
+            "maxLength": 220,
+            "description": "A pitfall, shown in an amber box."
+          },
+          "changes": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "maxLength": 90
+            },
+            "description": "What changed in this scene. Default: derived from flows, metrics and node text."
+          }
+        }
+      }
+    },
+    "quiz": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "question",
+          "options",
+          "answer",
+          "explanation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "type": "string"
+            }
+          },
+          "answer": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "explanation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "objectives": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 6,
+      "description": "'In this lesson you will\u2026' bullets. Supports **bold**."
+    },
+    "metrics": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 16
+          }
+        }
+      },
+      "description": "Metric cards above the diagram; steps set their values."
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Alternate versions of the story; steps override content per mode in 'variants'."
+    },
+    "takeaways": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "description": "Takeaways on the last scene. Default: the lesson's key ideas."
+    },
+    "references": {
+      "type": "array",
+      "maxItems": 5,
+      "description": "Further reading: primary sources.",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 140
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "publisher": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Last updated, YYYY-MM-DD."
+    },
+    "reviewedBy": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "People who reviewed the lesson for accuracy."
+    }
+  },
+  "$defs": {
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "narration": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 420
+        },
+        "highlight": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "flows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "kind": {
+                "enum": [
+                  "request",
+                  "response",
+                  "data",
+                  "error"
+                ]
+              }
+            }
+          }
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "keyIdea": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  },
+                  "tone": {
+                    "enum": [
+                      "good",
+                      "bad",
+                      "neutral"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "nodeText": {
+          "type": "object",
+          "description": "Change node label/sub from this step on.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 24
+              },
+              "sub": {
+                "type": "string",
+                "maxLength": 30
+              }
+            }
+          }
+        },
+        "tip": {
+          "type": "string",
+          "maxLength": 220,
+          "description": "A practical tip, shown in a green box."
+        },
+        "watchOut": {
+          "type": "string",
+          "maxLength": 220,
+          "description": "A pitfall, shown in an amber box."
+        },
+        "changes": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "maxLength": 90
+          },
+          "description": "What changed in this scene. Default: derived from flows, metrics and node text."
+        }
+      }
+    }
+  }
+}
