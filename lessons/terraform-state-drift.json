@@ -203,7 +203,7 @@
       "explanation": "Concurrent applies."
     },
     {
-      "question": "What is drift?",
+      "question": "In Terraform, what is drift between code and the cloud?",
       "options": [
         "A slow plan",
         "Real resources differing from code because of out-of-band changes",

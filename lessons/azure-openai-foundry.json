@@ -236,7 +236,7 @@
       "explanation": "Keyless identity."
     },
     {
-      "question": "What does a private endpoint provide?",
+      "question": "What does a private endpoint give an Azure OpenAI resource?",
       "options": [
         "Faster GPUs",
         "Access over a private IP inside your virtual network",

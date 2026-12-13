@@ -38,4 +38,16 @@ if (errors.length) {
   console.error(`✗ ${errors.length} problem(s) in lessons:\n  ` + errors.join('\n  '));
   process.exit(1);
 }
+// Quiz questions must be unique across all lessons, so a mixed exam never shows the same question twice.
+{
+  const seenQ = new Map();
+  for (const f of files) {
+    const L = JSON.parse(readFileSync(join(DIR, f), 'utf8'));
+    for (const q of L.quiz ?? []) {
+      const k = q.question.trim().toLowerCase();
+      if (seenQ.has(k)) { console.error(`✗ duplicate quiz question in ${f} and ${seenQ.get(k)}: "${q.question}"`); process.exit(1); }
+      seenQ.set(k, f);
+    }
+  }
+}
 console.log(`✓ ${files.length} lessons valid (${scenes} scenes, ${questions} quiz questions)`);
