@@ -9,6 +9,7 @@ export const REPO_URL = 'https://github.com/MatinShahin/flowbook';
 /** Where the site is published, with a trailing slash. Used for canonical links, the sitemap and share previews. */
 export const SITE_URL = 'https://flowbook-learn.vercel.app/';
 /** Your LinkedIn profile, shown on the About page and in the footer. Leave empty to hide it. */
+export const GITHUB_PROFILE_URL = 'https://github.com/MatinShahin';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/matinshahin/';
 
 export const BRAND = {

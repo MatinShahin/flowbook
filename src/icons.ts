@@ -115,6 +115,9 @@ const P: Record<string, string> = {
   arrowLeft: '<path d="M19.5 12h-15M10.5 6l-6 6 6 6"/>',
   pencil: '<path d="M16.5 3.5l4 4L8 20H4v-4z"/><path d="M14 6l4 4"/>',
   external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  branch: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11.2 7"/>',
+  feedback: '<path d="M4 5h16v11H9l-5 4z"/><path d="M9 11.5l4.5-4.5 1.5 1.5L10.5 13H9z"/>',
+  star2: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
   linkedin: `<rect x="3" y="3" width="18" height="18" rx="3" ${F}/><path d="M8 10.5v6M8 7.5h.01M11.5 16.5v-6M11.5 13c0-1.6 1-2.6 2.4-2.6 1.4 0 2.1 1 2.1 2.6v3.5" stroke="#fff"/>`,
 };
 

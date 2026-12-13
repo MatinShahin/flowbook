@@ -2,7 +2,7 @@
 import { h } from './dom';
 import { icon } from './icons';
 import { rankVoices } from './narration';
-import { BRAND, DEVELOPER, APP_NAME, REPO_URL, LINKEDIN_URL } from './config';
+import { BRAND, DEVELOPER, APP_NAME, REPO_URL, LINKEDIN_URL, GITHUB_PROFILE_URL } from './config';
 import { getPrefs, savePrefs, type Theme, type Prefs } from './store';
 import { t } from './i18n';
 
@@ -83,17 +83,20 @@ export function skipLink() {
   } }, 'Skip to content');
 }
 
+/** Opens a GitHub issue with the feedback form, so every comment lands where the project is tracked. */
+export const FEEDBACK_URL = `${REPO_URL}/issues/new?template=feedback.md`;
+
 export function topBar(active: NavId) {
   return h('div', { class: 'topbar' },
     skipLink(),
     h('a', { href: '#/', class: 'topbar-brand', 'aria-label': APP_NAME }, brandLogo('small')),
     h('nav', { class: 'topbar-nav pill-nav', 'aria-label': 'Main' },
-      ...NAV.map(([id, href, label]) => h('a', { href, class: id === active ? 'on' : '', 'aria-current': id === active ? 'page' : null, 'data-nav': id }, icon(NAV_ICON[id], 17), label))),
+      ...NAV.map(([id, href, label]) => h('a', { href, class: id === active ? 'on' : '', 'aria-current': id === active ? 'page' : null, 'data-nav': id, title: label }, h('span', { class: 'nav-glyph', 'aria-hidden': 'true' }, icon(NAV_ICON[id], 15)), label))),
     h('div', { class: 'topbar-actions' },
       h('button', { class: 'icon-btn', title: t('shortcuts'), 'aria-label': t('shortcuts'), onclick: () => openShortcuts() }, icon('keyboard')),
       customiseButton(),
       themeButton(),
-      h('a', { class: 'btn outline small suggest-btn', href: `${REPO_URL}/issues/new?template=lesson-request.md`, target: '_blank', rel: 'noopener' }, icon('bulb', 16), 'Suggest a topic')));
+      h('a', { class: 'btn primary small feedback-btn', href: FEEDBACK_URL, target: '_blank', rel: 'noopener' }, icon('feedback', 16), h('span', { class: 'feedback-label' }, 'Share feedback'))));
 }
 
 export function customiseButton() {
@@ -232,10 +235,18 @@ export function siteFooter() {
       h('div', { class: 'footer-brand' },
         h('a', { href: '#/', class: 'footer-logo', 'aria-label': APP_NAME }, brandLogo('small')),
         h('p', { class: 'footer-tag' }, 'Animated, narrated lessons on how software and AI systems really work. Free and open source.'),
-        h('p', { class: 'dev' }, `${t('developedBy')} `, LINKEDIN_URL ? h('a', { href: LINKEDIN_URL, target: '_blank', rel: 'noopener', class: 'dev-link' }, h('strong', {}, DEVELOPER)) : h('strong', {}, DEVELOPER))),
+        h('p', { class: 'dev' }, `${t('developedBy')} `, LINKEDIN_URL ? h('a', { href: LINKEDIN_URL, target: '_blank', rel: 'noopener', class: 'dev-link' }, h('strong', {}, DEVELOPER)) : h('strong', {}, DEVELOPER)),
+        h('div', { class: 'social-row', role: 'list', 'aria-label': 'Find us online' },
+          ...([
+            [LINKEDIN_URL, 'linkedin', `${DEVELOPER} on LinkedIn`, 'li'],
+            [GITHUB_PROFILE_URL, 'branch', `${DEVELOPER} on GitHub`, 'gh'],
+            [REPO_URL, 'star2', 'Star the project on GitHub', 'star'],
+            [FEEDBACK_URL, 'feedback', 'Share feedback', 'fb'],
+          ] as [string, string, string, string][]).filter(([href]) => !!href).map(([href, ic, label, tone]) =>
+            h('a', { class: `social-btn tone-${tone}`, href, target: '_blank', rel: 'noopener', role: 'listitem', 'aria-label': label, title: label }, icon(ic, 18))))),
       col('Learn', h('a', { href: '#/' }, 'Learning paths'), h('a', { href: '#/track/Stories' }, 'Story mode'), h('a', { href: '#/test' }, 'Practice arena'), h('a', { href: '#/certification' }, 'Credentials')),
       col('Build', h('a', { href: '#/playground' }, 'Blueprint Lab'), h('a', { href: '#/playground/challenges' }, 'Interview challenges'), h('a', { href: '#/studio' }, 'Lesson Studio'), ext(`${REPO_URL}/blob/main/CONTRIBUTING.md`, 'Contribute a lesson')),
-      col('Project', h('a', { href: '#/about' }, 'About'), ext(REPO_URL, 'GitHub'), ext(`${REPO_URL}/blob/main/docs/CURRICULUM.md`, 'Roadmap'), ext(`${REPO_URL}/issues/new?template=lesson-request.md`, 'Suggest a topic'), h('a', { href: '#', onclick: (e: Event) => { e.preventDefault(); openShortcuts(); } }, t('shortcuts')))),
+      col('Project', h('a', { href: '#/about' }, 'About'), ext(REPO_URL, 'GitHub'), ext(`${REPO_URL}/blob/main/docs/CURRICULUM.md`, 'Roadmap'), ext(`${REPO_URL}/issues/new?template=lesson-request.md`, 'Suggest a topic'), ext(FEEDBACK_URL, 'Share feedback'), h('a', { href: '#', onclick: (e: Event) => { e.preventDefault(); openShortcuts(); } }, t('shortcuts')))),
     h('div', { class: 'footer-bottom' },
       h('span', {}, `© 2026 ${DEVELOPER} · ${APP_NAME} by ${BRAND.name}`),
       h('span', { class: 'footer-legal' },
