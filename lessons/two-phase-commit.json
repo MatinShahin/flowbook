@@ -1,0 +1,218 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "two-phase-commit",
+  "title": "Two-Phase Commit",
+  "track": "System Design",
+  "order": 43,
+  "summary": "Make several databases commit together or not at all: prepare, vote, then commit, and why the coordinator can become a bottleneck.",
+  "level": "advanced",
+  "minutes": 4,
+  "tags": [
+    "2pc",
+    "distributed transactions",
+    "atomicity",
+    "coordination"
+  ],
+  "objectives": [
+    "Trace **prepare and commit**",
+    "Explain **blocking**",
+    "Choose **2PC vs sagas**"
+  ],
+  "nodes": [
+    {
+      "id": "coord",
+      "label": "Coordinator",
+      "icon": "🎼",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "orders",
+      "label": "Orders DB",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "stock",
+      "label": "Stock DB",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "pay",
+      "label": "Payments DB",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "app",
+      "label": "App",
+      "icon": "📱",
+      "kind": "actor",
+      "x": 100,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "app",
+      "to": "coord"
+    },
+    {
+      "from": "coord",
+      "to": "orders"
+    },
+    {
+      "from": "coord",
+      "to": "stock"
+    },
+    {
+      "from": "coord",
+      "to": "pay"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "All or nothing across databases",
+      "narration": "An order must reserve stock, charge payment and record the order. If payment fails after stock is reserved, the books no longer add up.",
+      "highlight": [
+        "orders",
+        "stock",
+        "pay"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Phase 1: prepare",
+      "narration": "The coordinator asks every participant to prepare: do the work, lock the rows, write it durably, and vote yes or no.",
+      "keyIdea": "**Prepare** everywhere, then **commit** everywhere, or **abort** everywhere.",
+      "flows": [
+        {
+          "from": "coord",
+          "to": "orders",
+          "label": "prepare?"
+        },
+        {
+          "from": "coord",
+          "to": "stock",
+          "label": "prepare?"
+        },
+        {
+          "from": "coord",
+          "to": "pay",
+          "label": "prepare?"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Phase 2: commit or abort",
+      "narration": "If all vote yes, the coordinator logs \"commit\" and tells everyone to commit. If any says no, all abort.",
+      "flows": [
+        {
+          "from": "pay",
+          "to": "coord",
+          "label": "yes"
+        },
+        {
+          "from": "coord",
+          "to": "orders",
+          "label": "commit"
+        },
+        {
+          "from": "coord",
+          "to": "stock",
+          "label": "commit"
+        }
+      ],
+      "card": {
+        "title": "Votes",
+        "rows": [
+          {
+            "label": "Orders",
+            "value": "yes",
+            "tone": "good"
+          },
+          {
+            "label": "Stock",
+            "value": "yes",
+            "tone": "good"
+          },
+          {
+            "label": "Payments",
+            "value": "yes",
+            "tone": "good"
+          },
+          {
+            "label": "Decision",
+            "value": "commit"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "watch-out",
+      "title": "Blocking on coordinator failure",
+      "narration": "If the coordinator crashes after participants vote yes, they must hold their locks until it recovers. That is why 2PC is rare across services.",
+      "highlight": [
+        "coord"
+      ],
+      "detail": "Participants that voted yes cannot decide alone: another participant may have voted no. This blocking problem, plus the latency of two round trips with locks held, is why microservices usually prefer sagas with compensating actions, keeping 2PC inside a single database system or tightly coupled resources.",
+      "practice": {
+        "label": "In production",
+        "text": "Use 2PC inside systems built for it (distributed databases, XA within one platform). Across independent services, use sagas and the outbox pattern instead."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "2PC prepares and votes, then commits or aborts everywhere; it guarantees atomicity but blocks if the coordinator fails.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Two-phase commit protocol",
+      "url": "https://en.wikipedia.org/wiki/Two-phase_commit_protocol",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Pattern: Saga",
+      "url": "https://microservices.io/patterns/data/saga.html",
+      "publisher": "microservices.io"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What happens if any participant votes no?",
+      "options": [
+        "Others commit anyway",
+        "Everyone aborts",
+        "Retry forever",
+        "Coordinator ignores it"
+      ],
+      "answer": 1,
+      "explanation": "All or nothing."
+    },
+    {
+      "question": "What is 2PC's main weakness?",
+      "options": [
+        "No atomicity",
+        "Participants can block holding locks if the coordinator fails",
+        "Too few messages",
+        "It needs Raft"
+      ],
+      "answer": 1,
+      "explanation": "Blocking."
+    }
+  ]
+}

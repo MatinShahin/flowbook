@@ -1,0 +1,205 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "http-status-headers-caching",
+  "title": "HTTP Status Codes, Headers & Caching",
+  "track": "Networking & APIs",
+  "order": 22,
+  "summary": "Read the conversation between client and server: what each status class means, the headers that matter, and how Cache-Control and ETags save requests.",
+  "level": "beginner",
+  "minutes": 5,
+  "tags": [
+    "http",
+    "status codes",
+    "caching",
+    "headers"
+  ],
+  "objectives": [
+    "Read **status classes**",
+    "Set **Cache-Control**",
+    "Revalidate with **ETags**"
+  ],
+  "nodes": [
+    {
+      "id": "browser",
+      "label": "Browser",
+      "sub": "cache",
+      "icon": "🌐",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "cdn",
+      "label": "CDN",
+      "icon": "🛰️",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "origin",
+      "label": "Origin server",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "codes",
+      "label": "Status classes",
+      "sub": "2xx 3xx 4xx 5xx",
+      "icon": "🔢",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "browser",
+      "to": "cdn"
+    },
+    {
+      "from": "cdn",
+      "to": "origin"
+    },
+    {
+      "from": "cdn",
+      "to": "codes"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Same logo, downloaded 40 times",
+      "narration": "A site's logo is fetched again on every page view. Meanwhile a broken API returns 200 OK with an error message in the body, confusing every client.",
+      "highlight": [
+        "browser"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Status classes tell the story",
+      "narration": "2xx success, 3xx redirect or \"not modified\", 4xx the client asked wrongly, 5xx the server failed. Returning the right code lets clients, caches and monitors react correctly.",
+      "keyIdea": "Use **status codes** for outcomes and **headers** for instructions; never hide errors inside a 200.",
+      "flows": [
+        {
+          "from": "cdn",
+          "to": "codes",
+          "label": "classify"
+        }
+      ],
+      "card": {
+        "title": "Codes worth knowing",
+        "rows": [
+          {
+            "label": "200 / 201 / 204",
+            "value": "ok / created / no body"
+          },
+          {
+            "label": "301 / 304",
+            "value": "moved / not modified"
+          },
+          {
+            "label": "400 / 401 / 403 / 404",
+            "value": "bad, who, denied, gone"
+          },
+          {
+            "label": "429 / 500 / 503",
+            "value": "slow down / bug / overload"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Cache-Control",
+      "narration": "The server says how long a response may be reused: Cache-Control: max-age=31536000, immutable for a fingerprinted logo. The browser and CDN serve it locally for a year.",
+      "flows": [
+        {
+          "from": "origin",
+          "to": "cdn",
+          "label": "max-age=31536000",
+          "kind": "response"
+        },
+        {
+          "from": "cdn",
+          "to": "browser",
+          "label": "cached copy",
+          "kind": "response"
+        }
+      ],
+      "detail": "Fingerprinted file names (logo.3f9a2.svg) make long caching safe: a new version gets a new name, so stale copies are never served. HTML pages themselves usually use short lifetimes or no-cache so they always reference the latest assets."
+    },
+    {
+      "phase": "action",
+      "title": "Revalidate with ETags",
+      "narration": "For data that changes, the response carries an ETag. Next time the client sends If-None-Match; if unchanged, the server replies 304 Not Modified with no body.",
+      "flows": [
+        {
+          "from": "browser",
+          "to": "cdn",
+          "label": "If-None-Match: \"v42\""
+        },
+        {
+          "from": "cdn",
+          "to": "origin",
+          "label": "revalidate"
+        },
+        {
+          "from": "origin",
+          "to": "cdn",
+          "label": "304 Not Modified",
+          "kind": "response"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Return 429 with Retry-After when rate limiting and 503 with Retry-After during overload; well-behaved clients and SDKs back off automatically when they see them."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Status classes communicate outcomes, Cache-Control sets reuse lifetimes, fingerprinted assets cache for a year, and ETags turn repeats into cheap 304s.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status",
+      "publisher": "MDN"
+    },
+    {
+      "title": "HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching",
+      "publisher": "MDN"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does 304 Not Modified mean?",
+      "options": [
+        "Server error",
+        "The cached copy is still valid; no body sent",
+        "Page moved",
+        "Unauthorised"
+      ],
+      "answer": 1,
+      "explanation": "Revalidation hit."
+    },
+    {
+      "question": "Why is returning 200 with an error body harmful?",
+      "options": [
+        "It is slower",
+        "Clients, caches and monitors treat it as success",
+        "Browsers crash",
+        "It is illegal"
+      ],
+      "answer": 1,
+      "explanation": "Misleading signals."
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "design-search-autocomplete",
+  "title": "Case Study: Design Search Autocomplete",
+  "track": "System Design",
+  "order": 47,
+  "summary": "Suggest completions in under 100 ms as users type: a precomputed top-k trie, caching by prefix, and offline aggregation of query logs.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "case study",
+    "autocomplete",
+    "trie",
+    "system design"
+  ],
+  "objectives": [
+    "Design a **top-k trie**",
+    "Use **edge caching** and **debouncing**",
+    "Rebuild **offline from logs**"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User types",
+      "sub": "\"how to b\"",
+      "icon": "⌨️",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "cdn",
+      "label": "Edge cache",
+      "sub": "popular prefixes",
+      "icon": "🌐",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "svc",
+      "label": "Suggest service",
+      "sub": "top-k trie in memory",
+      "icon": "🌲",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "logs",
+      "label": "Query logs",
+      "icon": "📜",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "agg",
+      "label": "Aggregation job",
+      "sub": "hourly",
+      "icon": "🗓️",
+      "kind": "tool",
+      "x": 700,
+      "y": 380
+    },
+    {
+      "id": "build",
+      "label": "Trie builder",
+      "icon": "🏗️",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "cdn"
+    },
+    {
+      "from": "cdn",
+      "to": "svc"
+    },
+    {
+      "from": "svc",
+      "to": "logs"
+    },
+    {
+      "from": "logs",
+      "to": "agg"
+    },
+    {
+      "from": "agg",
+      "to": "build"
+    },
+    {
+      "from": "build",
+      "to": "svc"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Requirements",
+      "narration": "Return the 5 most popular completions for any prefix within 100 ms, for 50,000 keystroke requests per second. Freshness within an hour is fine.",
+      "highlight": [
+        "user"
+      ],
+      "card": {
+        "title": "Estimates",
+        "rows": [
+          {
+            "label": "Requests",
+            "value": "50k / s"
+          },
+          {
+            "label": "Latency budget",
+            "value": "< 100 ms"
+          },
+          {
+            "label": "Freshness",
+            "value": "~1 hour"
+          },
+          {
+            "label": "Distinct queries",
+            "value": "~100 M"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Precompute top-k at every node",
+      "narration": "A trie stores each prefix as a path. Each node keeps its top 5 completions already sorted, so a lookup is just walking the prefix: no ranking at request time.",
+      "keyIdea": "Do the **expensive ranking offline**; make the **request path a lookup**.",
+      "flows": [
+        {
+          "from": "cdn",
+          "to": "svc",
+          "label": "prefix \"how to b\""
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Cache popular prefixes at the edge",
+      "narration": "Short prefixes (\"h\", \"ho\", \"how\") are requested constantly. Edge caches answer them without reaching the service.",
+      "flows": [
+        {
+          "from": "user",
+          "to": "cdn",
+          "label": "GET /suggest?q=how to b"
+        },
+        {
+          "from": "cdn",
+          "to": "user",
+          "label": "cached top 5",
+          "kind": "response"
+        }
+      ],
+      "detail": "Debouncing in the client, waiting 50 to 100 ms after the last keystroke before asking, cuts request volume a lot without users noticing. Combined with edge caching of short prefixes, the service sees a small fraction of raw keystrokes."
+    },
+    {
+      "phase": "action",
+      "title": "Rebuild from logs",
+      "narration": "Every search is logged. An hourly job aggregates counts with time decay, filters unsafe terms, and builds a new trie that replaces the old one atomically.",
+      "flows": [
+        {
+          "from": "svc",
+          "to": "logs",
+          "label": "log query"
+        },
+        {
+          "from": "logs",
+          "to": "agg",
+          "label": "counts"
+        },
+        {
+          "from": "agg",
+          "to": "build",
+          "label": "top queries"
+        },
+        {
+          "from": "build",
+          "to": "svc",
+          "label": "swap trie",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Filter suggestions for offensive or sensitive terms before they are built into the trie, and allow fast manual removal; autocomplete is one of the most visible places a product can embarrass itself."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Serve from an in-memory trie with precomputed top-k per prefix, cache short prefixes at the edge, debounce clients, and rebuild offline from logs.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Trie",
+      "url": "https://en.wikipedia.org/wiki/Trie",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Autocomplete",
+      "url": "https://en.wikipedia.org/wiki/Autocomplete",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why precompute top-k at each trie node?",
+      "options": [
+        "To save disk",
+        "So requests are a fast lookup with no ranking work",
+        "For security",
+        "Required by HTTP"
+      ],
+      "answer": 1,
+      "explanation": "Offline ranking."
+    },
+    {
+      "question": "Which prefixes benefit most from edge caching?",
+      "options": [
+        "Long, rare ones",
+        "Short, very popular ones",
+        "None",
+        "Only numbers"
+      ],
+      "answer": 1,
+      "explanation": "Hot prefixes."
+    }
+  ]
+}

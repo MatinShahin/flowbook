@@ -1,0 +1,221 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "consistency-models",
+  "title": "Consistency Models & CAP/PACELC",
+  "track": "System Design",
+  "order": 41,
+  "summary": "Strong, causal and eventual consistency explained with one shopping cart, and the real trade-off between consistency, availability and latency.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "consistency",
+    "cap theorem",
+    "pacelc",
+    "distributed systems"
+  ],
+  "objectives": [
+    "Compare **consistency models**",
+    "Explain **CAP** and **PACELC**",
+    "Choose **per operation**"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "User",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "eu",
+      "label": "Replica EU",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "us",
+      "label": "Replica US",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "net",
+      "label": "Network",
+      "sub": "partition?",
+      "icon": "🌐",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "choice",
+      "label": "Choice",
+      "sub": "C or A, L or C",
+      "icon": "⚖️",
+      "kind": "tool",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "eu"
+    },
+    {
+      "from": "user",
+      "to": "us"
+    },
+    {
+      "from": "eu",
+      "to": "net"
+    },
+    {
+      "from": "us",
+      "to": "net"
+    },
+    {
+      "from": "net",
+      "to": "choice"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The item came back",
+      "narration": "A shopper removes an item in Paris, then opens the app in New York. The item is back in the cart. Which replica is \"right\"?",
+      "flows": [
+        {
+          "from": "user",
+          "to": "eu",
+          "label": "remove item"
+        },
+        {
+          "from": "user",
+          "to": "us",
+          "label": "read cart"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "A spectrum of guarantees",
+      "narration": "Strong (linearizable): every read sees the latest write. Causal: effects never appear before causes. Eventual: replicas converge if writes stop.",
+      "keyIdea": "Consistency is a **spectrum**: stronger guarantees cost **latency** or **availability**.",
+      "highlight": [
+        "eu",
+        "us"
+      ],
+      "card": {
+        "title": "Guarantees",
+        "rows": [
+          {
+            "label": "Linearizable",
+            "value": "latest write, always"
+          },
+          {
+            "label": "Read-your-writes",
+            "value": "you see your changes"
+          },
+          {
+            "label": "Causal",
+            "value": "order of cause, effect"
+          },
+          {
+            "label": "Eventual",
+            "value": "converges later"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "CAP during a partition",
+      "narration": "If the EU–US link breaks, each replica must choose: refuse requests to stay consistent (CP), or answer with possibly stale data (AP).",
+      "flows": [
+        {
+          "from": "eu",
+          "to": "net",
+          "label": "link down",
+          "kind": "error"
+        },
+        {
+          "from": "us",
+          "to": "net",
+          "label": "link down",
+          "kind": "error"
+        }
+      ],
+      "detail": "CAP only describes behaviour during a network partition. PACELC adds the everyday case: Else, when the network is fine, you still trade Latency against Consistency, because waiting for a far replica to confirm every write is slow."
+    },
+    {
+      "phase": "action",
+      "title": "Choose per operation",
+      "narration": "Payments and inventory decrements need strong consistency. Carts and likes can be eventual with read-your-writes, routing a user to the replica that has their latest change.",
+      "flows": [
+        {
+          "from": "net",
+          "to": "choice",
+          "label": "per-operation policy"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Many databases let you choose per request: Cosmos DB offers five consistency levels, and Cassandra uses per-query quorum settings. Pick the weakest level that is still correct for each operation."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Consistency ranges from linearizable to eventual; CAP covers partitions, PACELC adds latency in normal times; choose per operation.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "CAP theorem",
+      "url": "https://en.wikipedia.org/wiki/CAP_theorem",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "PACELC theorem",
+      "url": "https://en.wikipedia.org/wiki/PACELC_theorem",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Consistency levels in Azure Cosmos DB",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels",
+      "publisher": "Microsoft Learn"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does CAP say happens during a partition?",
+      "options": [
+        "Nothing",
+        "Choose between consistency and availability",
+        "Data is lost",
+        "Latency drops"
+      ],
+      "answer": 1,
+      "explanation": "C or A."
+    },
+    {
+      "question": "What does PACELC add?",
+      "options": [
+        "Security",
+        "Even without partitions, you trade latency against consistency",
+        "Cost",
+        "Storage"
+      ],
+      "answer": 1,
+      "explanation": "Else: latency vs consistency."
+    }
+  ]
+}

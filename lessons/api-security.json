@@ -1,0 +1,212 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "api-security",
+  "title": "API Security Essentials",
+  "track": "Networking & APIs",
+  "order": 23,
+  "summary": "Protect APIs from the most common real attacks: broken object-level authorisation, weak authentication, excessive data exposure and missing rate limits.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "api security",
+    "owasp",
+    "authorization",
+    "rate limiting"
+  ],
+  "objectives": [
+    "Enforce **object-level authorisation**",
+    "Prevent **data exposure** and **mass assignment**",
+    "Apply **rate limits and logging**"
+  ],
+  "nodes": [
+    {
+      "id": "attacker",
+      "label": "Attacker",
+      "sub": "changes the ID",
+      "icon": "🦹",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "gw",
+      "label": "Gateway",
+      "sub": "auth · rate limit · schema",
+      "icon": "🚪",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "api",
+      "label": "Orders API",
+      "sub": "checks owner",
+      "icon": "⚙️",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "db",
+      "label": "Orders DB",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    },
+    {
+      "id": "log",
+      "label": "Security logs",
+      "icon": "🧾",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "attacker",
+      "to": "gw"
+    },
+    {
+      "from": "gw",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "db"
+    },
+    {
+      "from": "api",
+      "to": "log"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Change 1001 to 1002",
+      "narration": "A logged-in customer opens /orders/1001, then edits the URL to /orders/1002 and sees a stranger's address. The API checked login, not ownership.",
+      "flows": [
+        {
+          "from": "attacker",
+          "to": "gw",
+          "label": "GET /orders/1002"
+        },
+        {
+          "from": "gw",
+          "to": "api",
+          "label": "authenticated ✓"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Authorise every object",
+      "narration": "Broken object-level authorisation is the top API risk. Every request must check that this user may access this specific object, not just that they are signed in.",
+      "keyIdea": "**Authentication** asks who you are; **authorisation** must ask, for **every object**, whether you may.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "db",
+          "label": "WHERE id = 1002 AND owner = user_77"
+        }
+      ],
+      "card": {
+        "title": "Common API risks",
+        "rows": [
+          {
+            "label": "Object authorisation",
+            "value": "missing owner checks",
+            "tone": "bad"
+          },
+          {
+            "label": "Authentication",
+            "value": "weak tokens, no expiry"
+          },
+          {
+            "label": "Data exposure",
+            "value": "returning every field"
+          },
+          {
+            "label": "Resource limits",
+            "value": "no rate limiting"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "Return only what is needed",
+      "narration": "Responses are built from explicit schemas, not whole database rows. Internal fields such as cost price or admin flags never leave the server.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "gw",
+          "label": "filtered fields",
+          "kind": "response"
+        }
+      ],
+      "detail": "Mass assignment is the reverse problem: accepting whole objects from clients lets an attacker set fields like \"role\": \"admin\". Allow-list which fields each endpoint accepts, and validate types and sizes at the gateway with the API schema."
+    },
+    {
+      "phase": "action",
+      "title": "Limit and log",
+      "narration": "Rate limits per user and per IP slow down enumeration and credential stuffing. Authorisation failures are logged and alerted on, since bursts of 403s are a classic sign of probing.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "log",
+          "label": "403 ×200 in 1 min",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Write automated tests that try to access another user's objects for every endpoint; they catch broken authorisation that code review routinely misses."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Check ownership on every object, expose and accept only allow-listed fields, enforce rate limits, and log authorisation failures.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "OWASP API Security Top 10 (2023)",
+      "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+      "publisher": "OWASP"
+    },
+    {
+      "title": "OWASP REST Security Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+      "publisher": "OWASP"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What is broken object-level authorisation?",
+      "options": [
+        "A slow API",
+        "Accessing objects you do not own by changing an ID",
+        "A missing TLS certificate",
+        "A typo"
+      ],
+      "answer": 1,
+      "explanation": "BOLA."
+    },
+    {
+      "question": "Why build responses from explicit schemas?",
+      "options": [
+        "Faster JSON",
+        "To avoid leaking internal fields",
+        "Required by REST",
+        "For caching"
+      ],
+      "answer": 1,
+      "explanation": "Data exposure."
+    }
+  ]
+}

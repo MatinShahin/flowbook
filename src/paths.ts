@@ -73,15 +73,17 @@ export const PATHS: PathDef[] = [
       { title: 'Storing data', lessons: ['sql-vs-nosql', 'database-sharding', 'write-ahead-log', 'replication-quorum', 'btree-vs-lsm', 'inverted-index-search', 'url-shortener'] },
       { title: 'Messaging and events', lessons: ['pubsub-event-streams', 'batch-vs-stream', 'kafka-partitions', 'delivery-guarantees', 'transactional-outbox', 'saga-orchestration', 'cqrs-event-sourcing'] },
       { title: 'Staying up under stress', lessons: ['circuit-breaker', 'token-bucket-rate-limit', 'backpressure-load-shedding', 'distributed-locks', 'payment-idempotency', 'multi-region-dr'] },
-      { title: 'Case studies', lessons: ['chat-system', 'news-feed', 'notification-system', 'video-streaming'] },
+      { title: 'Distributed systems theory', lessons: ['consistency-models', 'raft-consensus', 'two-phase-commit', 'clocks-unique-ids', 'object-storage-design'] },
+      { title: 'Case studies', lessons: ['chat-system', 'news-feed', 'notification-system', 'video-streaming', 'design-ride-sharing', 'design-search-autocomplete'] },
     ],
   },
   {
     track: 'Networking & APIs',
     blurb: 'Follow a request from DNS to TCP, TLS and HTTP, then design APIs that are pleasant to use.',
     modules: [
-      { title: 'Making a connection', lessons: ['nat-ip-routing', 'dns-resolution', 'tcp-handshake', 'tls-13-handshake'] },
-      { title: 'APIs on the wire', lessons: ['http-versions', 'rest-api-design', 'api-pagination', 'graphql-vs-rest', 'grpc-protobuf', 'webhooks-delivery', 'realtime-polling-websockets'] },
+      { title: 'Making a connection', lessons: ['nat-ip-routing', 'dns-resolution', 'tcp-handshake', 'tcp-reliability-congestion', 'udp-ports-quic', 'tls-13-handshake'] },
+      { title: 'APIs on the wire', lessons: ['http-versions', 'http-status-headers-caching', 'rest-api-design', 'api-pagination', 'graphql-vs-rest', 'grpc-protobuf', 'webhooks-delivery', 'realtime-polling-websockets'] },
+      { title: 'Securing APIs', lessons: ['api-security'] },
     ],
   },
   {

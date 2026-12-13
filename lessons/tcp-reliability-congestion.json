@@ -1,0 +1,224 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "tcp-reliability-congestion",
+  "title": "TCP Reliability & Congestion Control",
+  "track": "Networking & APIs",
+  "order": 20,
+  "summary": "How TCP turns a lossy network into a reliable byte stream: sequence numbers, acknowledgements, retransmission, flow control and congestion windows.",
+  "level": "intermediate",
+  "minutes": 5,
+  "tags": [
+    "tcp",
+    "congestion control",
+    "retransmission",
+    "networking"
+  ],
+  "objectives": [
+    "Explain **sequence numbers and ACKs**",
+    "Describe **retransmission**",
+    "Contrast **flow** and **congestion** control"
+  ],
+  "nodes": [
+    {
+      "id": "snd",
+      "label": "Sender",
+      "sub": "cwnd",
+      "icon": "📤",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "net",
+      "label": "Network",
+      "sub": "may drop packets",
+      "icon": "🌐",
+      "kind": "external",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "rcv",
+      "label": "Receiver",
+      "sub": "rwnd",
+      "icon": "📥",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "cc",
+      "label": "Congestion control",
+      "sub": "slow start · AIMD",
+      "icon": "🎚️",
+      "kind": "tool",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "rtx",
+      "label": "Retransmit",
+      "sub": "on timeout / dup ACKs",
+      "icon": "🔁",
+      "kind": "tool",
+      "x": 300,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "snd",
+      "to": "net"
+    },
+    {
+      "from": "net",
+      "to": "rcv"
+    },
+    {
+      "from": "snd",
+      "to": "cc"
+    },
+    {
+      "from": "snd",
+      "to": "rtx"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The network loses packets",
+      "narration": "Wi-Fi drops 1 percent of packets and routers queue traffic during peaks. Yet a downloaded file arrives byte-perfect. How?",
+      "highlight": [
+        "net"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Number every byte, acknowledge receipt",
+      "narration": "Each segment carries a sequence number. The receiver acknowledges the next byte it expects. Missing data shows up as a gap.",
+      "keyIdea": "**Reliability** comes from sequence numbers, ACKs and retransmission; **politeness** from congestion control.",
+      "flows": [
+        {
+          "from": "snd",
+          "to": "net",
+          "label": "seq 1000–2459"
+        },
+        {
+          "from": "net",
+          "to": "rcv",
+          "label": "arrives"
+        },
+        {
+          "from": "rcv",
+          "to": "net",
+          "label": "ACK 2460",
+          "kind": "response"
+        },
+        {
+          "from": "net",
+          "to": "snd",
+          "label": "ACK 2460",
+          "kind": "response"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Retransmit what was lost",
+      "narration": "If an ACK does not arrive in time, or three duplicate ACKs signal a gap, the sender resends the missing segment.",
+      "flows": [
+        {
+          "from": "snd",
+          "to": "rtx",
+          "label": "dup ACK ×3"
+        },
+        {
+          "from": "snd",
+          "to": "net",
+          "label": "resend seq 2460"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Flow and congestion control",
+      "narration": "The receiver advertises how much buffer it has (flow control). The sender also keeps a congestion window: it grows quickly at first (slow start), then slowly, and shrinks when loss suggests the network is overloaded.",
+      "flows": [
+        {
+          "from": "snd",
+          "to": "cc",
+          "label": "loss: halve cwnd"
+        }
+      ],
+      "detail": "Without congestion control, every sender would push as fast as it could and the internet would collapse under retransmissions, which actually happened in 1986. Additive increase and multiplicative decrease let many flows share a link fairly. Newer algorithms like BBR estimate bandwidth and delay directly instead of waiting for loss.",
+      "practice": {
+        "label": "In production",
+        "text": "High-latency, long-distance links need large windows to fill the pipe; if transfers between regions are slow despite spare bandwidth, check window sizes and the congestion control algorithm."
+      },
+      "card": {
+        "title": "Congestion window",
+        "rows": [
+          {
+            "label": "Slow start",
+            "value": "doubles per RTT"
+          },
+          {
+            "label": "Congestion avoidance",
+            "value": "+1 MSS per RTT"
+          },
+          {
+            "label": "On loss",
+            "value": "cut back"
+          },
+          {
+            "label": "Modern default",
+            "value": "CUBIC or BBR"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "TCP numbers bytes, acknowledges and retransmits losses, respects receiver buffers, and adapts its sending rate with congestion control.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 9293: Transmission Control Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293",
+      "publisher": "IETF"
+    },
+    {
+      "title": "RFC 5681: TCP Congestion Control",
+      "url": "https://www.rfc-editor.org/rfc/rfc5681",
+      "publisher": "IETF"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What do three duplicate ACKs usually signal?",
+      "options": [
+        "Success",
+        "A missing segment to retransmit quickly",
+        "Connection closed",
+        "A new connection"
+      ],
+      "answer": 1,
+      "explanation": "Fast retransmit."
+    },
+    {
+      "question": "What does congestion control protect?",
+      "options": [
+        "The receiver's disk",
+        "The shared network from overload",
+        "Encryption keys",
+        "DNS"
+      ],
+      "answer": 1,
+      "explanation": "Network fairness."
+    }
+  ]
+}

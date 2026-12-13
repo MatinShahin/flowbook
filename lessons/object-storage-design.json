@@ -1,0 +1,216 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "object-storage-design",
+  "title": "Object Storage Design",
+  "track": "System Design",
+  "order": 45,
+  "summary": "How services like S3 and Blob Storage keep trillions of files: flat namespaces, metadata services, erasure coding and multipart uploads.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "object storage",
+    "erasure coding",
+    "durability",
+    "storage"
+  ],
+  "objectives": [
+    "Separate **metadata and data**",
+    "Explain **erasure coding**",
+    "Use **multipart uploads**"
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Client",
+      "sub": "PUT photo.jpg",
+      "icon": "📤",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "api",
+      "label": "API front end",
+      "icon": "🚪",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "meta",
+      "label": "Metadata service",
+      "sub": "key → chunk locations",
+      "icon": "📒",
+      "kind": "store",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "ec",
+      "label": "Erasure coder",
+      "sub": "6 data + 3 parity",
+      "icon": "🧮",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "disks",
+      "label": "Storage nodes",
+      "sub": "across racks",
+      "icon": "💽",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "meta"
+    },
+    {
+      "from": "api",
+      "to": "ec"
+    },
+    {
+      "from": "ec",
+      "to": "disks"
+    },
+    {
+      "from": "meta",
+      "to": "disks",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Eleven nines of durability",
+      "narration": "A photo service stores 20 billion images. Disks fail every day. Losing a single customer photo is unacceptable.",
+      "highlight": [
+        "disks"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Separate metadata from data",
+      "narration": "A metadata service maps each object key to where its pieces live. Data nodes just store chunks. Both scale independently.",
+      "keyIdea": "Object stores split **metadata** (names, locations) from **data** (bytes).",
+      "flows": [
+        {
+          "from": "client",
+          "to": "api",
+          "label": "PUT"
+        },
+        {
+          "from": "api",
+          "to": "meta",
+          "label": "record key"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Erasure coding",
+      "narration": "The object is split into 6 data chunks plus 3 parity chunks, spread across racks. Any 6 of the 9 can rebuild it, so 3 can be lost.",
+      "flows": [
+        {
+          "from": "api",
+          "to": "ec",
+          "label": "object"
+        },
+        {
+          "from": "ec",
+          "to": "disks",
+          "label": "9 chunks",
+          "kind": "data"
+        }
+      ],
+      "detail": "Erasure coding gives durability similar to or better than three full copies at a quarter of the storage overhead. The price is CPU for encoding and slower rebuilds, so hot, small objects are sometimes replicated while large, cold data is erasure-coded.",
+      "card": {
+        "title": "Protection schemes",
+        "rows": [
+          {
+            "label": "3× replication",
+            "value": "200% overhead",
+            "bar": 1.0
+          },
+          {
+            "label": "Erasure 6+3",
+            "value": "50% overhead",
+            "bar": 0.25,
+            "tone": "good"
+          },
+          {
+            "label": "Survives",
+            "value": "3 chunk losses"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "techniques",
+      "title": "Big uploads and listing",
+      "narration": "Large files upload in parallel parts that are assembled at the end, and resumed if one fails. Listing by prefix (\"photos/2026/\") is served by the metadata index.",
+      "flows": [
+        {
+          "from": "meta",
+          "to": "disks",
+          "label": "locate chunks"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Design keys so load spreads across partitions, use lifecycle rules to tier old objects, and enable versioning or immutability for data that must survive deletion or ransomware."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Object stores separate metadata from data, use erasure coding for cheap durability, and support multipart uploads and prefix listing.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Erasure code",
+      "url": "https://en.wikipedia.org/wiki/Erasure_code",
+      "publisher": "Wikipedia"
+    },
+    {
+      "title": "Amazon S3: multipart upload",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
+      "publisher": "AWS docs"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "With 6 data + 3 parity chunks, how many chunks can be lost?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "6"
+      ],
+      "answer": 2,
+      "explanation": "Any 6 of 9 rebuild."
+    },
+    {
+      "question": "Why separate metadata from data?",
+      "options": [
+        "Security only",
+        "So names and locations scale independently of the bytes",
+        "It is required by HTTP",
+        "Lower latency for all"
+      ],
+      "answer": 1,
+      "explanation": "Independent scaling."
+    }
+  ]
+}

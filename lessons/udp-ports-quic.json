@@ -1,0 +1,207 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "udp-ports-quic",
+  "title": "UDP, Ports & QUIC",
+  "track": "Networking & APIs",
+  "order": 21,
+  "summary": "What ports really identify, why games and DNS use UDP, and how QUIC builds reliable, encrypted streams on top of UDP for HTTP/3.",
+  "level": "intermediate",
+  "minutes": 4,
+  "tags": [
+    "udp",
+    "ports",
+    "quic",
+    "http/3"
+  ],
+  "objectives": [
+    "Explain **ports and sockets**",
+    "Choose **UDP** appropriately",
+    "Describe **QUIC** and HTTP/3"
+  ],
+  "nodes": [
+    {
+      "id": "app1",
+      "label": "Browser",
+      "sub": "port 51514",
+      "icon": "🌐",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "app2",
+      "label": "Game client",
+      "sub": "port 50020",
+      "icon": "🎮",
+      "kind": "actor",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "os",
+      "label": "OS network stack",
+      "sub": "demultiplex by port",
+      "icon": "🧩",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "web",
+      "label": "Web server",
+      "sub": "UDP 443 (QUIC)",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "game",
+      "label": "Game server",
+      "sub": "UDP 7777",
+      "icon": "🕹️",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "app1",
+      "to": "os"
+    },
+    {
+      "from": "app2",
+      "to": "os"
+    },
+    {
+      "from": "os",
+      "to": "web"
+    },
+    {
+      "from": "os",
+      "to": "game"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Many apps, one IP address",
+      "narration": "A laptop runs a browser, a game and a chat app at once, all sharing one IP address. Replies must reach the right program.",
+      "highlight": [
+        "os"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Ports identify conversations",
+      "narration": "A connection is identified by protocol, source IP and port, destination IP and port. The OS uses that tuple to deliver each packet to the right socket.",
+      "keyIdea": "**IP** finds the machine; the **port** finds the program.",
+      "flows": [
+        {
+          "from": "app1",
+          "to": "os",
+          "label": ":51514 → :443"
+        },
+        {
+          "from": "app2",
+          "to": "os",
+          "label": ":50020 → :7777"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "UDP: no handshake, no retransmit",
+      "narration": "UDP sends independent datagrams with just ports and a checksum. Lost packets stay lost, which suits games and voice where a late packet is useless anyway.",
+      "flows": [
+        {
+          "from": "os",
+          "to": "game",
+          "label": "position update"
+        }
+      ],
+      "card": {
+        "title": "TCP vs UDP",
+        "rows": [
+          {
+            "label": "Handshake",
+            "value": "TCP yes, UDP no"
+          },
+          {
+            "label": "Ordering",
+            "value": "TCP yes, UDP no"
+          },
+          {
+            "label": "Retransmit",
+            "value": "TCP yes, UDP no"
+          },
+          {
+            "label": "Head-of-line blocking",
+            "value": "TCP yes, UDP no"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "action",
+      "title": "QUIC: reliability rebuilt on UDP",
+      "narration": "QUIC runs over UDP but adds encryption (TLS 1.3 built in), reliable independent streams and connection migration. HTTP/3 runs on QUIC.",
+      "flows": [
+        {
+          "from": "os",
+          "to": "web",
+          "label": "QUIC handshake (1 RTT)"
+        }
+      ],
+      "detail": "Because each QUIC stream is reliable on its own, a lost packet only stalls the stream it belongs to, not every request on the connection as with TCP. Connection IDs let a phone switch from Wi-Fi to mobile data without reconnecting.",
+      "practice": {
+        "label": "In production",
+        "text": "Allow UDP 443 through firewalls to benefit from HTTP/3; browsers fall back to TCP when QUIC is blocked, so it is safe to enable."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Ports route packets to programs, UDP is minimal and loss-tolerant, and QUIC adds reliable, encrypted, independent streams on top of UDP.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 768: User Datagram Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc768",
+      "publisher": "IETF"
+    },
+    {
+      "title": "RFC 9000: QUIC",
+      "url": "https://www.rfc-editor.org/rfc/rfc9000",
+      "publisher": "IETF"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "What does a port identify?",
+      "options": [
+        "The machine",
+        "The program or socket on a machine",
+        "The router",
+        "The user"
+      ],
+      "answer": 1,
+      "explanation": "Application endpoint."
+    },
+    {
+      "question": "Why does QUIC avoid TCP head-of-line blocking?",
+      "options": [
+        "It has no streams",
+        "Each stream is reliable independently, so one loss stalls only its stream",
+        "It never loses packets",
+        "It uses TCP"
+      ],
+      "answer": 1,
+      "explanation": "Independent streams."
+    }
+  ]
+}

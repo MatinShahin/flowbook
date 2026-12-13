@@ -1,0 +1,223 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "clocks-unique-ids",
+  "title": "Clocks & Unique IDs",
+  "track": "System Design",
+  "order": 44,
+  "summary": "Why wall clocks lie in distributed systems, how logical clocks order events, and how to generate unique, sortable IDs without a central counter.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "clocks",
+    "lamport",
+    "snowflake id",
+    "uuid"
+  ],
+  "objectives": [
+    "Explain **clock drift**",
+    "Use **Lamport clocks**",
+    "Generate **sortable unique IDs**"
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "label": "Server A",
+      "sub": "clock +40 ms",
+      "icon": "🕐",
+      "kind": "service",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "b",
+      "label": "Server B",
+      "sub": "clock −15 ms",
+      "icon": "🕑",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "lam",
+      "label": "Logical clock",
+      "sub": "counter per event",
+      "icon": "🔢",
+      "kind": "tool",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "gen",
+      "label": "ID generator",
+      "sub": "time · node · seq",
+      "icon": "🆔",
+      "kind": "tool",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "db",
+      "label": "Database",
+      "sub": "sortable keys",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "a",
+      "to": "lam"
+    },
+    {
+      "from": "b",
+      "to": "lam"
+    },
+    {
+      "from": "lam",
+      "to": "gen"
+    },
+    {
+      "from": "gen",
+      "to": "db"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "The reply before the message",
+      "narration": "Server A records a message at 10:00:00.050. Server B records the reply at 10:00:00.020, because B's clock runs behind. Sorted by time, the reply comes first.",
+      "flows": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "message"
+        },
+        {
+          "from": "b",
+          "to": "a",
+          "label": "reply"
+        }
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "Physical clocks drift",
+      "narration": "Every machine's clock drifts. NTP keeps them close, usually within milliseconds, but never exact. Ordering events from different machines by timestamp is unsafe.",
+      "keyIdea": "Use **logical order** for causality, **physical time** only as a hint.",
+      "highlight": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Lamport clocks",
+      "narration": "Each server keeps a counter. It increments on every event, sends the counter with messages, and on receipt sets counter = max(own, received) + 1. Causes always get smaller numbers than effects.",
+      "flows": [
+        {
+          "from": "a",
+          "to": "lam",
+          "label": "L=7"
+        },
+        {
+          "from": "b",
+          "to": "lam",
+          "label": "L=max(3,7)+1=8"
+        }
+      ],
+      "detail": "Lamport timestamps guarantee that if A caused B, then L(A) < L(B). The reverse is not guaranteed: smaller numbers do not prove causation. Vector clocks track a counter per node to detect truly concurrent events, at the cost of larger metadata."
+    },
+    {
+      "phase": "action",
+      "title": "Unique, roughly sortable IDs",
+      "narration": "Snowflake-style IDs pack a millisecond timestamp, a node ID and a per-millisecond sequence into 64 bits. Every server generates IDs independently, and they sort roughly by time.",
+      "flows": [
+        {
+          "from": "lam",
+          "to": "gen",
+          "label": "node 17"
+        },
+        {
+          "from": "gen",
+          "to": "db",
+          "label": "id 7139…",
+          "kind": "data"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "UUIDv7 gives similar time-ordered IDs in a standard 128-bit format, which keeps database indexes efficient compared with random UUIDv4 keys."
+      },
+      "card": {
+        "title": "64-bit ID layout",
+        "rows": [
+          {
+            "label": "Timestamp",
+            "value": "41 bits (ms)"
+          },
+          {
+            "label": "Node ID",
+            "value": "10 bits"
+          },
+          {
+            "label": "Sequence",
+            "value": "12 bits"
+          },
+          {
+            "label": "Per node",
+            "value": "4,096 IDs / ms"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Wall clocks drift, logical clocks capture causal order, and timestamp-plus-node IDs give unique, sortable keys without coordination.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Time, Clocks, and the Ordering of Events (Lamport)",
+      "url": "https://lamport.azurewebsites.net/pubs/time-clocks.pdf",
+      "publisher": "Leslie Lamport"
+    },
+    {
+      "title": "RFC 9562: UUIDs (incl. UUIDv7)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9562",
+      "publisher": "IETF"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why not order cross-server events by wall-clock time?",
+      "options": [
+        "It is slow",
+        "Clocks drift, so timestamps can contradict real order",
+        "Timestamps are secret",
+        "Too many digits"
+      ],
+      "answer": 1,
+      "explanation": "Clock skew."
+    },
+    {
+      "question": "What does a Snowflake-style ID combine?",
+      "options": [
+        "Random bits only",
+        "Timestamp, node ID and sequence",
+        "User name and date",
+        "Hash of content"
+      ],
+      "answer": 1,
+      "explanation": "Coordination-free uniqueness."
+    }
+  ]
+}

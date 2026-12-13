@@ -1,0 +1,231 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "raft-consensus",
+  "title": "Raft Consensus",
+  "track": "System Design",
+  "order": 42,
+  "summary": "How a cluster agrees on one ordered log despite crashes: leader election with terms, log replication, and commit by majority.",
+  "level": "advanced",
+  "minutes": 5,
+  "tags": [
+    "raft",
+    "consensus",
+    "leader election",
+    "replication"
+  ],
+  "objectives": [
+    "Explain **terms and elections**",
+    "Trace **log replication**",
+    "Commit by **majority**"
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Client",
+      "sub": "SET x=5",
+      "icon": "🧑‍💻",
+      "kind": "actor",
+      "x": 100,
+      "y": 225
+    },
+    {
+      "id": "leader",
+      "label": "Leader",
+      "sub": "term 3",
+      "icon": "👑",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "f1",
+      "label": "Follower 1",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 500,
+      "y": 70
+    },
+    {
+      "id": "f2",
+      "label": "Follower 2",
+      "icon": "🖥️",
+      "kind": "service",
+      "x": 500,
+      "y": 225
+    },
+    {
+      "id": "f3",
+      "label": "Follower 3",
+      "sub": "down",
+      "icon": "💤",
+      "kind": "service",
+      "x": 500,
+      "y": 380
+    },
+    {
+      "id": "sm",
+      "label": "State machine",
+      "sub": "x = 5",
+      "icon": "✅",
+      "kind": "store",
+      "x": 700,
+      "y": 225
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "leader"
+    },
+    {
+      "from": "leader",
+      "to": "f1"
+    },
+    {
+      "from": "leader",
+      "to": "f2"
+    },
+    {
+      "from": "leader",
+      "to": "f3"
+    },
+    {
+      "from": "f2",
+      "to": "sm"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Five copies, one truth",
+      "narration": "A configuration store keeps five replicas so it survives crashes. Every replica must apply the same writes in the same order, even when machines fail mid-write.",
+      "highlight": [
+        "leader",
+        "f1",
+        "f2",
+        "f3"
+      ]
+    },
+    {
+      "phase": "how",
+      "title": "One leader per term",
+      "narration": "Time is split into numbered terms. If followers stop hearing heartbeats, one becomes a candidate and asks for votes. A majority makes it leader for that term.",
+      "keyIdea": "Raft makes agreement simple: **one leader**, **one log**, **majority** rules.",
+      "highlight": [
+        "leader"
+      ],
+      "detail": "Randomised election timeouts make split votes rare: usually one node times out first and wins before others even start. A node votes at most once per term and only for candidates whose log is at least as up to date as its own, which keeps committed entries safe."
+    },
+    {
+      "phase": "action",
+      "title": "Replicate the log",
+      "narration": "The client sends a write to the leader. The leader appends it to its log and sends it to followers.",
+      "flows": [
+        {
+          "from": "client",
+          "to": "leader",
+          "label": "SET x=5"
+        },
+        {
+          "from": "leader",
+          "to": "f1",
+          "label": "append #42"
+        },
+        {
+          "from": "leader",
+          "to": "f2",
+          "label": "append #42"
+        },
+        {
+          "from": "leader",
+          "to": "f3",
+          "label": "append #42",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Commit on a majority",
+      "narration": "Once a majority (leader plus two of four followers here, three of five in total) store the entry, it is committed and applied to the state machine. One node being down does not matter.",
+      "flows": [
+        {
+          "from": "f2",
+          "to": "sm",
+          "label": "apply #42"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "etcd (behind Kubernetes) and Consul use Raft. Clusters run 3 or 5 nodes: 5 nodes tolerate 2 failures, and adding more mostly slows writes."
+      },
+      "card": {
+        "title": "Entry #42",
+        "rows": [
+          {
+            "label": "Leader",
+            "value": "stored",
+            "tone": "good"
+          },
+          {
+            "label": "Follower 1",
+            "value": "stored",
+            "tone": "good"
+          },
+          {
+            "label": "Follower 2",
+            "value": "stored",
+            "tone": "good"
+          },
+          {
+            "label": "Follower 3",
+            "value": "down: catches up later"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Raft elects one leader per term, replicates a single log, commits entries stored by a majority, and lagging nodes catch up.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "In Search of an Understandable Consensus Algorithm (Raft)",
+      "url": "https://raft.github.io/raft.pdf",
+      "publisher": "Ongaro & Ousterhout"
+    },
+    {
+      "title": "The Raft Consensus Algorithm",
+      "url": "https://raft.github.io/",
+      "publisher": "raft.github.io"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "When is a Raft log entry committed?",
+      "options": [
+        "When the leader writes it",
+        "When a majority of nodes store it",
+        "When all nodes store it",
+        "After one hour"
+      ],
+      "answer": 1,
+      "explanation": "Majority."
+    },
+    {
+      "question": "How many failures can a 5-node Raft cluster tolerate?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explanation": "Majority of 3 remains."
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "$schema": "../schema/lesson.schema.json",
+  "id": "design-ride-sharing",
+  "title": "Case Study: Design a Ride-Hailing Service",
+  "track": "System Design",
+  "order": 46,
+  "summary": "Match riders and drivers in real time: location updates, geospatial indexing, matching, and trip state that must never be lost.",
+  "level": "advanced",
+  "minutes": 6,
+  "tags": [
+    "case study",
+    "geospatial",
+    "real-time",
+    "system design"
+  ],
+  "objectives": [
+    "Index locations **geospatially**",
+    "Match by **ETA**",
+    "Keep trip state **durable and atomic**"
+  ],
+  "nodes": [
+    {
+      "id": "driver",
+      "label": "Driver app",
+      "sub": "location every 4 s",
+      "icon": "🚗",
+      "kind": "actor",
+      "x": 100,
+      "y": 70
+    },
+    {
+      "id": "rider",
+      "label": "Rider app",
+      "icon": "🧑",
+      "kind": "actor",
+      "x": 100,
+      "y": 380
+    },
+    {
+      "id": "loc",
+      "label": "Location service",
+      "sub": "in-memory geo index",
+      "icon": "📍",
+      "kind": "service",
+      "x": 300,
+      "y": 70
+    },
+    {
+      "id": "match",
+      "label": "Matching",
+      "sub": "nearest + ETA",
+      "icon": "🤝",
+      "kind": "service",
+      "x": 300,
+      "y": 225
+    },
+    {
+      "id": "trip",
+      "label": "Trip service",
+      "sub": "state machine",
+      "icon": "🧾",
+      "kind": "service",
+      "x": 300,
+      "y": 380
+    },
+    {
+      "id": "db",
+      "label": "Trip DB",
+      "sub": "durable",
+      "icon": "🗄️",
+      "kind": "store",
+      "x": 500,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "driver",
+      "to": "loc"
+    },
+    {
+      "from": "loc",
+      "to": "match"
+    },
+    {
+      "from": "rider",
+      "to": "trip"
+    },
+    {
+      "from": "match",
+      "to": "trip"
+    },
+    {
+      "from": "trip",
+      "to": "db"
+    },
+    {
+      "from": "rider",
+      "to": "match",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "phase": "scenario",
+      "title": "Requirements",
+      "narration": "Riders request a car and see a match within seconds. 1 million active drivers send locations every 4 seconds. Trips must never be lost or double-assigned.",
+      "highlight": [
+        "driver",
+        "rider"
+      ],
+      "card": {
+        "title": "Estimates",
+        "rows": [
+          {
+            "label": "Location updates",
+            "value": "~250k / s"
+          },
+          {
+            "label": "Ride requests",
+            "value": "~2k / s peak"
+          },
+          {
+            "label": "Match latency",
+            "value": "< 2 s"
+          },
+          {
+            "label": "Trip data",
+            "value": "durable, audited"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "how",
+      "title": "Index locations by cell",
+      "narration": "Drivers' positions go into an in-memory geospatial index that splits the map into cells (geohash, S2 or H3). Finding nearby drivers means checking a few neighbouring cells.",
+      "keyIdea": "Separate **fast, disposable location data** from **durable trip state**.",
+      "flows": [
+        {
+          "from": "driver",
+          "to": "loc",
+          "label": "lat, lng"
+        }
+      ],
+      "detail": "Location updates are high-volume and only the latest matters, so they live in memory, sharded by city or cell, and are never written to the main database. If a node restarts, drivers resend positions within seconds and the index rebuilds itself."
+    },
+    {
+      "phase": "action",
+      "title": "Match",
+      "narration": "For a request, matching gets candidate drivers from nearby cells, ranks them by estimated arrival time rather than straight-line distance, and offers the trip to the best one.",
+      "flows": [
+        {
+          "from": "rider",
+          "to": "trip",
+          "label": "request"
+        },
+        {
+          "from": "trip",
+          "to": "match",
+          "label": "find driver"
+        },
+        {
+          "from": "loc",
+          "to": "match",
+          "label": "12 candidates"
+        }
+      ]
+    },
+    {
+      "phase": "action",
+      "title": "Trip state must be durable",
+      "narration": "The trip is a state machine: requested, accepted, arrived, in progress, completed. Each transition is written durably with a conditional update so two drivers cannot accept the same trip.",
+      "flows": [
+        {
+          "from": "match",
+          "to": "trip",
+          "label": "driver 881 accepts"
+        },
+        {
+          "from": "trip",
+          "to": "db",
+          "label": "UPDATE … WHERE state = requested",
+          "kind": "data"
+        }
+      ]
+    },
+    {
+      "phase": "techniques",
+      "title": "Push updates",
+      "narration": "Riders get driver position and status over a persistent connection (WebSocket), fed from the location stream.",
+      "flows": [
+        {
+          "from": "rider",
+          "to": "match",
+          "label": "live updates"
+        }
+      ],
+      "practice": {
+        "label": "In production",
+        "text": "Partition everything by city or region: matching never needs drivers from another continent, and a regional outage stays regional."
+      }
+    },
+    {
+      "phase": "recap",
+      "title": "Recap",
+      "narration": "Keep locations in an in-memory geo index, match by ETA, store trip state durably with conditional updates, and partition by region.",
+      "highlight": []
+    }
+  ],
+  "references": [
+    {
+      "title": "H3: Uber's hexagonal hierarchical spatial index",
+      "url": "https://www.uber.com/blog/h3/",
+      "publisher": "Uber Engineering"
+    },
+    {
+      "title": "Geohash",
+      "url": "https://en.wikipedia.org/wiki/Geohash",
+      "publisher": "Wikipedia"
+    }
+  ],
+  "updated": "2026-12-10",
+  "quiz": [
+    {
+      "question": "Why keep driver locations in memory rather than the main DB?",
+      "options": [
+        "Legal reasons",
+        "High volume and only the latest value matters",
+        "It is cheaper to code",
+        "Databases cannot store numbers"
+      ],
+      "answer": 1,
+      "explanation": "Ephemeral, hot data."
+    },
+    {
+      "question": "How do you prevent two drivers accepting one trip?",
+      "options": [
+        "Hope",
+        "A conditional update on the trip state",
+        "Faster phones",
+        "Bigger cells"
+      ],
+      "answer": 1,
+      "explanation": "Compare-and-set."
+    }
+  ]
+}
