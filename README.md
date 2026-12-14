@@ -20,6 +20,8 @@ Learn how software and AI systems work by watching them run.
 
 </div>
 
+**[Download the Flowbook brochure (PDF)](https://flowbook-learn.vercel.app/flowbook-brochure.pdf)** · **[Full curriculum](docs/CURRICULUM.md)**
+
 ## Why I built this
 
 When I was learning system design and machine learning, I kept running into the same two formats. Static diagrams showed the boxes but never what moved between them. Hour-long videos showed everything but were hard to pause on the one step I didn't get.
