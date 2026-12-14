@@ -76,6 +76,79 @@
    ]
   },
   {
+   "id": "cy-cia",
+   "level": "junior",
+   "q": "What is the CIA triad?",
+   "a": [
+    "Confidentiality means only authorised people can read data. Integrity means data is not changed without authorisation. Availability means systems and data are there when needed.",
+    "Controls map to these goals: encryption for confidentiality, signatures and hashes for integrity, and redundancy and DDoS protection for availability. Incidents are often described by which goal they broke."
+   ],
+   "covers": [
+    "Defines all three goals",
+    "Maps example controls to each"
+   ],
+   "lessons": [
+    "crypto-symmetric-asymmetric",
+    "security-frameworks-grc"
+   ],
+   "sources": [
+    {
+     "title": "Information security",
+     "url": "https://en.wikipedia.org/wiki/Information_security",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "cy-email-auth",
+   "level": "junior",
+   "q": "What do SPF, DKIM and DMARC do?",
+   "a": [
+    "SPF lists which servers may send mail for a domain. DKIM signs messages so receivers can check they were not changed and came from the domain. DMARC tells receivers what to do when checks fail and sends reports.",
+    "Together they make it much harder to spoof your domain. Move DMARC from monitoring to reject step by step once all real senders pass."
+   ],
+   "covers": [
+    "Explains each record",
+    "Explains how they combine",
+    "Moves DMARC policy to reject gradually"
+   ],
+   "lessons": [
+    "email-auth-spf-dkim-dmarc"
+   ],
+   "sources": [
+    {
+     "title": "RFC 7489: Domain-based Message Authentication, Reporting, and Conformance (DMARC)",
+     "url": "https://www.rfc-editor.org/rfc/rfc7489",
+     "publisher": "IETF"
+    }
+   ]
+  },
+  {
+   "id": "cy-signatures",
+   "level": "junior",
+   "q": "How does a digital signature work?",
+   "a": [
+    "The signer hashes the message and encrypts the hash with a private key. Anyone with the matching public key can check the signature against a fresh hash of the message.",
+    "A valid signature proves the message was not changed and that it came from the holder of the private key. A certificate links that public key to a real identity."
+   ],
+   "covers": [
+    "Describes hashing and private key signing",
+    "Explains verification with the public key",
+    "Mentions integrity and certificates"
+   ],
+   "lessons": [
+    "digital-signatures",
+    "pki-certificates"
+   ],
+   "sources": [
+    {
+     "title": "Digital signature",
+     "url": "https://en.wikipedia.org/wiki/Digital_signature",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "cy-ir",
    "level": "mid",
    "q": "You find signs of an attacker on a server. What are your first steps?",
@@ -154,6 +227,106 @@
    ]
   },
   {
+   "id": "cy-mitre",
+   "level": "mid",
+   "q": "How does a SOC use MITRE ATT&CK?",
+   "a": [
+    "ATT&CK catalogues the tactics and techniques attackers use. A SOC maps its detections to techniques to see which are covered and which are gaps.",
+    "It also guides threat hunting, red team exercises and incident reports, because everyone uses the same names for attacker behaviour. Prioritise techniques used by groups that target your industry."
+   ],
+   "covers": [
+    "Explains tactics and techniques",
+    "Maps detection coverage",
+    "Uses it for hunting and reporting",
+    "Prioritises relevant threats"
+   ],
+   "lessons": [
+    "mitre-attack-threat-intel",
+    "siem-soar"
+   ],
+   "sources": [
+    {
+     "title": "MITRE ATT&CK",
+     "url": "https://attack.mitre.org/",
+     "publisher": "MITRE"
+    }
+   ]
+  },
+  {
+   "id": "cy-edr",
+   "level": "mid",
+   "q": "What does EDR add beyond antivirus?",
+   "a": [
+    "Antivirus mostly matches known malicious files. EDR records process, file, network and user activity on endpoints and detects suspicious behaviour, such as an office document starting PowerShell.",
+    "It lets responders investigate a timeline and isolate a machine remotely. Its value depends on tuning, coverage of every device and people who respond to alerts."
+   ],
+   "covers": [
+    "Contrasts signatures with behaviour",
+    "Mentions telemetry and timelines",
+    "Mentions remote isolation",
+    "Notes tuning and coverage"
+   ],
+   "lessons": [
+    "edr-endpoint"
+   ],
+   "sources": [
+    {
+     "title": "Endpoint detection and response",
+     "url": "https://en.wikipedia.org/wiki/Endpoint_detection_and_response",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "cy-pam",
+   "level": "mid",
+   "q": "What is privileged access management?",
+   "a": [
+    "PAM controls accounts with high power such as domain admins and root. Instead of standing access, admins request just-in-time elevation that expires, often with approval.",
+    "Credentials are kept in a vault and rotated, sessions are recorded and admins use separate accounts and hardened workstations. This limits how far an attacker can go with one stolen account."
+   ],
+   "covers": [
+    "Explains just-in-time access",
+    "Mentions vaulting and rotation",
+    "Mentions session recording and separate accounts"
+   ],
+   "lessons": [
+    "privileged-access-management"
+   ],
+   "sources": [
+    {
+     "title": "Privileged access management",
+     "url": "https://en.wikipedia.org/wiki/Privileged_access_management",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "cy-ddos",
+   "level": "mid",
+   "q": "How do you defend a website against a DDoS attack?",
+   "a": [
+    "Use a CDN or DDoS protection service that absorbs large volumetric attacks at the edge, and hide origin servers so attackers cannot bypass it.",
+    "For application-level floods, add rate limits, bot challenges and caching. Make sure the system can scale and degrade gracefully, and have a runbook with the provider's contacts ready."
+   ],
+   "covers": [
+    "Uses edge protection and hides the origin",
+    "Handles application-layer floods",
+    "Plans scaling and a runbook"
+   ],
+   "lessons": [
+    "ddos-mitigation",
+    "firewall-waf"
+   ],
+   "sources": [
+    {
+     "title": "Denial-of-service attack",
+     "url": "https://en.wikipedia.org/wiki/Denial-of-service_attack",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "cy-pki",
    "level": "senior",
    "q": "Your company had an outage from an expired certificate. Design a certificate management program.",
@@ -202,6 +375,81 @@
      "title": "NIST Cybersecurity Framework 2.0",
      "url": "https://www.nist.gov/cyberframework",
      "publisher": "NIST"
+    }
+   ]
+  },
+  {
+   "id": "cy-pentest",
+   "level": "senior",
+   "q": "How do you scope a penetration test so it is useful?",
+   "a": [
+    "Agree goals and rules of engagement first: what systems are in scope, what is off limits, testing times, contacts and how to handle a critical finding during the test.",
+    "Focus on the highest risk systems and realistic attack paths. Ask for findings with evidence, business impact and fixes, then retest after remediation and track root causes, not only individual bugs."
+   ],
+   "covers": [
+    "Sets scope and rules of engagement",
+    "Focuses on risk and realistic paths",
+    "Requires actionable findings",
+    "Retests and tracks root causes"
+   ],
+   "lessons": [
+    "penetration-testing"
+   ],
+   "sources": [
+    {
+     "title": "Technical Guide to Information Security Testing and Assessment",
+     "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
+     "publisher": "NIST"
+    }
+   ]
+  },
+  {
+   "id": "cy-nhi",
+   "level": "senior",
+   "q": "Why are non-human identities a growing security risk, and how do you manage them?",
+   "a": [
+    "Service accounts, API keys, CI tokens and AI agents now outnumber people, often have broad permissions, never expire and have no clear owner. Attackers target them because they are rarely monitored.",
+    "Keep an inventory with owners, replace static secrets with workload identity and short-lived tokens, apply least privilege, rotate what remains and alert on unusual use."
+   ],
+   "covers": [
+    "Explains scale, broad access and lack of owners",
+    "Builds an inventory",
+    "Uses short-lived workload identity",
+    "Monitors usage"
+   ],
+   "lessons": [
+    "non-human-identity"
+   ],
+   "sources": [
+    {
+     "title": "OWASP Non-Human Identities Top 10",
+     "url": "https://owasp.org/www-project-non-human-identities-top-10/",
+     "publisher": "OWASP"
+    }
+   ]
+  },
+  {
+   "id": "cy-dlp",
+   "level": "senior",
+   "q": "How would you design a data loss prevention programme?",
+   "a": [
+    "Start with classification: decide which data is sensitive and label it. Then find where it lives and how it moves, through email, cloud storage, endpoints and AI tools.",
+    "Apply controls by label, such as encryption, blocking external sharing or warnings to users. Begin in monitor mode to tune false positives, and combine DLP with training and access reviews."
+   ],
+   "covers": [
+    "Starts with classification",
+    "Maps data locations and flows",
+    "Applies label-based controls",
+    "Tunes in monitor mode first"
+   ],
+   "lessons": [
+    "data-classification-dlp"
+   ],
+   "sources": [
+    {
+     "title": "Data loss prevention software",
+     "url": "https://en.wikipedia.org/wiki/Data_loss_prevention_software",
+     "publisher": "Wikipedia"
     }
    ]
   }

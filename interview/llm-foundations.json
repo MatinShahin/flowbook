@@ -77,6 +77,79 @@
    ]
   },
   {
+   "id": "llm-embedding",
+   "level": "junior",
+   "q": "What is an embedding, and how is it used in search?",
+   "a": [
+    "An embedding is a list of numbers that represents the meaning of a text, image or other item, so that similar items sit close together in that vector space.",
+    "For semantic search you embed every document chunk once and store the vectors in an index. At query time you embed the question and fetch the nearest vectors by cosine similarity, which finds relevant text even when it uses different words."
+   ],
+   "covers": [
+    "Defines an embedding as a vector of meaning",
+    "Explains nearest neighbour lookup",
+    "Notes it matches meaning, not exact words"
+   ],
+   "lessons": [
+    "embeddings-vector-search"
+   ],
+   "sources": [
+    {
+     "title": "Word embedding",
+     "url": "https://en.wikipedia.org/wiki/Word_embedding",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "llm-system-prompt",
+   "level": "junior",
+   "q": "What belongs in a system prompt, and what does not?",
+   "a": [
+    "A system prompt sets the stable frame for the conversation: the role, the task, the audience, the tone, the output format, rules and examples of good answers. Clear, specific instructions with a reason for each rule work better than long lists of capital letter warnings.",
+    "It should not contain secrets such as API keys, because users can often extract the prompt, and it should not be the only safety control. Per-request data belongs in the user turn or in retrieved context, clearly separated from instructions."
+   ],
+   "covers": [
+    "Lists role, task, format and examples",
+    "Warns against secrets in prompts",
+    "Separates instructions from per-request data"
+   ],
+   "lessons": [
+    "prompt-engineering"
+   ],
+   "sources": [
+    {
+     "title": "Prompt engineering overview",
+     "url": "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "llm-generation",
+   "level": "junior",
+   "q": "How does a language model produce a whole paragraph if it only predicts one token at a time?",
+   "a": [
+    "The model reads the prompt and outputs a probability for every token in its vocabulary. A sampling step picks one token, it is appended to the input, and the model runs again. This loop repeats until a stop token or a length limit.",
+    "That is why output cost and latency grow with the number of tokens generated, why streaming is possible, and why an early wrong token can lead the rest of the answer in the wrong direction."
+   ],
+   "covers": [
+    "Describes predicting a distribution over the next token",
+    "Explains the append and repeat loop",
+    "Links it to latency, streaming and error compounding"
+   ],
+   "lessons": [
+    "how-llm-generates",
+    "temperature-sampling"
+   ],
+   "sources": [
+    {
+     "title": "Large language model",
+     "url": "https://en.wikipedia.org/wiki/Large_language_model",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "llm-chunking",
    "level": "mid",
    "q": "Your RAG system often retrieves the wrong passages. What do you look at?",
@@ -154,6 +227,104 @@
    ]
   },
   {
+   "id": "llm-hybrid",
+   "level": "mid",
+   "q": "Why combine keyword search with vector search in a RAG system?",
+   "a": [
+    "Vector search is good at meaning but weak at exact matches such as product codes, error numbers, names and rare terms. Keyword search with BM25 is strong at exactly those and weak at paraphrases.",
+    "Hybrid search runs both and merges the results, for example with reciprocal rank fusion, and a reranker model then scores the top candidates against the question. This usually improves recall and precision more than tuning either method alone."
+   ],
+   "covers": [
+    "Names the weakness of each method",
+    "Describes merging results",
+    "Adds a reranker for the final order"
+   ],
+   "lessons": [
+    "hybrid-search-reranking",
+    "embeddings-vector-search"
+   ],
+   "sources": [
+    {
+     "title": "Okapi BM25",
+     "url": "https://en.wikipedia.org/wiki/Okapi_BM25",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "llm-few-shot",
+   "level": "mid",
+   "q": "When do few-shot examples help, and when can they hurt?",
+   "a": [
+    "Examples help when the output format or style is hard to describe in words, such as a specific classification scheme or tone. Two to five varied, correct examples usually show the pattern better than paragraphs of rules.",
+    "They hurt when they are all similar, because the model copies surface details, or when they contain mistakes. They also use context tokens on every call. Pick examples that cover edge cases, keep labels balanced and test the prompt with and without them."
+   ],
+   "covers": [
+    "Explains when examples beat instructions",
+    "Warns about copying surface patterns",
+    "Mentions token cost and testing"
+   ],
+   "lessons": [
+    "prompt-engineering"
+   ],
+   "sources": [
+    {
+     "title": "Language Models are Few-Shot Learners",
+     "url": "https://arxiv.org/abs/2005.14165",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "llm-context-window",
+   "level": "mid",
+   "q": "The answer to a question is in the context, yet the model misses it. Why can that happen?",
+   "a": [
+    "Models do not use every part of a long context equally well. Information buried in the middle of a very long prompt, mixed with many similar but irrelevant passages, is often missed or confused.",
+    "Fixes include sending fewer, more relevant passages, placing key material near the question, using clear headings or tags around each document, and asking the model to quote the supporting text before answering."
+   ],
+   "covers": [
+    "Explains uneven attention over long context",
+    "Mentions distracting similar passages",
+    "Proposes better retrieval, ordering and quoting"
+   ],
+   "lessons": [
+    "context-window",
+    "rag-pipeline"
+   ],
+   "sources": [
+    {
+     "title": "Lost in the Middle: How Language Models Use Long Contexts",
+     "url": "https://arxiv.org/abs/2307.03172",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "llm-tokenizer-bug",
+   "level": "mid",
+   "q": "Why do language models struggle with counting letters or reversing words?",
+   "a": [
+    "Models see tokens, not letters. A word may be one token or several fragments, so the model never directly observes the individual characters it is asked to count or reverse.",
+    "For these tasks, have the model write the word out one character at a time first, or better, give it a tool such as a code interpreter. The same reasoning explains odd behaviour with numbers, rare names and some languages."
+   ],
+   "covers": [
+    "Links the problem to tokenisation",
+    "Suggests spelling out or tool use",
+    "Generalises to numbers and other languages"
+   ],
+   "lessons": [
+    "tokenization-bpe"
+   ],
+   "sources": [
+    {
+     "title": "Byte pair encoding",
+     "url": "https://en.wikipedia.org/wiki/Byte_pair_encoding",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "llm-long-context-vs-rag",
    "level": "senior",
    "q": "Models now accept a million tokens. Should we drop RAG and paste all documents in?",
@@ -206,6 +377,86 @@
      "title": "A Survey on Hallucination in Large Language Models",
      "url": "https://arxiv.org/abs/2311.05232",
      "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "llm-rag-eval",
+   "level": "senior",
+   "q": "How would you measure and improve the quality of a RAG system?",
+   "a": [
+    "Measure retrieval and generation separately. For retrieval, build a set of real questions with known relevant passages and track recall at k. For generation, score faithfulness to the retrieved text, answer relevance and correct refusals when the answer is not present.",
+    "Use a mix of human labels and a calibrated LLM judge, and slice results by question type. Then improve the weakest link: chunking, hybrid search, reranking, query rewriting or prompt changes, and rerun the same test set after every change."
+   ],
+   "covers": [
+    "Separates retrieval and answer metrics",
+    "Uses a labelled question set",
+    "Includes faithfulness and refusals",
+    "Iterates on the weakest stage with regression tests"
+   ],
+   "lessons": [
+    "rag-pipeline",
+    "rag-evaluation",
+    "chunking-strategies"
+   ],
+   "sources": [
+    {
+     "title": "RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+     "url": "https://arxiv.org/abs/2309.15217",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "llm-model-choice",
+   "level": "senior",
+   "q": "How do you choose which model to use for a new feature?",
+   "a": [
+    "Write down the task, quality bar, latency budget, volume and data constraints first. Then build a small evaluation set from real examples and test a few candidate models of different sizes on it.",
+    "Pick the smallest model that meets the quality bar, and consider routing: a fast model for easy requests and a larger one for hard ones. Also weigh data residency, rate limits, vendor terms and how easy it is to switch later through a gateway."
+   ],
+   "covers": [
+    "Starts from requirements and an evaluation set",
+    "Compares cost, quality and latency",
+    "Considers routing between models",
+    "Mentions data and vendor constraints"
+   ],
+   "lessons": [
+    "how-llm-generates",
+    "llm-gateway",
+    "semantic-cache-routing"
+   ],
+   "sources": [
+    {
+     "title": "Choosing a model",
+     "url": "https://docs.claude.com/en/docs/about-claude/models/choosing-a-model",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "llm-structured-design",
+   "level": "senior",
+   "q": "An extraction pipeline reads 50,000 invoices a day with an LLM. How do you make it dependable?",
+   "a": [
+    "Define a strict schema and use structured output or tool calling so responses are valid JSON. Validate every field with code: types, totals that add up, dates in range and known supplier IDs.",
+    "Send failures to a retry with the error message, then to a human review queue. Track accuracy per field on a labelled sample every week, keep the prompt and model version in each record, and run a regression set before any change."
+   ],
+   "covers": [
+    "Uses schemas and structured output",
+    "Validates business rules in code",
+    "Routes failures to retry and human review",
+    "Monitors per field accuracy and versions"
+   ],
+   "lessons": [
+    "structured-output",
+    "document-ai-ocr"
+   ],
+   "sources": [
+    {
+     "title": "Structured outputs",
+     "url": "https://docs.claude.com/en/docs/build-with-claude/structured-outputs",
+     "publisher": "Anthropic"
     }
    ]
   }

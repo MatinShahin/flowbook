@@ -76,6 +76,78 @@
    ]
   },
   {
+   "id": "ad-moe",
+   "level": "junior",
+   "q": "What is a mixture-of-experts model?",
+   "a": [
+    "A mixture-of-experts layer has many expert sub-networks and a router that sends each token to only a few of them. The model has many parameters in total but uses only a fraction for each token.",
+    "This gives more capacity for similar compute per token. The costs are higher memory needs, since all experts must be loaded, and the work of balancing load across experts."
+   ],
+   "covers": [
+    "Describes experts and a router",
+    "Explains sparse activation",
+    "Mentions memory and load balancing costs"
+   ],
+   "lessons": [
+    "mixture-of-experts"
+   ],
+   "sources": [
+    {
+     "title": "Mixture of experts",
+     "url": "https://en.wikipedia.org/wiki/Mixture_of_experts",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ad-kv-cache",
+   "level": "junior",
+   "q": "What is the KV cache and why does it matter for serving?",
+   "a": [
+    "During generation, the model would otherwise recompute attention keys and values for all earlier tokens at every step. The KV cache stores them so each new token only computes its own.",
+    "The cache grows with context length and batch size and often limits how many requests fit on a GPU. Techniques such as paged attention manage this memory to serve more users at once."
+   ],
+   "covers": [
+    "Explains reusing keys and values",
+    "Links cache size to memory limits",
+    "Mentions paged attention"
+   ],
+   "lessons": [
+    "kv-cache-pagedattention"
+   ],
+   "sources": [
+    {
+     "title": "Efficient Memory Management for LLM Serving with PagedAttention",
+     "url": "https://arxiv.org/abs/2309.06180",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "ad-distill",
+   "level": "junior",
+   "q": "What is knowledge distillation?",
+   "a": [
+    "Distillation trains a small student model to copy the outputs of a large teacher model, often on the teacher's probabilities or generated answers rather than only hard labels.",
+    "The student is cheaper and faster to run and keeps much of the teacher's quality on the target task. Check licence terms for using a model's outputs this way, and evaluate the student on the cases that matter most."
+   ],
+   "covers": [
+    "Describes teacher and student",
+    "Explains why the student is cheaper",
+    "Mentions evaluation and licence terms"
+   ],
+   "lessons": [
+    "knowledge-distillation"
+   ],
+   "sources": [
+    {
+     "title": "Distilling the Knowledge in a Neural Network",
+     "url": "https://arxiv.org/abs/1503.02531",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
    "id": "ad-serving",
    "level": "mid",
    "q": "Your LLM service has a fine p50 latency but terrible p99 under load. What do you check?",
@@ -155,6 +227,105 @@
    ]
   },
   {
+   "id": "ad-spec-decoding",
+   "level": "mid",
+   "q": "How does speculative decoding speed up generation without changing the output?",
+   "a": [
+    "A small draft model proposes several next tokens quickly. The large model then checks them all in one forward pass and accepts the longest prefix that matches what it would have produced.",
+    "Accepted tokens come almost free, and rejected ones are replaced by the large model's choice, so output quality is unchanged. The speedup depends on how often the draft model guesses right."
+   ],
+   "covers": [
+    "Describes draft and verify",
+    "Explains why output is unchanged",
+    "Ties speedup to acceptance rate"
+   ],
+   "lessons": [
+    "speculative-decoding"
+   ],
+   "sources": [
+    {
+     "title": "Fast Inference from Transformers via Speculative Decoding",
+     "url": "https://arxiv.org/abs/2211.17192",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "ad-batching",
+   "level": "mid",
+   "q": "What is continuous batching and why does it raise throughput?",
+   "a": [
+    "Static batching waits for every request in a batch to finish before starting new ones, so short answers leave the GPU idle while long ones finish.",
+    "Continuous batching adds new requests and removes finished ones at every generation step. The GPU stays busy, throughput rises sharply and average waiting time falls, at the cost of a more complex scheduler."
+   ],
+   "covers": [
+    "Explains the idle problem of static batching",
+    "Describes per-step scheduling",
+    "Notes throughput and latency effects"
+   ],
+   "lessons": [
+    "continuous-batching",
+    "llm-inference-serving"
+   ],
+   "sources": [
+    {
+     "title": "Orca: A Distributed Serving System for Transformer-Based Generative Models",
+     "url": "https://www.usenix.org/conference/osdi22/presentation/yu",
+     "publisher": "USENIX OSDI"
+    }
+   ]
+  },
+  {
+   "id": "ad-dpo",
+   "level": "mid",
+   "q": "Compare RLHF and DPO for aligning a model with preferences.",
+   "a": [
+    "Both start from pairs of answers where people preferred one. RLHF trains a reward model on those pairs and then optimises the language model against it with reinforcement learning, which is powerful but complex and unstable.",
+    "DPO skips the separate reward model and trains the language model directly on the preference pairs with a simple loss. It is easier to run and often works well, while RLHF can still help when you need online exploration."
+   ],
+   "covers": [
+    "Explains preference pairs",
+    "Describes the reward model step in RLHF",
+    "Explains DPO as direct optimisation",
+    "Weighs simplicity against flexibility"
+   ],
+   "lessons": [
+    "rlhf-dpo"
+   ],
+   "sources": [
+    {
+     "title": "Direct Preference Optimization",
+     "url": "https://arxiv.org/abs/2305.18290",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "ad-synthetic",
+   "level": "mid",
+   "q": "What are the risks of training on synthetic data, and how do you manage them?",
+   "a": [
+    "Synthetic data can copy the generator's mistakes and biases, lack the variety of real data and lead to models that perform well on synthetic tests but poorly on real users.",
+    "Mix it with real data, filter it with checks or a judge, deduplicate, and keep a real-world test set that never contains synthetic items. Track where every example came from so you can remove a bad batch."
+   ],
+   "covers": [
+    "Names error copying and low diversity",
+    "Filters and deduplicates",
+    "Keeps a real-only test set",
+    "Tracks data provenance"
+   ],
+   "lessons": [
+    "synthetic-data-generation"
+   ],
+   "sources": [
+    {
+     "title": "Best Practices and Lessons Learned on Synthetic Data",
+     "url": "https://arxiv.org/abs/2404.07503",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
    "id": "ad-gateway",
    "level": "senior",
    "q": "Design an internal LLM platform used by 20 product teams.",
@@ -203,6 +374,85 @@
     {
      "title": "Effective context engineering for AI agents",
      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "ad-multimodal-rag",
+   "level": "senior",
+   "q": "Design retrieval over manuals that contain diagrams, tables and photos.",
+   "a": [
+    "Parse each page into text, tables and images with layout awareness. Store tables in a structured form, and either caption images with a vision model or embed them with a multimodal embedding model.",
+    "Retrieve across all types with hybrid search, keep links between an image and its surrounding text, and pass the original image to a vision-capable model when it is relevant. Evaluate with questions that need a diagram or table to answer."
+   ],
+   "covers": [
+    "Parses layout into text, tables and images",
+    "Uses captions or multimodal embeddings",
+    "Keeps image and text links",
+    "Evaluates with visual questions"
+   ],
+   "lessons": [
+    "multimodal-rag",
+    "document-ai-ocr"
+   ],
+   "sources": [
+    {
+     "title": "ColPali: Efficient Document Retrieval with Vision Language Models",
+     "url": "https://arxiv.org/abs/2407.01449",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "ad-gpu-parallel",
+   "level": "senior",
+   "q": "A model does not fit on one GPU. What are your options?",
+   "a": [
+    "Quantise it to use fewer bits per weight, which may make it fit. Otherwise split it: tensor parallelism splits each layer across GPUs in one server, and pipeline parallelism places groups of layers on different GPUs.",
+    "Tensor parallelism needs very fast links between GPUs, while pipeline parallelism adds idle bubbles that micro-batching reduces. For training, data parallelism with sharded optimiser states adds more scale."
+   ],
+   "covers": [
+    "Considers quantisation first",
+    "Explains tensor and pipeline parallelism",
+    "Names their costs",
+    "Mentions sharded data parallelism for training"
+   ],
+   "lessons": [
+    "gpu-parallelism",
+    "quantization"
+   ],
+   "sources": [
+    {
+     "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism",
+     "url": "https://arxiv.org/abs/1909.08053",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "ad-fallbacks",
+   "level": "senior",
+   "q": "How do you keep an AI feature working when the model provider has an outage?",
+   "a": [
+    "Put calls behind a gateway with timeouts, retries with backoff and a circuit breaker. Configure a fallback model from another region or provider that has been tested on the same evaluation set.",
+    "For critical paths, add a deterministic fallback such as a rules-based answer, a cached response or a clear message with a human route. Test failover regularly, because an untested fallback often fails when needed."
+   ],
+   "covers": [
+    "Uses a gateway with timeouts and circuit breakers",
+    "Tests a fallback model",
+    "Adds deterministic fallbacks",
+    "Rehearses failover"
+   ],
+   "lessons": [
+    "deterministic-fallbacks",
+    "llm-gateway",
+    "circuit-breaker"
+   ],
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
      "publisher": "Anthropic"
     }
    ]

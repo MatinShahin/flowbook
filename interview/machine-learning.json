@@ -81,6 +81,80 @@
    ]
   },
   {
+   "id": "ml-bias-variance",
+   "level": "junior",
+   "q": "Explain the bias and variance trade-off with an example.",
+   "a": [
+    "Bias is error from a model that is too simple to capture the pattern, such as a straight line fitted to curved data. Variance is error from a model that is too sensitive to the particular training sample, such as a very deep tree that memorises noise.",
+    "Adding capacity lowers bias but raises variance, and regularisation does the reverse. You find the balance with validation data: training and validation error both high means high bias; low training error with high validation error means high variance."
+   ],
+   "covers": [
+    "Defines bias as underfitting and variance as sensitivity to the sample",
+    "Gives a concrete example of each",
+    "Uses training and validation error to diagnose which one"
+   ],
+   "lessons": [
+    "overfitting-train-test",
+    "linear-regression-gradient-descent"
+   ],
+   "sources": [
+    {
+     "title": "Bias and variance trade-off",
+     "url": "https://en.wikipedia.org/wiki/Bias%E2%80%93variance_tradeoff",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-supervised-types",
+   "level": "junior",
+   "q": "What is the difference between supervised, unsupervised and reinforcement learning?",
+   "a": [
+    "Supervised learning trains on labelled examples to predict a known target, such as house price or spam. Unsupervised learning finds structure in data without labels, such as customer segments from clustering.",
+    "Reinforcement learning trains an agent that acts in an environment and learns from rewards over time, such as a game player or a robot. Many real systems mix them, for example self-supervised pretraining followed by supervised fine-tuning."
+   ],
+   "covers": [
+    "Explains labels as the difference between supervised and unsupervised",
+    "Describes reward-driven learning for RL",
+    "Gives one example of each"
+   ],
+   "lessons": [
+    "what-is-ml",
+    "k-means-clustering"
+   ],
+   "sources": [
+    {
+     "title": "Machine learning",
+     "url": "https://en.wikipedia.org/wiki/Machine_learning",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-cross-validation",
+   "level": "junior",
+   "q": "What is k-fold cross-validation and when should you not use it as is?",
+   "a": [
+    "K-fold cross-validation splits the data into k parts, trains on k minus one parts and validates on the remaining one, rotating k times and averaging the scores. It gives a steadier estimate than one split, especially on small datasets.",
+    "Do not shuffle randomly when rows are time ordered, because the model would train on the future; use forward-chaining splits instead. Also group rows from the same user or patient into the same fold so the model is not tested on people it has already seen."
+   ],
+   "covers": [
+    "Describes rotating folds and averaging",
+    "Warns about time series and uses forward splits",
+    "Mentions grouped folds to avoid leakage"
+   ],
+   "lessons": [
+    "overfitting-train-test"
+   ],
+   "sources": [
+    {
+     "title": "Cross-validation (statistics)",
+     "url": "https://en.wikipedia.org/wiki/Cross-validation_(statistics)",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "ml-leakage",
    "level": "mid",
    "q": "What is data leakage? Give two realistic examples.",
@@ -161,6 +235,103 @@
    ]
   },
   {
+   "id": "ml-feature-scaling",
+   "level": "mid",
+   "q": "Which models need feature scaling, and which do not?",
+   "a": [
+    "Models that use distances or gradients are sensitive to scale: k-nearest neighbours, k-means, support vector machines, linear and logistic regression with regularisation, and neural networks. A feature measured in thousands would otherwise dominate one measured in fractions.",
+    "Tree-based models such as random forests and gradient boosting split on thresholds one feature at a time, so scaling does not change them. Whatever you choose, fit the scaler on the training data only and apply it unchanged to validation, test and production data."
+   ],
+   "covers": [
+    "Names distance and gradient based models as scale sensitive",
+    "Explains why trees are not affected",
+    "Fits the scaler on training data only"
+   ],
+   "lessons": [
+    "feature-engineering",
+    "k-means-clustering"
+   ],
+   "sources": [
+    {
+     "title": "Feature scaling",
+     "url": "https://en.wikipedia.org/wiki/Feature_scaling",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-roc-pr",
+   "level": "mid",
+   "q": "When is ROC AUC misleading, and what do you use instead?",
+   "a": [
+    "ROC AUC measures how well a model ranks positives above negatives across all thresholds. When positives are rare, the false positive rate stays tiny even when the model raises thousands of false alarms, so ROC AUC can look excellent while the model is useless in practice.",
+    "On imbalanced problems use the precision-recall curve and its area, and report precision and recall at the threshold you will actually deploy, together with the cost of each error type."
+   ],
+   "covers": [
+    "Explains what ROC AUC measures",
+    "Shows why rare positives inflate it",
+    "Recommends PR AUC and metrics at the operating threshold"
+   ],
+   "lessons": [
+    "classification-metrics"
+   ],
+   "sources": [
+    {
+     "title": "Receiver operating characteristic",
+     "url": "https://en.wikipedia.org/wiki/Receiver_operating_characteristic",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-missing-values",
+   "level": "mid",
+   "q": "How do you handle missing values in a dataset?",
+   "a": [
+    "First ask why the values are missing. Missing at random can be imputed; missing because of a process, such as no income recorded for students, carries information and deserves its own indicator feature.",
+    "Options include dropping rows when few are affected, imputing with median or mode, model-based imputation, or using algorithms such as gradient boosting that handle missing values natively. Fit any imputation on training data only, and check that production data has the same missing pattern."
+   ],
+   "covers": [
+    "Asks why values are missing before choosing a method",
+    "Adds missing indicators when missingness is informative",
+    "Lists imputation options and fits them on training data only"
+   ],
+   "lessons": [
+    "feature-engineering"
+   ],
+   "sources": [
+    {
+     "title": "Imputation (statistics)",
+     "url": "https://en.wikipedia.org/wiki/Imputation_(statistics)",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-clustering-k",
+   "level": "mid",
+   "q": "You cluster customers with k-means. How do you choose k and check the result is useful?",
+   "a": [
+    "Try a range of k and look at the elbow in within-cluster error and at silhouette scores, but treat these as hints only. K-means also assumes round clusters of similar size and needs scaled features.",
+    "The real test is whether the segments are stable across samples and useful to the business: each cluster should be describable in plain words and lead to a different action, such as a different offer or support plan."
+   ],
+   "covers": [
+    "Uses elbow or silhouette as a starting point",
+    "Mentions k-means assumptions and scaling",
+    "Validates stability and business usefulness"
+   ],
+   "lessons": [
+    "k-means-clustering"
+   ],
+   "sources": [
+    {
+     "title": "k-means clustering",
+     "url": "https://en.wikipedia.org/wiki/K-means_clustering",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "ml-production-drop",
    "level": "senior",
    "q": "A model that tested well loses 10 points of accuracy a month after launch. How do you investigate?",
@@ -212,6 +383,84 @@
     {
      "title": "Recommender system",
      "url": "https://en.wikipedia.org/wiki/Recommender_system",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-explain",
+   "level": "senior",
+   "q": "A bank must explain why a model rejected a loan. How do you approach explainability?",
+   "a": [
+    "Start with the requirement: regulators and customers need reasons for individual decisions, not only global importance. Simple models such as scorecards or monotonic gradient boosting are easier to defend, and may cost little accuracy.",
+    "For complex models, use local explanation methods such as SHAP values to produce reason codes, check them for stability, and validate that they match the model behaviour. Test the model for unfair outcomes across protected groups, document it in a model card, and keep a human review path for disputed decisions."
+   ],
+   "covers": [
+    "Separates local and global explanations",
+    "Considers simpler or constrained models first",
+    "Mentions SHAP or reason codes",
+    "Covers fairness testing and human review"
+   ],
+   "lessons": [
+    "decision-trees-forests",
+    "classification-metrics"
+   ],
+   "sources": [
+    {
+     "title": "Explainable artificial intelligence",
+     "url": "https://en.wikipedia.org/wiki/Explainable_artificial_intelligence",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-cnn-small-data",
+   "level": "senior",
+   "q": "You must classify defects in factory images but only have 800 labelled photos. What is your plan?",
+   "a": [
+    "Use transfer learning: start from a network pretrained on a large image dataset and fine-tune the last layers on your photos. Add augmentation that matches real variation, such as rotation, lighting and blur, but not changes that would alter the label.",
+    "Hold out a test set split by production batch or camera so you measure generalisation, and look at the confusion matrix because some defect types will be rare. Plan for active learning, where the model flags uncertain images for labelling, so every new label adds the most value."
+   ],
+   "covers": [
+    "Uses a pretrained model and fine-tuning",
+    "Chooses realistic augmentation",
+    "Splits by batch or camera",
+    "Proposes active learning for new labels"
+   ],
+   "lessons": [
+    "cnn-image-classification",
+    "overfitting-train-test"
+   ],
+   "sources": [
+    {
+     "title": "Transfer learning",
+     "url": "https://en.wikipedia.org/wiki/Transfer_learning",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ml-offline-online",
+   "level": "senior",
+   "q": "Your new ranking model wins offline but loses the online A/B test. Why might that happen?",
+   "a": [
+    "Offline data was logged by the old model, so it only shows how users reacted to what the old model chose. The new model may rank items users never saw, and offline metrics cannot judge them fairly.",
+    "Other causes include optimising a proxy metric that does not match the business goal, training and serving skew, latency added by the new model, and novelty effects. Check the experiment itself too: sample ratio mismatch, short duration or wrong guardrail metrics. Fix the gap with counterfactual evaluation, better proxy metrics and longer tests."
+   ],
+   "covers": [
+    "Explains logging bias from the old model",
+    "Mentions proxy metric mismatch",
+    "Checks serving skew and latency",
+    "Validates the experiment setup"
+   ],
+   "lessons": [
+    "recommender-systems",
+    "online-evals-ab"
+   ],
+   "sources": [
+    {
+     "title": "A/B testing",
+     "url": "https://en.wikipedia.org/wiki/A/B_testing",
      "publisher": "Wikipedia"
     }
    ]

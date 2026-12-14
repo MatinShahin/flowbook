@@ -259,9 +259,9 @@ test.describe('Interview prep, glossary and search', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Prepare for the interview');
     await expect(page.locator('[data-field]')).toHaveCount(19);
     await page.locator('[data-field="system-design"]').click();
-    await expect(page.locator('.iv-q')).toHaveCount(8);
+    await expect(page.locator('.iv-q')).toHaveCount(18);
     await page.getByRole('button', { name: /Senior \(/ }).click();
-    await expect(page.locator('.iv-q')).toHaveCount(2);
+    await expect(page.locator('.iv-q')).toHaveCount(5);
     const q = page.locator('.iv-q').first();
     await q.locator('summary').click();
     await expect(q.locator('.iv-covers li').first()).toBeVisible();
@@ -289,13 +289,13 @@ test.describe('Interview prep, glossary and search', () => {
 
   test('glossary searches, links to lessons and opens a single term', async ({ page }) => {
     await page.goto('/#/glossary');
-    const total = await page.locator('.gl-group dt').count();
+    const total = await page.locator('.gl-card').count();
     expect(total).toBeGreaterThan(200);
     await page.fill('.gl-search', 'stampede');
-    await expect(page.locator('.gl-group dt')).toHaveText(['Cache stampede']);
+    await expect(page.locator('.gl-card h3')).toHaveText(['Cache stampede']);
     await expect(page.locator('.gl-see').first()).toHaveAttribute('href', '#/l/cache-stampede-invalidation/1');
     await page.goto('/#/glossary/raft');
-    await expect(page.locator('dt.focus')).toHaveText('Raft');
+    await expect(page.locator('.gl-card.focus h3')).toHaveText('Raft');
   });
 
   test('Ctrl+K searches lessons, terms and questions and opens the choice', async ({ page }) => {

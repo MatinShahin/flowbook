@@ -65,7 +65,7 @@ Drag users, gateways, caches, queues, databases, models and guardrails onto a ca
 
 ### Interview prep and glossary
 
-- 152 interview questions in 19 fields, marked junior, mid-level or senior. Each has a written answer, a checklist of what a strong answer covers, sources and links to the lessons that show it.
+- 342 interview questions in 19 fields, marked junior, mid-level or senior. Each has a written answer, a checklist of what a strong answer covers, sources and links to the lessons that show it.
 - A mock interview mode: one question at a time with a three-minute timer, then reveal the model answer and tick what you covered. Each field ends with its timed exam and certificate.
 - A glossary of 257 terms in plain words, each linked to a lesson, and Ctrl K search across lessons, terms, questions and pages.
 

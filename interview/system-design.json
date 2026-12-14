@@ -78,6 +78,79 @@
    ]
   },
   {
+   "id": "sd-sql-nosql",
+   "level": "junior",
+   "q": "How do you choose between a SQL and a NoSQL database?",
+   "a": [
+    "Start from access patterns and consistency needs. Relational databases fit data with relationships, ad hoc queries and transactions across rows, such as orders and payments.",
+    "Key-value, document or wide-column stores fit very high write rates, simple lookups by key and flexible schemas, and scale out more easily. Many systems use both, and a well indexed relational database goes further than people expect."
+   ],
+   "covers": [
+    "Starts from access patterns",
+    "Matches SQL to relations and transactions",
+    "Matches NoSQL to scale and simple keys",
+    "Notes that mixing is common"
+   ],
+   "lessons": [
+    "sql-vs-nosql"
+   ],
+   "sources": [
+    {
+     "title": "NoSQL",
+     "url": "https://en.wikipedia.org/wiki/NoSQL",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "sd-cdn",
+   "level": "junior",
+   "q": "What does a CDN do, and what should you not cache there?",
+   "a": [
+    "A CDN keeps copies of content in edge locations near users, so static files and cacheable responses load faster and the origin handles less traffic. It also absorbs traffic spikes and some attacks.",
+    "Do not cache personalised or private responses unless the cache key includes the user, and be careful with responses that set cookies. Use versioned file names so you can cache static assets for a long time."
+   ],
+   "covers": [
+    "Explains edge caching and origin offload",
+    "Warns about private responses",
+    "Uses versioned asset names"
+   ],
+   "lessons": [
+    "cdn-edge-caching"
+   ],
+   "sources": [
+    {
+     "title": "HTTP caching",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching",
+     "publisher": "MDN"
+    }
+   ]
+  },
+  {
+   "id": "sd-percentiles",
+   "level": "junior",
+   "q": "Why do engineers talk about p99 latency instead of average latency?",
+   "a": [
+    "The average hides the slow tail. If one request in a hundred takes three seconds, the average may look fine while many users have a bad experience, especially on pages that make many calls.",
+    "Percentiles show what a given share of requests experience. Set targets on p95 or p99 and watch them under load, because the tail grows first when a system is near capacity."
+   ],
+   "covers": [
+    "Explains how averages hide the tail",
+    "Connects fan-out to tail impact",
+    "Uses percentiles for targets"
+   ],
+   "lessons": [
+    "latency-percentiles"
+   ],
+   "sources": [
+    {
+     "title": "Service Level Objectives",
+     "url": "https://sre.google/sre-book/service-level-objectives/",
+     "publisher": "Google SRE"
+    }
+   ]
+  },
+  {
    "id": "sd-shard-key",
    "level": "mid",
    "q": "How do you choose a shard key for a multi-tenant SaaS database?",
@@ -156,6 +229,104 @@
    ]
   },
   {
+   "id": "sd-consistent-hash",
+   "level": "mid",
+   "q": "What problem does consistent hashing solve?",
+   "a": [
+    "With simple modulo hashing, adding or removing a server changes the location of almost every key, which empties caches and forces huge data moves.",
+    "Consistent hashing places servers and keys on a ring, so a change only moves the keys next to the affected server. Virtual nodes spread load more evenly across servers of different sizes."
+   ],
+   "covers": [
+    "Shows why modulo hashing reshuffles keys",
+    "Describes the hash ring",
+    "Mentions virtual nodes"
+   ],
+   "lessons": [
+    "consistent-hashing"
+   ],
+   "sources": [
+    {
+     "title": "Consistent hashing",
+     "url": "https://en.wikipedia.org/wiki/Consistent_hashing",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "sd-outbox",
+   "level": "mid",
+   "q": "A service saves an order and publishes an event. How do you avoid losing the event?",
+   "a": [
+    "Writing to the database and the message broker are two separate operations, so a crash between them leaves them out of sync. The transactional outbox writes the event into an outbox table in the same database transaction as the order.",
+    "A relay process then reads the outbox and publishes events, retrying until it succeeds. Consumers must handle duplicates, because the relay may publish the same event more than once."
+   ],
+   "covers": [
+    "Names the dual write problem",
+    "Writes events in the same transaction",
+    "Uses a relay with retries",
+    "Requires idempotent consumers"
+   ],
+   "lessons": [
+    "transactional-outbox"
+   ],
+   "sources": [
+    {
+     "title": "Pattern: Transactional outbox",
+     "url": "https://microservices.io/patterns/data/transactional-outbox.html",
+     "publisher": "microservices.io"
+    }
+   ]
+  },
+  {
+   "id": "sd-backpressure",
+   "level": "mid",
+   "q": "Traffic doubles in a minute and the service falls over. How should it behave instead?",
+   "a": [
+    "A healthy service protects itself. Bound queues and concurrency, reject extra work quickly with a clear status such as 429 or 503, and shed low-priority traffic first.",
+    "Clients should retry with backoff and jitter, and autoscaling handles the sustained part of the increase. Serving most users well is better than serving everyone so slowly that all requests time out."
+   ],
+   "covers": [
+    "Uses bounded queues and fast rejection",
+    "Sheds low priority work first",
+    "Pairs with client backoff and autoscaling"
+   ],
+   "lessons": [
+    "backpressure-load-shedding",
+    "retries-backoff-jitter"
+   ],
+   "sources": [
+    {
+     "title": "Handling Overload",
+     "url": "https://sre.google/sre-book/handling-overload/",
+     "publisher": "Google SRE"
+    }
+   ]
+  },
+  {
+   "id": "sd-ids",
+   "level": "mid",
+   "q": "How do you generate unique IDs across many servers?",
+   "a": [
+    "Options include UUIDs, which need no coordination but are large and random, and time-ordered IDs such as Snowflake style IDs that combine a timestamp, a machine number and a counter.",
+    "Time-ordered IDs keep database indexes efficient and sort roughly by creation time, but depend on clocks and unique machine numbers. UUID version 7 gives a standard time-ordered option."
+   ],
+   "covers": [
+    "Compares random and time-ordered IDs",
+    "Explains index locality",
+    "Mentions clock and machine ID dependency"
+   ],
+   "lessons": [
+    "clocks-unique-ids"
+   ],
+   "sources": [
+    {
+     "title": "RFC 9562: Universally Unique IDentifiers (UUIDs)",
+     "url": "https://www.rfc-editor.org/rfc/rfc9562",
+     "publisher": "IETF"
+    }
+   ]
+  },
+  {
    "id": "sd-news-feed",
    "level": "senior",
    "q": "Design the home feed for a social network with 300 million users.",
@@ -208,6 +379,83 @@
      "title": "Disaster recovery overview",
      "url": "https://learn.microsoft.com/en-us/azure/reliability/disaster-recovery-overview",
      "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "sd-url-short",
+   "level": "senior",
+   "q": "Design a URL shortener that handles 10,000 redirects per second.",
+   "a": [
+    "Generate short codes from a counter encoded in base 62, or from random codes with a collision check. Store code to URL mappings in a key-value store, which fits the read-heavy, simple lookup pattern.",
+    "Serve redirects from a cache and a CDN, since popular links get most traffic. Record clicks asynchronously through a queue so analytics never slow the redirect. Add abuse checks on new URLs and rate limits on creation."
+   ],
+   "covers": [
+    "Chooses a code generation scheme",
+    "Uses a key-value store with caching",
+    "Records analytics asynchronously",
+    "Handles abuse and limits"
+   ],
+   "lessons": [
+    "url-shortener",
+    "cache-aside"
+   ],
+   "sources": [
+    {
+     "title": "URL shortening",
+     "url": "https://en.wikipedia.org/wiki/URL_shortening",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "sd-chat",
+   "level": "senior",
+   "q": "Design a chat system with one-to-one and group messages.",
+   "a": [
+    "Clients keep a WebSocket connection to gateway servers, and a presence service tracks which gateway holds each user. Messages are written to durable storage partitioned by conversation and given a sequence number for ordering.",
+    "Delivery pushes to online users and sends notifications to offline ones. Clients acknowledge received messages and sync missed ones on reconnect. Large groups need fan-out through a queue rather than direct pushes."
+   ],
+   "covers": [
+    "Uses persistent connections and presence",
+    "Stores messages per conversation with ordering",
+    "Handles offline delivery and sync",
+    "Plans fan-out for large groups"
+   ],
+   "lessons": [
+    "chat-system",
+    "realtime-polling-websockets"
+   ],
+   "sources": [
+    {
+     "title": "The WebSocket API",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
+     "publisher": "MDN"
+    }
+   ]
+  },
+  {
+   "id": "sd-payments",
+   "level": "senior",
+   "q": "Design a payment API that never charges a customer twice.",
+   "a": [
+    "Clients send an idempotency key with each payment request. The server stores the key with the result and returns the stored result on any retry with the same key, instead of charging again.",
+    "Record payment state transitions in a database, call the payment provider with its own idempotency key and reconcile with provider reports daily. Handle unknown outcomes after timeouts by checking status, never by blindly retrying."
+   ],
+   "covers": [
+    "Uses idempotency keys",
+    "Stores results and returns them on retry",
+    "Tracks state and reconciles",
+    "Handles timeouts by checking status"
+   ],
+   "lessons": [
+    "payment-idempotency"
+   ],
+   "sources": [
+    {
+     "title": "Idempotent requests",
+     "url": "https://docs.stripe.com/api/idempotent_requests",
+     "publisher": "Stripe"
     }
    ]
   }

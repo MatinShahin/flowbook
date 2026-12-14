@@ -73,6 +73,78 @@
    ]
   },
   {
+   "id": "pm-charter",
+   "level": "junior",
+   "q": "What is a project charter and why does it matter?",
+   "a": [
+    "A charter formally starts the project. It states the purpose, objectives, high-level scope, key stakeholders, budget, major milestones and the project manager's authority.",
+    "It gives everyone the same starting point and a reference when scope or priorities are questioned later."
+   ],
+   "covers": [
+    "Lists main contents",
+    "Explains authority and alignment"
+   ],
+   "lessons": [
+    "project-charter"
+   ],
+   "sources": [
+    {
+     "title": "A Guide to the Project Management Body of Knowledge",
+     "url": "https://www.pmi.org/standards/pmbok",
+     "publisher": "PMI"
+    }
+   ]
+  },
+  {
+   "id": "pm-raci",
+   "level": "junior",
+   "q": "What is a RACI matrix?",
+   "a": [
+    "RACI shows for each task who is Responsible for doing it, who is Accountable for the result, who is Consulted and who is Informed.",
+    "Each task should have exactly one accountable person. It prevents gaps and confusion about decisions."
+   ],
+   "covers": [
+    "Defines the four roles",
+    "Requires one accountable person",
+    "Explains the benefit"
+   ],
+   "lessons": [
+    "raci-stakeholders"
+   ],
+   "sources": [
+    {
+     "title": "Responsibility assignment matrix",
+     "url": "https://en.wikipedia.org/wiki/Responsibility_assignment_matrix",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "pm-kanban",
+   "level": "junior",
+   "q": "How does Kanban differ from Scrum?",
+   "a": [
+    "Scrum works in fixed sprints with set roles and ceremonies. Kanban is a continuous flow where work items move across a board and work in progress is limited at each stage.",
+    "Kanban suits work that arrives unpredictably, such as support. Scrum suits product teams that benefit from a regular planning and review rhythm."
+   ],
+   "covers": [
+    "Contrasts sprints with flow",
+    "Mentions WIP limits",
+    "Matches each to work types"
+   ],
+   "lessons": [
+    "kanban-wip",
+    "agile-sprint"
+   ],
+   "sources": [
+    {
+     "title": "Kanban (development)",
+     "url": "https://en.wikipedia.org/wiki/Kanban_(development)",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "pm-estimate",
    "level": "mid",
    "q": "How do you give an estimate when there is a lot of uncertainty?",
@@ -147,6 +219,104 @@
    ]
   },
   {
+   "id": "pm-change-control",
+   "level": "mid",
+   "q": "How should a change request be handled?",
+   "a": [
+    "Log it, analyse its impact on scope, time, cost, quality and risk, and take it to the right decision maker or change board. Do not start work before approval.",
+    "Update the plan and baseline after approval and tell stakeholders. This keeps changes visible instead of creeping in."
+   ],
+   "covers": [
+    "Logs and analyses impact",
+    "Gets formal approval",
+    "Updates baselines and communicates"
+   ],
+   "lessons": [
+    "change-control",
+    "scope-creep"
+   ],
+   "sources": [
+    {
+     "title": "A Guide to the Project Management Body of Knowledge",
+     "url": "https://www.pmi.org/standards/pmbok",
+     "publisher": "PMI"
+    }
+   ]
+  },
+  {
+   "id": "pm-levelling",
+   "level": "mid",
+   "q": "One engineer is assigned to three tasks at the same time. What do you do?",
+   "a": [
+    "This is over-allocation. Use resource levelling to move tasks within their float, or assign some work to someone else.",
+    "If the tasks are on the critical path, levelling may delay the project, so discuss options with the sponsor, such as adding people or changing scope."
+   ],
+   "covers": [
+    "Names over-allocation",
+    "Uses float or reassignment",
+    "Flags critical path impact"
+   ],
+   "lessons": [
+    "resource-levelling",
+    "critical-path"
+   ],
+   "sources": [
+    {
+     "title": "Resource leveling",
+     "url": "https://en.wikipedia.org/wiki/Resource_leveling",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "pm-quality",
+   "level": "mid",
+   "q": "What is the difference between quality assurance and quality control?",
+   "a": [
+    "Quality assurance improves the process to prevent defects, such as standards, reviews and training. Quality control checks the outputs to find defects, such as testing and inspections.",
+    "Both are needed: QA reduces how many problems happen, QC catches those that still get through."
+   ],
+   "covers": [
+    "Defines QA as process focused",
+    "Defines QC as output focused",
+    "Explains why both matter"
+   ],
+   "lessons": [
+    "quality-management"
+   ],
+   "sources": [
+    {
+     "title": "Quality assurance",
+     "url": "https://en.wikipedia.org/wiki/Quality_assurance",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "pm-communication",
+   "level": "mid",
+   "q": "How do you build a communication plan?",
+   "a": [
+    "List stakeholders and what each needs to know, how often and through which channel. Executives need short summaries of status and decisions; the team needs detailed task information.",
+    "Assign who sends each communication, keep a regular rhythm and check that messages are useful by asking stakeholders."
+   ],
+   "covers": [
+    "Maps stakeholders to needs",
+    "Sets frequency and channel",
+    "Assigns owners and checks usefulness"
+   ],
+   "lessons": [
+    "communication-planning"
+   ],
+   "sources": [
+    {
+     "title": "A Guide to the Project Management Body of Knowledge",
+     "url": "https://www.pmi.org/standards/pmbok",
+     "publisher": "PMI"
+    }
+   ]
+  },
+  {
    "id": "pm-status",
    "level": "senior",
    "q": "How do you report a project in trouble to executives?",
@@ -193,6 +363,81 @@
     {
      "title": "Lessons learned",
      "url": "https://en.wikipedia.org/wiki/Lessons_learned",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "pm-risk-response",
+   "level": "senior",
+   "q": "What are the responses to a project risk?",
+   "a": [
+    "For threats: avoid by changing the plan, transfer to another party such as through insurance or a contract, mitigate to reduce likelihood or impact, or accept with a contingency.",
+    "For opportunities: exploit, share, enhance or accept. Each response needs an owner and a trigger that shows when to act."
+   ],
+   "covers": [
+    "Lists threat responses",
+    "Lists opportunity responses",
+    "Assigns owners and triggers"
+   ],
+   "lessons": [
+    "risk-responses",
+    "risk-register"
+   ],
+   "sources": [
+    {
+     "title": "A Guide to the Project Management Body of Knowledge",
+     "url": "https://www.pmi.org/standards/pmbok",
+     "publisher": "PMI"
+    }
+   ]
+  },
+  {
+   "id": "pm-phases",
+   "level": "senior",
+   "q": "When would you choose a predictive plan over an adaptive one?",
+   "a": [
+    "Predictive planning suits projects with stable, well understood requirements and high cost of change, such as construction or regulated hardware.",
+    "Adaptive approaches suit uncertain requirements and fast feedback, such as software products. Many projects use a hybrid: fixed milestones and budget with agile delivery inside them."
+   ],
+   "covers": [
+    "Matches predictive to stable scope",
+    "Matches adaptive to uncertainty",
+    "Mentions hybrid approaches"
+   ],
+   "lessons": [
+    "project-phases"
+   ],
+   "sources": [
+    {
+     "title": "Project management",
+     "url": "https://en.wikipedia.org/wiki/Project_management",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "pm-multiple-sponsors",
+   "level": "senior",
+   "q": "Two senior stakeholders give you conflicting priorities. How do you handle it?",
+   "a": [
+    "Make the conflict visible with facts: what each request needs and what it does to schedule, cost and goals. Bring both together, or go to the sponsor who owns the decision.",
+    "Do not decide on their behalf or try to satisfy both quietly. Record the decision and communicate it to the team."
+   ],
+   "covers": [
+    "Makes trade-offs explicit",
+    "Escalates to the decision owner",
+    "Avoids silent compromises",
+    "Records the decision"
+   ],
+   "lessons": [
+    "raci-stakeholders",
+    "communication-planning"
+   ],
+   "sources": [
+    {
+     "title": "Stakeholder management",
+     "url": "https://en.wikipedia.org/wiki/Stakeholder_management",
      "publisher": "Wikipedia"
     }
    ]

@@ -79,6 +79,79 @@
    ]
   },
   {
+   "id": "az-key-vault",
+   "level": "junior",
+   "q": "What is Azure Key Vault used for?",
+   "a": [
+    "Key Vault stores secrets, encryption keys and certificates centrally, with access control, audit logs and automatic certificate renewal.",
+    "Applications read secrets through a managed identity instead of keeping them in code or config files. Enable soft delete and purge protection so secrets cannot be destroyed by mistake."
+   ],
+   "covers": [
+    "Lists secrets, keys and certificates",
+    "Uses managed identity to access it",
+    "Mentions soft delete and purge protection"
+   ],
+   "lessons": [
+    "azure-key-vault"
+   ],
+   "sources": [
+    {
+     "title": "About Azure Key Vault",
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/overview",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-nsg",
+   "level": "junior",
+   "q": "What is a network security group?",
+   "a": [
+    "An NSG is a set of allow and deny rules for traffic to and from subnets or network interfaces, based on source, destination, port and protocol.",
+    "Rules are checked in priority order. Use NSGs to allow only the traffic each tier needs, and combine them with private endpoints and a firewall for layered protection."
+   ],
+   "covers": [
+    "Defines rule-based filtering",
+    "Mentions priority order",
+    "Applies least access per tier"
+   ],
+   "lessons": [
+    "azure-vnet-nsg"
+   ],
+   "sources": [
+    {
+     "title": "Network security groups",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-blob-tiers",
+   "level": "junior",
+   "q": "When do you use the hot, cool, cold and archive blob tiers?",
+   "a": [
+    "Hot is for data read often. Cool and cold are cheaper to store but cost more to read and suit data read rarely, such as older backups. Archive is cheapest but offline and takes hours to bring back.",
+    "Lifecycle policies move blobs between tiers automatically by age. Check minimum storage periods, because moving data out early adds a charge."
+   ],
+   "covers": [
+    "Matches tiers to access frequency",
+    "Mentions archive rehydration time",
+    "Uses lifecycle policies",
+    "Notes early deletion fees"
+   ],
+   "lessons": [
+    "azure-blob-tiers"
+   ],
+   "sources": [
+    {
+     "title": "Access tiers for blob data",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
    "id": "az-private",
    "level": "mid",
    "q": "How do you keep traffic between an app and Azure SQL off the public internet?",
@@ -157,6 +230,105 @@
    ]
   },
   {
+   "id": "az-service-bus",
+   "level": "mid",
+   "q": "Service Bus, Event Grid or Event Hubs: which do you use when?",
+   "a": [
+    "Service Bus is a message broker for business commands that need ordering, sessions, transactions and dead-letter queues. Event Grid routes discrete events, such as a blob created, to subscribers with push delivery.",
+    "Event Hubs ingests large streams of telemetry or logs for later processing, similar to Kafka. Many systems use more than one."
+   ],
+   "covers": [
+    "Matches Service Bus to reliable messages",
+    "Matches Event Grid to reactive events",
+    "Matches Event Hubs to streams"
+   ],
+   "lessons": [
+    "azure-service-bus",
+    "azure-serverless-pipeline"
+   ],
+   "sources": [
+    {
+     "title": "Choose between Azure messaging services",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/compare-messaging-services",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-cosmos",
+   "level": "mid",
+   "q": "How do you choose a partition key in Cosmos DB?",
+   "a": [
+    "Pick a key with many distinct values that spreads both storage and requests evenly, and that appears in most queries so they stay within one partition.",
+    "Avoid keys with a hot value, such as a date for time-ordered writes. For multi-tenant apps, tenant ID often works, with hierarchical keys for very large tenants. The key cannot be changed later without moving data."
+   ],
+   "covers": [
+    "Wants high cardinality and even load",
+    "Matches query patterns",
+    "Avoids hot keys",
+    "Notes the key is hard to change"
+   ],
+   "lessons": [
+    "cosmos-partitioning"
+   ],
+   "sources": [
+    {
+     "title": "Partitioning and horizontal scaling in Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-aks-scale",
+   "level": "mid",
+   "q": "How does autoscaling work in AKS?",
+   "a": [
+    "The horizontal pod autoscaler adds pods based on CPU, memory or custom metrics, and KEDA can scale on queue length or events. The cluster autoscaler adds nodes when pods cannot be scheduled.",
+    "Set resource requests correctly, because scaling decisions depend on them, and plan for node start-up time. Use pod disruption budgets so scale-down does not take too much capacity at once."
+   ],
+   "covers": [
+    "Explains pod and node autoscaling",
+    "Mentions KEDA for events",
+    "Stresses correct requests",
+    "Mentions disruption budgets"
+   ],
+   "lessons": [
+    "aks-autoscaling"
+   ],
+   "sources": [
+    {
+     "title": "Scaling options for applications in AKS",
+     "url": "https://learn.microsoft.com/en-us/azure/aks/concepts-scale",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-entra",
+   "level": "mid",
+   "q": "What is Conditional Access in Microsoft Entra ID?",
+   "a": [
+    "Conditional Access policies decide at sign-in whether to allow access, require MFA or block, based on signals such as user, group, application, device health, location and risk.",
+    "Use it to require MFA for everyone, block legacy authentication and allow only managed devices for sensitive apps. Test policies in report-only mode and keep emergency accounts excluded."
+   ],
+   "covers": [
+    "Describes signal-based decisions",
+    "Gives common policies",
+    "Uses report-only mode and break-glass accounts"
+   ],
+   "lessons": [
+    "azure-entra-id"
+   ],
+   "sources": [
+    {
+     "title": "What is Conditional Access?",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
    "id": "az-landing",
    "level": "senior",
    "q": "What is an Azure landing zone and why would an enterprise need one?",
@@ -205,6 +377,85 @@
     {
      "title": "Baseline Azure AI Foundry chat reference architecture",
      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-azure-ai-foundry-chat",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-dr",
+   "level": "senior",
+   "q": "How do you plan disaster recovery for an Azure SQL database?",
+   "a": [
+    "Agree recovery point and recovery time objectives first. Zone redundancy covers datacentre failures; active geo-replication or failover groups replicate to a second region for regional failures.",
+    "Failover groups give a stable connection endpoint so apps reconnect after failover. Keep point-in-time backups for mistakes and corruption, and run failover drills."
+   ],
+   "covers": [
+    "Starts from RPO and RTO",
+    "Uses zone redundancy and failover groups",
+    "Keeps backups for logical errors",
+    "Tests failover"
+   ],
+   "lessons": [
+    "azure-sql-database",
+    "multi-region-dr"
+   ],
+   "sources": [
+    {
+     "title": "Failover groups overview",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/failover-group-sql-db",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-policy",
+   "level": "senior",
+   "q": "How do you enforce standards across 200 Azure subscriptions?",
+   "a": [
+    "Organise subscriptions under management groups and assign Azure Policy at that level, for example allowed regions, required tags, no public IPs and diagnostic settings deployed automatically.",
+    "Start with audit effects, then deny once teams have fixed issues. Combine policy with landing zone templates, role-based access and a compliance dashboard owned by a platform team."
+   ],
+   "covers": [
+    "Uses management groups",
+    "Assigns Azure Policy with examples",
+    "Moves from audit to deny",
+    "Adds templates and dashboards"
+   ],
+   "lessons": [
+    "azure-monitor-policy-backup",
+    "azure-landing-zone"
+   ],
+   "sources": [
+    {
+     "title": "What is Azure Policy?",
+     "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "az-data-platform",
+   "level": "senior",
+   "q": "Design a data platform on Azure for analytics and machine learning.",
+   "a": [
+    "Land raw data in a Data Lake Storage account, using Data Factory or event streams for ingestion. Process it with Databricks or Fabric into bronze, silver and gold layers stored in Delta tables.",
+    "Serve gold data to BI tools and feature stores, catalog it with Purview or Unity Catalog, and secure it with private endpoints and role-based access. Monitor pipelines and cost from the start."
+   ],
+   "covers": [
+    "Uses a lake with layered processing",
+    "Names ingestion and processing services",
+    "Covers cataloguing and security",
+    "Mentions monitoring and cost"
+   ],
+   "lessons": [
+    "azure-data-lake",
+    "azure-databricks-fabric",
+    "azure-data-factory"
+   ],
+   "sources": [
+    {
+     "title": "Medallion lakehouse architecture",
+     "url": "https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion",
      "publisher": "Microsoft Learn"
     }
    ]

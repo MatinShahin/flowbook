@@ -76,6 +76,78 @@
    ]
   },
   {
+   "id": "is-sql-injection",
+   "level": "junior",
+   "q": "How does SQL injection happen and how do you prevent it?",
+   "a": [
+    "It happens when user input is concatenated into an SQL string, so input such as a quote can change the query and read or modify other data.",
+    "Use parameterised queries or a safe query builder so input is always treated as data. Add least privilege database accounts and input validation as extra layers."
+   ],
+   "covers": [
+    "Explains string concatenation as the cause",
+    "Uses parameterised queries",
+    "Adds least privilege as defence in depth"
+   ],
+   "lessons": [
+    "sql-injection"
+   ],
+   "sources": [
+    {
+     "title": "SQL Injection Prevention Cheat Sheet",
+     "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+     "publisher": "OWASP"
+    }
+   ]
+  },
+  {
+   "id": "is-csrf",
+   "level": "junior",
+   "q": "What is CSRF, and why do SameSite cookies help?",
+   "a": [
+    "Cross-site request forgery tricks a logged-in user's browser into sending a request to your site from another site, and the browser attaches the session cookie automatically.",
+    "SameSite cookies tell the browser not to send the cookie on most cross-site requests. Add anti-CSRF tokens for state-changing forms and never change state on GET requests."
+   ],
+   "covers": [
+    "Explains automatic cookie sending",
+    "Describes SameSite",
+    "Adds CSRF tokens and safe GETs"
+   ],
+   "lessons": [
+    "csrf"
+   ],
+   "sources": [
+    {
+     "title": "Cross-Site Request Forgery Prevention Cheat Sheet",
+     "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+     "publisher": "OWASP"
+    }
+   ]
+  },
+  {
+   "id": "is-mfa",
+   "level": "junior",
+   "q": "Are all forms of multi-factor authentication equally strong?",
+   "a": [
+    "No. SMS codes can be stolen through SIM swapping, and one-time codes can be phished by a fake login page that relays them in real time. Push approvals can be abused through fatigue attacks.",
+    "Phishing-resistant methods such as passkeys and hardware security keys bind the login to the real website, so a fake site cannot use them. Prefer those for admins and high-value accounts."
+   ],
+   "covers": [
+    "Names SIM swap and relay phishing",
+    "Mentions push fatigue",
+    "Recommends passkeys or security keys"
+   ],
+   "lessons": [
+    "webauthn-passkeys"
+   ],
+   "sources": [
+    {
+     "title": "Multi-factor authentication guidance",
+     "url": "https://www.cisa.gov/MFA",
+     "publisher": "CISA"
+    }
+   ]
+  },
+  {
    "id": "is-jwt",
    "level": "mid",
    "q": "What must a service check when it receives a JWT?",
@@ -149,6 +221,105 @@
    ]
   },
   {
+   "id": "is-sessions-tokens",
+   "level": "mid",
+   "q": "Server sessions or JWTs for a web application?",
+   "a": [
+    "Server sessions store state on the server and give the browser a random ID in a secure cookie. They are easy to revoke and keep data private.",
+    "JWTs carry claims signed by the issuer, so services can verify them without a lookup, which helps across many services. But they are hard to revoke before expiry. For a typical web app, sessions are simpler; use short-lived tokens where services need to verify identity independently."
+   ],
+   "covers": [
+    "Explains server-side state and revocation",
+    "Explains self-contained tokens",
+    "Weighs revocation and scale",
+    "Recommends by context"
+   ],
+   "lessons": [
+    "sessions-vs-tokens",
+    "jwt-validation"
+   ],
+   "sources": [
+    {
+     "title": "Session Management Cheat Sheet",
+     "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+     "publisher": "OWASP"
+    }
+   ]
+  },
+  {
+   "id": "is-csp",
+   "level": "mid",
+   "q": "What does a Content Security Policy protect against?",
+   "a": [
+    "A CSP header tells the browser which scripts, styles and other resources may load and run. A strict policy with nonces or hashes blocks injected inline scripts, which limits the damage of an XSS bug.",
+    "It is a second line of defence, not a replacement for output encoding. Start in report-only mode to find violations before enforcing it."
+   ],
+   "covers": [
+    "Explains allowed sources and nonces",
+    "Positions it as defence in depth",
+    "Uses report-only first"
+   ],
+   "lessons": [
+    "xss"
+   ],
+   "sources": [
+    {
+     "title": "Content Security Policy (CSP)",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP",
+     "publisher": "MDN"
+    }
+   ]
+  },
+  {
+   "id": "is-secrets-repo",
+   "level": "mid",
+   "q": "A developer pushed a cloud key to a public repository. What do you do?",
+   "a": [
+    "Revoke and rotate the key immediately, because bots scan public repositories within minutes. Then check the provider logs for any use of the key and contain any damage.",
+    "Removing it from git history is still useful but does not make it safe again. Afterwards, add secret scanning to commits and CI, and move to short-lived credentials so a leak matters less."
+   ],
+   "covers": [
+    "Rotates first",
+    "Checks logs for misuse",
+    "Explains history cleanup is not enough",
+    "Adds scanning and short-lived credentials"
+   ],
+   "lessons": [
+    "secrets-management"
+   ],
+   "sources": [
+    {
+     "title": "About secret scanning",
+     "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning",
+     "publisher": "GitHub"
+    }
+   ]
+  },
+  {
+   "id": "is-mtls",
+   "level": "mid",
+   "q": "What is mutual TLS and when do you use it?",
+   "a": [
+    "In normal TLS only the server shows a certificate. In mutual TLS the client also presents a certificate, so both sides prove who they are.",
+    "It suits service-to-service traffic, device authentication and partner APIs. The hard part is certificate issuing and rotation, which a service mesh or a private certificate authority usually automates."
+   ],
+   "covers": [
+    "Explains both sides presenting certificates",
+    "Names service to service use",
+    "Mentions certificate automation"
+   ],
+   "lessons": [
+    "zero-trust-mtls"
+   ],
+   "sources": [
+    {
+     "title": "Mutual authentication",
+     "url": "https://en.wikipedia.org/wiki/Mutual_authentication",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "is-passkeys",
    "level": "senior",
    "q": "Make the case for moving a consumer app to passkeys. What are the pitfalls?",
@@ -196,6 +367,82 @@
      "title": "NIST SP 800-207: Zero Trust Architecture",
      "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
      "publisher": "NIST"
+    }
+   ]
+  },
+  {
+   "id": "is-oidc",
+   "level": "senior",
+   "q": "What is the difference between OAuth 2.0 and OpenID Connect?",
+   "a": [
+    "OAuth 2.0 is about authorisation: it gives an application an access token to call an API on the user's behalf. It does not by itself tell the application who the user is.",
+    "OpenID Connect adds an identity layer on top, with an ID token that states who logged in and how. Use OIDC for login and OAuth access tokens for API calls, and do not treat access tokens as proof of identity."
+   ],
+   "covers": [
+    "Defines OAuth as delegated access",
+    "Defines OIDC as identity on top",
+    "Separates ID tokens and access tokens"
+   ],
+   "lessons": [
+    "oauth-pkce",
+    "federation-saml-oidc"
+   ],
+   "sources": [
+    {
+     "title": "OpenID Connect Core 1.0",
+     "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+     "publisher": "OpenID Foundation"
+    }
+   ]
+  },
+  {
+   "id": "is-threat-model",
+   "level": "senior",
+   "q": "How do you threat model a new feature?",
+   "a": [
+    "Draw the data flows, trust boundaries and stores, then ask what can go wrong at each point, for example with STRIDE: spoofing, tampering, repudiation, information disclosure, denial of service and elevation of privilege.",
+    "Rank threats by likelihood and impact, decide a mitigation or accept the risk for each, and turn mitigations into tickets and tests. Revisit the model when the design changes."
+   ],
+   "covers": [
+    "Maps data flows and trust boundaries",
+    "Uses a method such as STRIDE",
+    "Prioritises and tracks mitigations",
+    "Revisits on change"
+   ],
+   "lessons": [
+    "zero-trust-mtls"
+   ],
+   "sources": [
+    {
+     "title": "Threat Modeling Cheat Sheet",
+     "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+     "publisher": "OWASP"
+    }
+   ]
+  },
+  {
+   "id": "is-account-takeover",
+   "level": "senior",
+   "q": "Attackers are logging into customer accounts with leaked passwords. What do you do?",
+   "a": [
+    "This is credential stuffing. Add rate limits and bot detection on login, check passwords against breach lists, and add risk-based checks for new devices or locations.",
+    "Offer or require stronger authentication such as passkeys, notify users of new logins and reset affected accounts. Monitor login failure patterns so you see the next wave early."
+   ],
+   "covers": [
+    "Names credential stuffing",
+    "Adds rate limits and breach checks",
+    "Uses risk-based and stronger authentication",
+    "Monitors and notifies"
+   ],
+   "lessons": [
+    "password-hashing",
+    "webauthn-passkeys"
+   ],
+   "sources": [
+    {
+     "title": "Credential Stuffing Prevention Cheat Sheet",
+     "url": "https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html",
+     "publisher": "OWASP"
     }
    ]
   }

@@ -78,6 +78,79 @@
    ]
   },
   {
+   "id": "ag-react",
+   "level": "junior",
+   "q": "What is the ReAct pattern?",
+   "a": [
+    "ReAct interleaves reasoning and acting. The model thinks about what to do, calls a tool, reads the result, and repeats until it can answer.",
+    "It works better than planning everything up front because each observation can change the next step. The loop needs a step limit and a clear stop condition so it does not run forever."
+   ],
+   "covers": [
+    "Describes the think, act and observe loop",
+    "Explains why observations improve decisions",
+    "Mentions step limits"
+   ],
+   "lessons": [
+    "react-planning",
+    "agent-loop"
+   ],
+   "sources": [
+    {
+     "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+     "url": "https://arxiv.org/abs/2210.03629",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "ag-tool-calling",
+   "level": "junior",
+   "q": "How does tool calling work between an application and a model?",
+   "a": [
+    "The application sends the model a list of tools, each with a name, description and input schema. When the model decides a tool is needed, it returns a structured request with the tool name and arguments instead of plain text.",
+    "The application, not the model, runs the tool, checks permissions and sends the result back. The model then continues with the result in context. The model never executes anything by itself."
+   ],
+   "covers": [
+    "Describes tool definitions with schemas",
+    "Explains the model returns a call request",
+    "Stresses that the application executes and checks it"
+   ],
+   "lessons": [
+    "tool-calling"
+   ],
+   "sources": [
+    {
+     "title": "Tool use overview",
+     "url": "https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "ag-human-approval",
+   "level": "junior",
+   "q": "Which agent actions should need human approval?",
+   "a": [
+    "Actions that are hard to undo or affect other people: sending messages, spending money, deleting data, changing permissions or deploying to production. Reading and drafting usually do not need approval.",
+    "Show the human exactly what will happen, with the target and the content, and log the decision. As trust grows you can relax approvals for low-risk actions with good track records."
+   ],
+   "covers": [
+    "Ties approval to reversibility and impact",
+    "Shows the exact action to the approver",
+    "Logs decisions and adjusts over time"
+   ],
+   "lessons": [
+    "guardrails-human-approval"
+   ],
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
    "id": "ag-workflow-vs-agent",
    "level": "mid",
    "q": "When would you build a fixed workflow instead of an autonomous agent?",
@@ -155,6 +228,108 @@
    ]
   },
   {
+   "id": "ag-sandbox",
+   "level": "mid",
+   "q": "A coding agent can run shell commands. How do you contain it?",
+   "a": [
+    "Run it in an isolated sandbox such as a container or microVM with no access to production credentials, a read-only base image and a scratch workspace. Restrict network egress to an allow list such as package registries.",
+    "Limit CPU, memory and run time, and log every command. Give credentials only for the task and only scoped to it. Anything leaving the sandbox, such as a pull request, should go through normal review."
+   ],
+   "covers": [
+    "Uses isolation with a separate workspace",
+    "Restricts network egress",
+    "Sets resource limits and logging",
+    "Scopes credentials and reviews output"
+   ],
+   "lessons": [
+    "agent-sandboxing",
+    "coding-agent"
+   ],
+   "sources": [
+    {
+     "title": "Making Claude Code more secure and autonomous",
+     "url": "https://www.anthropic.com/engineering/claude-code-sandboxing",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "ag-routing",
+   "level": "mid",
+   "q": "When should a request router send work to different agents or models?",
+   "a": [
+    "Routing helps when requests fall into clearly different types that need different prompts, tools or models, such as billing, technical support and refunds. A small classifier or fast model picks the route, and each specialist stays focused.",
+    "It also saves cost by sending easy requests to cheaper models. Measure routing accuracy on its own, provide a fallback for unclear cases, and avoid routing when one well written prompt already handles everything."
+   ],
+   "covers": [
+    "Explains routing by request type",
+    "Mentions cost savings",
+    "Evaluates the router and adds a fallback"
+   ],
+   "lessons": [
+    "agent-routing-fanout",
+    "agent-handoffs"
+   ],
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "ag-long-running",
+   "level": "mid",
+   "q": "An agent task takes two hours. What must the design handle?",
+   "a": [
+    "Save progress as durable checkpoints so the task can resume after a crash or deploy, and make tool calls idempotent so a retry does not repeat side effects.",
+    "Manage context by summarising earlier steps or keeping notes in files, set budgets for time, tokens and money, and report progress so a human can see what is happening and stop it if needed."
+   ],
+   "covers": [
+    "Uses checkpoints and resume",
+    "Makes tool calls idempotent",
+    "Manages context growth",
+    "Adds budgets and visible progress"
+   ],
+   "lessons": [
+    "long-running-agents",
+    "context-engineering"
+   ],
+   "sources": [
+    {
+     "title": "Effective harnesses for long-running agents",
+     "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "ag-mcp-security",
+   "level": "mid",
+   "q": "What are the security risks of connecting many MCP servers to an agent?",
+   "a": [
+    "Each server adds tools and text that the model will read, so a malicious or compromised server can inject instructions through tool descriptions or results. Tools with broad permissions also widen what an injection can do.",
+    "Only install trusted servers, pin their versions, give each the least access it needs, and require approval for sensitive tools. Keep an audit log of tool calls and treat all tool output as untrusted data."
+   ],
+   "covers": [
+    "Names tool description and result injection",
+    "Applies least privilege per server",
+    "Pins versions and audits calls"
+   ],
+   "lessons": [
+    "mcp-architecture",
+    "indirect-prompt-injection"
+   ],
+   "sources": [
+    {
+     "title": "Model Context Protocol security best practices",
+     "url": "https://modelcontextprotocol.io/specification/draft/basic/security_best_practices",
+     "publisher": "Model Context Protocol"
+    }
+   ]
+  },
+  {
    "id": "ag-injection",
    "level": "senior",
    "q": "An email agent reads incoming mail and can send replies. How do you protect it from prompt injection?",
@@ -205,6 +380,84 @@
     {
      "title": "How we built our multi-agent research system",
      "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "ag-identity",
+   "level": "senior",
+   "q": "How should an agent authenticate when it acts on behalf of a user?",
+   "a": [
+    "The agent should have its own identity and receive delegated, scoped and short-lived tokens for the user, for example through OAuth with limited scopes, rather than sharing the user password or a long-lived master key.",
+    "Every downstream call should carry both identities so logs show which agent acted for which user. Revocation must work per agent, and high-risk scopes should need fresh user consent."
+   ],
+   "covers": [
+    "Gives the agent its own identity",
+    "Uses delegated, scoped, short-lived tokens",
+    "Logs both agent and user",
+    "Supports revocation and consent"
+   ],
+   "lessons": [
+    "agent-identity",
+    "oauth-pkce"
+   ],
+   "sources": [
+    {
+     "title": "RFC 8693: OAuth 2.0 Token Exchange",
+     "url": "https://www.rfc-editor.org/rfc/rfc8693",
+     "publisher": "IETF"
+    }
+   ]
+  },
+  {
+   "id": "ag-computer-use",
+   "level": "senior",
+   "q": "When does a computer-use agent make sense, and what are its weaknesses?",
+   "a": [
+    "It fits when there is no API, such as legacy desktop software or websites without integrations, and the task is repetitive. The agent reads screenshots and clicks and types like a person.",
+    "It is slower, more expensive and more brittle than an API, and screens can contain injected instructions. Use it with a dedicated low-privilege account, human checkpoints for irreversible steps and a plan to replace it with an API when one exists."
+   ],
+   "covers": [
+    "Names when no API exists as the fit",
+    "Lists speed, cost and fragility",
+    "Mentions on-screen injection",
+    "Uses low privilege and checkpoints"
+   ],
+   "lessons": [
+    "computer-use-agent"
+   ],
+   "sources": [
+    {
+     "title": "Computer use tool",
+     "url": "https://docs.claude.com/en/docs/agents-and-tools/tool-use/computer-use-tool",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "ag-cost-control",
+   "level": "senior",
+   "q": "An agent product costs three times the forecast. How do you bring it down?",
+   "a": [
+    "Measure first: tokens per task, steps per task, retries and which tools produce large outputs. Agents often waste tokens on repeated context, huge tool results and loops.",
+    "Then trim tool outputs, cache stable prompt parts, summarise history, cap steps, route easy steps to smaller models and stop early when a task is clearly failing. Track cost per successful task, not cost per call."
+   ],
+   "covers": [
+    "Measures where tokens go",
+    "Trims tool output and caches prompts",
+    "Uses smaller models and step caps",
+    "Tracks cost per successful task"
+   ],
+   "lessons": [
+    "llm-cost-engineering",
+    "prompt-caching",
+    "agent-loop"
+   ],
+   "sources": [
+    {
+     "title": "Prompt caching",
+     "url": "https://docs.claude.com/en/docs/build-with-claude/prompt-caching",
      "publisher": "Anthropic"
     }
    ]

@@ -73,6 +73,81 @@
    ]
   },
   {
+   "id": "fd-stakeholders",
+   "level": "junior",
+   "q": "Who are the stakeholders in a typical customer deployment?",
+   "a": [
+    "The executive sponsor who owns the budget and the outcome, the end users whose work changes, IT and security who control access, and the data owners whose systems you connect to.",
+    "Each wants something different. Map them early, learn what success means to each and keep the sponsor and users in regular contact with the work."
+   ],
+   "covers": [
+    "Names sponsor, users, IT, security and data owners",
+    "Notes differing goals",
+    "Maps them early"
+   ],
+   "lessons": [
+    "fde-stakeholder-communication",
+    "fde-discovery"
+   ],
+   "sources": [
+    {
+     "title": "Stakeholder analysis",
+     "url": "https://en.wikipedia.org/wiki/Stakeholder_analysis",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-success",
+   "level": "junior",
+   "q": "How do you define success criteria with a customer?",
+   "a": [
+    "Agree on a few measurable outcomes tied to the business problem, such as handling time down 30 percent or 90 percent of documents processed without manual entry, with a baseline measured before launch.",
+    "Write them down with the sponsor, include how and when they will be measured and keep them visible throughout the project."
+   ],
+   "covers": [
+    "Uses measurable business outcomes",
+    "Measures a baseline",
+    "Agrees in writing with the sponsor"
+   ],
+   "lessons": [
+    "fde-scoping-success"
+   ],
+   "sources": [
+    {
+     "title": "SMART criteria",
+     "url": "https://en.wikipedia.org/wiki/SMART_criteria",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-demo",
+   "level": "junior",
+   "q": "How do you run a good demo for a customer?",
+   "a": [
+    "Use their own data and a real task from their day, so they can picture it working. Keep it short, show the outcome first and explain only what they need.",
+    "Be honest about limits and what is still in progress, and end with a clear next step such as a pilot with named users."
+   ],
+   "covers": [
+    "Uses customer data and real tasks",
+    "Shows outcomes first",
+    "Is honest about limits",
+    "Ends with a next step"
+   ],
+   "lessons": [
+    "fde-discovery",
+    "fde-stakeholder-communication"
+   ],
+   "sources": [
+    {
+     "title": "Product demonstration",
+     "url": "https://en.wikipedia.org/wiki/Product_demonstration",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "fd-scope",
    "level": "mid",
    "q": "The customer wants five features in the first release. How do you respond?",
@@ -148,6 +223,106 @@
    ]
   },
   {
+   "id": "fd-integration",
+   "level": "mid",
+   "q": "The customer's data lives in an old on-premise system with no API. What are your options?",
+   "a": [
+    "Options include reading from a database replica, scheduled exports to secure storage, change data capture from the database log, or as a last resort screen automation.",
+    "Choose with the customer's IT team based on freshness needs, security rules and load on the old system. Start with the simplest that meets the need and document ownership of the connector."
+   ],
+   "covers": [
+    "Lists replica, export, CDC and automation",
+    "Decides with IT on freshness and security",
+    "Starts simple and documents ownership"
+   ],
+   "lessons": [
+    "fde-data-integration",
+    "change-data-capture"
+   ],
+   "sources": [
+    {
+     "title": "Change data capture",
+     "url": "https://en.wikipedia.org/wiki/Change_data_capture",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-pushback",
+   "level": "mid",
+   "q": "The customer asks for a feature that you think is a bad idea. What do you do?",
+   "a": [
+    "Ask what problem the feature should solve and how they would measure success. Often there is a better way to meet the real need.",
+    "Explain your concern with evidence, propose an alternative or a small test and let the decision be theirs if it is reasonable. Record the decision so everyone remembers why."
+   ],
+   "covers": [
+    "Asks about the underlying problem",
+    "Uses evidence and alternatives",
+    "Respects the customer decision",
+    "Records it"
+   ],
+   "lessons": [
+    "fde-stakeholder-communication",
+    "fde-scoping-success"
+   ],
+   "sources": [
+    {
+     "title": "Requirements elicitation",
+     "url": "https://en.wikipedia.org/wiki/Requirements_elicitation",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-ai-patterns",
+   "level": "mid",
+   "q": "Which AI deployment patterns work best in enterprises today?",
+   "a": [
+    "Patterns with a clear human role and measurable output work best: assistants that draft for a person to approve, extraction from documents into systems, search over internal knowledge and agents that handle narrow, well-defined tasks.",
+    "Fully autonomous decisions with high stakes are harder. Start with human review, measure quality and expand automation as trust grows."
+   ],
+   "covers": [
+    "Lists draft, extract, search and narrow agents",
+    "Keeps humans in the loop at first",
+    "Expands with evidence"
+   ],
+   "lessons": [
+    "fde-ai-deployment-patterns"
+   ],
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "fd-change",
+   "level": "mid",
+   "q": "How do you help users change how they work with a new AI tool?",
+   "a": [
+    "Involve a few respected users early as champions, train people on their real tasks and make the tool fit into existing workflows rather than adding steps.",
+    "Collect feedback weekly, fix the top complaints quickly and share wins with numbers. Managers must support the change, or people return to old habits."
+   ],
+   "covers": [
+    "Uses champions",
+    "Trains on real tasks and fits workflows",
+    "Acts on feedback",
+    "Gets manager support"
+   ],
+   "lessons": [
+    "fde-change-management"
+   ],
+   "sources": [
+    {
+     "title": "Change management",
+     "url": "https://en.wikipedia.org/wiki/Change_management",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "fd-impact",
    "level": "senior",
    "q": "How do you prove the value of a deployment before the renewal meeting?",
@@ -193,6 +368,83 @@
     {
      "title": "Rule of three",
      "url": "https://en.wikipedia.org/wiki/Rule_of_three_(computer_programming)",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-security-review",
+   "level": "senior",
+   "q": "The customer's security team blocks your deployment. How do you get it approved?",
+   "a": [
+    "Engage them early and treat them as partners. Prepare an architecture diagram, data flows, where data is stored, encryption, access control, logging and your vendor security documents.",
+    "Answer their questionnaire precisely, offer options such as private networking or customer-managed keys, and agree on any compensating controls. Track open items with owners and dates."
+   ],
+   "covers": [
+    "Engages security early",
+    "Provides data flows and controls",
+    "Offers deployment options",
+    "Tracks open items"
+   ],
+   "lessons": [
+    "fde-prototype-to-production",
+    "third-party-risk"
+   ],
+   "sources": [
+    {
+     "title": "Vendor risk management",
+     "url": "https://en.wikipedia.org/wiki/Vendor_risk_management",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-feedback-loop",
+   "level": "senior",
+   "q": "How do you turn field learnings into product improvements?",
+   "a": [
+    "Write short, structured field reports: the customer problem, what you built, how often you see it and its value. Back them with data and real examples.",
+    "Bring patterns, not single requests, to product managers, and propose the general version of the solution. Follow up so customers see the product improving."
+   ],
+   "covers": [
+    "Writes structured reports",
+    "Shows frequency and value",
+    "Brings patterns with a general solution",
+    "Closes the loop"
+   ],
+   "lessons": [
+    "fde-field-to-product"
+   ],
+   "sources": [
+    {
+     "title": "Customer feedback",
+     "url": "https://en.wikipedia.org/wiki/Customer_feedback",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "fd-failing-project",
+   "level": "senior",
+   "q": "A deployment is three weeks late and the sponsor is unhappy. What do you do?",
+   "a": [
+    "Find the real causes quickly, such as blocked access, unclear scope or technical problems. Talk to the sponsor directly and honestly, with facts and a recovery plan.",
+    "Cut scope to what delivers value soonest, ask for specific help on blockers and give short regular updates. Afterwards, change how you scope and plan to avoid a repeat."
+   ],
+   "covers": [
+    "Diagnoses causes",
+    "Communicates honestly with a plan",
+    "Reduces scope to value",
+    "Learns for next time"
+   ],
+   "lessons": [
+    "fde-stakeholder-communication",
+    "scope-creep"
+   ],
+   "sources": [
+    {
+     "title": "Project recovery",
+     "url": "https://en.wikipedia.org/wiki/Project_recovery",
      "publisher": "Wikipedia"
     }
    ]

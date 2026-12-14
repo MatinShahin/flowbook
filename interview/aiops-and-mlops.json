@@ -76,6 +76,79 @@
    ]
   },
   {
+   "id": "mo-registry",
+   "level": "junior",
+   "q": "What is a model registry?",
+   "a": [
+    "A model registry stores trained model versions with their metadata: training data version, code version, metrics and who approved them. It tracks stages such as staging and production.",
+    "Deployment pulls a specific approved version from the registry, which makes rollbacks simple and audits possible."
+   ],
+   "covers": [
+    "Stores versions with lineage",
+    "Tracks stages and approvals",
+    "Enables rollback and audit"
+   ],
+   "lessons": [
+    "model-registry"
+   ],
+   "sources": [
+    {
+     "title": "MLflow Model Registry",
+     "url": "https://mlflow.org/docs/latest/model-registry.html",
+     "publisher": "MLflow"
+    }
+   ]
+  },
+  {
+   "id": "mo-feature-store",
+   "level": "junior",
+   "q": "What problem does a feature store solve?",
+   "a": [
+    "It defines features once and serves the same values to training and to production, which prevents training and serving skew. It also lets teams reuse features.",
+    "It keeps an offline store with history for building training sets at the right point in time and an online store with low-latency lookups for real-time predictions."
+   ],
+   "covers": [
+    "Prevents training and serving skew",
+    "Explains offline and online stores",
+    "Mentions point-in-time correctness"
+   ],
+   "lessons": [
+    "feature-store"
+   ],
+   "sources": [
+    {
+     "title": "What is a feature store?",
+     "url": "https://www.featurestore.org/what-is-a-feature-store",
+     "publisher": "featurestore.org"
+    }
+   ]
+  },
+  {
+   "id": "mo-anomaly",
+   "level": "junior",
+   "q": "How would you detect anomalies in a service metric?",
+   "a": [
+    "Start with a baseline that accounts for daily and weekly patterns, then flag values far from expected, for example with seasonal decomposition or a rolling z-score.",
+    "Tune sensitivity with on-call engineers, because too many false alerts are ignored. Combine with simple fixed thresholds for hard limits such as a full disk."
+   ],
+   "covers": [
+    "Builds a seasonal baseline",
+    "Flags large deviations",
+    "Tunes against false alerts",
+    "Keeps hard thresholds"
+   ],
+   "lessons": [
+    "anomaly-detection"
+   ],
+   "sources": [
+    {
+     "title": "Anomaly detection",
+     "url": "https://en.wikipedia.org/wiki/Anomaly_detection",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "mo-drift",
    "level": "mid",
    "q": "How do you monitor a model when true labels arrive weeks later?",
@@ -152,6 +225,103 @@
    ]
   },
   {
+   "id": "mo-data-version",
+   "level": "mid",
+   "q": "Why version data, and how?",
+   "a": [
+    "A model is the product of code and data. Without data versions you cannot reproduce a model, explain a change in behaviour or roll back a bad dataset.",
+    "Use tools such as DVC or lakeFS, or table formats such as Delta and Iceberg with time travel, and record the data version in the experiment and the registry."
+   ],
+   "covers": [
+    "Explains reproducibility",
+    "Names tools or table formats",
+    "Links data versions to models"
+   ],
+   "lessons": [
+    "data-versioning"
+   ],
+   "sources": [
+    {
+     "title": "DVC documentation",
+     "url": "https://dvc.org/doc",
+     "publisher": "DVC"
+    }
+   ]
+  },
+  {
+   "id": "mo-bandits",
+   "level": "mid",
+   "q": "When would you use a multi-armed bandit instead of an A/B test?",
+   "a": [
+    "A bandit shifts traffic towards the better option while the test runs, so fewer users see the weaker version. It suits short-lived choices such as headlines or promotions.",
+    "A/B tests give cleaner statistics and suit decisions you will live with for a long time, or when you need to measure several metrics carefully."
+   ],
+   "covers": [
+    "Explains adaptive traffic allocation",
+    "Names short-lived decisions",
+    "Contrasts with A/B test rigour"
+   ],
+   "lessons": [
+    "ab-tests-bandits"
+   ],
+   "sources": [
+    {
+     "title": "Multi-armed bandit",
+     "url": "https://en.wikipedia.org/wiki/Multi-armed_bandit",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "mo-shadow",
+   "level": "mid",
+   "q": "What is shadow deployment for models?",
+   "a": [
+    "The new model receives a copy of real production traffic and makes predictions, but users only see the old model's results. You compare both offline.",
+    "It finds performance, latency and data problems with zero user risk. It cannot measure user reactions, so follow it with a canary or A/B test."
+   ],
+   "covers": [
+    "Describes mirrored traffic",
+    "Notes zero user impact",
+    "Explains its limits"
+   ],
+   "lessons": [
+    "shadow-model-rollout"
+   ],
+   "sources": [
+    {
+     "title": "Dark launch",
+     "url": "https://en.wikipedia.org/wiki/Dark_launch",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "mo-capacity",
+   "level": "mid",
+   "q": "How would you forecast infrastructure capacity for the next quarter?",
+   "a": [
+    "Collect history of usage such as CPU, storage and requests, together with business drivers such as users and planned launches. Fit a model with trend and seasonality.",
+    "Produce a range rather than a single number, add headroom for spikes, and compare forecasts with reality each month to improve the model."
+   ],
+   "covers": [
+    "Uses usage history and business drivers",
+    "Models trend and seasonality",
+    "Gives ranges and headroom",
+    "Reviews accuracy"
+   ],
+   "lessons": [
+    "aiops-capacity-forecast"
+   ],
+   "sources": [
+    {
+     "title": "Capacity planning",
+     "url": "https://en.wikipedia.org/wiki/Capacity_planning",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "mo-ct",
    "level": "senior",
    "q": "Design a continuous training pipeline for a demand forecasting model.",
@@ -202,6 +372,84 @@
      "title": "Effective Troubleshooting",
      "url": "https://sre.google/sre-book/effective-troubleshooting/",
      "publisher": "Google SRE"
+    }
+   ]
+  },
+  {
+   "id": "mo-correlation",
+   "level": "senior",
+   "q": "How do you correlate thousands of alerts into a few incidents?",
+   "a": [
+    "Normalise alerts into a common format, then group them by time window, shared topology such as the same service or host, and learned patterns of alerts that usually appear together.",
+    "Use the dependency graph to point to the likely upstream cause. Measure the result by fewer pages and faster diagnosis, and let engineers correct groupings to improve the model."
+   ],
+   "covers": [
+    "Normalises alerts",
+    "Groups by time, topology and patterns",
+    "Uses dependency graphs",
+    "Measures and learns from feedback"
+   ],
+   "lessons": [
+    "aiops-event-correlation",
+    "aiops-ingestion-normalization"
+   ],
+   "sources": [
+    {
+     "title": "AIOps",
+     "url": "https://en.wikipedia.org/wiki/Artificial_intelligence_for_IT_operations",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "mo-serving",
+   "level": "senior",
+   "q": "Design real-time model serving with a 50 millisecond budget.",
+   "a": [
+    "Keep the model small or optimised, precompute features in an online store and fetch them in one call. Run the model close to the application, with batching only if it fits the budget.",
+    "Measure p99, not average, and set a fallback such as a cached score or a simpler model when the budget is exceeded. Autoscale on request rate and keep a warm pool to avoid cold starts."
+   ],
+   "covers": [
+    "Optimises model and feature lookup",
+    "Targets p99",
+    "Adds fallbacks",
+    "Plans scaling and warm capacity"
+   ],
+   "lessons": [
+    "model-serving-batch-realtime",
+    "feature-store"
+   ],
+   "sources": [
+    {
+     "title": "Latency (engineering)",
+     "url": "https://en.wikipedia.org/wiki/Latency_(engineering)",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "mo-agent-tools",
+   "level": "senior",
+   "q": "How would you expose predictive models as tools for an AI agent?",
+   "a": [
+    "Wrap each model in a tool with a clear name, input schema and description of what it predicts and its limits. Return the prediction with confidence and the main factors.",
+    "Validate inputs, log every call and keep the model versioned. The agent should explain predictions in plain words and ask a human before acting on high-impact ones."
+   ],
+   "covers": [
+    "Defines clear tool schemas",
+    "Returns confidence and reasons",
+    "Validates and logs",
+    "Keeps humans in high-impact loops"
+   ],
+   "lessons": [
+    "predictive-ml-agent-tools",
+    "tool-calling"
+   ],
+   "sources": [
+    {
+     "title": "Tool use overview",
+     "url": "https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview",
+     "publisher": "Anthropic"
     }
    ]
   }

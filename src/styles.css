@@ -622,8 +622,8 @@ kbd { font-family: ui-monospace, monospace; font-size: .75rem; border: 1px solid
 .track-tile .bar { margin-top: 8px; }
 .all-lessons { scroll-margin-top: 16px; }
 .all-lessons .filters { margin-top: 20px; }
-@media (max-width: 1100px) {
-  .topbar { grid-template-columns: auto auto; }
+@media (max-width: 1420px) {
+  .topbar { grid-template-columns: 1fr auto; }
   .pill-nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; overflow-x: auto; }
 }
 @media (max-width: 900px) {
@@ -1427,7 +1427,7 @@ html { background: var(--bg); }
   .pill-nav a[data-nav] { padding: 6px 10px 6px 6px !important; gap: 7px; }
   .nav-glyph { width: 22px; height: 22px; }
 }
-@media (min-width: 761px) and (max-width: 1240px) { .feedback-btn .feedback-label { display: none; } .feedback-btn { padding-inline: 10px; } }
+@media (min-width: 761px) and (max-width: 1660px) { .feedback-btn .feedback-label { display: none; } .feedback-btn { padding-inline: 10px; } }
 .pill-nav { flex-wrap: nowrap; }
 
 /* ---------- Outage drills ---------- */
@@ -1594,3 +1594,34 @@ html { background: var(--bg); }
 .pal-none { color: var(--muted); cursor: default; }
 .pal-foot { display: flex; gap: 16px; padding: 8px 16px; border-top: 1px solid var(--line); font-size: .78rem; color: var(--muted); }
 .gl-group dd.focus { max-width: none; }
+
+/* Cards in a grid: footers line up at the bottom of every card, whatever the text length. */
+.ch-card { display: flex; flex-direction: column; gap: 8px; }
+.ch-card .ch-foot { margin-top: auto; padding-top: 6px; flex-wrap: nowrap; }
+.ch-card .ch-foot .ch-go { margin-left: auto; }
+.ch-card > p { margin: 0; }
+.iv-card .bar { margin-top: 10px; }
+.pill-nav a[data-nav='glossary'] { --nav-h: 300; }
+/* Placeholder while interview data loads */
+.iv-loading { display: grid; gap: 12px; margin-top: 8px; }
+.iv-loading .sk { height: 74px; border-radius: 14px; background: linear-gradient(90deg, var(--panel) 0%, color-mix(in srgb, var(--line) 60%, var(--panel)) 50%, var(--panel) 100%); background-size: 200% 100%; animation: sk 1.2s linear infinite; border: 1px solid var(--line); }
+@keyframes sk { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .iv-loading .sk { animation: none; } }
+
+/* Glossary: term cards in a grid, lesson link pinned to the bottom of each card. */
+.gl-group { background: none; border: 0; padding: 0; margin-top: 26px; }
+.gl-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.gl-head span { font-size: 1.6rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gl-head small { color: var(--muted); font-weight: 500; font-size: .85rem; }
+.gl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.gl-card { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); scroll-margin-top: 140px; transition: border-color .15s, transform .15s; }
+.gl-card:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.gl-card h3 { margin: 0; font-size: 1.02rem; }
+.gl-card p { margin: 0; color: var(--muted); line-height: 1.55; font-size: .94rem; }
+.gl-card .gl-see { margin: auto 0 0; padding-top: 8px; display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; max-width: 100%; font-size: .82rem; font-weight: 600; text-decoration: none; color: var(--accent); }
+.gl-card .gl-see span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-card .gl-see:hover span { text-decoration: underline; }
+.gl-card .gl-see .ico { flex: none; width: 20px; height: 20px; padding: 4px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 12%, transparent); box-sizing: border-box; }
+.gl-card.focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.gl-tools { padding: 12px 0; border-bottom: 1px solid transparent; }
+@media (min-width: 761px) and (max-width: 1420px) { .pill-nav { justify-content: center; } }

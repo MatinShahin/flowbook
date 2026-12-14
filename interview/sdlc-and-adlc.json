@@ -72,6 +72,77 @@
    ]
   },
   {
+   "id": "sl-phases",
+   "level": "junior",
+   "q": "What are the main phases of the software development lifecycle?",
+   "a": [
+    "Planning, requirements, design, implementation, testing, deployment and maintenance. Each phase produces something the next one uses.",
+    "In agile teams these phases repeat in short cycles rather than once, but the activities are still there."
+   ],
+   "covers": [
+    "Lists the phases",
+    "Notes agile repeats them in cycles"
+   ],
+   "lessons": [
+    "sdlc-phases"
+   ],
+   "sources": [
+    {
+     "title": "Systems development life cycle",
+     "url": "https://en.wikipedia.org/wiki/Systems_development_life_cycle",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "sl-unit-integration",
+   "level": "junior",
+   "q": "What is the difference between unit and integration tests?",
+   "a": [
+    "Unit tests check a small piece of code in isolation, run fast and pinpoint failures. Integration tests check that several parts work together, such as code with a real database.",
+    "You need many unit tests and fewer integration tests, plus a small number of end-to-end tests for key user journeys."
+   ],
+   "covers": [
+    "Defines both",
+    "Explains speed and scope",
+    "Relates them to the testing pyramid"
+   ],
+   "lessons": [
+    "testing-pyramid"
+   ],
+   "sources": [
+    {
+     "title": "Unit testing",
+     "url": "https://en.wikipedia.org/wiki/Unit_testing",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "sl-definition-done",
+   "level": "junior",
+   "q": "What is a definition of done?",
+   "a": [
+    "It is a shared checklist that every work item must meet before it counts as finished, such as code reviewed, tests passing, documentation updated and deployed to staging.",
+    "It prevents hidden unfinished work and makes progress reports honest."
+   ],
+   "covers": [
+    "Defines the shared checklist",
+    "Gives examples",
+    "Explains why it matters"
+   ],
+   "lessons": [
+    "agile-sprint"
+   ],
+   "sources": [
+    {
+     "title": "The Scrum Guide",
+     "url": "https://scrumguides.org/scrum-guide.html",
+     "publisher": "Scrum Guides"
+    }
+   ]
+  },
+  {
    "id": "sl-adr",
    "level": "mid",
    "q": "Why write architecture decision records?",
@@ -142,6 +213,104 @@
    ]
   },
   {
+   "id": "sl-tech-debt",
+   "level": "mid",
+   "q": "How do you manage technical debt?",
+   "a": [
+    "Make it visible: record debt items with their cost to the team, such as slower changes or frequent bugs. Prioritise by impact on current and planned work.",
+    "Reserve regular capacity for it, fix debt in areas you are already changing and explain its business cost to product owners in terms they care about."
+   ],
+   "covers": [
+    "Records debt with its cost",
+    "Prioritises by impact",
+    "Reserves capacity",
+    "Explains business cost"
+   ],
+   "lessons": [
+    "software-design-architecture"
+   ],
+   "sources": [
+    {
+     "title": "TechnicalDebt",
+     "url": "https://martinfowler.com/bliki/TechnicalDebt.html",
+     "publisher": "martinfowler.com"
+    }
+   ]
+  },
+  {
+   "id": "sl-framing",
+   "level": "mid",
+   "q": "How do you frame a problem before building an AI agent?",
+   "a": [
+    "Describe the task, who does it today, how long it takes and what a good result looks like. Collect real examples and decide what the agent may do alone and what needs approval.",
+    "Define measurable success and failure, list the tools and data needed and check if a simpler solution such as a fixed workflow would work."
+   ],
+   "covers": [
+    "Describes the task and current process",
+    "Collects examples and sets autonomy limits",
+    "Defines success",
+    "Considers simpler options"
+   ],
+   "lessons": [
+    "adlc-problem-framing"
+   ],
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "sl-cognitive",
+   "level": "mid",
+   "q": "What are the parts of an agent's cognitive architecture?",
+   "a": [
+    "A model for reasoning, a set of tools for acting, memory for short and long-term information, a planner or loop that decides the next step and guardrails that limit actions.",
+    "Designing the agent means choosing how these parts work together, for example how much planning happens up front and what is stored between sessions."
+   ],
+   "covers": [
+    "Lists model, tools, memory, loop and guardrails",
+    "Explains design choices between them"
+   ],
+   "lessons": [
+    "agent-cognitive-architecture"
+   ],
+   "sources": [
+    {
+     "title": "Cognitive Architectures for Language Agents",
+     "url": "https://arxiv.org/abs/2309.02427",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "sl-design-review",
+   "level": "mid",
+   "q": "What should a design review check?",
+   "a": [
+    "That the design solves the stated problem, meets requirements such as performance and security, and handles failure cases. Reviewers check alternatives considered and the reasons for the choice.",
+    "It should also check operability: monitoring, deployment, migration and cost. Record decisions and open questions."
+   ],
+   "covers": [
+    "Checks requirements and failure handling",
+    "Looks at alternatives",
+    "Covers operability and cost",
+    "Records decisions"
+   ],
+   "lessons": [
+    "software-design-architecture"
+   ],
+   "sources": [
+    {
+     "title": "Design review",
+     "url": "https://en.wikipedia.org/wiki/Design_review",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "sl-agentops",
    "level": "senior",
    "q": "An agent's success rate dropped quietly over three weeks. How should the team have caught it, and how do they fix it now?",
@@ -190,6 +359,84 @@
      "title": "DORA research",
      "url": "https://dora.dev/research/",
      "publisher": "DORA"
+    }
+   ]
+  },
+  {
+   "id": "sl-agent-testing",
+   "level": "senior",
+   "q": "How do you test an AI agent before release?",
+   "a": [
+    "Build a set of realistic tasks with known good outcomes, run the agent several times on each and measure success rate, cost and time. Include edge cases and adversarial inputs.",
+    "Test tools with mocks for speed and in a sandbox for realism, check that approvals and limits work and run the full set again after every change to prompts, tools or models."
+   ],
+   "covers": [
+    "Uses realistic task sets",
+    "Runs multiple trials",
+    "Includes adversarial cases",
+    "Tests guardrails and reruns on change"
+   ],
+   "lessons": [
+    "agent-development-lifecycle",
+    "agent-evaluation"
+   ],
+   "sources": [
+    {
+     "title": "Demystifying evals for AI agents",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "sl-release-train",
+   "level": "senior",
+   "q": "How do you move a team from monthly releases to daily ones?",
+   "a": [
+    "Automate the path: tests that run on every change, automated deployments and quick rollback. Make changes small and use feature flags to separate deployment from release.",
+    "Improve monitoring so problems are found fast, and reduce manual approval steps by replacing them with automated checks. Measure lead time and change failure rate to track progress."
+   ],
+   "covers": [
+    "Automates testing and deployment",
+    "Uses small changes and flags",
+    "Improves monitoring",
+    "Tracks DORA metrics"
+   ],
+   "lessons": [
+    "sdlc-phases",
+    "ci-cd-pipeline"
+   ],
+   "sources": [
+    {
+     "title": "DORA research",
+     "url": "https://dora.dev/",
+     "publisher": "DORA"
+    }
+   ]
+  },
+  {
+   "id": "sl-requirements-ai",
+   "level": "senior",
+   "q": "How are requirements different for an AI feature?",
+   "a": [
+    "Behaviour is probabilistic, so requirements state target rates on an evaluation set, such as 95 percent correct extraction, plus limits on harmful errors, rather than exact outputs.",
+    "They also cover data sources, what the system must refuse, cost and latency budgets and human review rules. The evaluation set becomes part of the specification."
+   ],
+   "covers": [
+    "Uses target rates instead of exact outputs",
+    "Defines harmful error limits",
+    "Covers data, refusals and budgets",
+    "Treats evals as specification"
+   ],
+   "lessons": [
+    "requirements-engineering",
+    "sdlc-vs-adlc"
+   ],
+   "sources": [
+    {
+     "title": "Define your success criteria",
+     "url": "https://docs.claude.com/en/docs/test-and-evaluate/define-success",
+     "publisher": "Anthropic"
     }
    ]
   }

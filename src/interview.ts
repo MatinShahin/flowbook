@@ -257,8 +257,15 @@ async function renderMock(root: HTMLElement, slug: string) {
   return stop;
 }
 
+function loadingPage(root: HTMLElement) {
+  root.replaceChildren(page(
+    h('header', { class: 'page-hero compact' }, h('div', { class: 'eyebrow-sm' }, 'Interview prep'), h('h1', {}, 'Loading interview questions')),
+    h('div', { class: 'iv-loading', role: 'status', 'aria-label': 'Loading' }, ...Array.from({ length: 6 }, () => h('div', { class: 'sk' })))));
+}
+
 export function renderInterview(root: HTMLElement, slug?: string, sub?: string): () => void {
   let cleanup = () => {};
+  loadingPage(root);
   if (!slug) void renderHub(root);
   else if (sub === 'mock') void renderMock(root, slug).then((c) => { cleanup = c; });
   else void renderField(root, slug, sub);

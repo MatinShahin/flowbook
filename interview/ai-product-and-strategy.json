@@ -76,6 +76,78 @@
    ]
   },
   {
+   "id": "ap-feasibility",
+   "level": "junior",
+   "q": "How do you check whether a task is a good fit for AI before building?",
+   "a": [
+    "Try the task by hand with a strong model on 20 to 50 real examples. If results are already close to useful, the idea is promising.",
+    "Also check whether errors are tolerable or easy to catch, whether data is available and allowed, and whether the value justifies the cost per use."
+   ],
+   "covers": [
+    "Tests with real examples first",
+    "Checks error tolerance",
+    "Checks data and cost"
+   ],
+   "lessons": [
+    "ai-use-case-selection"
+   ],
+   "sources": [
+    {
+     "title": "Define your success criteria",
+     "url": "https://docs.claude.com/en/docs/test-and-evaluate/define-success",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "ap-feedback",
+   "level": "junior",
+   "q": "How do you collect useful feedback on an AI feature?",
+   "a": [
+    "Make feedback easy in the moment, such as thumbs up or down with an optional reason, and record implicit signals such as whether the user copied, edited or discarded the output.",
+    "Review samples regularly with the team and turn frequent failures into evaluation cases. Tell users when their feedback led to a change."
+   ],
+   "covers": [
+    "Uses explicit and implicit signals",
+    "Reviews samples",
+    "Feeds failures into evals"
+   ],
+   "lessons": [
+    "ai-product-metrics"
+   ],
+   "sources": [
+    {
+     "title": "Customer feedback",
+     "url": "https://en.wikipedia.org/wiki/Customer_feedback",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ap-pricing",
+   "level": "junior",
+   "q": "What pricing models exist for AI features?",
+   "a": [
+    "Common models are included in the existing plan, an add-on per seat, usage-based pricing by tasks or credits, and outcome-based pricing such as per resolved ticket.",
+    "Choose by how variable your costs are and how customers measure value. Usage or outcome pricing protects margins when costs vary a lot."
+   ],
+   "covers": [
+    "Lists bundled, seat, usage and outcome models",
+    "Relates choice to cost variability",
+    "Relates to customer value"
+   ],
+   "lessons": [
+    "ai-unit-economics"
+   ],
+   "sources": [
+    {
+     "title": "Pricing strategies",
+     "url": "https://en.wikipedia.org/wiki/Pricing_strategies",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "ap-buy-build",
    "level": "mid",
    "q": "Should we build our own meeting-summary feature or buy a tool?",
@@ -149,6 +221,105 @@
    ]
   },
   {
+   "id": "ap-roadmap",
+   "level": "mid",
+   "q": "How do you plan a roadmap when model capabilities change every few months?",
+   "a": [
+    "Plan around customer problems and outcomes, not specific models. Build an evaluation set and a model-agnostic architecture so you can test and adopt better models quickly.",
+    "Keep shorter planning cycles, revisit ideas that failed before because new models may now make them work, and avoid heavy investment in workarounds that the next model may remove."
+   ],
+   "covers": [
+    "Plans around problems",
+    "Uses evals and model-agnostic design",
+    "Revisits old ideas",
+    "Avoids fragile workarounds"
+   ],
+   "lessons": [
+    "ai-use-case-selection",
+    "build-buy-partner"
+   ],
+   "sources": [
+    {
+     "title": "Technology roadmap",
+     "url": "https://en.wikipedia.org/wiki/Technology_roadmap",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ap-latency-ux",
+   "level": "mid",
+   "q": "Your AI feature takes 15 seconds to respond. How do you improve the experience?",
+   "a": [
+    "Stream the response so users see progress immediately, show what the system is doing, and let them keep working while it runs.",
+    "Reduce the actual time with smaller models for simple steps, caching, shorter prompts and parallel calls. For long tasks, notify users when results are ready."
+   ],
+   "covers": [
+    "Streams and shows progress",
+    "Lets users continue",
+    "Reduces real latency",
+    "Uses notifications for long work"
+   ],
+   "lessons": [
+    "ai-ux-patterns"
+   ],
+   "sources": [
+    {
+     "title": "Response time (technology)",
+     "url": "https://en.wikipedia.org/wiki/Response_time_(technology)",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ap-trust-errors",
+   "level": "mid",
+   "q": "How should an AI product handle its own mistakes?",
+   "a": [
+    "Design for mistakes: make outputs easy to check, show sources, let users edit before anything is sent and make undo simple.",
+    "Show uncertainty when it matters, let users report errors in one click and use those reports to improve the system."
+   ],
+   "covers": [
+    "Makes outputs checkable",
+    "Allows editing and undo",
+    "Shows uncertainty and collects reports"
+   ],
+   "lessons": [
+    "ai-ux-patterns",
+    "hallucination-grounding"
+   ],
+   "sources": [
+    {
+     "title": "Guidelines for Human-AI Interaction",
+     "url": "https://www.microsoft.com/en-us/research/project/guidelines-for-human-ai-interaction/",
+     "publisher": "Microsoft Research"
+    }
+   ]
+  },
+  {
+   "id": "ap-moat",
+   "level": "mid",
+   "q": "If everyone can use the same models, what makes an AI product defensible?",
+   "a": [
+    "Proprietary data and feedback loops, deep integration into customer workflows, distribution and trust, and domain expertise in evaluation and design.",
+    "The model is rarely the moat. The product around it, the data it learns from and the switching cost of the workflow matter more."
+   ],
+   "covers": [
+    "Names data, workflow integration and distribution",
+    "Explains the model is not the moat"
+   ],
+   "lessons": [
+    "build-buy-partner"
+   ],
+   "sources": [
+    {
+     "title": "Economic moat",
+     "url": "https://en.wikipedia.org/wiki/Economic_moat",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "ap-launch",
    "level": "senior",
    "q": "What must be true before launching an AI feature used in hiring decisions?",
@@ -199,6 +370,83 @@
      "title": "Microsoft Cloud Adoption Framework: AI",
      "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/scenarios/ai/",
      "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "ap-responsible",
+   "level": "senior",
+   "q": "How do you decide whether an AI feature is ready to launch?",
+   "a": [
+    "Check against the success criteria on a representative evaluation set, including edge cases and groups of users. Complete a risk review for safety, privacy, fairness and abuse.",
+    "Have monitoring, a feedback path, a rollback plan and support ready. Launch to a limited group first and expand when real-world results match the evaluation."
+   ],
+   "covers": [
+    "Meets success criteria on representative evals",
+    "Completes a risk review",
+    "Prepares monitoring and rollback",
+    "Launches gradually"
+   ],
+   "lessons": [
+    "responsible-ai-launch",
+    "eval-gates"
+   ],
+   "sources": [
+    {
+     "title": "AI Risk Management Framework",
+     "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+     "publisher": "NIST"
+    }
+   ]
+  },
+  {
+   "id": "ap-portfolio",
+   "level": "senior",
+   "q": "You have 30 AI ideas and budget for 5. How do you choose?",
+   "a": [
+    "Score each idea on value, feasibility shown by a quick test, risk, data readiness and strategic fit. Include a few quick wins and one or two bigger bets.",
+    "Prefer ideas with clear owners and measurable outcomes, and set checkpoints to stop projects that do not show progress so budget moves to better ones."
+   ],
+   "covers": [
+    "Scores on value, feasibility and risk",
+    "Balances quick wins and bets",
+    "Requires owners and metrics",
+    "Uses stop checkpoints"
+   ],
+   "lessons": [
+    "ai-use-case-selection"
+   ],
+   "sources": [
+    {
+     "title": "Project portfolio management",
+     "url": "https://en.wikipedia.org/wiki/Project_portfolio_management",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ap-agent-product",
+   "level": "senior",
+   "q": "What is different about building an agent product compared with a chat feature?",
+   "a": [
+    "Agents take actions, so reliability over many steps, permissions and recovery from errors matter more than single answer quality. Users must understand what the agent will do and stay in control.",
+    "Measure task success rather than message quality, design approval points for risky steps, and price for variable cost per task."
+   ],
+   "covers": [
+    "Focuses on multi-step reliability",
+    "Covers permissions and control",
+    "Measures task success",
+    "Plans approvals and pricing"
+   ],
+   "lessons": [
+    "ai-ux-patterns",
+    "ai-product-metrics"
+   ],
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "publisher": "Anthropic"
     }
    ]
   }

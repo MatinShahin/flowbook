@@ -6,7 +6,8 @@ const P: Record<string, string> = {
   // navigation and chrome
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   book: '<path d="M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12"/><path d="M9 7h6"/>',
-  blueprint: '<path d="M4 4v16h16z"/><path d="M8 12v4h4"/>',
+  blueprint: '<rect x="3" y="3.5" width="7" height="6" rx="1.5"/><rect x="14" y="3.5" width="7" height="6" rx="1.5"/><rect x="14" y="14.5" width="7" height="6" rx="1.5"/><path d="M10 6.5h4"/><path d="M6.5 9.5v6a2 2 0 0 0 2 2H14"/>',
+  glossary: '<path d="M3.5 18 7.5 6l4 12"/><path d="M5 14h5"/><path d="M14.5 8h6M14.5 12h6M14.5 16h6"/>',
   target: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" ${F}/>`,
   award: '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.3 7 21l5-2.8 5 2.8-1.5-7.7"/>',
   wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2l-5.8 5.8a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.3-.3-2.4z"/>',

@@ -27,15 +27,15 @@ export function renderGlossary(root: HTMLElement, focus?: string): () => void {
     for (const t of shown) { const L = letterOf(t.term); if (!groups.has(L)) groups.set(L, []); groups.get(L)!.push(t); }
     letters.replaceChildren(...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((L) =>
       h('button', { class: 'gl-letter', disabled: !groups.has(L), 'aria-label': `Terms starting with ${L}`, onclick: () => document.getElementById(`gl-${L}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, L)));
-    list.replaceChildren(...[...groups.entries()].map(([L, ts]) => h('section', { class: 'gl-group', id: `gl-${L}`, 'aria-label': L },
-      h('h2', { class: 'gl-head' }, L),
-      h('dl', {}, ...ts.flatMap((t) => {
+    list.replaceChildren(...[...groups.entries()].map(([L, ts]) => h('section', { class: 'gl-group', id: `gl-${L}`, 'aria-label': `Terms starting with ${L}` },
+      h('h2', { class: 'gl-head' }, h('span', {}, L), h('small', {}, `${ts.length} ${ts.length === 1 ? 'term' : 'terms'}`)),
+      h('div', { class: 'gl-grid' }, ...ts.map((t) => {
         const lesson = getLessonMeta(t.lesson);
         const id = termSlug(t.term);
-        return [
-          h('dt', { id: `term-${id}`, class: id === focus ? 'focus' : '' }, t.term),
-          h('dd', { class: id === focus ? 'focus' : '' }, t.def, lesson ? h('a', { class: 'gl-see', href: `#/l/${lesson.id}/1` }, icon('play', 13), `See it in: ${lesson.title}`) : null),
-        ];
+        return h('article', { class: `gl-card${id === focus ? ' focus' : ''}`, id: `term-${id}` },
+          h('h3', {}, t.term),
+          h('p', {}, t.def),
+          lesson ? h('a', { class: 'gl-see', href: `#/l/${lesson.id}/1` }, icon('play', 12), h('span', {}, lesson.title)) : null);
       })))));
     empty.hidden = shown.length > 0;
   };

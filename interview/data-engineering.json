@@ -71,6 +71,80 @@
    ]
   },
   {
+   "id": "de-partition",
+   "level": "junior",
+   "q": "Why partition a large table, and how do you choose the column?",
+   "a": [
+    "Partitioning splits data into folders or segments by a column such as date, so queries that filter on it read only the relevant parts. This saves time and cost.",
+    "Pick a column used in most filters with a moderate number of values. Too many tiny partitions hurt performance, so avoid high-cardinality columns such as user ID."
+   ],
+   "covers": [
+    "Explains partition pruning",
+    "Chooses common filter columns",
+    "Avoids too many small partitions"
+   ],
+   "lessons": [
+    "lakehouse-table-formats"
+   ],
+   "sources": [
+    {
+     "title": "Partition (database)",
+     "url": "https://en.wikipedia.org/wiki/Partition_(database)",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "de-batch-stream",
+   "level": "junior",
+   "q": "When do you choose batch processing over streaming?",
+   "a": [
+    "Batch processing handles data in scheduled chunks and is simpler, cheaper and easier to rerun. It fits daily reports and most analytics.",
+    "Streaming processes events continuously and fits cases where minutes matter, such as fraud detection or live dashboards. Choose it only when the business needs the freshness."
+   ],
+   "covers": [
+    "Describes both modes",
+    "Matches batch to most analytics",
+    "Matches streaming to urgent use cases"
+   ],
+   "lessons": [
+    "batch-vs-stream",
+    "streaming-pipelines"
+   ],
+   "sources": [
+    {
+     "title": "Stream processing",
+     "url": "https://en.wikipedia.org/wiki/Stream_processing",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "de-orchestration",
+   "level": "junior",
+   "q": "What does an orchestrator such as Airflow do?",
+   "a": [
+    "It runs pipelines defined as DAGs of tasks with dependencies, schedules them, retries failures, records history and alerts on problems.",
+    "It should coordinate work rather than process large data itself. Keep tasks idempotent so reruns and backfills are safe."
+   ],
+   "covers": [
+    "Defines DAGs and scheduling",
+    "Mentions retries and history",
+    "Keeps heavy work outside",
+    "Requires idempotent tasks"
+   ],
+   "lessons": [
+    "orchestration-dags"
+   ],
+   "sources": [
+    {
+     "title": "Apache Airflow documentation",
+     "url": "https://airflow.apache.org/docs/",
+     "publisher": "Apache Airflow"
+    }
+   ]
+  },
+  {
    "id": "de-cdc",
    "level": "mid",
    "q": "How would you keep a warehouse table in sync with a production database within minutes?",
@@ -143,6 +217,102 @@
    ]
   },
   {
+   "id": "de-dbt",
+   "level": "mid",
+   "q": "What does dbt add to SQL transformations?",
+   "a": [
+    "dbt organises SQL models as files with dependencies, builds them in the right order and supports incremental models. It adds tests such as unique and not null, and generates documentation and lineage.",
+    "This brings software practices like version control, code review and CI to analytics work."
+   ],
+   "covers": [
+    "Explains models and dependencies",
+    "Mentions tests and documentation",
+    "Brings software practices"
+   ],
+   "lessons": [
+    "dbt-transformations"
+   ],
+   "sources": [
+    {
+     "title": "What is dbt?",
+     "url": "https://docs.getdbt.com/docs/introduction",
+     "publisher": "dbt Labs"
+    }
+   ]
+  },
+  {
+   "id": "de-contracts",
+   "level": "mid",
+   "q": "What is a data contract?",
+   "a": [
+    "A data contract is an agreement between a data producer and its consumers about schema, meaning, quality and freshness of a dataset.",
+    "It is enforced in code: schema checks in CI for producers, and validation at ingestion. Breaking changes need a new version and notice, so downstream reports do not break silently."
+   ],
+   "covers": [
+    "Defines the agreement",
+    "Enforces it in code",
+    "Handles breaking changes with versions"
+   ],
+   "lessons": [
+    "data-quality-contracts"
+   ],
+   "sources": [
+    {
+     "title": "Data contracts",
+     "url": "https://datacontract.com/",
+     "publisher": "datacontract.com"
+    }
+   ]
+  },
+  {
+   "id": "de-small-files",
+   "level": "mid",
+   "q": "Queries on a data lake table became slow over months. What might be wrong?",
+   "a": [
+    "Common causes are many small files from streaming or frequent writes, missing partition pruning, and stale statistics. Each small file adds overhead.",
+    "Compact files regularly, cluster or sort data on common filter columns, clean old snapshots and check query plans to see what is read."
+   ],
+   "covers": [
+    "Names small files",
+    "Mentions pruning and statistics",
+    "Proposes compaction and clustering"
+   ],
+   "lessons": [
+    "lakehouse-table-formats"
+   ],
+   "sources": [
+    {
+     "title": "Delta Lake optimizations",
+     "url": "https://docs.delta.io/latest/optimizations-oss.html",
+     "publisher": "Delta Lake"
+    }
+   ]
+  },
+  {
+   "id": "de-governance",
+   "level": "mid",
+   "q": "What does a data catalog give an organisation?",
+   "a": [
+    "A catalog lists datasets with owners, descriptions, schemas, lineage and quality status, so people can find trusted data and understand where it comes from.",
+    "It also supports governance: classifying sensitive data, controlling access and showing the impact of a change through lineage."
+   ],
+   "covers": [
+    "Lists discovery features",
+    "Mentions lineage",
+    "Supports classification and access control"
+   ],
+   "lessons": [
+    "data-governance-catalog"
+   ],
+   "sources": [
+    {
+     "title": "Data catalog",
+     "url": "https://en.wikipedia.org/wiki/Data_catalog",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "de-streaming",
    "level": "senior",
    "q": "Design a pipeline that shows campaign clicks per minute with correct late data.",
@@ -191,6 +361,83 @@
      "title": "Delta Lake documentation",
      "url": "https://docs.delta.io/latest/index.html",
      "publisher": "Delta Lake"
+    }
+   ]
+  },
+  {
+   "id": "de-exactly-once-stream",
+   "level": "senior",
+   "q": "How do you get correct results from a streaming pipeline despite retries and failures?",
+   "a": [
+    "Use checkpointing so state and input position are saved together, and write output idempotently or transactionally, so a replay after a failure does not double count.",
+    "Use event time with watermarks for late data, and deduplicate with event IDs. Test by killing jobs mid-run and comparing results with a batch recomputation."
+   ],
+   "covers": [
+    "Uses checkpoints",
+    "Writes idempotently or transactionally",
+    "Handles late data and duplicates",
+    "Tests with failure injection"
+   ],
+   "lessons": [
+    "streaming-pipelines",
+    "delivery-guarantees"
+   ],
+   "sources": [
+    {
+     "title": "Structured Streaming programming guide",
+     "url": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html",
+     "publisher": "Apache Spark"
+    }
+   ]
+  },
+  {
+   "id": "de-backfill",
+   "level": "senior",
+   "q": "A bug corrupted six months of a fact table. How do you fix it?",
+   "a": [
+    "Fix the code first and add a test that would have caught the bug. Then backfill partition by partition into a separate table, validate counts and totals against sources and switch over atomically.",
+    "Tell data users what changed, and rerun downstream models and reports in dependency order. Idempotent, partitioned pipelines make this much easier."
+   ],
+   "covers": [
+    "Fixes and tests first",
+    "Backfills into a separate table and validates",
+    "Switches atomically",
+    "Communicates and reruns downstream"
+   ],
+   "lessons": [
+    "data-pipeline-anatomy",
+    "orchestration-dags"
+   ],
+   "sources": [
+    {
+     "title": "Data validation",
+     "url": "https://en.wikipedia.org/wiki/Data_validation",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "de-modeling",
+   "level": "senior",
+   "q": "Design a data model for subscription revenue analytics.",
+   "a": [
+    "Use a fact table at the grain of subscription events, such as start, upgrade, downgrade and cancel, plus a monthly snapshot fact for recurring revenue. Dimensions include customer, plan, date and region.",
+    "Keep plan and customer history with slowly changing dimensions, define metrics such as MRR and churn once in a semantic layer and reconcile totals with billing."
+   ],
+   "covers": [
+    "Chooses the grain carefully",
+    "Combines event and snapshot facts",
+    "Keeps history",
+    "Defines metrics once and reconciles"
+   ],
+   "lessons": [
+    "dimensional-modeling"
+   ],
+   "sources": [
+    {
+     "title": "Fact table",
+     "url": "https://en.wikipedia.org/wiki/Fact_table",
+     "publisher": "Wikipedia"
     }
    ]
   }

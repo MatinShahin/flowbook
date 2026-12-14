@@ -77,6 +77,80 @@
    ]
   },
   {
+   "id": "qs-hallucination",
+   "level": "junior",
+   "q": "What is a hallucination, and why do models produce them?",
+   "a": [
+    "A hallucination is a fluent answer that is not supported by the facts or by the provided sources. Models generate likely text, and when they lack knowledge they can still produce something that sounds plausible.",
+    "Grounding answers in retrieved sources, allowing the model to say it does not know, asking for citations and checking them all reduce the risk."
+   ],
+   "covers": [
+    "Defines it as unsupported but fluent output",
+    "Explains likelihood based generation",
+    "Lists grounding, abstention and citations"
+   ],
+   "lessons": [
+    "hallucination-grounding"
+   ],
+   "sources": [
+    {
+     "title": "Hallucination (artificial intelligence)",
+     "url": "https://en.wikipedia.org/wiki/Hallucination_(artificial_intelligence)",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "qs-pii",
+   "level": "junior",
+   "q": "How do you keep personal data out of prompts and logs?",
+   "a": [
+    "Detect and redact personal data before it reaches the model or the logs, using pattern matching for structured fields and a named entity model for names and addresses. Replace values with placeholders that can be restored after the response if needed.",
+    "Limit log retention, restrict who can read logs and test the redaction with real-looking samples, since missed formats are common."
+   ],
+   "covers": [
+    "Redacts before the model and logs",
+    "Combines patterns and entity models",
+    "Uses reversible placeholders",
+    "Limits retention and tests coverage"
+   ],
+   "lessons": [
+    "pii-redaction"
+   ],
+   "sources": [
+    {
+     "title": "Personal data",
+     "url": "https://en.wikipedia.org/wiki/Personal_data",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "qs-jailbreak",
+   "level": "junior",
+   "q": "What is a jailbreak, and how is it different from prompt injection?",
+   "a": [
+    "A jailbreak is when a user tries to make the model break its own safety rules, for example through role play or tricky wording. Prompt injection is when untrusted content, often from a third party, tries to change what the application tells the model to do.",
+    "Jailbreak defences focus on the model and input and output filters; injection defences focus on separating data from instructions and limiting what tools can do."
+   ],
+   "covers": [
+    "Defines jailbreak as bypassing model rules",
+    "Defines injection as hijacking app instructions",
+    "Contrasts their defences"
+   ],
+   "lessons": [
+    "jailbreak-defense",
+    "prompt-injection"
+   ],
+   "sources": [
+    {
+     "title": "LLM Prompt Injection Prevention Cheat Sheet",
+     "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
+     "publisher": "OWASP"
+    }
+   ]
+  },
+  {
    "id": "qs-passk",
    "level": "mid",
    "q": "An agent succeeds 80% of the time per attempt. Is that good enough for a customer-facing task?",
@@ -153,6 +227,107 @@
    ]
   },
   {
+   "id": "qs-human-eval",
+   "level": "mid",
+   "q": "How do you run a reliable human evaluation of model answers?",
+   "a": [
+    "Write a clear rubric with examples for each score, train raters on it and measure agreement between raters. Hide which model produced each answer and randomise order.",
+    "Use pairwise comparison when absolute scores are noisy, sample real traffic rather than easy cases, and keep a small gold set to check rater quality over time."
+   ],
+   "covers": [
+    "Uses a rubric and measures agreement",
+    "Blinds and randomises",
+    "Considers pairwise comparison",
+    "Uses real samples and gold checks"
+   ],
+   "lessons": [
+    "human-evaluation"
+   ],
+   "sources": [
+    {
+     "title": "Inter-rater reliability",
+     "url": "https://en.wikipedia.org/wiki/Inter-rater_reliability",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "qs-observability",
+   "level": "mid",
+   "q": "What should you log and monitor for an LLM application in production?",
+   "a": [
+    "Log each request with prompt version, model, retrieved documents, tool calls, output, latency, token counts and user feedback, with personal data redacted. Trace multi-step flows so you can see which step failed.",
+    "Monitor cost, latency, error rate, refusal rate and sampled quality scores from a judge, and alert on sudden changes. Let engineers replay a logged request to debug it."
+   ],
+   "covers": [
+    "Logs prompts, versions, context and tools",
+    "Traces multi-step flows",
+    "Monitors cost, latency and quality",
+    "Supports replay for debugging"
+   ],
+   "lessons": [
+    "llm-observability"
+   ],
+   "sources": [
+    {
+     "title": "OpenTelemetry semantic conventions for generative AI",
+     "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+     "publisher": "OpenTelemetry"
+    }
+   ]
+  },
+  {
+   "id": "qs-eval-gate",
+   "level": "mid",
+   "q": "What is an evaluation gate in a release pipeline?",
+   "a": [
+    "It is an automatic check that runs a fixed evaluation set against a candidate prompt or model and blocks release if scores fall below set thresholds or below the current version.",
+    "Good gates include safety tests as well as quality tests, use enough examples to separate real changes from noise and report which cases regressed so engineers can fix them."
+   ],
+   "covers": [
+    "Describes thresholds that block release",
+    "Includes safety and quality tests",
+    "Handles noise with sample size",
+    "Reports regressed cases"
+   ],
+   "lessons": [
+    "eval-gates",
+    "prompt-regression-testing"
+   ],
+   "sources": [
+    {
+     "title": "Define your success criteria",
+     "url": "https://docs.claude.com/en/docs/test-and-evaluate/define-success",
+     "publisher": "Anthropic"
+    }
+   ]
+  },
+  {
+   "id": "qs-supply-chain",
+   "level": "mid",
+   "q": "What supply chain risks come with downloading open model weights?",
+   "a": [
+    "Weight files can contain executable code in unsafe formats such as pickle, models can carry hidden backdoors, and a model could be a renamed copy with a different licence.",
+    "Use safe formats such as safetensors, pull from verified publishers, check hashes and signatures, scan files, record each model in an inventory with its licence and test behaviour before use."
+   ],
+   "covers": [
+    "Names unsafe formats and backdoors",
+    "Uses safetensors and hashes",
+    "Keeps an inventory with licences",
+    "Tests before deployment"
+   ],
+   "lessons": [
+    "model-supply-chain"
+   ],
+   "sources": [
+    {
+     "title": "OWASP Top 10 for LLM Applications",
+     "url": "https://genai.owasp.org/llm-top-10/",
+     "publisher": "OWASP"
+    }
+   ]
+  },
+  {
    "id": "qs-governance",
    "level": "senior",
    "q": "Your company has 40 AI use cases and the EU AI Act applies. Where do you start?",
@@ -207,6 +382,82 @@
      "title": "Microsoft AI Red Team",
      "url": "https://learn.microsoft.com/en-us/security/ai-red-team/",
      "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "qs-risk-mgmt",
+   "level": "senior",
+   "q": "How would you build an AI risk management process for a company?",
+   "a": [
+    "Keep an inventory of AI systems, classify each by impact, and assess risks such as harm to users, bias, privacy, security and reliability. Assign an owner to each system.",
+    "Match controls to the risk level: evaluations, human oversight, documentation and monitoring. Review systems before launch and on a schedule, record incidents, and align the process with a framework such as the NIST AI RMF or ISO/IEC 42001."
+   ],
+   "covers": [
+    "Starts with an inventory and risk tiers",
+    "Assigns owners",
+    "Scales controls to risk",
+    "Aligns with NIST AI RMF or ISO 42001"
+   ],
+   "lessons": [
+    "ai-risk-management",
+    "ai-governance-frameworks"
+   ],
+   "sources": [
+    {
+     "title": "AI Risk Management Framework",
+     "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+     "publisher": "NIST"
+    }
+   ]
+  },
+  {
+   "id": "qs-indirect-design",
+   "level": "senior",
+   "q": "A browsing assistant summarises any web page for users. How do you defend against indirect prompt injection?",
+   "a": [
+    "Assume every page may contain hidden instructions. Mark page text clearly as untrusted data, give the summariser no tools or secrets it does not need, and never let page content trigger actions such as sending data.",
+    "Filter outputs for links or data that could leak information, run a classifier on retrieved content, and test with a library of known injection pages. Limiting what the model can do matters more than trying to spot every attack."
+   ],
+   "covers": [
+    "Treats page content as untrusted data",
+    "Removes unneeded tools and secrets",
+    "Blocks data leaks in output",
+    "Prioritises limiting capability"
+   ],
+   "lessons": [
+    "indirect-prompt-injection"
+   ],
+   "sources": [
+    {
+     "title": "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection",
+     "url": "https://arxiv.org/abs/2302.12173",
+     "publisher": "arXiv"
+    }
+   ]
+  },
+  {
+   "id": "qs-residency",
+   "level": "senior",
+   "q": "A European client needs data to stay in the EU. What does that mean for an AI system?",
+   "a": [
+    "Every place data goes must be in the EU: the model endpoint, vector store, logs, backups, monitoring and any support access. Check where the provider processes and stores data, including abuse monitoring and caching.",
+    "Use regional deployments, contracts with data processing terms, encryption with customer-managed keys where needed and a data flow map you can show to auditors."
+   ],
+   "covers": [
+    "Covers all stores, not only the model",
+    "Checks provider processing locations",
+    "Uses regional deployments and contracts",
+    "Keeps a data flow map"
+   ],
+   "lessons": [
+    "ai-privacy-data-residency"
+   ],
+   "sources": [
+    {
+     "title": "General Data Protection Regulation",
+     "url": "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation",
+     "publisher": "Wikipedia"
     }
    ]
   }

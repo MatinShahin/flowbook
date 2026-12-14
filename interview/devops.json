@@ -79,6 +79,80 @@
    ]
   },
   {
+   "id": "dv-git-flow",
+   "level": "junior",
+   "q": "What branching strategy would you recommend for a team that deploys daily?",
+   "a": [
+    "Trunk-based development: short-lived branches merged into main at least daily, with automated tests and code review on each pull request.",
+    "Unfinished work hides behind feature flags rather than long branches. This avoids painful merges and keeps main always ready to release."
+   ],
+   "covers": [
+    "Recommends trunk-based development",
+    "Keeps branches short",
+    "Uses feature flags for unfinished work"
+   ],
+   "lessons": [
+    "git-branching",
+    "feature-flags"
+   ],
+   "sources": [
+    {
+     "title": "Trunk Based Development",
+     "url": "https://trunkbaseddevelopment.com/",
+     "publisher": "trunkbaseddevelopment.com"
+    }
+   ]
+  },
+  {
+   "id": "dv-docker-layers",
+   "level": "junior",
+   "q": "How do you make Docker images smaller and faster to build?",
+   "a": [
+    "Order the Dockerfile so rarely changed steps such as installing dependencies come before copying source code, which lets the build cache reuse layers.",
+    "Use multi-stage builds to keep compilers out of the final image, pick a slim base image, add a .dockerignore file and run as a non-root user."
+   ],
+   "covers": [
+    "Orders layers for caching",
+    "Uses multi-stage builds",
+    "Picks slim bases and dockerignore",
+    "Runs as non-root"
+   ],
+   "lessons": [
+    "docker-image-layers"
+   ],
+   "sources": [
+    {
+     "title": "Docker build best practices",
+     "url": "https://docs.docker.com/build/building/best-practices/",
+     "publisher": "Docker"
+    }
+   ]
+  },
+  {
+   "id": "dv-blue-green",
+   "level": "junior",
+   "q": "What is a blue-green deployment?",
+   "a": [
+    "You run two identical environments. Blue serves users while green gets the new version. After testing green, you switch traffic to it, and blue stays ready for an instant rollback.",
+    "It needs double capacity during the switch and careful handling of database changes, which must work with both versions."
+   ],
+   "covers": [
+    "Describes two environments and a switch",
+    "Explains instant rollback",
+    "Notes capacity and database compatibility"
+   ],
+   "lessons": [
+    "blue-green-deployment"
+   ],
+   "sources": [
+    {
+     "title": "BlueGreenDeployment",
+     "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html",
+     "publisher": "martinfowler.com"
+    }
+   ]
+  },
+  {
    "id": "dv-terraform-state",
    "level": "mid",
    "q": "Why does Terraform state matter, and how should a team store it?",
@@ -153,6 +227,105 @@
    ]
   },
   {
+   "id": "dv-canary",
+   "level": "mid",
+   "q": "How do you run a canary release safely?",
+   "a": [
+    "Send a small share of traffic, such as 1 to 5 percent, to the new version and compare its error rate, latency and business metrics with the old version.",
+    "Increase traffic in steps only if metrics stay healthy, and roll back automatically if they do not. Make sure the canary gets representative traffic and enough of it to detect problems."
+   ],
+   "covers": [
+    "Starts with a small share",
+    "Compares metrics with the baseline",
+    "Automates promotion and rollback",
+    "Ensures representative traffic"
+   ],
+   "lessons": [
+    "canary-release"
+   ],
+   "sources": [
+    {
+     "title": "Release Engineering",
+     "url": "https://sre.google/sre-book/release-engineering/",
+     "publisher": "Google SRE"
+    }
+   ]
+  },
+  {
+   "id": "dv-gitops",
+   "level": "mid",
+   "q": "What is GitOps?",
+   "a": [
+    "Git holds the desired state of the system, such as Kubernetes manifests. An agent in the cluster, such as Argo CD or Flux, compares the live state with Git and reconciles any difference.",
+    "Changes happen through pull requests, which gives review, history and easy rollback. Manual changes in the cluster are reverted, which also detects drift."
+   ],
+   "covers": [
+    "Defines Git as the desired state",
+    "Explains the reconcile loop",
+    "Mentions review and drift correction"
+   ],
+   "lessons": [
+    "gitops-reconcile"
+   ],
+   "sources": [
+    {
+     "title": "OpenGitOps principles",
+     "url": "https://opengitops.dev/",
+     "publisher": "OpenGitOps"
+    }
+   ]
+  },
+  {
+   "id": "dv-observability",
+   "level": "mid",
+   "q": "What is the difference between metrics, logs and traces?",
+   "a": [
+    "Metrics are numbers over time, cheap to store and good for dashboards and alerts. Logs are detailed event records for investigating what happened.",
+    "Traces follow one request across services, showing where time is spent. Link them with shared IDs so you can move from an alert to the relevant trace and logs."
+   ],
+   "covers": [
+    "Defines all three",
+    "Gives a use for each",
+    "Links them with trace IDs"
+   ],
+   "lessons": [
+    "observability-traces"
+   ],
+   "sources": [
+    {
+     "title": "OpenTelemetry observability primer",
+     "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+     "publisher": "OpenTelemetry"
+    }
+   ]
+  },
+  {
+   "id": "dv-supply-chain",
+   "level": "mid",
+   "q": "How do you secure the software supply chain in CI/CD?",
+   "a": [
+    "Pin and scan dependencies, generate an SBOM for every build, and sign build artifacts so deployments only accept signed images.",
+    "Run builds in clean, isolated runners with least privilege tokens, protect the main branch and require review. Frameworks such as SLSA describe levels of build integrity to aim for."
+   ],
+   "covers": [
+    "Scans dependencies and produces SBOMs",
+    "Signs and verifies artifacts",
+    "Hardens runners and branches",
+    "Mentions SLSA"
+   ],
+   "lessons": [
+    "supply-chain-sbom",
+    "devsecops-gates"
+   ],
+   "sources": [
+    {
+     "title": "SLSA specification",
+     "url": "https://slsa.dev/",
+     "publisher": "OpenSSF"
+    }
+   ]
+  },
+  {
    "id": "dv-incident",
    "level": "senior",
    "q": "You are incident commander for a major outage. What do you do in the first 15 minutes?",
@@ -200,6 +373,80 @@
      "title": "CNCF Platforms White Paper",
      "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
      "publisher": "CNCF"
+    }
+   ]
+  },
+  {
+   "id": "dv-chaos",
+   "level": "senior",
+   "q": "How do you introduce chaos engineering to a team?",
+   "a": [
+    "Start with a clear hypothesis about steady-state behaviour, such as checkout success staying above 99.5 percent when one instance dies. Run small experiments in staging first, then in production with a limited blast radius and a stop button.",
+    "Begin with simple failures such as killing instances or adding latency, review results like an incident and fix what you find. The goal is learning, not breaking things."
+   ],
+   "covers": [
+    "Defines a steady-state hypothesis",
+    "Limits blast radius",
+    "Starts simple and reviews results"
+   ],
+   "lessons": [
+    "chaos-engineering"
+   ],
+   "sources": [
+    {
+     "title": "Principles of Chaos Engineering",
+     "url": "https://principlesofchaos.org/",
+     "publisher": "principlesofchaos.org"
+    }
+   ]
+  },
+  {
+   "id": "dv-k8s-scheduling",
+   "level": "senior",
+   "q": "Pods stay Pending in Kubernetes. How do you investigate?",
+   "a": [
+    "Describe the pod and read the events. Common reasons are not enough CPU or memory for the requests, node selectors or affinity rules that no node matches, taints without tolerations, and unbound persistent volume claims.",
+    "Fix the cause: adjust requests, add nodes or let the cluster autoscaler add them, correct the rules or provision storage. Watch for quotas that block new pods too."
+   ],
+   "covers": [
+    "Reads pod events first",
+    "Lists resource, affinity, taint and volume causes",
+    "Mentions quotas and autoscaling"
+   ],
+   "lessons": [
+    "kubernetes-scheduling",
+    "kubernetes-fundamentals"
+   ],
+   "sources": [
+    {
+     "title": "Kubernetes scheduler",
+     "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/",
+     "publisher": "Kubernetes"
+    }
+   ]
+  },
+  {
+   "id": "dv-postmortem",
+   "level": "senior",
+   "q": "What makes a postmortem useful?",
+   "a": [
+    "It is blameless, focuses on how the system and process allowed the failure, and includes a clear timeline, impact, root causes and contributing factors.",
+    "Action items have owners and dates and address causes rather than symptoms. Share it widely and track completion, because unfinished actions lead to repeat incidents."
+   ],
+   "covers": [
+    "Keeps it blameless",
+    "Includes timeline, impact and causes",
+    "Assigns owned actions",
+    "Tracks completion"
+   ],
+   "lessons": [
+    "incident-management-postmortems"
+   ],
+   "sources": [
+    {
+     "title": "Postmortem Culture: Learning from Failure",
+     "url": "https://sre.google/sre-book/postmortem-culture/",
+     "publisher": "Google SRE"
     }
    ]
   }

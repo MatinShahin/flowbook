@@ -2,10 +2,22 @@
 
 All notable changes to Flowbook are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-14
+
+### Added
+- Interview prep now has 18 questions in every field, 342 in total, with a loading state while a field opens.
+- Glossary is in the main menu.
+
+### Changed
+- Glossary terms are shown as cards in a grid, each with its lesson link.
+- Interview and challenge cards keep their footer on one line at the same height.
+- New menu icons for Blueprint Lab and Glossary.
+- On screens narrower than 1420 pixels the menu moves to its own row so nothing is cut off.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added
-- **Interview prep**: 152 questions in 19 fields with written answers, a strong-answer checklist, sources, links to lessons, a level filter, "I know this" tracking and a timed mock interview with self-scoring that leads into the field's exam.
+- **Interview prep**: 342 questions in 19 fields with written answers, a strong-answer checklist, sources, links to lessons, a level filter, "I know this" tracking and a timed mock interview with self-scoring that leads into the field's exam.
 - **Glossary** of 257 terms, searchable with A to Z jumps, each linked to a lesson.
 - **Ctrl K search** across pages, lessons, glossary terms and interview questions.
 - Pre-rendered pages for interview prep (with FAQ structured data) and the glossary; the sitemap now lists 393 URLs.

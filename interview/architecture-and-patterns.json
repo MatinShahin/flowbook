@@ -76,6 +76,78 @@
    ]
   },
   {
+   "id": "ar-layered",
+   "level": "junior",
+   "q": "What is a layered architecture, and what is its main weakness?",
+   "a": [
+    "Code is split into layers such as presentation, business logic and data access, and each layer only calls the one below. It is easy to understand and suits many business apps.",
+    "The weakness is that business logic often leaks into other layers or depends on database details, and simple changes touch every layer. Keep the domain layer free of framework and database code to limit this."
+   ],
+   "covers": [
+    "Describes layers and call direction",
+    "Names logic leakage and coupling",
+    "Suggests a clean domain layer"
+   ],
+   "lessons": [
+    "monolith-layered-hexagonal"
+   ],
+   "sources": [
+    {
+     "title": "Multitier architecture",
+     "url": "https://en.wikipedia.org/wiki/Multitier_architecture",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "ar-gateway",
+   "level": "junior",
+   "q": "What does an API gateway do in a microservice system?",
+   "a": [
+    "It is the single entry point for clients. It routes requests to the right service and handles shared concerns such as authentication, rate limits, TLS and request logging.",
+    "This keeps services simpler and hides internal structure. Keep business logic out of the gateway, and make it highly available because every request passes through it."
+   ],
+   "covers": [
+    "Describes routing and shared concerns",
+    "Keeps business logic out",
+    "Notes it must be highly available"
+   ],
+   "lessons": [
+    "service-discovery-gateway"
+   ],
+   "sources": [
+    {
+     "title": "Pattern: API Gateway",
+     "url": "https://microservices.io/patterns/apigateway.html",
+     "publisher": "microservices.io"
+    }
+   ]
+  },
+  {
+   "id": "ar-backoff",
+   "level": "junior",
+   "q": "What is exponential backoff with jitter?",
+   "a": [
+    "After a failure, a client waits before retrying, and doubles the wait each time, such as 100, 200 and 400 milliseconds, up to a cap. Jitter adds randomness to each wait.",
+    "Without jitter, many clients that failed together retry together and hit the service in waves. Combine backoff with a retry limit and retry only errors that are safe to repeat."
+   ],
+   "covers": [
+    "Explains growing waits with a cap",
+    "Explains why jitter spreads retries",
+    "Limits retries to safe errors"
+   ],
+   "lessons": [
+    "retries-backoff-jitter"
+   ],
+   "sources": [
+    {
+     "title": "Exponential Backoff And Jitter",
+     "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
+     "publisher": "AWS Architecture Blog"
+    }
+   ]
+  },
+  {
    "id": "ar-saga",
    "level": "mid",
    "q": "How do you keep data consistent across services without distributed transactions?",
@@ -152,6 +224,104 @@
    ]
   },
   {
+   "id": "ar-discovery",
+   "level": "mid",
+   "q": "How do services find each other when instances come and go?",
+   "a": [
+    "A service registry keeps the current list of healthy instances. With client-side discovery the caller looks up the registry and chooses an instance; with server-side discovery a load balancer or the platform does it.",
+    "In Kubernetes, a Service and DNS name provide this automatically. Health checks remove failing instances, and caches of the registry must refresh quickly enough."
+   ],
+   "covers": [
+    "Explains the registry",
+    "Compares client and server side discovery",
+    "Mentions Kubernetes Services and health checks"
+   ],
+   "lessons": [
+    "service-discovery-gateway",
+    "k8s-services-ingress"
+   ],
+   "sources": [
+    {
+     "title": "Pattern: Server-side service discovery",
+     "url": "https://microservices.io/patterns/server-side-discovery.html",
+     "publisher": "microservices.io"
+    }
+   ]
+  },
+  {
+   "id": "ar-bff",
+   "level": "mid",
+   "q": "What is the backend for frontend pattern?",
+   "a": [
+    "Each client type, such as web and mobile, gets its own thin backend that shapes data exactly for that interface, combining calls to downstream services.",
+    "This keeps general services free of client-specific logic and lets frontend teams move faster. The risk is duplicated logic across BFFs, so keep them thin and owned by the frontend team."
+   ],
+   "covers": [
+    "Describes one backend per client type",
+    "Explains the benefit",
+    "Warns about duplication"
+   ],
+   "lessons": [
+    "bff-strangler-fig"
+   ],
+   "sources": [
+    {
+     "title": "Backends for Frontends pattern",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends",
+     "publisher": "Microsoft Learn"
+    }
+   ]
+  },
+  {
+   "id": "ar-idempotent-consumer",
+   "level": "mid",
+   "q": "Why must event consumers be idempotent?",
+   "a": [
+    "Most brokers deliver at least once, so the same event can arrive twice after a retry or a rebalance. If processing it twice charges a card twice or sends two emails, that is a bug.",
+    "Store processed event IDs, use natural keys and upserts, or check state before acting. Design the side effect so repeating it has no extra effect."
+   ],
+   "covers": [
+    "Explains at-least-once delivery",
+    "Gives duplicate side effect examples",
+    "Lists dedup techniques"
+   ],
+   "lessons": [
+    "event-driven-architecture",
+    "delivery-guarantees"
+   ],
+   "sources": [
+    {
+     "title": "Pattern: Idempotent Consumer",
+     "url": "https://microservices.io/patterns/communication-style/idempotent-consumer.html",
+     "publisher": "microservices.io"
+    }
+   ]
+  },
+  {
+   "id": "ar-cqrs",
+   "level": "mid",
+   "q": "When is CQRS worth the extra complexity?",
+   "a": [
+    "CQRS separates the model that handles writes from one or more models optimised for reads. It helps when read and write needs differ a lot, such as complex domain rules on write and many fast dashboards on read.",
+    "It brings eventual consistency between the two sides and more moving parts. For simple CRUD apps it is usually not worth it."
+   ],
+   "covers": [
+    "Explains separate read and write models",
+    "Names when it fits",
+    "Mentions eventual consistency and cost"
+   ],
+   "lessons": [
+    "cqrs-event-sourcing"
+   ],
+   "sources": [
+    {
+     "title": "CQRS",
+     "url": "https://martinfowler.com/bliki/CQRS.html",
+     "publisher": "martinfowler.com"
+    }
+   ]
+  },
+  {
    "id": "ar-strangler",
    "level": "senior",
    "q": "You must replace a 15-year-old billing system that the business depends on. How?",
@@ -198,6 +368,81 @@
      "title": "Hexagonal architecture (Alistair Cockburn)",
      "url": "https://alistair.cockburn.us/hexagonal-architecture/",
      "publisher": "Alistair Cockburn"
+    }
+   ]
+  },
+  {
+   "id": "ar-modular-monolith",
+   "level": "senior",
+   "q": "What is a modular monolith and why do teams choose it?",
+   "a": [
+    "It is one deployable application divided into modules with clear boundaries and their own data, which talk through defined interfaces rather than reaching into each other's tables.",
+    "Teams get most of the design benefits of microservices without network calls, distributed transactions or many pipelines. If a module later needs independent scaling, it can be extracted along an existing boundary."
+   ],
+   "covers": [
+    "Defines modules with strong boundaries",
+    "Compares costs with microservices",
+    "Explains later extraction"
+   ],
+   "lessons": [
+    "monolith-layered-hexagonal",
+    "microservices-fundamentals"
+   ],
+   "sources": [
+    {
+     "title": "MonolithFirst",
+     "url": "https://martinfowler.com/bliki/MonolithFirst.html",
+     "publisher": "martinfowler.com"
+    }
+   ]
+  },
+  {
+   "id": "ar-compliance",
+   "level": "senior",
+   "q": "How does HIPAA compliance change a system architecture?",
+   "a": [
+    "Protected health information must be encrypted in transit and at rest, accessed only by authorised roles and recorded in audit logs. Every vendor that handles it needs a business associate agreement.",
+    "Design minimises where PHI flows, separates it from analytics with de-identification, and adds backup and incident procedures. Compliance is shown with evidence, so automate logging and access reviews."
+   ],
+   "covers": [
+    "Covers encryption, access control and audit logs",
+    "Mentions business associate agreements",
+    "Minimises and de-identifies data",
+    "Automates evidence"
+   ],
+   "lessons": [
+    "hipaa-compliance-architecture"
+   ],
+   "sources": [
+    {
+     "title": "Summary of the HIPAA Security Rule",
+     "url": "https://www.hhs.gov/hipaa/for-professionals/security/laws-regulations/index.html",
+     "publisher": "HHS"
+    }
+   ]
+  },
+  {
+   "id": "ar-distributed-monolith",
+   "level": "senior",
+   "q": "How can you tell that microservices have become a distributed monolith?",
+   "a": [
+    "Signs include services that must be deployed together, long chains of synchronous calls for one request, shared databases and changes that need several teams to coordinate.",
+    "Fix it by redrawing boundaries around business capabilities, moving shared data to its owning service, using events instead of call chains and allowing each service to deploy on its own."
+   ],
+   "covers": [
+    "Lists coordinated deploys and shared databases",
+    "Mentions call chains",
+    "Proposes boundary and data ownership fixes"
+   ],
+   "lessons": [
+    "microservices-fundamentals",
+    "sync-vs-async-communication"
+   ],
+   "sources": [
+    {
+     "title": "Pattern: Microservice Architecture",
+     "url": "https://microservices.io/patterns/microservices.html",
+     "publisher": "microservices.io"
     }
    ]
   }

@@ -78,6 +78,79 @@
    ]
   },
   {
+   "id": "nw-dns",
+   "level": "junior",
+   "q": "How does DNS resolution work?",
+   "a": [
+    "The browser asks a recursive resolver, usually run by the ISP or a public service. If the resolver has no cached answer it asks a root server, then the top-level domain server, then the domain's authoritative server.",
+    "The answer is cached at each level for its time to live. That is why DNS changes take time to spread and why a lower TTL is set before a planned migration."
+   ],
+   "covers": [
+    "Names recursive resolver, root, TLD and authoritative servers",
+    "Explains caching and TTL",
+    "Mentions lowering TTL before changes"
+   ],
+   "lessons": [
+    "dns-resolution"
+   ],
+   "sources": [
+    {
+     "title": "Domain Name System",
+     "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "nw-cors",
+   "level": "junior",
+   "q": "What is CORS and why does a request fail with a CORS error?",
+   "a": [
+    "Browsers block a page from reading responses from another origin unless that server allows it with CORS headers. For some requests the browser first sends an OPTIONS preflight to ask permission.",
+    "A CORS error means the server did not return the right Access-Control headers for that origin, method or header. It is fixed on the server, and CORS is not a security control for server to server calls."
+   ],
+   "covers": [
+    "Explains same origin and CORS headers",
+    "Describes the preflight",
+    "Notes the fix is server side"
+   ],
+   "lessons": [
+    "cors-preflight"
+   ],
+   "sources": [
+    {
+     "title": "Cross-Origin Resource Sharing (CORS)",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS",
+     "publisher": "MDN"
+    }
+   ]
+  },
+  {
+   "id": "nw-rest",
+   "level": "junior",
+   "q": "What makes an API RESTful in practice?",
+   "a": [
+    "Resources are named with nouns in URLs, such as /orders/42, and HTTP methods express the action: GET reads, POST creates, PUT and PATCH update and DELETE removes. Responses use proper status codes.",
+    "Requests are stateless, so each one carries what the server needs, and GET responses can be cached. Consistent naming, pagination and error formats matter as much as the theory."
+   ],
+   "covers": [
+    "Uses nouns and HTTP methods",
+    "Uses correct status codes",
+    "Mentions statelessness and caching",
+    "Values consistency"
+   ],
+   "lessons": [
+    "rest-api-design"
+   ],
+   "sources": [
+    {
+     "title": "REST",
+     "url": "https://en.wikipedia.org/wiki/REST",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "nw-pagination",
    "level": "mid",
    "q": "Offset or cursor pagination for an activity feed API?",
@@ -153,6 +226,104 @@
    ]
   },
   {
+   "id": "nw-tls",
+   "level": "mid",
+   "q": "What happens during a TLS 1.3 handshake?",
+   "a": [
+    "The client sends supported cipher suites and a key share. The server picks the parameters, sends its key share and its certificate, and proves it owns the private key with a signature. Both sides derive the same session keys.",
+    "TLS 1.3 completes this in one round trip, removes old insecure options and always provides forward secrecy. Resumed sessions can even send data in the first flight, with replay risks."
+   ],
+   "covers": [
+    "Describes key shares and certificate proof",
+    "Mentions one round trip",
+    "Explains forward secrecy",
+    "Notes 0-RTT replay risk"
+   ],
+   "lessons": [
+    "tls-13-handshake"
+   ],
+   "sources": [
+    {
+     "title": "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3",
+     "url": "https://www.rfc-editor.org/rfc/rfc8446",
+     "publisher": "IETF"
+    }
+   ]
+  },
+  {
+   "id": "nw-http2-3",
+   "level": "mid",
+   "q": "What did HTTP/2 and HTTP/3 improve over HTTP/1.1?",
+   "a": [
+    "HTTP/2 multiplexes many requests over one TCP connection and compresses headers, removing the need for many parallel connections. But a single lost TCP packet still stalls every stream.",
+    "HTTP/3 runs over QUIC on UDP, so streams recover independently from loss, connections set up faster and survive network changes such as moving from Wi-Fi to mobile data."
+   ],
+   "covers": [
+    "Explains multiplexing and header compression",
+    "Names TCP head-of-line blocking",
+    "Explains QUIC benefits"
+   ],
+   "lessons": [
+    "http-versions",
+    "udp-ports-quic"
+   ],
+   "sources": [
+    {
+     "title": "RFC 9114: HTTP/3",
+     "url": "https://www.rfc-editor.org/rfc/rfc9114",
+     "publisher": "IETF"
+    }
+   ]
+  },
+  {
+   "id": "nw-caching-headers",
+   "level": "mid",
+   "q": "How do Cache-Control and ETag work together?",
+   "a": [
+    "Cache-Control tells browsers and CDNs how long they may reuse a response, for example max-age=600, and whether it is private or public.",
+    "When the cached copy expires, the client sends the ETag back in If-None-Match. If nothing changed, the server replies 304 Not Modified with no body, which saves bandwidth while keeping data fresh."
+   ],
+   "covers": [
+    "Explains freshness with Cache-Control",
+    "Describes revalidation with ETag",
+    "Mentions the 304 response"
+   ],
+   "lessons": [
+    "http-status-headers-caching"
+   ],
+   "sources": [
+    {
+     "title": "HTTP caching",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching",
+     "publisher": "MDN"
+    }
+   ]
+  },
+  {
+   "id": "nw-realtime",
+   "level": "mid",
+   "q": "Polling, server-sent events or WebSockets for live updates?",
+   "a": [
+    "Polling is simplest and works everywhere but wastes requests and adds delay. Server-sent events keep one HTTP connection open for server to client messages, which suits notifications and feeds.",
+    "WebSockets give full two-way communication for chat, games and collaborative editing, but need connection management, scaling and reconnect logic."
+   ],
+   "covers": [
+    "Describes the trade-offs of polling",
+    "Matches SSE to one-way updates",
+    "Matches WebSockets to two-way traffic"
+   ],
+   "lessons": [
+    "realtime-polling-websockets"
+   ],
+   "sources": [
+    {
+     "title": "Server-sent events",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events",
+     "publisher": "MDN"
+    }
+   ]
+  },
+  {
    "id": "nw-api-versioning",
    "level": "senior",
    "q": "How do you evolve a public API without breaking customers?",
@@ -199,6 +370,80 @@
     {
      "title": "OWASP API Security Top 10",
      "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+     "publisher": "OWASP"
+    }
+   ]
+  },
+  {
+   "id": "nw-graphql",
+   "level": "senior",
+   "q": "When does GraphQL make sense, and what problems does it bring?",
+   "a": [
+    "GraphQL lets clients ask for exactly the fields they need in one request, which helps when many different clients use the same data and REST would need many endpoints or round trips.",
+    "It brings harder caching, the risk of very expensive queries and the N+1 database query problem. Mitigate with query depth and cost limits, persisted queries, batching loaders and field-level authorisation."
+   ],
+   "covers": [
+    "Names flexible client queries as the benefit",
+    "Lists caching, cost and N+1 problems",
+    "Proposes limits, persisted queries and batching"
+   ],
+   "lessons": [
+    "graphql-vs-rest"
+   ],
+   "sources": [
+    {
+     "title": "GraphQL specification",
+     "url": "https://spec.graphql.org/",
+     "publisher": "GraphQL Foundation"
+    }
+   ]
+  },
+  {
+   "id": "nw-nat",
+   "level": "senior",
+   "q": "Why can two devices behind different home routers struggle to connect directly?",
+   "a": [
+    "Both devices use private addresses behind NAT, so neither has a public address the other can reach, and routers drop unsolicited incoming packets.",
+    "Peer-to-peer apps use a STUN server to learn their public address and port, try hole punching to open a path, and fall back to a TURN relay when strict NAT blocks it. This is the ICE process used by WebRTC."
+   ],
+   "covers": [
+    "Explains private addresses and NAT",
+    "Describes STUN and hole punching",
+    "Mentions TURN relays and ICE"
+   ],
+   "lessons": [
+    "nat-ip-routing"
+   ],
+   "sources": [
+    {
+     "title": "RFC 8445: Interactive Connectivity Establishment (ICE)",
+     "url": "https://www.rfc-editor.org/rfc/rfc8445",
+     "publisher": "IETF"
+    }
+   ]
+  },
+  {
+   "id": "nw-api-security",
+   "level": "senior",
+   "q": "What controls would you put on a public API?",
+   "a": [
+    "Authenticate every call with tokens or keys, and authorise every object access server side. Validate input with schemas, limit request sizes and apply rate limits per client.",
+    "Return minimal data, avoid detailed error messages, log and monitor for abuse, and use TLS everywhere. Check the API against the OWASP API Security Top 10 regularly."
+   ],
+   "covers": [
+    "Covers authentication and object-level authorisation",
+    "Validates input and sets limits",
+    "Minimises data and errors",
+    "Monitors and references OWASP API Top 10"
+   ],
+   "lessons": [
+    "api-security",
+    "token-bucket-rate-limit"
+   ],
+   "sources": [
+    {
+     "title": "OWASP API Security Top 10",
+     "url": "https://owasp.org/API-Security/",
      "publisher": "OWASP"
     }
    ]

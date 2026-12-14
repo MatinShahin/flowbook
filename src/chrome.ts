@@ -64,12 +64,13 @@ const NAV: [NavId, string, string][] = [
   ['learn', '#/', 'Learn'],
   ['stories', '#/track/Stories', 'Stories'],
   ['interview', '#/interview', 'Interview'],
+  ['glossary', '#/glossary', 'Glossary'],
   ['playground', '#/playground', 'Blueprint Lab'],
   ['test', '#/test', 'Practice'],
   ['certification', '#/certification', 'Credentials'],
   ['studio', '#/studio', 'Studio'],
 ];
-const NAV_ICON: Record<NavId, string> = { learn: 'compass', stories: 'book', playground: 'blueprint', certification: 'award', test: 'target', studio: 'wrench', interview: 'chat', glossary: 'book' };
+const NAV_ICON: Record<NavId, string> = { learn: 'compass', stories: 'book', playground: 'blueprint', certification: 'award', test: 'target', studio: 'wrench', interview: 'chat', glossary: 'glossary' };
 
 /** The site-wide top bar: logo, page links and the customise / theme buttons. */
 /** A "Skip to content" link: the first stop for keyboard users. Moves focus to the page's main heading. */
@@ -98,7 +99,7 @@ export function topBar(active: NavId) {
       h('button', { class: 'icon-btn', title: t('shortcuts'), 'aria-label': t('shortcuts'), onclick: () => openShortcuts() }, icon('keyboard')),
       customiseButton(),
       themeButton(),
-      h('a', { class: 'btn primary small feedback-btn', href: FEEDBACK_URL, target: '_blank', rel: 'noopener' }, icon('feedback', 16), h('span', { class: 'feedback-label' }, 'Share feedback'))));
+      h('a', { class: 'btn primary small feedback-btn', href: FEEDBACK_URL, target: '_blank', rel: 'noopener', 'aria-label': 'Share feedback (opens GitHub)', title: 'Share feedback' }, icon('feedback', 16), h('span', { class: 'feedback-label' }, 'Share feedback'))));
 }
 
 export function customiseButton() {

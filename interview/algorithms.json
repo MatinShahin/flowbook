@@ -77,6 +77,80 @@
    ]
   },
   {
+   "id": "al-binary-search",
+   "level": "junior",
+   "q": "When can you use binary search, and what is a common bug?",
+   "a": [
+    "Binary search needs a sorted array or any monotonic condition, so you can discard half of the remaining range at each step and finish in O(log n).",
+    "Common bugs are off-by-one errors in the loop bounds and infinite loops when the middle does not move. Decide clearly whether the range is inclusive or half open and test with arrays of size zero, one and two."
+   ],
+   "covers": [
+    "States the sorted or monotonic requirement",
+    "Gives O(log n)",
+    "Names boundary bugs and how to test"
+   ],
+   "lessons": [
+    "binary-search"
+   ],
+   "sources": [
+    {
+     "title": "Binary search",
+     "url": "https://en.wikipedia.org/wiki/Binary_search",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-stack-queue",
+   "level": "junior",
+   "q": "When would you use a stack versus a queue?",
+   "a": [
+    "A stack is last in, first out: use it for undo, parsing expressions, matching brackets and depth-first search. A queue is first in, first out: use it for scheduling and breadth-first search.",
+    "Both give O(1) push and pop with the right implementation, such as a dynamic array for a stack and a ring buffer for a queue."
+   ],
+   "covers": [
+    "Explains LIFO and FIFO",
+    "Gives use cases for each",
+    "Mentions O(1) implementations"
+   ],
+   "lessons": [
+    "stack-expressions",
+    "queues-ring-buffers"
+   ],
+   "sources": [
+    {
+     "title": "Stack (abstract data type)",
+     "url": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-sorting",
+   "level": "junior",
+   "q": "Compare merge sort and quick sort.",
+   "a": [
+    "Both average O(n log n). Merge sort always runs in O(n log n), is stable and suits linked lists and external sorting, but needs extra memory.",
+    "Quick sort sorts in place and is usually faster in practice, but its worst case is O(n squared) with bad pivots. Random pivots make that very unlikely."
+   ],
+   "covers": [
+    "Gives complexities",
+    "Mentions stability and memory",
+    "Explains quick sort worst case and random pivots"
+   ],
+   "lessons": [
+    "merge-sort",
+    "quick-sort"
+   ],
+   "sources": [
+    {
+     "title": "Sorting algorithm",
+     "url": "https://en.wikipedia.org/wiki/Sorting_algorithm",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "al-window",
    "level": "mid",
    "q": "Find the longest substring without repeating characters. Describe your approach.",
@@ -152,6 +226,105 @@
    ]
   },
   {
+   "id": "al-two-pointers",
+   "level": "mid",
+   "q": "Given a sorted array, find two numbers that add up to a target.",
+   "a": [
+    "Place one pointer at the start and one at the end. If the sum is too small, move the left pointer right; if too large, move the right pointer left; stop when it matches.",
+    "This runs in O(n) time and O(1) space because each step rules out one value. For an unsorted array, a hash set of seen values gives O(n) time with O(n) space."
+   ],
+   "covers": [
+    "Uses two pointers from both ends",
+    "Explains why each move is safe",
+    "Gives complexity and the hash set alternative"
+   ],
+   "lessons": [
+    "two-pointers",
+    "hash-table"
+   ],
+   "sources": [
+    {
+     "title": "Subset sum problem",
+     "url": "https://en.wikipedia.org/wiki/Subset_sum_problem",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-heap",
+   "level": "mid",
+   "q": "How do you find the k largest elements in a stream of a million numbers?",
+   "a": [
+    "Keep a min-heap of size k. For each number, push it if the heap has room, otherwise replace the smallest if the new number is larger.",
+    "This takes O(n log k) time and O(k) memory, much better than sorting everything when k is small. At the end the heap holds the k largest values."
+   ],
+   "covers": [
+    "Uses a min-heap of size k",
+    "Explains replacing the smallest",
+    "Gives O(n log k) time and O(k) space"
+   ],
+   "lessons": [
+    "heap-priority-queue"
+   ],
+   "sources": [
+    {
+     "title": "Heap (data structure)",
+     "url": "https://en.wikipedia.org/wiki/Heap_(data_structure)",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-topo",
+   "level": "mid",
+   "q": "How do you order tasks that depend on other tasks?",
+   "a": [
+    "Model tasks as a directed graph and run a topological sort. Kahn's algorithm repeatedly takes tasks with no remaining dependencies and removes their outgoing edges.",
+    "If tasks remain but none are free, there is a cycle and no valid order exists. This runs in O(V plus E) and is how build tools and schedulers order work."
+   ],
+   "covers": [
+    "Models a directed graph",
+    "Describes Kahn's algorithm",
+    "Detects cycles",
+    "Gives complexity"
+   ],
+   "lessons": [
+    "topological-sort"
+   ],
+   "sources": [
+    {
+     "title": "Topological sorting",
+     "url": "https://en.wikipedia.org/wiki/Topological_sorting",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-union-find",
+   "level": "mid",
+   "q": "What is union-find good for?",
+   "a": [
+    "Union-find tracks which items belong to the same group and merges groups quickly. With path compression and union by rank, each operation is almost constant time.",
+    "Use it to count connected components, detect cycles in an undirected graph and build a minimum spanning tree with Kruskal's algorithm."
+   ],
+   "covers": [
+    "Explains find and union",
+    "Mentions path compression and rank",
+    "Gives example uses"
+   ],
+   "lessons": [
+    "union-find",
+    "minimum-spanning-tree"
+   ],
+   "sources": [
+    {
+     "title": "Disjoint-set data structure",
+     "url": "https://en.wikipedia.org/wiki/Disjoint-set_data_structure",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
    "id": "al-dp",
    "level": "senior",
    "q": "How do you recognise and solve a dynamic programming problem?",
@@ -198,6 +371,83 @@
     {
      "title": "Greedy algorithm",
      "url": "https://en.wikipedia.org/wiki/Greedy_algorithm",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-trie",
+   "level": "senior",
+   "q": "Design autocomplete for a search box with 10 million phrases.",
+   "a": [
+    "A trie stores phrases by shared prefixes, so finding all completions of a prefix is fast. Store the top results at each node so a lookup does not need to scan the whole subtree.",
+    "Rank by popularity and freshness, build the trie offline and refresh it periodically, and shard by prefix if it does not fit on one machine. Cache the most common prefixes at the edge."
+   ],
+   "covers": [
+    "Uses a trie",
+    "Stores top results per node",
+    "Ranks and refreshes offline",
+    "Shards and caches"
+   ],
+   "lessons": [
+    "trie-autocomplete",
+    "design-search-autocomplete"
+   ],
+   "sources": [
+    {
+     "title": "Trie",
+     "url": "https://en.wikipedia.org/wiki/Trie",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-backtracking",
+   "level": "senior",
+   "q": "How do you approach a problem that asks for all valid combinations?",
+   "a": [
+    "Use backtracking: build a candidate step by step, check constraints at each step, and undo the last choice when the path cannot succeed.",
+    "Prune early so whole branches are skipped, order choices to fail fast and avoid duplicates by sorting and skipping equal values. The worst case is still exponential, so state the complexity honestly."
+   ],
+   "covers": [
+    "Describes choose, explore and undo",
+    "Prunes early",
+    "Handles duplicates",
+    "States exponential complexity"
+   ],
+   "lessons": [
+    "backtracking",
+    "recursion-call-stack"
+   ],
+   "sources": [
+    {
+     "title": "Backtracking",
+     "url": "https://en.wikipedia.org/wiki/Backtracking",
+     "publisher": "Wikipedia"
+    }
+   ]
+  },
+  {
+   "id": "al-segment",
+   "level": "senior",
+   "q": "You need range sums on an array that also receives updates. Which structure do you use?",
+   "a": [
+    "A prefix sum array answers range sums in O(1) but needs O(n) to update. A Fenwick tree or a segment tree supports both updates and range queries in O(log n).",
+    "A Fenwick tree is shorter to code and uses less memory; a segment tree is more flexible, supporting range minimum, maximum and lazy range updates."
+   ],
+   "covers": [
+    "Explains why prefix sums fail with updates",
+    "Gives O(log n) structures",
+    "Compares Fenwick and segment trees"
+   ],
+   "lessons": [
+    "segment-fenwick-trees",
+    "prefix-sums"
+   ],
+   "sources": [
+    {
+     "title": "Fenwick tree",
+     "url": "https://en.wikipedia.org/wiki/Fenwick_tree",
      "publisher": "Wikipedia"
     }
    ]
