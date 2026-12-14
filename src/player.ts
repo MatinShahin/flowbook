@@ -831,7 +831,7 @@ export function renderLesson(root: HTMLElement, lesson: Lesson, startStep: numbe
     }
     const pos = lessons.findIndex((l) => l.id === lesson.id);
     const next = !opts.draft && pos >= 0 ? lessons[pos + 1] : undefined;
-    upNext.replaceChildren(...(next ? [h('div', { class: 'callout-label' }, icon('next', 15), 'Coming up'), h('p', {}, 'Next lesson: ', h('a', { href: `#/l/${next.id}` }, h('strong', {}, next.title)), ` — ${next.summary}`)] : []));
+    upNext.replaceChildren(...(next ? [h('div', { class: 'callout-label' }, icon('next', 15), 'Coming up'), h('p', {}, 'Next lesson: ', h('a', { href: `#/l/${next.id}` }, h('strong', {}, next.title)), `. ${next.summary}`)] : []));
     upNext.hidden = !next;
     const items = lesson.takeaways?.length
       ? lesson.takeaways

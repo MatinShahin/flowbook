@@ -14,6 +14,8 @@ All notable changes to Flowbook are listed here. The format follows [Keep a Chan
 - Practice arena: selected paths show a check mark instead of solid blue.
 - Credentials and Blueprint Lab: cards and panels line up with no empty gaps; the Studio editor fills its column.
 - Every page starts its header at the same height.
+- Section headings use gradient lettering with a short accent rule.
+- Prose no longer uses dashes as separators: the next-lesson line, empty exam scores and challenge stars read naturally.
 
 ## [1.1.1] - 2026-12-14
 

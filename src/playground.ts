@@ -353,7 +353,7 @@ export function renderPlayground(root: HTMLElement, view?: string, challengeId?:
           g.passed[i] ? null : h('button', { class: 'hint-btn', title: 'Show a hint', 'aria-label': 'Show a hint', onclick: () => { openHints.has(i) ? openHints.delete(i) : openHints.add(i); drawBrief(); } }, icon('bulb', 16)));
         return li;
       })),
-      h('div', { class: 'brief-stars' }, h('span', { class: 'stars', 'aria-label': `${g.stars} of 3 stars right now` }, '★'.repeat(g.stars), h('i', {}, '★'.repeat(3 - g.stars))), h('small', {}, `${g.passed.filter(Boolean).length}/${challenge.reqs.length} requirements · best ${'★'.repeat(best) || '—'}`)),
+      h('div', { class: 'brief-stars' }, h('span', { class: 'stars', 'aria-label': `${g.stars} of 3 stars right now` }, '★'.repeat(g.stars), h('i', {}, '★'.repeat(3 - g.stars))), h('small', {}, `${g.passed.filter(Boolean).length}/${challenge.reqs.length} requirements · best ${'★'.repeat(best) || 'none yet'}`)),
       h('div', { class: 'brief-actions' },
         h('button', { class: 'btn primary small', 'data-submit': '', onclick: submit }, icon('check', 16), 'Submit design'),
         h('button', { class: 'btn small ghost', onclick: () => { design = challengeStart(challenge); openHints.clear(); lastResult = null; changed(); } }, icon('replay', 16), 'Start over')),

@@ -263,7 +263,7 @@ export function renderHome(root: HTMLElement, all: Lesson[], initialTrack?: stri
             h('div', { class: 'continue-text' },
               h('div', { class: 'eyebrow-sm' }, continueLesson ? 'Continue where you left off' : 'Your progress'),
               h('div', { class: 'continue-title' }, continueLesson ? continueLesson.title : `${doneCount} lessons completed`),
-              h('div', { class: 'continue-meta' }, `${num(doneCount)} lessons done · best exam ${best ? `${best}%` : '—'} · ${num(certs)} certificate${certs === 1 ? '' : 's'}`)),
+              h('div', { class: 'continue-meta' }, `${num(doneCount)} lessons done · best exam ${best ? `${best}%` : 'none yet'} · ${num(certs)} certificate${certs === 1 ? '' : 's'}`)),
             continueLesson ? h('a', { class: 'btn primary', href: `#/l/${continueLesson.id}/${(progress[continueLesson.id]?.step ?? 0) + 1}` }, 'Resume') : h('a', { class: 'btn primary', href: '#/test' }, 'Take an exam'))
         : null,
       h('div', { class: 'home-row' }, journeySlot, dailyCard),
