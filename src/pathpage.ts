@@ -40,7 +40,9 @@ export function renderPath(root: HTMLElement, track: string): () => void {
   const ring = h('div', { class: 'pp-ring', style: `--p:${pct}`, role: 'img', 'aria-label': `${pct}% complete` }, h('span', {}, `${pct}%`));
 
   const hero = h('header', { class: 'pp-hero', style: `--h:${hue}` },
-    h('nav', { class: 'pp-crumbs', 'aria-label': 'Breadcrumb' }, h('a', { href: '#/' }, 'Learn'), h('span', { 'aria-hidden': 'true' }, '/'), h('span', {}, 'Learning paths'), h('span', { 'aria-hidden': 'true' }, '/'), h('span', { 'aria-current': 'page' }, p.track)),
+    h('div', { class: 'pp-top' },
+      h('a', { class: 'pp-back', href: '#/', onclick: () => { try { sessionStorage.setItem('flowbook:back-to', 'paths'); } catch { /* ignore */ } } }, icon('back', 16), 'All paths'),
+    h('nav', { class: 'pp-crumbs', 'aria-label': 'Breadcrumb' }, h('a', { href: '#/' }, 'Learn'), h('span', { 'aria-hidden': 'true' }, '/'), h('span', {}, 'Learning paths'), h('span', { 'aria-hidden': 'true' }, '/'), h('span', { 'aria-current': 'page' }, p.track))),
     h('div', { class: 'pp-hero-main' },
       h('span', { class: 'pp-emoji', 'aria-hidden': 'true' }, TRACK_EMOJI[p.track] ?? '📘'),
       h('div', { class: 'pp-hero-text' },

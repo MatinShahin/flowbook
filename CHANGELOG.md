@@ -2,6 +2,12 @@
 
 All notable changes to Flowbook are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.3] - 2026-12-14
+
+### Changed
+- All lessons: each path section has its own colour, emoji, lesson count and a link to its outline; module numbers and card edges use the path colour.
+- Path pages have an "All paths" button that returns to the path cards on the home page.
+
 ## [1.1.2] - 2026-12-14
 
 ### Added

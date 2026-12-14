@@ -2,7 +2,7 @@ import { h } from './dom';
 import type { LessonMeta as Lesson } from './types';
 import { loadSceneText } from './lessons';
 import { getProgress, getAllProgress } from './store';
-import { APP_NAME, BRAND, TRACK_ICONS, TRACK_EMOJI } from './config';
+import { APP_NAME, BRAND, TRACK_EMOJI } from './config';
 import { paths } from './lessons';
 import { t, num } from './i18n';
 import { brandMark, topBar, siteFooter } from './chrome';
@@ -123,7 +123,12 @@ export function renderHome(root: HTMLElement, all: Lesson[], initialTrack?: stri
       const items = all.filter(hit);
       if (!items.length) continue;
       const path = paths.find((p) => p.track === tr);
-      const sec = h('section', { class: 'track' }, h('h2', { class: 'track-head' }, h('span', { class: 'track-ico' }, icon(TRACK_ICONS[tr] ?? 'layers', 18)), tr));
+      const pi = paths.findIndex((x) => x.track === tr);
+      const hue = Math.round((Math.max(0, pi) * 360) / Math.max(1, paths.length) + 200) % 360;
+      const sec = h('section', { class: 'track', style: `--h:${hue}` },
+        h('div', { class: 'track-bar-head' },
+          h('h2', { class: 'track-head' }, h('span', { class: 'track-ico', 'aria-hidden': 'true' }, TRACK_EMOJI[tr] ?? '📘'), h('span', { class: 'track-name' }, tr)),
+          h('a', { class: 'track-open', href: `#/path/${encodeURIComponent(tr)}` }, `${items.length} lesson${items.length === 1 ? '' : 's'} · Path outline`, icon('chevron', 14))));
       for (const m of path?.modules ?? [{ n: 1, title: '', lessons: items }]) {
         const ls = m.lessons.filter(hit);
         if (!ls.length) continue;
@@ -282,5 +287,10 @@ export function renderHome(root: HTMLElement, all: Lesson[], initialTrack?: stri
   renderChips();
   renderGrid();
   if (initialTrack) requestAnimationFrame(() => lessonsSection.scrollIntoView({ block: 'start' }));
+  else {
+    let back: string | null = null;
+    try { back = sessionStorage.getItem('flowbook:back-to'); sessionStorage.removeItem('flowbook:back-to'); } catch { /* storage blocked */ }
+    if (back) requestAnimationFrame(() => (root.querySelector(back === 'lessons' ? '#lessons' : '.pick-topic') as HTMLElement | null)?.scrollIntoView({ block: 'start' }));
+  }
   return () => hero.stop();
 }
