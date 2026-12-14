@@ -15,6 +15,7 @@ const pages = {
   about: () => import('./about'),
   interview: () => import('./interview'),
   glossary: () => import('./glossary'),
+  path: () => import('./pathpage'),
 };
 
 const app = document.getElementById('app')!;
@@ -152,6 +153,12 @@ async function route() {
       return;
     }
     location.replace('#/studio');
+    return;
+  }
+  if (parts[0] === 'path' && parts[1]) {
+    const { renderPath } = await pages.path();
+    if (stale()) return;
+    cleanup = renderPath(app, decodeURIComponent(parts[1]));
     return;
   }
   if (parts[0] === 'track' && parts[1]) {

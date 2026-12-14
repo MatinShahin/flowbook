@@ -189,9 +189,17 @@ test.describe('Home extras', () => {
     await expect(page.locator('.hero-caption .live-text')).not.toBeEmpty();
     const tracks = [...new Set(allLessons.map((l) => l.track))];
     await expect(page.locator('.track-tile')).toHaveCount(tracks.length);
-    await page.locator('.track-tile[data-track="Algorithms"]').click();
+    await page.locator('.fchip', { hasText: 'Algorithms' }).click();
     await expect(page.locator('.all-lessons .track h2')).toHaveCount(1);
     await expect(page.locator('.all-lessons a.card')).toHaveCount(allLessons.filter((l) => l.track === 'Algorithms').length);
+    await expect(page.locator('.filter-note a')).toHaveAttribute('href', '#/path/Algorithms');
+    await page.locator('.track-tile[data-track="Algorithms"]').click();
+    await expect(page).toHaveURL(/#\/path\/Algorithms$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Algorithms');
+    await expect(page.locator('.pp-lesson')).toHaveCount(allLessons.filter((l) => l.track === 'Algorithms').length);
+    await expect(page.locator('.pp-module').first()).toContainText('Module 1');
+    await page.locator('.pp-lesson').first().click();
+    await expect(page.locator('.lesson')).toBeVisible();
     expect(errors).toEqual([]);
   });
 

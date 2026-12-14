@@ -14,6 +14,7 @@ const PAGES: [string, string][] = [
   ['interview prep', '/#/interview'],
   ['interview field', '/#/interview/cybersecurity/cy-pki'],
   ['glossary', '/#/glossary'],
+  ['learning path', '/#/path/System%20Design'],
   ['outage drill', '/#/playground/outage/cache-stampede'],
   ['lesson with data card', '/#/l/lora-fine-tuning/4'],
   ['studio', '/#/studio'],

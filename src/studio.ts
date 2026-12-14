@@ -205,7 +205,8 @@ export function renderStudio(root: HTMLElement): () => void {
     issues.append(...errors.map((m) => h('li', { class: 'error' }, m)), ...warnings.map((m) => h('li', { class: 'warning' }, m)));
     btnPlay.classList.toggle('disabled', errors.length > 0);
     btnPlay.setAttribute('aria-disabled', String(errors.length > 0));
-    stats.textContent = `${lesson.nodes?.length ?? 0} nodes · ${lesson.edges?.length ?? 0} edges · ${lesson.steps?.length ?? 0} scenes · ${lesson.quiz?.length ?? 0} quiz questions`;
+    const pl = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    stats.textContent = `${pl(lesson.nodes?.length ?? 0, 'node')} · ${pl(lesson.edges?.length ?? 0, 'edge')} · ${pl(lesson.steps?.length ?? 0, 'scene')} · ${pl(lesson.quiz?.length ?? 0, 'quiz question')}`;
     preview.replaceChildren(drawStaticDiagram(lesson, { grid: true }));
   }
 

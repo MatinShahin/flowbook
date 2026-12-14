@@ -2,6 +2,19 @@
 
 All notable changes to Flowbook are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-14
+
+### Added
+- Every learning path has its own page: overview, progress ring, modules on a timeline with every lesson and its status, and links to the exam, interview questions and practice. Path cards on the home page open it.
+
+### Changed
+- The lesson filter shows each path with its icon and lesson count, and links to the path outline.
+- On wide screens the header uses a wider frame, so the logo and buttons sit evenly at the edges.
+- The topic ticker moves slowly enough to read.
+- Practice arena: selected paths show a check mark instead of solid blue.
+- Credentials and Blueprint Lab: cards and panels line up with no empty gaps; the Studio editor fills its column.
+- Every page starts its header at the same height.
+
 ## [1.1.1] - 2026-12-14
 
 ### Added

@@ -100,7 +100,7 @@ export function renderExam(root: HTMLElement, preset?: ExamPreset): () => void {
   function setup() {
     stopTimers();
     const available = () => pool.filter((p) => settings.tracks.includes(p.track)).length;
-    const chips = h('div', { class: 'chips' });
+    const chips = h('div', { class: 'chips pick-chips' });
     const countRow = h('div', { class: 'seg' });
     const modeRow = h('div', { class: 'seg' });
     const startBtn = h('button', { class: 'btn primary big exam-start', onclick: () => run(settings) });

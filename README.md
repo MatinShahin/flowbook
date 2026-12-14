@@ -45,6 +45,7 @@ Machine Learning · LLM Foundations · AI Agents · Advanced AI · AI Quality an
 
 ### Learning
 
+- Every learning path has its own page with its modules in order, each lesson and your progress, and links to the path's exam and interview questions.
 - Lessons are grouped into stages (the setup, under the hood, live run, pitfalls, wrap-up) so you always know where you are.
 - Some lessons can be replayed with a different design choice, such as round robin against least connections, or an outbox against a dual write.
 - Narration uses the voices on your device and a pronunciation dictionary for terms like OAuth, k8s and p99. Lessons can also ship recorded audio.

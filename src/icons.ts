@@ -7,6 +7,7 @@ const P: Record<string, string> = {
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   book: '<path d="M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12"/><path d="M9 7h6"/>',
   blueprint: '<rect x="3" y="3.5" width="7" height="6" rx="1.5"/><rect x="14" y="3.5" width="7" height="6" rx="1.5"/><rect x="14" y="14.5" width="7" height="6" rx="1.5"/><path d="M10 6.5h4"/><path d="M6.5 9.5v6a2 2 0 0 0 2 2H14"/>',
+  chevron: '<path d="m9 6 6 6-6 6"/>',
   glossary: '<path d="M3.5 18 7.5 6l4 12"/><path d="M5 14h5"/><path d="M14.5 8h6M14.5 12h6M14.5 16h6"/>',
   target: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" ${F}/>`,
   award: '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.3 7 21l5-2.8 5 2.8-1.5-7.7"/>',

@@ -1,7 +1,7 @@
 {
   "name": "flowbook",
   "private": true,
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Open-source animated, narrated system diagrams. Lessons are JSON files anyone can contribute.",
   "license": "MIT",
   "author": "Matin Shahin",

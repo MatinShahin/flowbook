@@ -72,7 +72,8 @@ export function renderHome(root: HTMLElement, all: Lesson[], initialTrack?: stri
   let activeTrack = initialTrack && tracks.includes(initialTrack) ? initialTrack : 'All';
 
   const search = h('input', { type: 'search', class: 'search', placeholder: t('searchPh'), 'aria-label': t('searchPh') });
-  const chips = h('div', { class: 'chips' });
+  const chips = h('div', { class: 'chips fchips', role: 'group', 'aria-label': 'Filter by learning path' });
+  const filterNote = h('p', { class: 'filter-note', 'aria-live': 'polite' });
   const grid = h('div', { class: 'tracks' });
   const sceneHits = h('section', { class: 'scene-hits', hidden: true });
   const lessonsSection = h('section', { class: 'all-lessons', id: 'lessons' });
@@ -100,8 +101,17 @@ export function renderHome(root: HTMLElement, all: Lesson[], initialTrack?: stri
   }
 
   function renderChips() {
+    const count = (tr: string) => (tr === 'All' ? all.length : all.filter((l) => l.track === tr).length);
     chips.replaceChildren(...['All', ...tracks].map((tr) =>
-      h('button', { class: `chip${tr === activeTrack ? ' on' : ''}`, 'aria-pressed': String(tr === activeTrack), onclick: () => setTrack(tr) }, tr === 'All' ? t('all') : tr)));
+      h('button', { class: `chip fchip${tr === activeTrack ? ' on' : ''}`, 'aria-pressed': String(tr === activeTrack), onclick: () => setTrack(tr) },
+        h('span', { class: 'fchip-ico', 'aria-hidden': 'true' }, tr === 'All' ? '✨' : TRACK_EMOJI[tr] ?? '📘'),
+        h('span', { class: 'fchip-name' }, tr === 'All' ? 'All paths' : tr),
+        h('span', { class: 'fchip-n' }, String(count(tr))))));
+    filterNote.replaceChildren(
+      activeTrack === 'All'
+        ? h('span', {}, `${num(all.length)} lessons in ${tracks.length} paths. Pick a path to focus, or search by topic.`)
+        : h('span', {}, `${num(count(activeTrack))} lessons in ${activeTrack}.`),
+      ...(activeTrack !== 'All' ? [h('a', { href: `#/path/${encodeURIComponent(activeTrack)}` }, 'Open the path outline', icon('chevron', 14))] : []));
   }
 
   function renderGrid() {
@@ -160,11 +170,14 @@ export function renderHome(root: HTMLElement, all: Lesson[], initialTrack?: stri
   });
 
   // topic ticker: two rows drifting in opposite directions
-  const tags = [...new Set(all.flatMap((l) => l.tags ?? []))].filter((x) => x.length < 22);
+  const freq = new Map<string, number>();
+  for (const t of all.flatMap((l) => l.tags ?? [])) if (t.length < 22) freq.set(t, (freq.get(t) ?? 0) + 1);
+  // The 160 most used topics; the ticker stays readable and light on the page.
+  const tags = [...freq.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 160).map(([t]) => t);
   const half = Math.ceil(tags.length / 2);
   const row = (items: string[], dir: string) => {
     const chunk = items.map((x) => h('span', { class: 'tick' }, `# ${x}`));
-    return h('div', { class: `ticker-row ${dir}`, 'aria-hidden': 'true' }, h('div', { class: 'ticker-track' }, ...chunk, ...chunk.map((c) => c.cloneNode(true) as HTMLElement)));
+    return h('div', { class: `ticker-row ${dir}`, 'aria-hidden': 'true' }, h('div', { class: 'ticker-track', style: `animation-duration: ${Math.round(items.length * (dir === 'left' ? 3.6 : 4.2))}s` }, ...chunk, ...chunk.map((c) => c.cloneNode(true) as HTMLElement)));
   };
   const ticker = h('section', { class: 'ticker', 'aria-label': 'Topics covered' }, row(tags.slice(0, half), 'left'), row(tags.slice(half), 'right'));
 
@@ -202,14 +215,15 @@ export function renderHome(root: HTMLElement, all: Lesson[], initialTrack?: stri
     const done = items.filter((l) => progress[l.id]?.done).length;
     const scenes = items.reduce((n, l) => n + l.steps.length, 0);
     const hue = Math.round((paths.indexOf(p) * 360) / Math.max(1, paths.length) + 200) % 360;
-    return h('button', { class: 'track-tile', 'data-track': p.track, style: `--h:${hue}`, onclick: () => setTrack(p.track, true) },
+    return h('a', { class: 'track-tile', 'data-track': p.track, style: `--h:${hue}`, href: `#/path/${encodeURIComponent(p.track)}` },
       h('span', { class: 'tile-top' },
         h('span', { class: 'tile-icon tile-emoji', 'aria-hidden': 'true' }, TRACK_EMOJI[p.track] ?? '📘'),
         done ? h('span', { class: 'tile-done' }, `${done}/${items.length}`) : null),
       h('span', { class: 'tile-name' }, p.track),
       p.blurb ? h('span', { class: 'tile-blurb' }, p.blurb) : null,
       h('span', { class: 'tile-meta' }, `${p.modules.length} module${p.modules.length === 1 ? '' : 's'} · ${num(items.length)} lesson${items.length === 1 ? '' : 's'} · ${num(scenes)} scenes`),
-      h('span', { class: 'bar', 'aria-hidden': 'true' }, h('span', { style: `width:${items.length ? (done / items.length) * 100 : 0}%` })));
+      h('span', { class: 'bar', 'aria-hidden': 'true' }, h('span', { style: `width:${items.length ? (done / items.length) * 100 : 0}%` })),
+      h('span', { class: 'tile-cta' }, 'View modules', icon('chevron', 14)));
   }));
 
   const explore = h('section', { class: 'explore' },
@@ -262,7 +276,7 @@ export function renderHome(root: HTMLElement, all: Lesson[], initialTrack?: stri
       siteFooter()));
   lessonsSection.append(
     h('h2', { class: 'section-title' }, 'All lessons'),
-    h('div', { class: 'filters' }, search, chips),
+    h('div', { class: 'filters' }, search, chips, filterNote),
     sceneHits,
     grid);
   renderChips();
