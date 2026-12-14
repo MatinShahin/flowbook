@@ -38,10 +38,14 @@ Machine Learning · LLM Foundations · AI Agents · Advanced AI · AI Quality an
 
 | | |
 | --- | --- |
+| <img src="docs/screenshots/home.jpg" alt="Flowbook home page with the animated hero and learning stats"> | <img src="docs/screenshots/path.jpg" alt="The System Design path page with its modules and progress ring"> |
+| The home page: 20 learning paths, a daily challenge and your progress. | Every path has its own page with modules, lessons and your progress. |
 | <img src="docs/screenshots/lesson.jpg" alt="Lesson player showing the cache-aside lesson in 2D"> | <img src="docs/screenshots/lesson-3d.jpg" alt="The RAG lesson in 3D with the dark theme"> |
 | Every scene has narration, live metrics and a diff of what changed since the last one. | Press 3 to switch any lesson to a rotatable 3D view. |
 | <img src="docs/screenshots/predict.jpg" alt="A prediction question asking where the load balancer sends the next request"> | <img src="docs/screenshots/blueprint-lab.jpg" alt="Blueprint Lab interview challenges"> |
 | Before some scenes the lesson asks you to predict what happens next. | The Blueprint Lab: design a system and get reviewed as you build. |
+| <img src="docs/screenshots/interview.jpg" alt="System Design interview questions with an answer open"> | <img src="docs/screenshots/glossary.jpg" alt="The glossary with term cards and an A to Z index"> |
+| Interview prep: written answers, a strong-answer checklist and a mock interview. | The glossary: every term in plain words, linked to the lesson that shows it. |
 
 ### Learning
 
@@ -166,6 +170,19 @@ Typo fixes, better sources and new lessons are all welcome. Please read [CONTRIB
 The source code is under the [MIT License](LICENSE). Lessons and curriculum (`lessons/`, `docs/`) are under [CC BY-NC-SA 4.0](LICENSE-CONTENT.md): you can share and adapt them for non-commercial use with credit. The AI Innovators name and logo are not covered by either license; see [NOTICE.md](NOTICE.md).
 
 Flowbook is an independent project. All lessons, illustrations and code were written for it.
+
+## Developer
+
+<img src="docs/developer.jpg" alt="Matin Shahin" width="180" align="left">
+
+**[Matin Shahin](https://www.linkedin.com/in/matinshahin/)**
+
+- Founder, Chairman & CTO
+- Principal Applied AI Research Scientist
+- AI Entrepreneur
+- Co-founder & Research Director, **Geoenergy Engineering Research Lab**
+
+<br clear="left">
 
 ---
 

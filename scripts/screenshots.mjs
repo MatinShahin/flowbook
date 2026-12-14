@@ -36,6 +36,9 @@ try {
   await shot('predict', '#/l/load-balancing', { prefs: { predict: true }, steps: [press('ArrowRight'), press('ArrowRight'), press('ArrowRight')], settle: 900 });
   await shot('blueprint-lab', '#/playground/challenges', { theme: 'dark' });
   await shot('exam', '#/test/practice/Machine%20Learning/10');
+  await shot('path', '#/path/System%20Design');
+  await shot('interview', '#/interview/system-design', { steps: [async (p) => { await p.locator('.iv-q summary').first().click(); }] });
+  await shot('glossary', '#/glossary');
 } finally {
   await browser.close();
   server.kill();
