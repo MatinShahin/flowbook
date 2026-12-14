@@ -1,13 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-full-900-dark.png">
-  <img src="public/brand/logo-full-900.png" alt="AI Innovators" width="380">
-</picture>
-
-# Flowbook
-
-Learn how software and AI systems work by watching them run.
+<img src="docs/banner.png" alt="AI Innovators presents Flowbook: systems, explained in motion. 369 animated lessons on AI agents, MLOps, system design, security and the cloud." width="100%">
 
 [Open Flowbook](https://flowbook-learn.vercel.app/) · [All lessons](https://flowbook-learn.vercel.app/lessons/) · [Write a lesson](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
